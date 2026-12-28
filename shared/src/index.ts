@@ -34,7 +34,9 @@ export {
   OPTIONAL_NUTRIENTS,
   type SearchFoodsRequest,
   type SearchFoodsResponse,
+  type SearchMoreFoodsResponse,
   type Serving,
+  type UsdaFood,
 } from './food';
 export {
   caloriesInMacros,

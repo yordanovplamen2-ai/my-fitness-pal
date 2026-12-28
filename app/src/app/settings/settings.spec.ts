@@ -174,6 +174,7 @@ describe('Settings', () => {
         'Your goals, with all earlier ones',
         'Your diary, with all the food you logged',
         'Your settings',
+        'How many foods you looked up in the larger database within an hour',
         'Your sign-ins on all devices',
       ]);
     });

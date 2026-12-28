@@ -34,7 +34,12 @@ describe('loading the generic foods', () => {
     expect(stored).toEqual(
       [...list]
         .sort((a, b) => a.usdaId - b.usdaId)
-        .map((food) => ({ ...food, id: expect.any(String) as string, isGeneric: true })),
+        .map((food) => ({
+          ...food,
+          id: expect.any(String) as string,
+          isGeneric: true,
+          isFromUsda: false,
+        })),
     );
     expect(stored.some((food) => food.sugar === null)).toBe(true);
   });

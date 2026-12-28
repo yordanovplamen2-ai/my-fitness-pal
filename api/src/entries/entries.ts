@@ -19,15 +19,21 @@ import { HTTPException } from 'hono/http-exception';
 import { requireSameUser, type UserEnv } from '../auth/auth';
 import type { Database } from '../db/database';
 import { entries, foods, removedEntries } from '../db/schema';
+import type { Usda } from '../foods/usda';
+import { fetchMissingFood, isPublic, saveUsdaFood } from '../foods/usda-foods';
 import { readId, readMeal } from './read-request';
+
+/** The largest `integer` in PostgreSQL. */
+const MAX_INTEGER = 2 ** 31 - 1;
 
 /**
  * Builds the endpoints for the user's diary. They need a session and consent.
  *
  * @param db - The database.
+ * @param usda - USDA, or `undefined` without a key.
  * @returns The endpoints, relative to `/api`.
  */
-export function createEntriesRoutes(db: Database) {
+export function createEntriesRoutes(db: Database, usda: Usda | undefined) {
   const app = new Hono<UserEnv>();
 
   app.get('/entries', async (c) => {
@@ -46,39 +52,52 @@ export function createEntriesRoutes(db: Database) {
   app.put('/entries/:id', async (c) => {
     const id = readId(c.req.param('id'));
     const body = await c.req.json<Partial<SaveEntryRequest> | null>().catch(() => null);
-    const { userId: shownUserId, day, meal, foodId, amount, serving } = body ?? {};
+    const { userId: shownUserId, day, meal, foodId, usdaId, amount, serving } = body ?? {};
     if (!isDay(day) || !canBeLogged(day, new Date())) {
       throw new HTTPException(400, { message: 'The day must be within a year of today' });
     }
     const knownMeal = readMeal(meal);
-    const wantedFoodId = readId(foodId);
+    const wantedFood =
+      usdaId === undefined
+        ? eq(foods.id, readId(foodId))
+        : and(eq(foods.usdaId, readUsdaId(usdaId)), isPublic);
     requireSameUser(c, shownUserId);
-    const [food] = await db.select().from(foods).where(eq(foods.id, wantedFoodId));
-    if (!food) {
-      throw new HTTPException(404, { message: 'The food does not exist' });
-    }
-    const eaten = readAmount(amount, serving, food.servings);
-    const values = {
-      day,
-      meal: knownMeal,
-      foodId: food.id,
-      name: food.name,
-      ...eaten,
-      servings: food.servings,
-      ...nutrientsForAmount(food, eaten.grams),
+    const userId = c.var.user.id;
+    const newFood = usdaId && (await fetchMissingFood(db, usda, userId, usdaId));
+    const save = async (database: Pick<Database, 'insert' | 'select'>) => {
+      if (newFood) {
+        await saveUsdaFood(database, newFood);
+      }
+      const [food] = await database.select().from(foods).where(wantedFood);
+      if (!food) {
+        throw new HTTPException(404, { message: 'The food does not exist' });
+      }
+      const eaten = readAmount(amount, serving, food.servings);
+      const values = {
+        day,
+        meal: knownMeal,
+        foodId: food.id,
+        name: food.name,
+        ...eaten,
+        servings: food.servings,
+        ...nutrientsForAmount(food, eaten.grams),
+      };
+      const [entry] = await database
+        .insert(entries)
+        .values({ id, userId, ...values })
+        .onConflictDoUpdate({
+          target: entries.id,
+          set: values,
+          setWhere: eq(entries.userId, userId),
+        })
+        .returning();
+      if (!entry) {
+        throw new HTTPException(409, { message: 'The ID is taken' });
+      }
+      return entry;
     };
-    const [saved] = await db
-      .insert(entries)
-      .values({ id, userId: c.var.user.id, ...values })
-      .onConflictDoUpdate({
-        target: entries.id,
-        set: values,
-        setWhere: eq(entries.userId, c.var.user.id),
-      })
-      .returning();
-    if (!saved) {
-      throw new HTTPException(409, { message: 'The ID is taken' });
-    }
+    // Together, so that a refused entry does not leave a food behind.
+    const saved = newFood ? await db.transaction(save) : await save(db);
     return c.json<Entry>(toEntry(saved));
   });
 
@@ -183,6 +202,13 @@ function readAmount(
     });
   }
   return { amount, serving, grams };
+}
+
+function readUsdaId(value: unknown): number {
+  if (!Number.isInteger(value) || !(Number(value) > 0 && Number(value) <= MAX_INTEGER)) {
+    throw new HTTPException(400, { message: 'A USDA ID must be a positive integer' });
+  }
+  return Number(value);
 }
 
 function entryMissing(): HTTPException {

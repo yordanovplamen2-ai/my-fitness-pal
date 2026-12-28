@@ -1,7 +1,7 @@
 <app-entry-dialog
   *transloco="let t"
   [submitLabel]="t('addFood.add')"
-  [failedText]="t('addFood.failed')"
+  [failedText]="t(problem())"
   [save]="save"
   [(meal)]="meal"
   (saved)="added.emit($event)"

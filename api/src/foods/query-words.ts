@@ -37,6 +37,20 @@ export function readQueryWords(query: string): QueryWord[] {
   }));
 }
 
+/**
+ * Checks whether our search would find a text without allowing typos.
+ *
+ * @param text - A food's name and other names.
+ * @param words - The words of a search.
+ * @returns Whether the text has every word in singular or plural, or as the start of a longer one.
+ */
+export function hasEveryWord(text: string, words: readonly QueryWord[]): boolean {
+  const inText = text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  return words.every((word) =>
+    inText.some((other) => word.forms.includes(other) || other.startsWith(word.text)),
+  );
+}
+
 function listForms(word: string): string[] {
   // Twice, so that misspelled plurals such as "potatos" and "berrys" lead to the right ones.
   return [...new Set([word].flatMap(changeNumber).flatMap(changeNumber))];

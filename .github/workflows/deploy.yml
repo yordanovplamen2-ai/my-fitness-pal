@@ -32,6 +32,9 @@ on:
         required: false
       GOOGLE_CLIENT_SECRET:
         required: false
+      # The same without this one: "Search more foods" is unavailable.
+      USDA_API_KEY:
+        required: false
 
 permissions:
   contents: read
@@ -79,7 +82,10 @@ jobs:
           if [ -z "$GOOGLE_CLIENT_ID" ] || [ -z "$GOOGLE_CLIENT_SECRET" ]; then
             echo '::warning::The Google credentials are missing. The site keeps those of its last deploy, if there are any.'
           fi
-          jq -n 'env | { DATABASE_URL, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } | map_values(select(. != ""))' \
+          if [ -z "$USDA_API_KEY" ]; then
+            echo '::warning::The USDA key is missing. The site keeps the one of its last deploy, if there is any.'
+          fi
+          jq -n 'env | { DATABASE_URL, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, USDA_API_KEY } | map_values(select(. != ""))' \
             > "$RUNNER_TEMP/secrets.json"
           npx wrangler deploy --env "$ENVIRONMENT" --secrets-file "$RUNNER_TEMP/secrets.json" \
             --var "VERSION:$VERSION" --var "COMMIT:$COMMIT" --var "DEPLOYED_AT:$(date -u +%FT%TZ)"
@@ -90,6 +96,7 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          USDA_API_KEY: ${{ secrets.USDA_API_KEY }}
       - name: Check the site
         id: check
         run: |

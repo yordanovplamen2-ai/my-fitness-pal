@@ -1,7 +1,10 @@
 {
   "addFood": {
     "add": "Add",
-    "failed": "Could not add this food. Try again."
+    "failed": "Could not add this food. Try again.",
+    "gone": "This food is no longer available. Choose another one.",
+    "tooMany": "Too many foods were looked up in the larger database. Try again in an hour, or log a similar food.",
+    "unavailable": "The larger database does not answer, so this food can't be added now. Try again later, or log a similar food."
   },
   "app": {
     "name": "Calorie tracker",
@@ -134,6 +137,15 @@
     "progress": "Progress",
     "close": "Close"
   },
+  "moreFoods": {
+    "search": "Search more foods",
+    "hint": "This looks for the same words in a larger database, from the U.S. Department of Agriculture. It is in English.",
+    "title": "More foods",
+    "none": "The larger database has no match for \"{{ query }}\" either. Try another word, or log a similar food.",
+    "failed": "Could not search the larger database. Try again, or log a similar food.",
+    "tooMany": "The larger database was searched too often. Try again in an hour, or log a similar food.",
+    "unavailable": "The larger database is not available right now. Try another word, or log a similar food."
+  },
   "notFound": {
     "title": "Page not found",
     "text": "There is no page at this address.",
@@ -179,6 +191,7 @@
         "Your goals, with all earlier ones",
         "Your diary, with all the food you logged",
         "Your settings",
+        "How many foods you looked up in the larger database within an hour",
         "Your sign-ins on all devices"
       ],
       "cancel": "Cancel",

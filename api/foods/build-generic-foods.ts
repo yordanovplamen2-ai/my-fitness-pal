@@ -1,5 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { saltInSodium } from '../src/foods/usda-food';
 import type { GenericFood } from './generic-food';
 import { parseTable, type Row } from './parse-table';
 
@@ -14,9 +15,6 @@ const NUTRIENT_IDS = {
   saturatedFat: '1258',
   sodium: '1093',
 } as const;
-
-/** Labels in the EU give salt, as 2.5 times the sodium. */
-const SALT_PER_SODIUM = 2.5;
 
 /**
  * Builds `generic-foods.json` from the curated list and USDA's data. The README describes the list.
@@ -65,7 +63,7 @@ async function build(usdaFolder: string): Promise<void> {
       fibre: read('fibre'),
       sugar: read('sugar'),
       saturatedFat: read('saturatedFat'),
-      salt: sodium === null ? null : round((sodium * SALT_PER_SODIUM) / 1000, 3),
+      salt: sodium === null ? null : round(saltInSodium(sodium / 1000), 3),
       servings: row.servings
         .split('; ')
         .filter(Boolean)

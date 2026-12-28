@@ -3,38 +3,94 @@ import {
   MAX_FOOD_QUERY_LENGTH,
   type SearchFoodsRequest,
   type SearchFoodsResponse,
+  type SearchMoreFoodsResponse,
+  type UsdaFood,
 } from '@calorie-tracker/shared';
-import { eq, sql } from 'drizzle-orm';
-import { Hono } from 'hono';
+import { and, eq, inArray, sql } from 'drizzle-orm';
+import { type Context, Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import type { UserEnv } from '../auth/auth';
 import type { Database } from '../db/database';
 import { foods } from '../db/schema';
-import { type QueryWord, readQueryWords } from './query-words';
+import { hasEveryWord, type QueryWord, readQueryWords } from './query-words';
+import { searchUsda, type Usda } from './usda';
+import type { UsdaFoodDetails } from './usda-food';
+import { isPublic, startLookup } from './usda-foods';
 
 const MAX_RESULTS = 25;
+
+const shownColumns = {
+  name: foods.name,
+  calories: foods.calories,
+  protein: foods.protein,
+  carbs: foods.carbs,
+  fat: foods.fat,
+  fibre: foods.fibre,
+  sugar: foods.sugar,
+  saturatedFat: foods.saturatedFat,
+  salt: foods.salt,
+  servings: foods.servings,
+};
 
 /**
  * Builds the endpoints for foods. They need a session and consent.
  *
  * @param db - The database.
+ * @param usda - USDA, or `undefined` without a key.
  * @returns The endpoints, relative to `/api`.
  */
-export function createFoodsRoutes(db: Database) {
+export function createFoodsRoutes(db: Database, usda: Usda | undefined) {
   const app = new Hono<UserEnv>();
 
   app.post('/foods/search', async (c) => {
-    const body = await c.req.json<Partial<SearchFoodsRequest> | null>().catch(() => null);
-    const query: unknown = body?.query;
-    if (typeof query !== 'string' || query.length > MAX_FOOD_QUERY_LENGTH) {
-      throw new HTTPException(400, {
-        message: `The query must be a text of at most ${MAX_FOOD_QUERY_LENGTH} characters`,
-      });
+    return c.json<SearchFoodsResponse>({ foods: await searchFoods(db, await readWords(c)) });
+  });
+
+  app.post('/foods/search-more', async (c) => {
+    const words = await readWords(c);
+    if (words.length === 0) {
+      return c.json<SearchMoreFoodsResponse>({ foods: [] });
     }
-    return c.json<SearchFoodsResponse>({ foods: await searchFoods(db, readQueryWords(query)) });
+    const found = await searchUsda(await startLookup(db, usda, c.var.user.id), words);
+    return c.json<SearchMoreFoodsResponse>({ foods: await preferOwn(db, words, found) });
   });
 
   return app;
+}
+
+async function readWords(c: Context): Promise<QueryWord[]> {
+  const body = await c.req.json<Partial<SearchFoodsRequest> | null>().catch(() => null);
+  const query: unknown = body?.query;
+  if (typeof query !== 'string' || query.length > MAX_FOOD_QUERY_LENGTH) {
+    throw new HTTPException(400, {
+      message: `The query must be a text of at most ${MAX_FOOD_QUERY_LENGTH} characters`,
+    });
+  }
+  return readQueryWords(query);
+}
+
+/**
+ * Replaces the foods from USDA that our database has, because those are logged as they are here.
+ *
+ * It leaves out new foods that our search would not find with the same words once they are saved.
+ */
+async function preferOwn(
+  db: Database,
+  words: readonly QueryWord[],
+  found: readonly UsdaFoodDetails[],
+): Promise<UsdaFood[]> {
+  const usdaIds = found.map(({ usdaId }) => usdaId);
+  const own = await db
+    .select({ usdaId: foods.usdaId, ...shownColumns })
+    .from(foods)
+    .where(and(inArray(foods.usdaId, usdaIds), isPublic));
+  return found.flatMap(({ otherNames, ...food }) => {
+    const ownFood = own.find(({ usdaId }) => usdaId === food.usdaId);
+    if (ownFood) {
+      return { ...ownFood, usdaId: food.usdaId };
+    }
+    return hasEveryWord(`${food.name} ${otherNames}`, words) ? food : [];
+  });
 }
 
 /**
@@ -132,7 +188,7 @@ function findFoods(
         ) AS food_words
         CROSS JOIN query
         ${allowTypos ? distances : sql``}
-        WHERE ${foods.isGeneric}
+        WHERE ${isPublic}
       ) AS costs
       WHERE cost IS NOT NULL
       ORDER BY food_id, text, cost, in_name DESC, is_main DESC
@@ -151,19 +207,7 @@ function findFoods(
     HAVING count(*) = ${words.length}
   ) AS matches`;
   return db
-    .select({
-      id: foods.id,
-      name: foods.name,
-      calories: foods.calories,
-      protein: foods.protein,
-      carbs: foods.carbs,
-      fat: foods.fat,
-      fibre: foods.fibre,
-      sugar: foods.sugar,
-      saturatedFat: foods.saturatedFat,
-      salt: foods.salt,
-      servings: foods.servings,
-    })
+    .select({ id: foods.id, ...shownColumns })
     .from(foods)
     .innerJoin(matches, eq(foods.id, sql`matches.food_id`))
     .orderBy(sql`matches.rank`, foods.name, foods.id)

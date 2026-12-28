@@ -1,0 +1,40 @@
+<ng-container *transloco="let t">
+  @let found = foods();
+  @let failure = problem();
+  @if (found || failure) {
+    <h2 #title tabindex="-1" data-testid="more-foods-title">{{ t('moreFoods.title') }}</h2>
+  }
+  <div role="status">
+    @if (found) {
+      <p [class.p-hidden-accessible]="found.length > 0" data-testid="more-foods-status">
+        {{
+          found.length > 0
+            ? t('foods.found', { count: found.length })
+            : t('moreFoods.none', { query: query() })
+        }}
+      </p>
+    }
+  </div>
+  @if (failure) {
+    <div data-testid="more-foods-error">
+      <app-load-error
+        [text]="t(failure)"
+        [retrying]="restarting() || answer.isLoading()"
+        (retry)="retry()"
+      />
+    </div>
+  } @else if (found) {
+    @if (found.length > 0) {
+      <app-food-list [foods]="found" (chosen)="chosen.emit($event)" />
+    }
+  } @else {
+    <p>{{ t('moreFoods.hint') }}</p>
+    <!-- Stays enabled while loading, because a disabled button loses the focus. -->
+    <p-button [label]="t('moreFoods.search')" (onClick)="search()" data-testid="search-more" />
+    @if (answer.isLoading()) {
+      <div class="loading" role="status" [attr.aria-label]="t('app.loading')">
+        <p-skeleton height="12rem" />
+      </div>
+    }
+  }
+</ng-container>

@@ -13,7 +13,6 @@ import {
   viewChild,
 } from '@angular/core';
 import {
-  caloriesInFood,
   type Entry,
   type Food,
   isMeal,
@@ -33,7 +32,9 @@ import { PreselectedMeal } from '../diary/preselected-meal';
 import { UndoNotice } from '../diary/undo-notice';
 import { SessionService } from '../session/session.service';
 import { AddFood } from './add-food';
+import { FoodList } from './food-list';
 import { FoodsApiService } from './foods-api.service';
+import { MoreFoods } from './more-foods';
 
 /** How long the user has to stop typing before the search starts. */
 const DEBOUNCE_MS = 250;
@@ -55,9 +56,20 @@ interface LastAdded {
  */
 @Component({
   selector: 'app-food-search',
-  imports: [AddFood, Card, DayNote, InputText, LoadError, Skeleton, TranslocoDirective, UndoNotice],
+  imports: [
+    AddFood,
+    Card,
+    DayNote,
+    FoodList,
+    InputText,
+    LoadError,
+    MoreFoods,
+    Skeleton,
+    TranslocoDirective,
+    UndoNotice,
+  ],
   templateUrl: './food-search.html',
-  styleUrls: ['../diary/food-row.css', './food-search.css'],
+  styleUrl: './food-search.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FoodSearch {
@@ -97,7 +109,7 @@ export class FoodSearch {
   });
 
   /** The last answer, which stays while the next one loads. */
-  private readonly results = linkedSignal<Results | 'loading' | undefined, Results | undefined>({
+  protected readonly results = linkedSignal<Results | 'loading' | undefined, Results | undefined>({
     source: () =>
       this.answer.isLoading()
         ? 'loading'
@@ -105,12 +117,6 @@ export class FoodSearch {
           ? this.answer.value()
           : undefined,
     computation: (source, previous) => (source === 'loading' ? previous?.value : source),
-  });
-
-  /** The last answer, with what each food shows. */
-  protected readonly shown = computed(() => {
-    const results = this.results();
-    return results && { query: results.query, foods: results.foods.map(describe) };
   });
 
   /** Whether it is being checked again who is signed in. */
@@ -167,17 +173,4 @@ export class FoodSearch {
     const calories = roundNutrient('calories', entry.nutrients.calories).toLocaleString();
     this.lastAdded.set({ entry, calories, state });
   }
-}
-
-function describe(food: Food) {
-  const serving = food.servings.at(0);
-  const grams = serving?.grams ?? 100;
-  return {
-    source: food,
-    id: food.id,
-    name: food.name,
-    serving: serving?.name,
-    grams: grams.toLocaleString(),
-    calories: caloriesInFood(food, grams).toLocaleString(),
-  };
 }

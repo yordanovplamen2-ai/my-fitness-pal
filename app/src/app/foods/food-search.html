@@ -24,15 +24,15 @@
         data-testid="food-query"
       />
       <small id="food-example">{{ t('foods.example') }}</small>
-      @let results = shown();
+      @let found = results();
       <div role="status">
-        @if (results && !answer.isLoading()) {
-          @if (results.foods.length > 0) {
+        @if (found && !answer.isLoading()) {
+          @if (found.foods.length > 0) {
             <p class="p-hidden-accessible">
-              {{ t('foods.found', { count: results.foods.length }) }}
+              {{ t('foods.found', { count: found.foods.length }) }}
             </p>
           } @else {
-            <p data-testid="no-foods">{{ t('foods.none', { query: results.query }) }}</p>
+            <p data-testid="no-foods">{{ t('foods.none', { query: found.query }) }}</p>
           }
         }
       </div>
@@ -44,33 +44,18 @@
             (retry)="retry()"
           />
         </div>
-      } @else if (results && results.foods.length > 0) {
-        <ul [attr.aria-busy]="answer.isLoading()" data-testid="foods">
-          @for (food of results.foods; track food.id) {
-            <li>
-              <button
-                type="button"
-                class="food"
-                (click)="addFood.open(food.source)"
-                data-testid="food"
-              >
-                <span class="name" data-testid="food-name">{{ food.name }}</span>
-                <span class="serving" data-testid="food-serving">{{
-                  food.serving
-                    ? t('foods.serving', { name: food.serving, grams: food.grams })
-                    : t('foods.grams', { grams: food.grams })
-                }}</span>
-                <span class="calories" data-testid="food-calories">{{
-                  t('foods.calories', { calories: food.calories })
-                }}</span>
-              </button>
-            </li>
-          }
-        </ul>
+      } @else if (found && found.foods.length > 0) {
+        <app-food-list
+          [foods]="found.foods"
+          [busy]="answer.isLoading()"
+          (chosen)="addFood.open($event)"
+        />
       } @else if (answer.isLoading()) {
         <div class="loading" role="status" [attr.aria-label]="t('app.loading')">
           <p-skeleton height="12rem" />
         </div>
+      } @else if (found) {
+        <app-more-foods [query]="found.query" (chosen)="addFood.open($event)" />
       }
     }
     <!-- USDA asks for this. The name of the source is not translated. -->

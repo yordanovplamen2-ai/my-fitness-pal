@@ -4,11 +4,12 @@ import { openDatabase } from '../src/db/database';
 import { requireEnv } from '../src/env';
 import { readSite } from '../src/site';
 import { createFakeGoogle } from './fake-google';
+import { createFakeUsda } from './fake-usda';
 
 const db = openDatabase(requireEnv('DATABASE_URL'));
 const port = Number(requireEnv('PORT'));
 const fake = createFakeGoogle();
-const app = createApp(db, readSite(process.env), fake.google);
+const app = createApp(db, readSite(process.env), fake.google, createFakeUsda().usda);
 
 serve(
   {

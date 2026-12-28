@@ -16,6 +16,7 @@ import { createCopiesRoutes } from './entries/copies';
 import { createEntriesRoutes } from './entries/entries';
 import { logError } from './errors';
 import { createFoodsRoutes } from './foods/foods';
+import { type Usda, UsdaError } from './foods/usda';
 import { createGoalsRoutes } from './goals/goals';
 import { createSettingsRoutes } from './settings/settings';
 
@@ -27,9 +28,10 @@ import { createSettingsRoutes } from './settings/settings';
  * @param db - The database every endpoint reads from and writes to.
  * @param site - The running site. When it is closed, only its description and its health can be read.
  * @param google - Google, or `undefined` without credentials. Nobody can sign in then.
+ * @param usda - USDA's food database, or `undefined` without a key. Only our own foods are found then.
  * @returns The Hono app.
  */
-export function createApp(db: Database, site: SiteResponse, google?: Google) {
+export function createApp(db: Database, site: SiteResponse, google?: Google, usda?: Usda) {
   const app = new Hono<UserEnv>();
 
   app.notFound((c) => c.json<ErrorResponse>({ error: 'Not found' }, 404));
@@ -37,6 +39,10 @@ export function createApp(db: Database, site: SiteResponse, google?: Google) {
   app.onError((error, c) => {
     if (error instanceof HTTPException) {
       return c.json<ErrorResponse>({ error: error.message }, error.status);
+    }
+    if (error instanceof UsdaError) {
+      logError('USDA failed', error);
+      return c.json<ErrorResponse>({ error: 'USDA did not answer' }, error.status);
     }
     logError('Request failed', error);
     return c.json<ErrorResponse>({ error: 'Something went wrong' }, 500);
@@ -93,8 +99,8 @@ export function createApp(db: Database, site: SiteResponse, google?: Google) {
 
   app.route('/api', createSettingsRoutes(db));
   app.route('/api', createGoalsRoutes(db));
-  app.route('/api', createFoodsRoutes(db));
-  app.route('/api', createEntriesRoutes(db));
+  app.route('/api', createFoodsRoutes(db, usda));
+  app.route('/api', createEntriesRoutes(db, usda));
   app.route('/api', createCopiesRoutes(db));
 
   return app;

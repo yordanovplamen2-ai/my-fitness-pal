@@ -38,4 +38,21 @@ export interface SearchFoodsResponse {
   readonly foods: readonly Food[];
 }
 
+/** A food from USDA FoodData Central, which our database may not have yet. */
+export interface UsdaFood extends Omit<Food, 'id'> {
+  /** The food's ID in FoodData Central. */
+  readonly usdaId: number;
+}
+
+/**
+ * The answer to `POST /api/foods/search-more`, which takes a {@link SearchFoodsRequest} and looks in
+ * FoodData Central: the best matches first.
+ *
+ * The status of an error is 429 after too many searches, 503 when FoodData Central is not available
+ * to us, and 502 when it does not answer well.
+ */
+export interface SearchMoreFoodsResponse {
+  readonly foods: readonly UsdaFood[];
+}
+
 export const MAX_FOOD_QUERY_LENGTH = 100;
