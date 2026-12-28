@@ -34,6 +34,17 @@ export class RestClient {
   }
 
   /**
+   * Sends a PUT request.
+   *
+   * @param path - The path below `/api`, without a leading slash.
+   * @param body - The request body, sent as JSON.
+   * @throws HttpErrorResponse when the request fails.
+   */
+  async put(path: string, body: object): Promise<void> {
+    await firstValueFrom(this.http.put(`${BASE_URL}/${path}`, body));
+  }
+
+  /**
    * Sends a DELETE request.
    *
    * @param path - The path below `/api`, without a leading slash.

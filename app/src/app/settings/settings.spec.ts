@@ -62,6 +62,7 @@ describe('Settings', () => {
       expect([...(text?.querySelectorAll('li') ?? [])].map((item) => item.textContent)).toEqual([
         'Your email and Google account ID',
         'When you agreed to your data being stored',
+        'Your goals, with all earlier ones',
         'Your sign-ins on all devices',
       ]);
     });

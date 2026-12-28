@@ -4,6 +4,7 @@
     @if (user.hasValue() && user.value(); as user) {
       <nav class="menu">
         @if (user.consented) {
+          <a routerLink="/goals" data-testid="goals-link">{{ t('goals.title') }}</a>
           <a routerLink="/settings" data-testid="settings-link">{{ t('settings.title') }}</a>
         }
         <!-- Deferred, so that PrimeNG's button does not slow down the first load. -->
