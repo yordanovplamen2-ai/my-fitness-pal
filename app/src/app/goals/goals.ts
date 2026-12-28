@@ -10,7 +10,7 @@ import {
 import { FormsModule } from '@angular/forms';
 import {
   caloriesInMacros,
-  GOAL_LIMITS,
+  GOAL_RANGES,
   type Goals as GoalValues,
   gramsToPercentages,
   isCalorieGoal,
@@ -69,20 +69,21 @@ export class Goals {
 
   protected readonly units = UNITS;
   protected readonly macroNames = MACROS;
-  protected readonly limits = {
-    min: GOAL_LIMITS.minCalories.toLocaleString(),
-    max: GOAL_LIMITS.maxCalories.toLocaleString(),
+  protected readonly calorieRange = {
+    min: GOAL_RANGES.minCalories.toLocaleString(),
+    max: GOAL_RANGES.maxCalories.toLocaleString(),
   };
-  protected readonly maxCalories = GOAL_LIMITS.maxCalories;
+  protected readonly maxCalories = GOAL_RANGES.maxCalories;
 
-  protected readonly saved = resource({ loader: () => this.api.getGoals(localDay(new Date())) });
-  protected readonly calories = linkedSignal(() => this.savedGoals()?.calories ?? null);
-  protected readonly macros = linkedSignal<MacroFields>(() => this.savedGoals() ?? EMPTY);
+  protected readonly loaded = resource({ loader: () => this.api.getGoals(localDay(new Date())) });
+  protected readonly calories = linkedSignal(() => this.loadedGoals()?.calories ?? null);
+  protected readonly macros = linkedSignal<MacroFields>(() => this.loadedGoals() ?? EMPTY);
   protected readonly unit = signal<Unit>('grams');
   private readonly original = signal<Original | null>(null);
 
+  /** Percentages have none, because grams can convert to more than 100, and the field would cut them. */
   protected readonly maxMacro = computed(() =>
-    this.unit() === 'grams' ? GOAL_LIMITS.maxGrams : 100,
+    this.unit() === 'grams' ? GOAL_RANGES.maxGrams : undefined,
   );
   protected readonly total = computed(() =>
     this.unit() === 'grams' ? caloriesInMacros(this.macros()) : totalPercentage(this.macros()),
@@ -92,7 +93,9 @@ export class Goals {
     () => isCalorieGoal(this.calories()) || MACROS.every((macro) => this.macros()[macro] === null),
   );
   /** The goals to save, or `null` while the form is not complete. */
-  private readonly goals = computed(() => this.readGoals());
+  private readonly goals = computed(() => this.readGoals(), {
+    equal: (a, b) => JSON.stringify(a) === JSON.stringify(b),
+  });
   protected readonly complete = computed(() => this.goals() !== null);
 
   protected readonly saving = signal(false);
@@ -137,7 +140,10 @@ export class Goals {
     this.result.set(null);
     try {
       await this.api.saveGoals(user, goals);
-      this.result.set('saved');
+      // The fields can have changed meanwhile.
+      if (this.goals() === goals) {
+        this.result.set('saved');
+      }
     } catch {
       this.result.set('failed');
     } finally {
@@ -145,8 +151,8 @@ export class Goals {
     }
   }
 
-  private savedGoals(): GoalValues | null {
-    return this.saved.hasValue() ? this.saved.value() : null;
+  private loadedGoals(): GoalValues | null {
+    return this.loaded.hasValue() ? this.loaded.value() : null;
   }
 
   private readGoals(): GoalValues | null {

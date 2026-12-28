@@ -9,8 +9,7 @@ import {
 import { and, desc, eq, gt, lte } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
-import { requireSameUser } from '../account/account';
-import type { UserEnv } from '../auth/auth';
+import { requireSameUser, type UserEnv } from '../auth/auth';
 import type { Database } from '../db/database';
 import { goals } from '../db/schema';
 

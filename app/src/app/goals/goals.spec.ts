@@ -145,6 +145,17 @@ describe('Goals', () => {
     expect(await save()).toMatchObject({ protein: 147, carbs: 203.3, fat: 66.5 });
   });
 
+  it('should give back macros above the calories after leaving a field unchanged', async () => {
+    await openWith({ calories: 2000, protein: 150, carbs: 200, fat: 300 });
+    await switchTo('percentages');
+    expect(values()).toEqual(['30', '40', '135']);
+    await enter('fat', '135');
+
+    expect(saveButton()?.disabled).toBe(true);
+    await switchTo('grams');
+    expect(values()).toEqual(['150', '200', '300']);
+  });
+
   it('should convert what is shown after a change', async () => {
     await openWith({ calories: 2000, protein: 147, carbs: 203.3, fat: 66.5 });
     await switchTo('percentages');
@@ -189,6 +200,18 @@ describe('Goals', () => {
 
     await enter('calories', '1900');
     expect(find(shown)).toBeNull();
+  });
+
+  it('should not say that a change made while saving was saved', async () => {
+    await openWith({ calories: 2000, protein: 150, carbs: 200, fat: 66.7 });
+    await vi.waitFor(() => expect(saveButton()?.disabled).toBe(false));
+    saveButton()?.click();
+    const request = await expectRequest('PUT', '/api/goals');
+    await enter('calories', '1900');
+    request.flush(null);
+    await vi.waitFor(() => expect(saveButton()?.disabled).toBe(false));
+
+    expect(find('goals-saved')).toBeNull();
   });
 
   it('should say so when the goals cannot be loaded, without a form', async () => {
