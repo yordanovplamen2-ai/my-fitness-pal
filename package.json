@@ -20,7 +20,7 @@
     "test:shared": "npm test -w shared",
     "test:api": "npm run db:start && npm test -w api",
     "test:app": "npm test -w app",
-    "test:e2e": "npm run db:start && npm run db:prepare:e2e -w api && concurrently -k -s command-cypress -n api,app,cypress \"npm run start:e2e -w api\" \"npm run start:e2e -w app\" \"npm run cy:run -w app\"",
+    "test:e2e": "npm run db:start && npm run db:prepare:e2e -w api && npm run build -w app && concurrently -k -s command-cypress -n worker,cypress \"npm run start:e2e -w api\" \"npm run cy:run -w app\"",
     "db:start": "docker compose up -d --wait",
     "db:stop": "docker compose down"
   },

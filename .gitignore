@@ -3,6 +3,7 @@ dist/
 out-tsc/
 coverage/
 .angular/
+.wrangler/
 .idea/
 .vscode/
 .DS_Store

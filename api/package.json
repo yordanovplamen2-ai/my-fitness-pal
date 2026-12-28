@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch --env-file=.env.development src/server.ts",
-    "start:e2e": "tsx --env-file=.env.e2e src/server.ts",
+    "start:e2e": "wrangler dev --env-file .env.e2e --port 4201",
     "typecheck": "tsc",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
@@ -23,6 +23,7 @@
     "@types/node": "^22.0.0",
     "@types/pg": "^8.0.0",
     "drizzle-kit": "^0.31.11",
-    "tsx": "^4.23.16"
+    "tsx": "^4.23.16",
+    "wrangler": "~4.172.1"
   }
 }
