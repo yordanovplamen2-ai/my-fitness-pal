@@ -15,3 +15,6 @@ The developer creates the Google sign-in credentials.
 - [ ] API endpoints for user data refuse requests without a valid session
 - [ ] Cancelled or failed sign-in shows a clear message
 - [ ] A test-only sign-in replaces Google in tests, and a test proves that it can't be enabled on the live site
+- [ ] An unknown address in the app shows a "page not found" message with a link to the first page
+- [ ] API errors are JSON in one format
+- [ ] A failed database query is logged without its values, so no user data reaches the logs
