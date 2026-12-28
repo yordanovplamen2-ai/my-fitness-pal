@@ -14,3 +14,17 @@ The developer creates the Cloudflare and Neon accounts and adds their keys as re
 - [ ] The first page works on the test address on a phone
 - [ ] No secrets are in the repo or in the logs
 - [ ] A failed deploy leaves the previous version running
+- [ ] Local and pipeline PostgreSQL is version 18, the same as on Neon
+- [ ] Browser tests run against the production build, not `ng serve`
+- [ ] The verify skill covers the test site after a merge
+
+## Comments
+
+Set up on 2026-12-28:
+
+- The test address is `calorie-tracker-test.pyordanov.workers.dev`.
+- The Neon project is `calorie-tracker-test` (`old-hill-36680723`), PostgreSQL 18 in Frankfurt. The live site gets its own project in ticket 04.
+- The repo secrets are `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` and `TEST_DATABASE_URL`, a direct connection without pooling.
+- Free plan limits: Cloudflare allows 100,000 requests a day and 10 ms of CPU time per request. Neon allows 100 CU-hours, 1 GB of storage and 5 GB of outgoing data a month per project. Going over stops the service and costs nothing.
+- Cloudflare's local runtime is closest to the live site for the browser tests.
+- The verify skill can't stop the database on the test site.
