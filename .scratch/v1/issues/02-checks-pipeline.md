@@ -4,9 +4,17 @@
 
 **Blocked by:** 01 App skeleton
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] GitHub Actions runs lint, build and the tests of all three seams on every pull request
-- [ ] API and browser tests use a real PostgreSQL in the pipeline
-- [ ] A failing check blocks merging into `main`, shown with a pull request that fails on purpose
-- [ ] Failed browser tests keep their screenshots for download
+- [x] GitHub Actions runs lint, build and the tests of all three seams on every pull request
+- [x] API and browser tests use a real PostgreSQL in the pipeline
+- [x] A failing check blocks merging into `main`, shown with a pull request that fails on purpose
+- [x] Failed browser tests keep their screenshots for download
+
+## Comments
+
+Checked by hand:
+
+- Pull request #6 passed every step, with PostgreSQL started by `docker compose`.
+- Pull request #7 fails a browser test on purpose. GitHub reports it as blocked.
+- The screenshot of that failed test downloads from the run's page.
