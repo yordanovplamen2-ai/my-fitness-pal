@@ -1,4 +1,4 @@
-export { AMOUNT_DECIMALS, AMOUNT_RANGES, gramsInAmount, parseDecimal } from './amount';
+export { amountDecimals, amountFromGrams, gramsInAmount, maxAmount, parseDecimal } from './amount';
 export type { ConsentRequest } from './consent';
 export { canBeLogged, canBeToday, isDay, localDay } from './day';
 export type { Amount, EntriesResponse, Entry, SaveEntryRequest } from './entry';
@@ -29,6 +29,7 @@ export {
 } from './goals';
 export { isMeal, type Meal, MEALS } from './meal';
 export {
+  caloriesInFood,
   nutrientsForAmount,
   type NutrientTotals,
   roundNutrient,

@@ -10,17 +10,17 @@ import {
 import { DOCUMENT } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
-  AMOUNT_DECIMALS,
-  AMOUNT_RANGES,
+  amountDecimals,
+  amountFromGrams,
+  caloriesInFood,
   type Entry,
   type Food,
   gramsInAmount,
   localDay,
+  maxAmount,
   type Meal,
   MEALS,
-  nutrientsForAmount,
   parseDecimal,
-  roundNutrient,
 } from '@calorie-tracker/shared';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Button } from 'primeng/button';
@@ -68,30 +68,22 @@ export class AddFood {
   protected readonly saving = signal(false);
   protected readonly failed = signal(false);
 
-  private readonly decimals = computed(() =>
-    this.serving() === null ? AMOUNT_DECIMALS.grams : AMOUNT_DECIMALS.servings,
+  protected readonly servings = computed(() => this.food()?.servings ?? []);
+  private readonly amount = computed(() =>
+    parseDecimal(this.text(), amountDecimals(this.serving())),
   );
-  private readonly amount = computed(() => parseDecimal(this.text(), this.decimals()));
   private readonly grams = computed(() =>
-    gramsInAmount(this.amount(), this.serving(), this.food()?.servings ?? []),
+    gramsInAmount(this.amount(), this.serving(), this.servings()),
   );
   protected readonly calories = computed(() => {
     const [food, grams] = [this.food(), this.grams()];
-    return food && grams !== null
-      ? roundNutrient('calories', nutrientsForAmount(food, grams).calories).toLocaleString()
-      : null;
+    return food && grams !== null ? caloriesInFood(food, grams).toLocaleString() : null;
   });
   protected readonly invalid = computed(() => this.text().trim() !== '' && this.grams() === null);
-  protected readonly limits = computed(() => {
-    const weight = this.food()?.servings.find(({ name }) => name === this.serving())?.grams;
-    const max = weight
-      ? Math.min(
-          AMOUNT_RANGES.maxServings,
-          Math.floor((AMOUNT_RANGES.maxGrams / weight) * 100) / 100,
-        )
-      : AMOUNT_RANGES.maxGrams;
-    return { max: max.toLocaleString(), decimals: this.decimals() };
-  });
+  protected readonly limits = computed(() => ({
+    max: maxAmount(this.serving(), this.servings()).toLocaleString(),
+    decimals: amountDecimals(this.serving()),
+  }));
   protected readonly complete = computed(() => this.grams() !== null && this.meal() !== null);
 
   /**
@@ -101,6 +93,11 @@ export class AddFood {
    */
   open(food: Food): void {
     this.opener = this.document.activeElement;
+    if (this.saving()) {
+      // Escape closed the dialog, and the answer still belongs to the food in it.
+      this.visible.set(true);
+      return;
+    }
     const serving = food.servings.at(0)?.name ?? null;
     this.food.set(food);
     this.serving.set(serving);
@@ -113,13 +110,9 @@ export class AddFood {
   protected setServing(serving: string | null): void {
     const grams = this.grams();
     this.serving.set(serving);
-    if (grams === null) {
-      return;
+    if (grams !== null) {
+      this.text.set(String(amountFromGrams(grams, serving, this.servings()) || ''));
     }
-    const weight = this.food()?.servings.find(({ name }) => name === serving)?.grams ?? 1;
-    const factor = 10 ** this.decimals();
-    const amount = Math.round((grams / weight) * factor) / factor;
-    this.text.set(amount > 0 ? String(amount) : '');
   }
 
   /** Returns the focus to the food that opened the dialog, because PrimeNG does not. */

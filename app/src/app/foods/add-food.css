@@ -23,6 +23,11 @@ legend {
   font-weight: 600;
 }
 
+select {
+  /* Brings back the arrow, which PrimeNG's text field has not. */
+  appearance: auto;
+}
+
 fieldset {
   margin: 0 0 1.25rem;
   padding: 0;

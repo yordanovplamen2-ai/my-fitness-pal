@@ -83,10 +83,25 @@ describe('App', () => {
     expect(option()?.textContent.trim()).toBe('Search foods');
     expect(option()?.getAttribute('href')).toBe('/log');
     expect(find('log-open')?.getAttribute('aria-expanded')).toBe('true');
+    await vi.waitFor(() => expect(document.activeElement).toBe(option()));
 
     option()?.click();
     await vi.waitFor(() => expect(option()).toBeNull());
+    expect(document.activeElement).toBe(find('log-open'));
     expect(find('log-open')?.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('should return the focus to "+" when the drawer is closed with Escape', async () => {
+    await open({ email: 'ana@example.com', consented: true });
+    await vi.waitFor(() => expect(find('log-open')).not.toBeNull());
+    find('log-open')?.click();
+    const option = () => document.querySelector('[data-testid="search-foods"]');
+    await vi.waitFor(() => expect(document.activeElement).toBe(option()));
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', which: 27 }));
+
+    await vi.waitFor(() => expect(option()).toBeNull());
+    expect(document.activeElement).toBe(find('log-open'));
   });
 
   it('should only let a user without consent sign out', async () => {
