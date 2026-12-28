@@ -3,6 +3,25 @@
     "name": "Calorie tracker",
     "loading": "Loading"
   },
+  "consent": {
+    "title": "Before you start",
+    "age": {
+      "question": "How old are you?",
+      "atLeast14": "14 or older",
+      "under14": "Under 14",
+      "refused": "You have to be at least 14 to use this app. If you go on, your account is removed."
+    },
+    "data": {
+      "title": "Your diet and weight data",
+      "what": "We store the food you log, your weight, your goals, and what you enter to calculate them, such as your sex, age, height and activity. This is data about your health.",
+      "why": "We use it only to show your diary and progress and to calculate your goals.",
+      "withdraw": "You can take back your consent at any time by deleting your account, which removes this data.",
+      "agree": "I agree that my diet and weight data is stored for this"
+    },
+    "continue": "Continue",
+    "removeAccount": "Remove my account",
+    "failed": "That did not work. Reload the page and try again."
+  },
   "notFound": {
     "title": "Page not found",
     "text": "There is no page at this address.",
@@ -21,7 +40,8 @@
     "problem": {
       "cancelled": "Sign-in was cancelled.",
       "failed": "Sign-in did not work. Try again.",
-      "unavailable": "Sign-in is not available right now. Try again later."
+      "unavailable": "Sign-in is not available right now. Try again later.",
+      "underAge": "You can't sign up, because you have to be at least 14. Your account was removed."
     }
   },
   "welcome": {

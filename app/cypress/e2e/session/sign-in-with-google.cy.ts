@@ -1,15 +1,19 @@
+import { ConsentSteps } from '../../steps/consent/consent.steps';
 import { SessionSteps } from '../../steps/session/session.steps';
 import { WelcomeSteps } from '../../steps/welcome/welcome.steps';
 
 describe('Sign in with Google', () => {
   it('should keep me signed in until I sign out', () => {
+    const email = SessionSteps.createEmail();
     // Given I am a visitor
     WelcomeSteps.visit();
     // When I sign in with Google
     SessionSteps.startSignIn();
-    SessionSteps.signInAtGoogle('ana@example.com');
+    SessionSteps.signInAtGoogle(email);
+    // And I agree to my data being stored
+    ConsentSteps.agree();
     // Then I see that I am signed in
-    SessionSteps.getSignedInAs().should('have.text', 'Signed in as ana@example.com');
+    SessionSteps.getSignedInAs().should('have.text', `Signed in as ${email}`);
     // And closing the browser does not end it, because the cookie has an expiry date
     SessionSteps.getSessionCookie().should('have.property', 'expiry');
     // When I open the app again

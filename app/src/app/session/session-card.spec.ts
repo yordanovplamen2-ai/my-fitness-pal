@@ -32,7 +32,7 @@ describe('SessionCard', () => {
 
   it('should show who is signed in, without an earlier problem', async () => {
     fixture.componentRef.setInput('problem', 'failed');
-    http.expectOne('/api/session').flush({ email: 'ana@example.com' });
+    http.expectOne('/api/session').flush({ email: 'ana@example.com', consented: true });
 
     await vi.waitFor(() =>
       expect(find('signed-in-as')?.textContent).toBe('Signed in as ana@example.com'),
@@ -55,6 +55,7 @@ describe('SessionCard', () => {
     ['cancelled', 'Sign-in was cancelled.'],
     ['failed', 'Sign-in did not work. Try again.'],
     ['unavailable', 'Sign-in is not available right now. Try again later.'],
+    ['underAge', "You can't sign up, because you have to be at least 14."],
   ])('should say when the sign-in was %s', async (problem, text) => {
     fixture.componentRef.setInput('problem', problem);
     answer(401);

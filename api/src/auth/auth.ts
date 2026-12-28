@@ -87,7 +87,7 @@ export function createAuthRoutes(db: Database, google: Google | undefined) {
     const token = readSessionToken(c);
     if (token) {
       await endSession(db, token);
-      deleteCookie(c, SESSION_COOKIE, COOKIE);
+      deleteSessionCookie(c);
     }
     return c.body(null, 204);
   });
@@ -125,6 +125,15 @@ export const requireSameOrigin: MiddlewareHandler = (c, next) => {
   }
   return next();
 };
+
+/**
+ * Makes the browser forget its session.
+ *
+ * @param c - The request.
+ */
+export function deleteSessionCookie(c: Context): void {
+  deleteCookie(c, SESSION_COOKIE, COOKIE);
+}
 
 function readSessionToken(c: Context): string | undefined {
   return getCookie(c, SESSION_COOKIE, 'host');

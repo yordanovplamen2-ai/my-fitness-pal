@@ -7,6 +7,7 @@ import type {
 import { eq, sql } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
+import { createAccountRoutes, requireConsent } from './account/account';
 import { createAuthRoutes, requireSameOrigin, requireUser, type UserEnv } from './auth/auth';
 import type { Google } from './auth/google';
 import type { Database } from './db/database';
@@ -71,7 +72,18 @@ export function createApp(db: Database, site: SiteResponse, google?: Google) {
   // Endpoints below this need a session.
   app.use('/api/*', requireUser(db));
 
-  app.get('/api/session', (c) => c.json<SessionResponse>({ email: c.var.user.email }));
+  app.get('/api/session', (c) =>
+    c.json<SessionResponse>({
+      userId: c.var.user.id,
+      email: c.var.user.email,
+      consented: c.var.user.consentedAt !== null,
+    }),
+  );
+
+  app.route('/api', createAccountRoutes(db));
+
+  // Endpoints below this need consent. All that store or return health data belong here.
+  app.use('/api/*', requireConsent);
 
   return app;
 }

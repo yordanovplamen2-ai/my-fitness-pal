@@ -22,6 +22,13 @@
       "when": 1798480544909,
       "tag": "0002_users-and-sessions",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798481756618,
+      "tag": "0003_consent",
+      "breakpoints": true
     }
   ]
 }

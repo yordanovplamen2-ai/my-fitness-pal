@@ -45,7 +45,11 @@ describe('signing in', () => {
     expect(response.headers.get('Location')).toBe('/');
     const session = await browser.request('/api/session');
     expect(session.status).toBe(200);
-    expect(await session.json()).toEqual({ email: 'ana@example.com' });
+    expect(await session.json()).toEqual({
+      userId: expect.any(String) as string,
+      email: 'ana@example.com',
+      consented: false,
+    });
   });
 
   it('should open the same account again, also when its email has changed', async () => {
@@ -56,7 +60,7 @@ describe('signing in', () => {
     await browser.signIn(fake, { sub: '1001', email: 'new@example.com' });
 
     expect(await db.select().from(users)).toEqual([{ ...before, email: 'new@example.com' }]);
-    expect(await (await browser.request('/api/session')).json()).toEqual({
+    expect(await (await browser.request('/api/session')).json()).toMatchObject({
       email: 'new@example.com',
     });
   });
@@ -77,7 +81,12 @@ describe('signing in', () => {
     const { rows } = await db.execute(sql`SELECT * FROM users`);
 
     expect(rows).toEqual([
-      { id: expect.any(String) as string, google_id: '1001', email: 'ana@example.com' },
+      {
+        id: expect.any(String) as string,
+        google_id: '1001',
+        email: 'ana@example.com',
+        consented_at: null,
+      },
     ]);
   });
 
@@ -259,6 +268,7 @@ describe('a session', () => {
   it('should lead to a JSON error at an unknown address', async () => {
     const browser = createBrowser(app);
     await browser.signIn(fake);
+    await db.update(users).set({ consentedAt: new Date() });
 
     const response = await browser.request('/api/unknown');
 

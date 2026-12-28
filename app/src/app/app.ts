@@ -35,7 +35,8 @@ export class App {
     this.signOutFailed.set(false);
     try {
       await this.session.signOut();
-      await this.router.navigateByUrl('/');
+      // Reloads, because the consent step can be at the same address.
+      await this.router.navigateByUrl('/', { onSameUrlNavigation: 'reload' });
     } catch {
       this.signOutFailed.set(true);
     } finally {
