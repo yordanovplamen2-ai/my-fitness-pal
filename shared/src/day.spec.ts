@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { canBeToday, isDay, localDay } from './index';
+import { canBeLogged, canBeToday, isDay, localDay } from './index';
 
 describe('localDay', () => {
   afterEach(() => vi.unstubAllEnvs());
@@ -57,5 +57,22 @@ describe('canBeToday', () => {
     const days = ['2026-12-26', '2026-12-27', '2026-12-28', '2026-12-29', '2026-12-30'];
 
     expect(days.filter((day) => canBeToday(day, new Date(now)))).toEqual(expected);
+  });
+});
+
+describe('canBeLogged', () => {
+  it.each([
+    // At 12:00 UTC it is still the 28th in the west, and already the 29th in the east.
+    ['2026-12-28T12:00:00Z', '2025-12-27', false],
+    ['2026-12-28T12:00:00Z', '2025-12-28', true],
+    ['2026-12-28T12:00:00Z', '2026-12-28', true],
+    ['2026-12-28T12:00:00Z', '2027-12-29', true],
+    ['2026-12-28T12:00:00Z', '2027-12-30', false],
+    ['2028-02-29T12:00:00Z', '2027-02-28', false],
+    ['2028-02-29T12:00:00Z', '2027-03-01', true],
+    ['2028-02-29T12:00:00Z', '2029-03-01', true],
+    ['2028-02-29T12:00:00Z', '2029-03-02', false],
+  ])('should at %s answer for %s with %s', (now, day, accepted) => {
+    expect(canBeLogged(day, new Date(now))).toBe(accepted);
   });
 });

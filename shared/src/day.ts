@@ -41,6 +41,27 @@ export function canBeToday(day: string, now: Date): boolean {
   return day >= utcDay(now.getTime() - 12 * HOUR_MS) && day <= utcDay(now.getTime() + 14 * HOUR_MS);
 }
 
+/**
+ * Checks that food can be logged to a date: at most a year before or after today.
+ *
+ * The bounds catch mistakes. They leave room to add what was forgotten and to plan ahead.
+ *
+ * @param day - The date, as `YYYY-MM-DD`.
+ * @param now - The current time.
+ * @returns Whether it is within a year of a date that a user can have today.
+ */
+export function canBeLogged(day: string, now: Date): boolean {
+  return (
+    day >= addYears(utcDay(now.getTime() - 12 * HOUR_MS), -1) &&
+    day <= addYears(utcDay(now.getTime() + 14 * HOUR_MS), 1)
+  );
+}
+
+/** Only for comparing, because February 29 stays the same in every year. */
+function addYears(day: string, years: number): string {
+  return String(Number(day.slice(0, 4)) + years).padStart(4, '0') + day.slice(4);
+}
+
 function utcDay(time: number): string {
   return new Date(time).toISOString().slice(0, 10);
 }

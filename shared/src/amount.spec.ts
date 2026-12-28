@@ -1,0 +1,68 @@
+import { describe, expect, it } from 'vitest';
+import { gramsInAmount, parseDecimal } from './index';
+
+const SERVINGS = [
+  { name: 'medium', grams: 118 },
+  { name: 'pizza', grams: 853.5 },
+  { name: 'leaf', grams: 0.4 },
+];
+
+describe('gramsInAmount', () => {
+  it.each([
+    [200, null, 200],
+    [0.1, null, 0.1],
+    [33.3, null, 33.3],
+    [5000, null, 5000],
+    [1, 'medium', 118],
+    [0.33, 'medium', 38.9],
+    [0.25, 'pizza', 213.4],
+    [100, 'leaf', 40],
+  ])('should be for %s of serving %s %s g', (amount, serving, grams) => {
+    expect(gramsInAmount(amount, serving, SERVINGS)).toBe(grams);
+  });
+
+  it.each([
+    [0, null],
+    [-1, null],
+    [0.05, null],
+    [100.25, null],
+    [5000.1, null],
+    [NaN, null],
+    [Infinity, null],
+    ['100', null],
+    [null, null],
+    [undefined, null],
+    [100, undefined],
+    [100, 5],
+    [0, 'medium'],
+    [1.125, 'medium'],
+    [6, 'pizza'],
+    [0.01, 'leaf'],
+    [100.01, 'leaf'],
+    [1, 'large'],
+    [1, ''],
+  ])('should refuse %j of serving %j', (amount, serving) => {
+    expect(gramsInAmount(amount, serving, SERVINGS)).toBeNull();
+  });
+});
+
+describe('parseDecimal', () => {
+  it.each([
+    ['100', 100],
+    ['1.5', 1.5],
+    ['1,5', 1.5],
+    [' 0,25 ', 0.25],
+    ['.5', 0.5],
+    ['2,', 2],
+    ['007', 7],
+  ])('should read "%s"', (text, value) => {
+    expect(parseDecimal(text, 2)).toBe(value);
+  });
+
+  it.each(['', ' ', ',', 'abc', '1e3', '-1', '1 000', '1.5.2', '1,500', '1.500', '1,000.5', '½'])(
+    'should refuse "%s"',
+    (text) => {
+      expect(parseDecimal(text, 2)).toBeNull();
+    },
+  );
+});
