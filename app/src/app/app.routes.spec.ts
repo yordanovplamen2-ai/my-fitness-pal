@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from './app.routes';
+import { Consent } from './consent/consent';
 import { provideI18n } from './core/i18n';
 import { NotFound } from './not-found/not-found';
 import { NotOpen } from './not-open/not-open';
@@ -12,6 +13,11 @@ import { Welcome } from './welcome/welcome';
 describe('routes', () => {
   let http: HttpTestingController;
 
+  const answerSession = async (body: object | null, status = 200) =>
+    (await vi.waitFor(() => http.expectOne('/api/session'))).flush(body, {
+      status,
+      statusText: 'Answer',
+    });
   const siteRequest = () => vi.waitFor(() => http.expectOne('/api/site'));
 
   beforeEach(() => {
@@ -41,14 +47,28 @@ describe('routes', () => {
     const harness = await RouterTestingHarness.create();
     const page = harness.navigateByUrl('/');
     (await siteRequest()).flush({ open: true });
+    await answerSession(null, 401);
 
     expect(await page).toBeInstanceOf(Welcome);
+  });
+
+  it.each([
+    [false, Consent],
+    [true, Welcome],
+  ])('should show the right page when consent is %s', async (consented, component) => {
+    const harness = await RouterTestingHarness.create();
+    const page = harness.navigateByUrl('/');
+    (await siteRequest()).flush({ open: true });
+    await answerSession({ email: 'ana@example.com', consented });
+
+    expect(await page).toBeInstanceOf(component);
   });
 
   it('should show the "page not found" page at an unknown address', async () => {
     const harness = await RouterTestingHarness.create();
     const page = harness.navigateByUrl('/unknown');
     (await siteRequest()).flush({ open: true });
+    await answerSession(null, 401);
 
     expect(await page).toBeInstanceOf(NotFound);
     await vi.waitFor(() => {
@@ -61,6 +81,7 @@ describe('routes', () => {
     const harness = await RouterTestingHarness.create();
     const page = harness.navigateByUrl('/');
     (await siteRequest()).flush(null, { status: 500, statusText: 'Server Error' });
+    await answerSession(null, 500);
     expect(await page).toBeInstanceOf(Welcome);
 
     const nextPage = harness.navigateByUrl('/unknown');

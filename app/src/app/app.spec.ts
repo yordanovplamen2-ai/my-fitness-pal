@@ -26,7 +26,7 @@ describe('App', () => {
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(App);
     fixture.detectChanges();
-    http.expectOne('/api/session').flush({ email: 'ana@example.com' });
+    http.expectOne('/api/session').flush({ email: 'ana@example.com', consented: true });
     await vi.waitFor(() => expect(find('sign-out')).not.toBeNull());
     find('sign-out')?.querySelector('button')?.click();
   });

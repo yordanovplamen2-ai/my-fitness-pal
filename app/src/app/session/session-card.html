@@ -5,7 +5,7 @@
     } @else {
       @if (shownProblem(); as problem) {
         <p-message
-          [severity]="problem === 'cancelled' ? 'info' : 'error'"
+          [severity]="problem === 'cancelled' || problem === 'underAge' ? 'info' : 'error'"
           data-testid="sign-in-problem"
           >{{ t('session.problem.' + problem) }}</p-message
         >

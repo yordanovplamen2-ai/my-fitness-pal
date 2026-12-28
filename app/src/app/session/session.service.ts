@@ -1,6 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable, resource } from '@angular/core';
-import type { SessionResponse } from '@calorie-tracker/shared';
+import { toObservable } from '@angular/core/rxjs-interop';
+import type { ConsentRequest, SessionResponse } from '@calorie-tracker/shared';
+import { filter, firstValueFrom } from 'rxjs';
 import { RestClient } from '../core/rest-client';
 
 /**
@@ -12,6 +14,41 @@ export class SessionService {
 
   /** The signed-in user, or `null` when nobody is. */
   readonly user = resource({ loader: () => this.loadUser() });
+
+  private readonly loaded = toObservable(this.user.isLoading).pipe(filter((loading) => !loading));
+
+  /**
+   * Waits until it is known who is signed in.
+   *
+   * @returns Whether a user is signed in who has not given consent.
+   */
+  async isConsentMissing(): Promise<boolean> {
+    await firstValueFrom(this.loaded);
+    return this.user.hasValue() && this.user.value()?.consented === false;
+  }
+
+  /**
+   * Agrees to health data being stored, and confirms an age of at least 14.
+   *
+   * @param user - The user who was asked.
+   * @throws HttpErrorResponse when the request fails, or another user has signed in.
+   */
+  async giveConsent(user: SessionResponse): Promise<void> {
+    const body: ConsentRequest = { userId: user.userId, storeHealthData: true, atLeast14: true };
+    await this.client.post('consent', body);
+    this.user.set({ ...user, consented: true });
+  }
+
+  /**
+   * Removes the account, and with it the session.
+   *
+   * @param user - The user who was asked.
+   * @throws HttpErrorResponse when the request fails, or another user has signed in.
+   */
+  async removeAccount(user: SessionResponse): Promise<void> {
+    await this.client.delete(`account?userId=${user.userId}`);
+    this.user.set(null);
+  }
 
   /**
    * Ends the session.

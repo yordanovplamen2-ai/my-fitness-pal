@@ -1,4 +1,9 @@
 export class SessionSteps {
+  /** Creates an email that never signed in, because the database stays between runs. */
+  static createEmail() {
+    return `user-${Date.now()}@example.com`;
+  }
+
   static startSignIn() {
     cy.get('[data-testid="sign-in"]').click();
   }

@@ -1,0 +1,61 @@
+<p-card *transloco="let t" data-testid="consent">
+  <h1 data-testid="consent-title">{{ t('consent.title') }}</h1>
+  <form (ngSubmit)="submit()">
+    <fieldset>
+      <legend>{{ t('consent.age.question') }}</legend>
+      <div class="choice" data-testid="at-least-14">
+        <p-radiobutton
+          name="age"
+          inputId="at-least-14"
+          [value]="true"
+          [ngModel]="atLeast14()"
+          (ngModelChange)="atLeast14.set($event)"
+        />
+        <label for="at-least-14">{{ t('consent.age.atLeast14') }}</label>
+      </div>
+      <div class="choice" data-testid="under-14">
+        <p-radiobutton
+          name="age"
+          inputId="under-14"
+          [value]="false"
+          [ngModel]="atLeast14()"
+          (ngModelChange)="atLeast14.set($event)"
+        />
+        <label for="under-14">{{ t('consent.age.under14') }}</label>
+      </div>
+    </fieldset>
+    <div aria-live="polite">
+      @if (under14()) {
+        <p data-testid="under-14-text">{{ t('consent.age.refused') }}</p>
+      }
+    </div>
+    @if (!under14()) {
+      <h2>{{ t('consent.data.title') }}</h2>
+      <div data-testid="consent-text">
+        <p>{{ t('consent.data.what') }}</p>
+        <p>{{ t('consent.data.why') }}</p>
+        <p>{{ t('consent.data.withdraw') }}</p>
+      </div>
+      <div class="choice" data-testid="agree">
+        <p-checkbox
+          name="agreed"
+          inputId="agree"
+          [binary]="true"
+          [ngModel]="agreed()"
+          (ngModelChange)="agreed.set($event)"
+        />
+        <label for="agree">{{ t('consent.data.agree') }}</label>
+      </div>
+    }
+    @if (failed()) {
+      <p-message severity="error" data-testid="consent-error">{{ t('consent.failed') }}</p-message>
+    }
+    <p-button
+      type="submit"
+      [label]="t(under14() ? 'consent.removeAccount' : 'consent.continue')"
+      [disabled]="!complete()"
+      [loading]="sending()"
+      data-testid="consent-submit"
+    />
+  </form>
+</p-card>

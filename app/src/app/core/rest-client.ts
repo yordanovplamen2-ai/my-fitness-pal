@@ -5,7 +5,7 @@ import { firstValueFrom } from 'rxjs';
 const BASE_URL = '/api';
 
 /**
- * Sends requests to our API and returns promises, so no other code needs RxJS.
+ * Sends requests to our API and returns promises, so its callers need no RxJS.
  */
 @Injectable({ providedIn: 'root' })
 export class RestClient {
@@ -20,6 +20,17 @@ export class RestClient {
    */
   get<T>(path: string): Promise<T> {
     return firstValueFrom(this.http.get<T>(`${BASE_URL}/${path}`));
+  }
+
+  /**
+   * Sends a POST request.
+   *
+   * @param path - The path below `/api`, without a leading slash.
+   * @param body - The request body, sent as JSON.
+   * @throws HttpErrorResponse when the request fails.
+   */
+  async post(path: string, body: object): Promise<void> {
+    await firstValueFrom(this.http.post(`${BASE_URL}/${path}`, body));
   }
 
   /**
