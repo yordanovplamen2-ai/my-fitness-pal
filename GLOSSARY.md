@@ -1,0 +1,84 @@
+# Calorie tracker
+
+A free calorie and macro tracker, in English and Bulgarian.
+
+## Foods
+
+**Food**:
+Anything that can be logged, with nutrients per 100 g and names in one or both languages.
+_Avoid_: Item, ingredient
+
+**Generic food**:
+A food without a brand or barcode, from the curated list.
+_Avoid_: Basic food, common food
+
+**Product**:
+A packaged food identified by a barcode.
+_Avoid_: Branded food
+
+**Shared food**:
+A food added by a user and visible to everyone. Only its owner can edit it.
+_Avoid_: Public food, community food
+
+**Private food**:
+A food only its owner can see.
+_Avoid_: Custom food
+
+**Serving**:
+A named amount of a food with a weight in grams, such as 1 slice = 30 g.
+_Avoid_: Unit, portion
+
+**Frequent food**:
+A food the user logs often.
+_Avoid_: Recent food, favourite
+
+**Saved meal**:
+A named list of foods and amounts that makes one or more portions.
+_Avoid_: Recipe
+
+**Portion**:
+An equal share of a saved meal.
+_Avoid_: Serving
+
+## Diary
+
+**Diary**:
+Everything a user has logged, by day. The screen for the current day is called Today.
+_Avoid_: Journal, log
+
+**Meal**:
+One of the four parts of a day: Breakfast, Lunch, Dinner or Snacks.
+_Avoid_: Category
+
+**Entry**:
+An amount of a food or saved meal logged to a meal on a day, with the nutrients it had when logged.
+_Avoid_: Record, log item
+
+**Draft**:
+Entries read from a description, waiting for the user to confirm them.
+_Avoid_: Suggestion
+
+**Describe it**:
+Logging by typing or dictating a phrase, such as "two eggs and 200g yoghurt".
+_Avoid_: Quick-add, voice logging
+
+## Goals and progress
+
+**Goals**:
+The daily calorie and macro amounts a user aims for, valid from a given day until replaced.
+_Avoid_: Budget, limit, target
+
+**Macros**:
+Protein, carbs and fat.
+
+**Optional nutrients**:
+Fibre, sugar, saturated fat and salt. A missing value is unknown, not zero.
+_Avoid_: Micros
+
+**Goal wizard**:
+The questions that calculate a user's goals.
+_Avoid_: Onboarding, calculator
+
+**Weight trend**:
+The smoothed line through a user's logged weights.
+_Avoid_: Average weight
