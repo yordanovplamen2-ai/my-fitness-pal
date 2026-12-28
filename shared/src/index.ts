@@ -3,7 +3,7 @@ export { canBeToday, isDay, localDay } from './day';
 export type { ErrorResponse } from './error';
 export {
   caloriesInMacros,
-  GOAL_LIMITS,
+  GOAL_RANGES,
   type Goals,
   type GoalsResponse,
   gramsToPercentages,

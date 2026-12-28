@@ -1,6 +1,6 @@
 <p-card *transloco="let t" data-testid="goals">
   <h1 data-testid="goals-title">{{ t('goals.title') }}</h1>
-  @if (saved.hasValue()) {
+  @if (loaded.hasValue()) {
     <p>{{ t('goals.fromToday') }}</p>
     <form (ngSubmit)="save()">
       <div class="field" data-testid="goal-calories">
@@ -15,7 +15,7 @@
           [ngModel]="calories()"
           (ngModelChange)="setCalories($event)"
         />
-        <small id="calories-range">{{ t('goals.caloriesRange', limits) }}</small>
+        <small id="calories-range">{{ t('goals.caloriesRange', calorieRange) }}</small>
       </div>
       <fieldset [attr.aria-describedby]="canSwitchUnit() ? null : 'calories-first'">
         <legend>{{ t('goals.unit.question') }}</legend>
@@ -76,7 +76,7 @@
         data-testid="goals-save"
       />
     </form>
-  } @else if (saved.error()) {
+  } @else if (loaded.error()) {
     <p-message severity="error" data-testid="goals-load-error">{{
       t('goals.loadError')
     }}</p-message>

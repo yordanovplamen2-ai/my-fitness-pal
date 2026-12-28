@@ -26,7 +26,7 @@ export interface SaveGoalsRequest extends Goals {
 }
 
 /** Bounds that catch typing mistakes. The most grams are the most calories in carbs. */
-export const GOAL_LIMITS = { minCalories: 500, maxCalories: 10_000, maxGrams: 2500 } as const;
+export const GOAL_RANGES = { minCalories: 500, maxCalories: 10_000, maxGrams: 2500 } as const;
 
 const KCAL_PER_GRAM: Macros = { protein: 4, carbs: 4, fat: 9 };
 
@@ -34,13 +34,13 @@ const KCAL_PER_GRAM: Macros = { protein: 4, carbs: 4, fat: 9 };
  * Checks daily calories.
  *
  * @param value - Anything, such as part of a request.
- * @returns Whether they are whole and within {@link GOAL_LIMITS}.
+ * @returns Whether they are whole and within {@link GOAL_RANGES}.
  */
 export function isCalorieGoal(value: unknown): value is number {
   return (
     Number.isInteger(value) &&
-    (value as number) >= GOAL_LIMITS.minCalories &&
-    (value as number) <= GOAL_LIMITS.maxCalories
+    (value as number) >= GOAL_RANGES.minCalories &&
+    (value as number) <= GOAL_RANGES.maxCalories
   );
 }
 
@@ -48,13 +48,13 @@ export function isCalorieGoal(value: unknown): value is number {
  * Checks a macro in grams.
  *
  * @param value - Anything, such as part of a request.
- * @returns Whether it has at most one decimal and is within {@link GOAL_LIMITS}.
+ * @returns Whether it has at most one decimal and is within {@link GOAL_RANGES}.
  */
 export function isMacroGoal(value: unknown): value is number {
   return (
     typeof value === 'number' &&
     value >= 0 &&
-    value <= GOAL_LIMITS.maxGrams &&
+    value <= GOAL_RANGES.maxGrams &&
     roundToTenth(value) === value
   );
 }

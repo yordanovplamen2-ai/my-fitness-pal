@@ -1,8 +1,8 @@
 import type { ConsentRequest } from '@calorie-tracker/shared';
 import { and, eq, isNull } from 'drizzle-orm';
-import { type Context, Hono, type MiddlewareHandler } from 'hono';
+import { Hono, type MiddlewareHandler } from 'hono';
 import { HTTPException } from 'hono/http-exception';
-import { deleteSessionCookie, type UserEnv } from '../auth/auth';
+import { deleteSessionCookie, requireSameUser, type UserEnv } from '../auth/auth';
 import type { Database } from '../db/database';
 import { users } from '../db/schema';
 
@@ -37,19 +37,6 @@ export function createAccountRoutes(db: Database) {
   });
 
   return app;
-}
-
-/**
- * Refuses a request from a tab that still shows another user, who signed in earlier.
- *
- * @param c - The request.
- * @param userId - The user that the tab shows.
- * @throws HTTPException when it is not the signed-in user.
- */
-export function requireSameUser(c: Context<UserEnv>, userId: string | undefined): void {
-  if (userId !== c.var.user.id) {
-    throw new HTTPException(409, { message: 'Another user is signed in' });
-  }
 }
 
 /** Refuses requests of users who have not agreed to their health data being stored. */
