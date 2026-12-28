@@ -1,5 +1,22 @@
 export type { ConsentRequest } from './consent';
+export { canBeToday, isDay, localDay } from './day';
 export type { ErrorResponse } from './error';
+export {
+  caloriesInMacros,
+  GOAL_LIMITS,
+  type Goals,
+  type GoalsResponse,
+  gramsToPercentages,
+  isCalorieGoal,
+  isMacroGoal,
+  type Macro,
+  type MacroFields,
+  MACROS,
+  type Macros,
+  percentagesToGrams,
+  type SaveGoalsRequest,
+  totalPercentage,
+} from './goals';
 export { nutrientForAmount } from './nutrition';
 export { SIGN_IN_PROBLEMS, type SessionResponse, type SignInProblem } from './session';
 export type { SiteResponse } from './site';

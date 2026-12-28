@@ -18,6 +18,11 @@ export const routes: Routes = [
   },
   { path: '', loadComponent: () => import('./welcome/welcome').then((m) => m.Welcome) },
   {
+    path: 'goals',
+    canActivate: [signedInGuard],
+    loadComponent: () => import('./goals/goals').then((m) => m.Goals),
+  },
+  {
     path: 'settings',
     canActivate: [signedInGuard],
     loadComponent: () => import('./settings/settings').then((m) => m.Settings),

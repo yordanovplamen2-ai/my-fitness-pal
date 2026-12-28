@@ -22,6 +22,34 @@
     "removeAccount": "Remove my account",
     "failed": "That did not work. Reload the page and try again."
   },
+  "goals": {
+    "title": "Goals",
+    "fromToday": "A change applies from today. Earlier days keep the goals they had.",
+    "calories": "Calories per day (kcal)",
+    "caloriesRange": "From {{ min }} to {{ max }}",
+    "unit": {
+      "question": "Enter macros",
+      "grams": "In grams",
+      "percentages": "As a percentage of calories",
+      "caloriesFirst": "Enter your calories first to convert the macros."
+    },
+    "grams": {
+      "protein": "Protein (g)",
+      "carbs": "Carbs (g)",
+      "fat": "Fat (g)",
+      "total": "These macros contain {{ total }} kcal."
+    },
+    "percentages": {
+      "protein": "Protein (%)",
+      "carbs": "Carbs (%)",
+      "fat": "Fat (%)",
+      "total": "Total: {{ total }}%. It has to be 100%."
+    },
+    "save": "Save",
+    "saved": "Saved. These goals apply from today.",
+    "failed": "Could not save your goals. Reload the page and try again.",
+    "loadError": "Could not load your goals. Try again later."
+  },
   "notFound": {
     "title": "Page not found",
     "text": "There is no page at this address.",
@@ -55,6 +83,7 @@
       "removed": [
         "Your email and Google account ID",
         "When you agreed to your data being stored",
+        "Your goals, with all earlier ones",
         "Your sign-ins on all devices"
       ],
       "cancel": "Cancel",

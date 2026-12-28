@@ -13,6 +13,7 @@ import type { Google } from './auth/google';
 import type { Database } from './db/database';
 import { messages } from './db/schema';
 import { logError } from './errors';
+import { createGoalsRoutes } from './goals/goals';
 
 /**
  * Builds the HTTP API.
@@ -84,6 +85,8 @@ export function createApp(db: Database, site: SiteResponse, google?: Google) {
 
   // Endpoints below this need consent. All that store or return health data belong here.
   app.use('/api/*', requireConsent);
+
+  app.route('/api', createGoalsRoutes(db));
 
   return app;
 }

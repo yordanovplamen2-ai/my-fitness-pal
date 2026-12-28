@@ -39,8 +39,14 @@ export function createAccountRoutes(db: Database) {
   return app;
 }
 
-/** Refuses a request from a tab that still shows another user, who signed in earlier. */
-function requireSameUser(c: Context<UserEnv>, userId: string | undefined): void {
+/**
+ * Refuses a request from a tab that still shows another user, who signed in earlier.
+ *
+ * @param c - The request.
+ * @param userId - The user that the tab shows.
+ * @throws HTTPException when it is not the signed-in user.
+ */
+export function requireSameUser(c: Context<UserEnv>, userId: string | undefined): void {
   if (userId !== c.var.user.id) {
     throw new HTTPException(409, { message: 'Another user is signed in' });
   }
