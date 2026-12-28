@@ -1,0 +1,716 @@
+usda_id	name	other_names	servings
+171287	Egg, raw		88374 large; 88378 medium; 88379 small; 88375 extra large
+173424	Egg, boiled	hard-boiled	92500 large; 92498 cup, chopped
+173423	Egg, fried		92497 large
+172186	Egg, poached		90049 large
+172187	Egg, scrambled		90050 large egg; 90052 cup
+172185	Omelette	omelet, egg	90048 one-egg omelette
+172183	Egg white, raw		90043 large; 90044 cup
+172184	Egg yolk, raw		90045 large; 90046 cup
+172191	Quail egg, raw		90057 egg
+171265	Milk, whole	full-fat	88314 cup; 88316 tbsp
+171267	Milk, 2% fat	reduced fat, semi-skimmed	88320 cup
+170872	Milk, 1% fat	low-fat	87459 cup
+171269	Milk, skimmed	fat-free, nonfat, skim	88325 cup
+171278	Goat milk	goat's	88350 cup
+170882	Sheep milk	sheep's	87486 cup
+170874	Buttermilk		87464 cup
+170904	Kefir, low-fat		87527 cup
+170879	Chocolate milk		87478 cup
+171277	Hot chocolate	cocoa drink	88347 cup
+174832	Almond milk, unsweetened		94967 cup
+168751	Almond milk, sweetened		83697 cup
+172446	Soy milk	soya, soymilk	90635 cup
+171942	Rice milk, unsweetened		89598* cup
+171275	Condensed milk, sweetened		88342 cup
+171276	Evaporated milk		88344 cup
+170876	Milk powder, whole	dried, dry	87470 cup
+171272	Milk powder, skimmed	dried, dry, nonfat, instant	88333 cup
+171284	Yogurt, plain, whole milk	natural yoghurt	88362 container; 88365 cup
+170886	Yogurt, plain, low-fat	natural yoghurt	87494 container; 87497 cup
+170887	Yogurt, plain, fat-free	natural yoghurt, nonfat, skimmed	87498 container; 87500 cup
+171304	Greek yogurt, plain, whole milk	natural yoghurt	
+170903	Greek yogurt, plain, low-fat	natural yoghurt	87526 container
+170894	Greek yogurt, plain, fat-free	natural yoghurt, nonfat	87513 container
+171286	Fruit yogurt, low-fat	yoghurt	88371 container
+170888	Vanilla yogurt, low-fat	yoghurt	87501 container; 87503 cup
+173410	Butter, salted		92457 tbsp; 92456 pat; 92459 stick; 92458 cup
+173430	Butter, unsalted		92512 tbsp; 92511 pat; 92514 stick; 92513 cup
+171314	Ghee	clarified butter	
+171255	Half and half	cream, milk	88291 tbsp; 88292 cup
+170857	Cream, light	coffee, table, single	87426 tbsp; 87427 cup
+170859	Cream, heavy	whipping, double	87434 tbsp; 87432 cup, whipped
+170860	Whipped cream, pressurized		87437 tbsp; 87436 cup
+171257	Sour cream		88296 tbsp; 88297 cup
+171256	Sour cream, reduced fat		88294 tbsp; 88295 cup
+173414	Cheddar cheese		92472 slice; 92467 cup, diced; 92469 cup, shredded
+171241	Gouda cheese		
+173419	Edam cheese		
+171251	Swiss cheese	emmental	88276 slice; 88271 cup, diced; 88273 cup, shredded
+171242	Gruyere cheese		88238 slice; 88240 cup, diced; 88241 cup, shredded
+173420	Feta cheese	white brine	92492 wedge; 92489 cup, crumbled
+170845	Mozzarella cheese, whole milk		87383 slice; 87381 cup, shredded
+170847	Mozzarella cheese, part-skim	low-fat	
+170848	Parmesan cheese		
+171247	Parmesan cheese, grated		88262 tbsp; 88261 cup
+171249	Romano cheese	pecorino	
+170850	Provolone cheese		87399 slice; 87396 cup, diced
+172177	Brie cheese		90026 cup, sliced
+172178	Camembert cheese		90033 wedge; 90031 cup
+172175	Blue cheese	gorgonzola, stilton	90019 cup, crumbled
+171250	Roquefort cheese		
+173435	Goat cheese, soft		
+172197	Goat cheese, hard		
+170851	Ricotta cheese, whole milk		87401 cup
+171248	Ricotta cheese, part-skim	low-fat	88264 cup
+172179	Cottage cheese		90036 cup, small curd; 90035 cup, large curd
+172182	Cottage cheese, 2% fat	low-fat	90042 cup
+173418	Cream cheese		92481 tbsp; 92482 cup; 92483 tbsp, whipped
+169079	Cream cheese, low-fat	light	84187 tbsp; 84188 cup; 84189 tbsp, whipped
+170844	Monterey cheese	jack	87379 slice; 87375 cup, diced; 87376 cup, shredded
+170853	American cheese	processed, sliced	87406 slice; 87409 cup, shredded; 87410 cup, diced
+171688	Apple	apples	89193 medium; 89192 large; 89194 small; 89190 cup, quartered or chopped
+171689	Apple, peeled		89199 medium; 89198 large; 89200 small; 89197 cup, sliced
+171697	Apricot		89211 apricot; 89209 cup, halves; 89210 cup, sliced
+173941	Apricots, dried		93508 half; 93507 cup, halves
+171705	Avocado		89226 avocado; 89223 cup, cubes; 89225 cup, sliced
+173944	Banana		93515 medium; 93516 large; 93514 small; 93511 cup, mashed
+173946	Blackberries		93521 cup
+171711	Blueberries		89238 cup; 89239 berry
+173950	Blueberries, frozen		93525 cup, frozen
+169092	Cantaloupe melon		84208 cup, cubes; 84213 medium wedge; 84211 large wedge; 84207 cup, balls
+169911	Honeydew melon		85653 cup, diced; 85657 wedge; 85654 cup, balls
+171719	Cherries, sweet		89256 cherry; 89255 cup, pitted
+173954	Cherries, sour	tart	93533 cup, pitted
+168195	Clementine		82645 fruit
+171722	Cranberries		89260 cup, chopped; 89261 cup, whole
+171723	Cranberries, dried		89262 cup
+173963	Blackcurrants		93544 cup
+173964	Redcurrants	white currants	93545 cup
+168191	Dates, medjool		82634 date
+171726	Dates	deglet noor	89265 date; 89264 cup, chopped
+173021	Figs		91821 medium; 91820 large; 91822 small
+174665	Figs, dried		94720 fig; 94719 cup
+173033	Grapefruit		91840* half medium; 91839* half large; 91841* half small; 91838 cup, sections, with juice
+174683	Grapes		94748 cup; 94749 grape
+168153	Kiwi	kiwifruit	82567 fruit; 82566 cup, sliced
+167746	Lemon		81883 fruit; 81885 slice
+168155	Lime		82570 fruit
+169086	Lychee	litchi	84201 fruit; 84200 cup
+169910	Mango		85652 fruit; 85651 cup, pieces
+169914	Nectarine		85666 medium; 85667 large; 85665 small; 85664 cup, sliced
+169097	Orange		84230 medium; 84228 large; 84229 small; 84227 cup, sections
+169926	Papaya		85692 cup, pieces; 85694 small fruit; 85695 large fruit
+169108	Passion fruit		84256 fruit; 84255 cup
+169928	Peach		85699 medium; 85700 large; 85698 small; 85697 cup, sliced
+169930	Peaches, canned in juice		85705 cup; 85707 half with juice
+169118	Pear		84275 medium; 84276 large; 84274 small; 84272 cup, sliced
+169941	Persimmon	kaki	85724 fruit
+169124	Pineapple		84290 slice; 84287 cup, chunks; 84289 large slice; 84288 fruit
+169126	Pineapple, canned in juice		84294 cup; 84295 slice with juice
+169949	Plum		85735 fruit; 85734 cup, sliced
+168162	Prunes	dried plums	82583 prune; 82582 cup
+169134	Pomegranate		84310 pomegranate; 84309 cup of seeds
+168163	Quince		82584 fruit
+168165	Raisins		82590 small box; 82589 miniature box; 82588 cup; 82591 raisin
+167755	Raspberries		81905 cup; 81907 raspberry
+168209	Raspberries, frozen		82674 cup, frozen
+167758	Rhubarb		81912 stalk; 81911 cup, diced
+167762	Strawberries		81925 medium; 81924 large; 81927 small; 81919 cup, halves
+168173	Strawberries, frozen		82603 cup, frozen; 82602 cup, thawed; 82604 berry
+169105	Tangerine	mandarin	84249 medium; 84250 large; 84248 small; 84247 cup, sections
+167765	Watermelon		81933 cup, diced; 81935 wedge; 81932 cup, balls
+171695	Applesauce, unsweetened	apple puree	89207 cup
+169096	Olives, green		84226 olive
+169094	Olives, black	ripe	84222 large olive; 84223 small olive; 84221 tbsp
+169387	Arugula	rocket	84771 cup; 84770 leaf
+169205	Artichoke, raw		84427 medium artichoke; 84428 large artichoke
+168386	Artichoke, cooked		83005 medium artichoke; 83006 cup, hearts
+168389	Asparagus, raw		83014 medium spear; 83013 small spear; 83015 large spear; 83012 cup
+168390	Asparagus, cooked		83019 spear; 83018 cup
+169961	Green beans, raw	string	85758 cup, pieces; 85759 bean
+169141	Green beans, cooked	string	84317 cup
+169145	Beets, raw	beetroot	84326 beet; 84325 cup
+169146	Beets, cooked	beetroot	84328 beet; 84327 cup, sliced
+170480	Beets, pickled	beetroot	86736 cup, sliced
+170379	Broccoli, raw		86528 cup, chopped; 86530 spear; 86531 stalk
+169967	Broccoli, cooked		85772 cup, chopped; 85776 spear; 85774 medium stalk
+170383	Brussels sprouts, raw		86541 sprout; 86540 cup
+169971	Brussels sprouts, cooked		85783 sprout; 85784 cup
+169975	Cabbage, raw	white	85791 cup, chopped; 85792 cup, shredded; 85796 medium leaf; 85794 large leaf
+169976	Cabbage, cooked	white	85799 cup, shredded
+169977	Red cabbage, raw	purple	85801 cup, chopped; 85802 cup, shredded; 85804 leaf
+169979	Chinese cabbage, raw	napa	85809 cup, shredded
+170390	Pak choi, raw	bok choy	86550 cup, shredded; 86552 leaf
+169279	Sauerkraut	pickled cabbage	84590 cup; 84591 cup, undrained
+170392	Kimchi		86554 cup
+170393	Carrots, raw		86559 medium; 86558 large; 86560 small; 86555 cup, chopped
+170394	Carrots, cooked		86566 carrot; 86564 tbsp; 86565 cup, sliced
+168568	Baby carrots, raw		83342 medium; 83341 large
+169986	Cauliflower, raw		85818 cup, chopped; 85819 floret
+170397	Cauliflower, cooked		86573 cup; 86574 floret
+170400	Celeriac, raw	celery root	86578 cup
+169988	Celery, raw		85828 medium stalk; 85827 large stalk; 85829 small stalk; 85824 cup, chopped
+169991	Swiss chard, raw		85835 leaf; 85834 cup
+170401	Swiss chard, cooked		86579 cup, chopped
+169994	Chives		85839 tbsp, chopped; 85840 tsp, chopped
+169998	Corn, raw	sweetcorn	85848 medium ear; 85847 large ear; 85849 small ear; 85846 cup
+169999	Corn, cooked	sweetcorn	85851 medium ear; 85850 small ear; 85852 large ear; 85854 baby ear
+169214	Corn, canned	sweetcorn	84446 cup
+168409	Cucumber		83050 cucumber; 83049 cup, sliced
+169225	Cucumber, peeled		84468 medium; 84469 slice; 84467 large; 84470 small
+168558	Pickles, dill	gherkins, pickled cucumbers	83309 large; 83307 small spear; 83308 slice; 83310 cup, chopped
+169378	Pickles, sweet	gherkins, pickled cucumbers	84738 gherkin; 84737 large gherkin; 84741 small gherkin; 84740 slice
+169228	Eggplant, raw	aubergine	84474 cup, cubes; 84476 eggplant
+169229	Eggplant, cooked	aubergine	84477 cup
+168412	Endive		83054 cup, chopped
+169385	Fennel	bulb	84767 bulb; 84766 cup, sliced
+169230	Garlic		84480 clove; 84479 tsp
+169231	Ginger	root	84482 tsp; 84484 slice; 84483 cup, sliced
+168421	Kale, raw		83066 cup
+169238	Kale, cooked		84493 cup
+168424	Kohlrabi, raw		83072 slice; 83071 cup
+169246	Leeks, raw		84504 leek; 84503 cup; 84505 slice
+168426	Leeks, cooked		83074 leek; 83075 cup, chopped
+168429	Butterhead lettuce	boston, salad	83077 cup, shredded; 83080 medium leaf; 83079 large leaf
+169247	Romaine lettuce	cos, salad	84506 cup, shredded; 84508 outer leaf; 84507 inner leaf
+169249	Green leaf lettuce	salad	84520 cup, shredded; 84523 outer leaf; 84522 inner leaf
+169248	Iceberg lettuce	salad	84511 cup, shredded; 84517 medium leaf; 84516 large leaf
+169251	Mushrooms, raw	white, button	84529 medium; 84528 large; 84531 small; 84526 cup, sliced
+169253	Mushrooms, stir-fried	white, button, cooked, fried	84536 cup, sliced
+169254	Mushrooms, canned		84537 cup; 84540 medium; 84538 can
+169255	Portobello mushrooms, raw	portabella	84546 whole mushroom; 84545 cup, diced
+169242	Shiitake mushrooms, raw		84500 whole mushroom
+168580	Oyster mushrooms, raw		83363 cup, sliced; 83362 small; 83361 large
+169260	Okra, raw		84553 cup; 84554 pod
+169261	Okra, cooked		84555 cup, sliced; 84556 pod
+170000	Onion, raw		85860 medium; 85858 large; 85861 medium slice; 85859 large slice
+170001	Onion, cooked		85869 medium; 85867 large; 85870 medium slice; 85868 large slice
+170004	Onion, fried	sauteed	85877 cup, chopped
+170005	Spring onions	scallions, green	85881 medium; 85880 large; 85882 small; 85878 cup, chopped
+170499	Shallots, raw		86767 tbsp, chopped
+170416	Parsley		86608 tbsp; 86609 sprig; 86607 cup, chopped
+169997	Coriander leaves	cilantro	85844 cup; 85845 sprig
+170417	Parsnip, raw		86610 cup, sliced
+170009	Parsnip, cooked		85889 parsnip; 85888 cup, sliced
+170419	Peas, raw	green	86613 cup
+170420	Peas, cooked	green	86614 cup
+170015	Peas, canned	green	85901 cup; 85900 can
+170010	Sugar snap peas, raw	mangetout, snow	85891 cup, whole; 85890 cup, chopped; 85892 pod
+170427	Green pepper, raw	bell, sweet, capsicum	86627 medium; 86626 large; 86629 small; 86623 cup, chopped
+170108	Red pepper, raw	bell, sweet, capsicum	86066 medium; 86065 large; 86067 small; 86068 ring
+169383	Yellow pepper, raw	bell, sweet, capsicum	84762 large; 84763 strip
+170110	Red pepper, cooked	bell, sweet, capsicum	86074 cup, chopped; 86072 cup, strips; 86073 tbsp
+168576	Jalapeno	chili, chilli, hot pepper	83357 pepper; 83356 cup, sliced
+170106	Chili pepper, red	chilli, hot	86058 pepper; 86059 cup, chopped
+170026	Potatoes, raw		85919 medium; 85918 large; 85920 small; 85917 cup, diced
+170440	Potatoes, boiled	cooked	86653 medium; 86652 large; 86654 small; 86651 cup
+170093	Potato, baked	jacket, cooked	86029 medium; 86028 large; 86030 small
+168555	Mashed potatoes	puree	83300 cup
+170698	French fries	chips, potato	87096 medium serving; 87095 small serving; 87097 large serving
+170036	Hash browns	potato	85942 cup
+168554	Mashed potatoes, instant	puree	83299 cup
+169269	Potato salad		84572 cup
+170092	Potato pancakes	latkes	86026 medium pancake; 86025 small pancake
+168482	Sweet potato, raw		83167 sweet potato; 83166 cup, cubes
+168483	Sweet potato, baked	cooked	83170 medium; 83169 large; 83171 small; 83168 cup
+168484	Sweet potato, boiled	cooked	83173 medium; 83172 cup, mashed
+168448	Pumpkin, raw		83112 cup
+168449	Pumpkin, cooked		83113 cup, mashed
+169276	Radishes		84584 medium; 84583 large; 84586 small; 84582 cup, sliced
+168455	Rutabaga, cooked	swede	83123 cup, cubes; 83124 cup, mashed
+168462	Spinach, raw		83132 cup; 83134 leaf
+168463	Spinach, cooked		83136 cup
+169288	Spinach, frozen, cooked		84602 cup
+169291	Zucchini, raw	courgette	84610 medium; 84609 large; 84612 small; 84607 cup, chopped
+169292	Zucchini, cooked	courgette	84613 cup, sliced; 84614 cup, mashed
+169295	Butternut squash, raw		84617 cup, cubes
+169296	Butternut squash, baked	cooked	84618 cup, cubes
+170457	Tomato		86686 medium; 86685 large; 86689 small; 86684 cherry tomato
+170050	Tomatoes, cooked		85962 medium; 85961 cup
+170051	Tomatoes, canned	tinned	85963 cup; 85965 can; 85964 tbsp
+168567	Tomatoes, sun-dried		83340 piece; 83339 cup
+169384	Tomatoes, sun-dried, in oil		84765 piece; 84764 cup
+170459	Tomato paste	puree, concentrate	86698 tbsp; 86697 cup; 86699 can
+170054	Tomato sauce, canned	passata	85971 cup
+170465	Turnip, raw		86710 medium; 86711 slice; 86709 large; 86712 small
+170058	Turnip, cooked		85976 cup, cubes; 85977 cup, mashed
+170068	Watercress		85991 cup, chopped; 85992 sprig
+170472	Mixed vegetables, frozen, cooked		86727 cup
+169283	Edamame, cooked	green soybeans	84595 cup
+168574	Broad beans, raw	fava	83352 cup; 83353 pod
+171077	Chicken breast, raw	fillet, skinless	87920 piece
+171477	Chicken breast, cooked	roasted, baked, fillet, skinless	88819* half breast; 88817 cup, chopped
+171476	Chicken breast with skin, fried		88816* half breast
+171534	Chicken breast, grilled	cooked, fillet, skinless	88943 piece
+171075	Chicken breast with skin, cooked	roasted, baked	87915* half breast; 87913 cup, chopped
+173627	Chicken thigh, raw	skinless	92977 thigh
+172388	Chicken thigh, cooked	roasted, skinless	90512 thigh
+173625	Chicken thigh with skin, cooked	roasted	92972 thigh
+173614	Chicken drumstick, raw	skinless	92943 drumstick
+172376	Chicken drumstick, cooked	roasted, skinless	90475 drumstick
+173612	Chicken drumstick with skin, cooked	roasted	92936 drumstick
+172380	Chicken leg, cooked	roasted, skinless	90489 leg
+173617	Chicken leg with skin, cooked	roasted	92949 leg; 92950 thigh; 92951 drumstick
+172390	Chicken wings, raw		90518 wing
+173630	Chicken wings, cooked	roasted	92983 wing
+171450	Chicken with skin, cooked	roast, whole	88754 cup, chopped
+171054	Chicken, cooked	roast, whole, skinless	87863 cup, chopped
+171116	Ground chicken, raw	mince, minced meat	
+171117	Ground chicken, cooked	mince, minced meat	
+171060	Chicken liver, raw		87878 liver
+171061	Chicken liver, cooked	simmered	87880 liver
+171059	Chicken hearts, cooked	simmered	87875 cup, chopped
+171457	Chicken gizzards, cooked	simmered	88772 cup, chopped
+173321	Chicken tenders	strips, fried, breaded	92293 strip
+170718	Chicken nuggets	fried, breaded	87141 piece
+171098	Turkey breast, raw	skinless	
+171496	Turkey breast, cooked	roasted, skinless	
+171481	Turkey, cooked	roast, whole, skinless	
+171505	Ground turkey, raw	mince, minced meat	88875 patty
+171506	Ground turkey, cooked	mince, minced meat	88877 patty
+172411	Duck, cooked	roasted, skinless	90572 cup, chopped
+172409	Duck with skin, cooked	roasted	90567 cup, chopped
+172414	Goose, cooked	roasted, skinless	
+174036	Ground beef, 20% fat, raw	mince, minced meat	
+171797	Ground beef, 20% fat, cooked	mince, minced meat, burger patty	
+174030	Ground beef, 10% fat, raw	mince, minced meat, lean	
+174031	Ground beef, 10% fat, cooked	mince, minced meat, lean, burger patty	
+171790	Ground beef, 5% fat, raw	mince, minced meat, extra lean	
+171791	Ground beef, 5% fat, cooked	mince, minced meat, extra lean, burger patty	
+171203	Beef stew meat, cooked	braised	
+171206	Beef stew meat, raw		
+170611	Beef brisket, cooked	braised	
+169457	Sirloin steak, cooked	beef, grilled	
+172164	Ribeye steak, cooked	beef, rib eye, grilled	89996 steak
+168733	Flank steak, cooked	beef, grilled	
+169543	Beef tenderloin, cooked	fillet steak, filet mignon, grilled	
+168627	Beef liver, fried	cooked	83450 slice
+169451	Beef liver, raw		
+170200	Corned beef		
+170204	Beef pastrami		86238 slice
+167536	Beef jerky	dried	81587 large piece
+167902	Ground pork, raw	mince, minced meat	
+167903	Ground pork, cooked	mince, minced meat	
+168286	Pork chop, raw	loin	82821 chop
+168298	Pork chop, cooked	loin, grilled, fried	82845 chop
+168312	Pork tenderloin, raw	fillet	
+167905	Pork tenderloin, cooked	fillet, roasted	
+167821	Pork loin, cooked	roast	
+167844	Pork shoulder, cooked	roast	82077 cup, diced
+169178	Pork ribs, cooked	spareribs	
+167812	Pork belly, raw		
+168277	Bacon, raw	pork	82801 slice
+168322	Bacon, cooked	fried, pork	82891 slice
+168383	Canadian bacon, cooked	back	83000 slice
+173864	Ham, sliced	deli	93396 slice
+168349	Ham, roasted	cooked	
+174592	Turkey bacon, raw		94640 slice
+171639	Turkey bacon, cooked		89116 slice
+174370	Ground lamb, raw	mince, minced meat	
+172544	Ground lamb, cooked	mince, minced meat	
+174312	Lamb leg, cooked	roast	
+172489	Lamb loin chop, cooked	grilled	
+172497	Lamb shoulder, cooked	braised	
+173816	Veal, cooked		
+173815	Veal, raw		
+172522	Rabbit, cooked	roasted	
+175085	Venison, cooked	deer, roasted	
+174304	Tofu, fried	bean curd	94107 piece
+172475	Tofu, firm	bean curd	90683 cup; 90684* quarter block
+172449	Tofu, soft	bean curd, silken	90642 cup, cubes; 90641 piece; 90644* quarter block
+174272	Tempeh		94061 cup
+173862	Frankfurter, beef	hot dog, sausage, wiener	93392 hot dog
+172968	Frankfurter	hot dog, sausage, wiener	91762 hot dog
+171620	Bratwurst, cooked	sausage, pork	89086 link
+174578	Pork sausage, cooked	breakfast	94615 link; 94614 patty
+173871	Turkey sausage, cooked		93410 serving
+174584	Smoked sausage	pork	94627 link; 94628 small link
+173878	Kielbasa	polish sausage	93421 link
+173859	Chorizo, raw	sausage, pork	93388 link
+174603	Salami	sausage, italian	
+173856	Bologna	sausage, pork	93382 slice; 93381 large slice
+174573	Mortadella	sausage	94605 slice
+174575	Pepperoni	sausage, salami	94608 slice
+171618	Blood sausage	black pudding	89084 slice
+173870	Liver sausage	liverwurst, pate	93408 slice
+172941	Turkey breast, sliced	deli	91729 slice
+172963	Chicken breast, sliced	deli	91757 2 slices
+171638	Meatballs, frozen		89115 meatball
+169029	Spaghetti with meatballs	pasta	84108 cup; 84109 restaurant serving
+167680	Spaghetti with meat sauce	bolognese, pasta	81745 restaurant serving
+169850	Lasagna with meat	pasta	85546 restaurant serving
+175168	Salmon, cooked	atlantic, baked	95789* half fillet
+175167	Salmon, raw	atlantic	95787* half fillet
+173687	Salmon, smoked		
+175175	Salmon, canned	pink	95802 can, drained
+173709	Tuna, canned in water		93156 can, drained; 93157 cup; 93158 large can, drained
+173708	Tuna, canned in oil		93151 can, drained; 93149 cup; 93153 large can, drained
+175159	Tuna, raw	yellowfin	
+172006	Tuna, cooked	yellowfin	
+171955	Cod, raw		89621 fillet
+171956	Cod, cooked	baked	89623 fillet
+171964	Haddock, raw		89638 fillet
+174198	Haddock, cooked	baked	93914 fillet
+173725	Pollock, raw	alaska	
+173726	Pollock, cooked	alaska	
+174201	Halibut, cooked	baked	93922* half fillet
+175119	Mackerel, raw	atlantic	95677 fillet
+175120	Mackerel, cooked	atlantic, baked	95679 fillet
+175121	Mackerel, canned		95682 cup; 95684 can, drained
+175139	Sardines, canned in oil		95727 sardine; 95725 can, drained; 95722 cup, drained
+175140	Sardines, canned in tomato sauce		95730 sardine; 95728 cup; 95729 can, drained
+175116	Herring, raw		95669 fillet
+175118	Herring, pickled		95676 piece; 95673 cup
+174183	Anchovies, canned in oil		93878 anchovy; 93879 can, drained
+173717	Trout, raw	rainbow	93175 fillet
+173718	Trout, cooked	rainbow, baked	93177 fillet
+175176	Tilapia, raw		95803 fillet
+175177	Tilapia, cooked	baked	95804 fillet
+174185	Carp, cooked	baked	93884 fillet
+175166	Catfish, cooked	baked	95784 fillet
+173694	Sea bass, cooked	baked	93125 fillet
+175161	Whiting, cooked	hake, baked	95774 fillet
+175179	Shrimp, raw	prawns	
+175180	Shrimp, cooked	prawns	
+171970	Shrimp, fried	prawns, breaded	89650 large shrimp
+174217	Mussels, cooked		
+171982	Squid, fried	calamari	
+174223	Squid, raw	calamari	
+174249	Octopus, cooked		
+174205	Crab, cooked		93929 cup; 93928 cup, flaked
+174203	Crab sticks	surimi, imitation	
+174209	Lobster, cooked		93937 cup
+171979	Oysters, fried	breaded	89670 medium oyster
+171975	Clams, cooked		89662 small clam
+174188	Caviar	roe	93889 tbsp
+173728	Adzuki beans, cooked		93192 cup
+173735	Black beans, cooked		93200 cup
+173740	Kidney beans, cooked	red	93205 cup; 93206 tbsp
+174285	Kidney beans, canned	red	94082 can, drained
+175203	White beans, cooked		95838 cup; 95839 tbsp
+175204	White beans, canned		95840 cup
+173746	Navy beans, cooked	haricot, white	93213 cup
+175200	Pinto beans, cooked		95832 cup; 95833 tbsp
+175182	Baked beans, canned		95810 cup
+172438	Refried beans		90622 cup; 90623 can
+173757	Chickpeas, cooked	garbanzo beans	93226 cup
+173800	Chickpeas, canned	garbanzo beans	93273 can, drained
+174289	Hummus	houmous	94086 tbsp; 94087 cup
+172455	Falafel		90653 patty
+172421	Lentils, cooked		90596 cup; 90597 tbsp
+172420	Lentils, dry	raw	90594 cup; 90595 tbsp
+174284	Red lentils, dry	raw, pink	94081 cup
+172429	Split peas, cooked		90606 cup; 90607 tbsp
+174257	Mung beans, cooked		94032 cup
+174253	Lima beans, cooked	butter beans	94026 cup; 94027 tbsp
+174278	Soy sauce, tamari	soya	94072 tbsp; 94073 tsp
+174277	Soy sauce	soya, shoyu	94068 tbsp; 94069 tsp; 94071 packet
+172442	Miso		90629 tbsp; 90630 cup
+172470	Peanut butter, smooth, unsalted		90673 tbsp; 90674 cup
+174266	Peanut butter, smooth		94049 tbsp; 94050 cup
+174265	Peanut butter, crunchy	chunky	94047 tbsp; 94048 cup
+172430	Peanuts, raw		90609 cup
+173806	Peanuts, roasted, unsalted		93280 cup; 93282 peanut
+170567	Almonds		86868 almond; 86863 cup, whole; 86864 cup, sliced; 86866 cup, ground
+170158	Almonds, roasted, unsalted		86148 cup
+168588	Almond butter		83375 tbsp; 83376 cup
+170569	Brazil nuts		86873 nut; 86872 cup
+170162	Cashews, raw		
+170571	Cashews, roasted, unsalted		86878 cup; 86879 tbsp
+170581	Hazelnuts	filberts	86900 nut; 86898 cup, whole; 86896 cup, chopped; 86897 cup, ground
+170178	Macadamia nuts		86182 cup
+170182	Pecans		86189 cup, halves; 86188 cup, chopped
+170591	Pine nuts		86915 cup
+170184	Pistachios		86192 cup; 86194 kernel
+169426	Pistachios, roasted, salted		84843 cup; 84845 kernel
+170187	Walnuts		86204 cup, halves; 86201 cup, chopped; 86202 cup, ground
+170190	Chestnuts, roasted		86213 chestnut; 86211 cup
+170585	Mixed nuts, roasted, unsalted		86904 cup
+170169	Coconut		86165 piece; 86163 cup, shredded; 86164 whole coconut
+170170	Coconut, dried	desiccated	
+170173	Coconut milk, canned		86171 cup; 86172 tbsp
+170174	Coconut water		86173 cup
+170554	Chia seeds		
+169414	Flaxseed	linseed	84816 tbsp; 84818 tbsp, ground; 84819 tsp; 84817 cup
+170148	Hemp seeds		86132 tbsp
+170556	Pumpkin seeds		86847 cup
+170150	Sesame seeds		86136 tbsp; 86135 cup
+170562	Sunflower seeds		86856 cup
+170189	Tahini	sesame paste	86209 tbsp
+168878	White rice, cooked	long-grain	83928 cup
+168877	White rice, dry	long-grain, uncooked, raw	83927 cup
+169704	Brown rice, cooked		85378 cup
+169703	Brown rice, dry	uncooked, raw	85377 cup
+168897	Wild rice, cooked		83947 cup
+168914	Rice noodles, cooked		83974 cup
+169742	Rice noodles, dry	uncooked	
+169737	Pasta, cooked	spaghetti, macaroni, penne	85420 cup, spaghetti; 85422 cup, macaroni; 85424 cup, penne; 85427 cup, shells
+169736	Pasta, dry	spaghetti, macaroni, penne, uncooked, raw	85412 cup, spaghetti; 85414 cup, macaroni; 85415 cup, penne; 85418 cup, shells
+168910	Whole-wheat pasta, cooked	wholemeal, wholegrain, spaghetti	83963 cup, spaghetti; 83965 cup, macaroni; 83966 cup, penne; 83967 cup, shells
+169738	Whole-wheat pasta, dry	wholemeal, wholegrain, spaghetti, uncooked, raw	85429 cup, spaghetti; 85430 cup, macaroni; 85431 cup, penne; 85434 cup, shells
+169732	Egg noodles, cooked		85407 cup
+169731	Egg noodles, dry	uncooked	85405 cup
+168907	Soba noodles, cooked	buckwheat	83960 cup
+169700	Couscous, cooked		85372 cup
+169699	Couscous, dry	uncooked	85371 cup
+170287	Bulgur, cooked	bulghur	86370 cup; 86371 tbsp
+170688	Bulgur, dry	bulghur, uncooked	87084 cup
+168917	Quinoa, cooked		83990 cup
+168874	Quinoa, dry	uncooked	83924 cup
+170686	Buckwheat, cooked	kasha	87082 cup
+170685	Buckwheat, dry	kasha, uncooked	87081 cup
+168871	Millet, cooked		83921 cup
+170285	Barley, cooked	pearl	86368 cup
+170284	Barley, dry	pearl, uncooked	86367 cup
+173904	Oats, dry	oatmeal, rolled, porridge	93454 cup
+173905	Oatmeal, cooked with water	porridge, oats	93456 cup; 93457 tbsp
+168872	Oat bran		83922 cup
+169722	Wheat bran		85396 cup
+168892	Wheat germ		83942 cup
+169697	Cornmeal	polenta, corn flour	85369 cup
+169698	Cornstarch	corn flour	85370 cup
+168936	Wheat flour, white	plain, all-purpose	84024 cup
+168893	Wheat flour, whole-grain	wholemeal, whole-wheat	83943 cup
+168885	Rye flour		83935 cup
+169715	Semolina		85389 cup
+169717	Tapioca pearls, dry		85391 cup
+171646	Granola, homemade	muesli	89124 cup
+174924	White bread		95169 slice; 95173 large slice; 95176 thin slice; 95172 cup, cubes
+174925	White toast	bread, toasted	95187 slice; 95182 large slice; 95184 thin slice
+172688	Whole-wheat bread	wholemeal, brown	91108 slice
+172689	Whole-wheat toast	bread, wholemeal, brown, toasted	91111 slice
+172686	Wheat bread	brown	91105 slice
+172684	Rye bread		91098 slice; 91100 thin slice
+168013	Multigrain bread	wholegrain, seeded	82386 slice; 82387 large slice
+172675	French bread	baguette, sourdough	
+174913	Italian bread	ciabatta	95142 slice
+174915	Pita bread	pitta	95146 large pita; 95147 small pita
+174916	Whole-wheat pita bread	pitta, wholemeal	95148 large pita; 95149 small pita
+171845	Naan bread		89460 piece
+167945	Focaccia	bread	82257 piece
+174918	Pumpernickel bread	rye	95153 slice; 95155 thin slice
+172680	Raisin bread		91087 slice; 91086 large slice; 91088 thin slice
+174928	Breadcrumbs		95194 cup
+174899	Bagel		95100 medium bagel; 95099 small bagel; 95101 large bagel; 95098 mini bagel
+175063	English muffin		95557 muffin
+172793	Dinner roll	bread, bun	91407 small roll; 91408 large roll
+172796	Hamburger bun	hot dog, bread roll	91418 bun
+174987	Croissant		95347 medium croissant; 95345 mini croissant; 95346 small croissant; 95348 large croissant
+172670	Biscuit, buttermilk	scone	91060 medium biscuit; 91058 large biscuit; 91059 small biscuit
+174910	Cornbread		95135 piece
+175037	Flour tortilla	wrap	95475 small tortilla; 95479 medium tortilla; 95477 large tortilla; 95478 extra large tortilla
+175036	Corn tortilla		95472 tortilla
+172800	Taco shell		91426 shell; 91429 large shell; 91430 mini shell
+172739	Crispbread, rye	crackers	91238 crispbread; 91239 thin crispbread
+172746	Saltine crackers	soda	91262 cracker; 91263 large round cracker; 91260 cup, crushed
+174985	Wheat crackers		95339 cracker
+172740	Matzo	crackers	91245 matzo
+171856	Water biscuits	crackers	89471 cracker
+174981	Rusks		95329 rusk
+172751	Croutons		91280 cup
+174929	Breadsticks	grissini	95197 breadstick; 95196 small breadstick
+172791	Phyllo dough	filo pastry	91403 sheet
+175016	Coconut cream pie		95429 piece
+175011	Apple pie		95415 piece
+172787	Pumpkin pie		91394 slice
+172780	Cherry pie		91379 piece
+175032	Apple strudel		95462 piece
+172711	Cheesecake		91158 piece; 91159 large piece
+174934	Chocolate cake		95207 piece; 95209 small piece
+172706	Sponge cake		91148 piece
+174940	Pound cake		95221 piece
+174939	Fruitcake		95220 piece
+172713	Brownie		91163 large brownie
+172765	Blueberry muffin		91334 medium muffin; 91333 small muffin; 91335 large muffin; 91332 mini muffin
+174992	Doughnut, glazed	donut	95367 medium doughnut
+172759	Doughnut with jam	donut, jelly	91320 doughnut
+174990	Doughnut, plain	donut	95359 medium doughnut; 95361 large doughnut; 95360 mini doughnut
+174998	French toast		95380 slice
+175009	Pancakes		95409 medium pancake; 95410 large pancake
+175038	Waffles		95481 waffle
+172755	Fruit Danish pastry		91296 pastry; 91295 small pastry; 91294 large pastry
+167534	Eclair	cream puff, profiterole	
+172716	Chocolate chip cookie	biscuit	91170 cookie; 91176 medium cookie; 91175 large cookie
+172725	Oatmeal cookie	biscuit	91205 large cookie; 91204 extra large cookie
+174950	Butter cookie	biscuit	95245 cookie
+174967	Shortbread	cookie, biscuit	95286 cookie
+171867	Marie biscuit	tea biscuit, cookie	89482 cookie
+172718	Chocolate sandwich cookie	biscuit	91183 cookie
+174957	Graham crackers	biscuits	95262 cracker; 95263 cup, crushed
+174956	Gingersnaps	cookies, biscuits	95259 cookie; 95260 large cookie
+172736	Wafers with cream filling		91228 wafer
+171413	Olive oil		88667 tbsp; 88669 tsp; 88668 cup
+171017	Sunflower oil		87780 tbsp; 87782 tsp; 87781 cup
+172336	Canola oil	rapeseed	90374 tbsp; 90376 tsp; 90375 cup
+171029	Corn oil		87809 tbsp; 87811 tsp; 87810 cup
+171412	Coconut oil		88664 tbsp; 88666 tsp; 88665 cup
+171016	Sesame oil		87777 tbsp; 87779 tsp; 87778 cup
+171028	Grapeseed oil		87806 tbsp; 87808 tsp; 87807 cup
+173573	Avocado oil		92854 tbsp; 92856 tsp; 92855 cup
+167702	Flaxseed oil	linseed	81791 tbsp; 81792 cup
+171030	Walnut oil		87812 tbsp; 87814 tsp; 87813 cup
+171410	Peanut oil		88658 tbsp; 88660 tsp; 88659 cup
+171401	Lard	pork fat	88638 tbsp; 88639 cup
+172347	Margarine		90406 tbsp; 90407 cup
+171009	Mayonnaise		87758 tbsp; 87760 packet; 87759 cup
+171418	Mayonnaise, unsalted		88679 tbsp; 88680 cup
+169055	Caesar dressing	salad	84149 tbsp; 84150 cup
+171019	Italian dressing	salad	87785 tbsp; 87786 cup
+173592	Ranch dressing	salad	92892 tbsp
+171402	Thousand Island dressing	salad	88640 tbsp; 88641 cup
+171417	Vinaigrette	salad dressing, vinegar and oil	88677 tbsp; 88678 cup
+171043	Honey mustard dressing	salad	87839 tbsp
+168556	Ketchup	tomato, catsup	83301 tbsp; 83302 packet; 83303 cup
+172234	Mustard		90130 tsp; 90131 cup
+174523	Barbecue sauce	bbq	94510 tbsp; 94511 cup
+171192	Pasta sauce, tomato	marinara, spaghetti	88141 half cup
+174524	Salsa	tomato	94513 tbsp; 94514 cup
+171186	Sriracha	hot chili sauce	88133 tsp
+171167	Teriyaki sauce		88103 tbsp; 88105 cup
+171610	Worcestershire sauce		89070 tbsp; 89071 cup
+174529	Oyster sauce		94524 tbsp
+174531	Fish sauce		94526 tbsp
+172886	Hoisin sauce		91633 tbsp
+174066	Sweet and sour sauce		93727 tbsp
+171826	Tartar sauce		89429 tbsp
+173472	Horseradish		92607 tbsp; 92606 tsp
+172238	Capers		90139 tbsp
+172241	Balsamic vinegar		90145 tbsp; 90147 tsp; 90146 cup
+173469	Cider vinegar	apple	92598 tbsp; 92600 tsp; 92599 cup
+172237	White vinegar	distilled	90136 tbsp; 90138 tsp; 90137 cup
+168833	Brown sugar		83857 tsp, packed; 83854 tsp, loose; 83855 cup, packed; 83856 cup, loose
+169655	White sugar	granulated	85287 tsp; 85289 cube; 85286 packet; 85288 cup
+169656	Powdered sugar	icing	85292 tbsp; 85293 tsp; 85290 cup
+169640	Honey		85265 tbsp; 85266 packet; 85264 cup
+167717	Yeast extract spread	marmite	81817 tsp
+169661	Maple syrup		85303 tbsp; 85305 cup
+170277	Agave syrup		86359 tsp; 86360 cup
+168820	Molasses	treacle	83830 tbsp; 83829 cup
+169641	Jam	preserves	85267 tbsp; 85268 packet
+168819	Orange marmalade	jam	83825 tbsp; 83826 packet; 83828 cup
+168000	Chocolate hazelnut spread		82371 2 tbsp
+167587	Milk chocolate		81685 bar; 81684 miniature bar; 81686 cup, chips
+170273	Dark chocolate, 70-85% cocoa		86354 bar
+170271	Dark chocolate, 45-59% cocoa		86350 bar
+167571	White chocolate		81660 bar; 81661 tbsp, chips; 81662 cup, chips
+169593	Cocoa powder, unsweetened	cacao	85187 tbsp; 85186 cup
+167974	Caramels	toffee, candy	82311 piece
+167990	Hard candy	sweets, boiled	82350 piece; 82351 small piece
+167991	Jelly beans	candy, sweets	82353 large jelly bean; 82352 small jelly bean
+167995	Marshmallows		82365 marshmallow; 82364 miniature marshmallow; 82363 cup, miniature
+167996	Halva	halvah, sesame	
+168771	Chewing gum		83750 stick; 83752 block
+167575	Vanilla ice cream		81667 half cup
+168809	Chocolate ice cream		83811* half cup; 83810 small pot
+168810	Strawberry ice cream		83813* half cup; 83812 small pot
+168812	Italian ice	granita	83816* half cup
+167577	Orange sherbet	sorbet	81669* half cup; 81670 bar
+168105	Frozen yogurt	yoghurt	82472 cup
+168778	Chocolate pudding		83763 container, chilled; 83764 container, long-life
+169608	Vanilla pudding	custard	85215 container, chilled; 85216 container, long-life
+168782	Rice pudding		83770 container; 83773 cup; 83772 can
+167574	Creme caramel	flan, custard	81665* half cup
+169677	Potato chips	crisps	85332 chip; 85334 large bag
+167537	Corn chips		81591 bag
+170693	Hamburger, plain	burger	87089 hamburger
+170694	Hamburger with condiments	burger	87090 hamburger
+170691	Cheeseburger with condiments	burger	87087 cheeseburger
+173292	Pizza, cheese	margherita	92255 slice; 92256 pizza
+173295	Pizza, pepperoni		92261 slice; 92262 pizza
+172055	Pizza, meat and vegetables		89813 slice; 89814 pizza
+170709	Meatball sub sandwich		87115* 15 cm sandwich; 87116* 30 cm sandwich
+170318	Chicken sandwich, fried	burger, crispy	86426 sandwich
+170707	Ham sub sandwich		87111* 15 cm sandwich; 87112* 30 cm sandwich
+170299	Tuna sub sandwich		86384* 15 cm sandwich; 86385* 30 cm sandwich
+170706	Turkey sub sandwich		87109* 15 cm sandwich; 87110* 30 cm sandwich
+170291	Nachos with cheese		86375 serving
+170689	Taco with beef		87085 taco
+172038	Burrito with beans		89781 burrito
+173277	Burrito with beans and beef		92225 burrito
+170765	Quesadilla with chicken		87227 quesadilla
+170697	Onion rings		87094 package
+170300	Coleslaw	cabbage salad	86386 cup
+169770	Macaroni and cheese	mac	85477 cup
+175207	Chili with beans	con carne	95845 cup; 95846 tbsp
+172104	Egg roll, chicken	spring	89876 roll
+171145	Chicken soup		88063 cup
+172909	Chicken noodle soup		91672 cup
+171176	Tomato soup		88117 cup
+172915	Cream of mushroom soup		91682 cup
+172906	Beef noodle soup		91666 cup
+174564	Vegetable soup		94584 cup
+171549	Lentil soup with ham		88969 cup; 88970 can
+171550	Minestrone	vegetable soup	88971 cup; 88972 can
+172884	Chicken stock	broth	91631 cup
+172883	Beef stock	broth	91630 cup
+171583	Vegetable broth	stock	89026 cup; 89027 can
+167959	Popcorn, air-popped	plain	82278 cup
+170247	Popcorn, popped in oil, salted		86319 cup
+173141	Popcorn, butter	microwave	92006 cup; 92007 bag
+167960	Popcorn, cheese		82280 cup
+168107	Rice cakes	crackers	
+173157	Wasabi peas		92029 serving
+167949	Cheese puffs		
+168849	Banana chips		
+167542	Granola bar, hard	muesli, cereal	81602 bar
+167954	Granola bar, soft	muesli, cereal	82272 bar
+169676	Granola bar with nuts and raisins	muesli, cereal	85330 bar
+173143	Tortilla chips		
+173147	Pita chips		92014 bag
+174806	Pretzels, gluten-free		94933 serving
+167555	Pretzels		81625 twist
+169064	Soft pretzel		84166 medium; 84165 large; 84167 small
+171890	Coffee, black	filter, brewed	89520 cup
+173177	Whey protein powder	isolate, shake	92053 scoop
+171891	Espresso	coffee	
+173227	Black tea		92147 cup
+171917	Green tea		89558 cup
+173232	Herbal tea		92157 cup
+171888	Iced tea, lemon, sweetened		89514 cup
+174852	Cola	coke, soft drink, soda	95017 can; 95018 large bottle
+175099	Diet cola	coke, zero, soft drink, soda, sugar-free	95616 can; 95617 bottle
+173205	Lemon-lime soda	sprite, soft drink	92097 can
+174846	Ginger ale	soft drink, soda	94997 can; 94996 bottle
+174854	Orange soda	soft drink	95027 can; 95026 bottle
+171869	Tonic water		89487 can; 89486 bottle
+174158	Water	mineral, bottled	93846 cup
+174108	Energy drink		
+173217	Lemonade		92127 cup
+169098	Orange juice, fresh		84231 cup
+169100	Orange juice, chilled	carton	84237 cup
+173933	Apple juice		93494 cup; 93496 drink box
+173042	Grape juice		91855 cup
+169947	Pineapple juice		85731 cup
+171903	Cranberry juice cocktail		89537 cup
+167747	Lemon juice		81887 cup; 81890 wedge, juiced; 81889 lemon, juiced
+168156	Lime juice		82572 cup; 82574 lime, juiced
+167787	Pomegranate juice		81977 cup
+167753	Prune juice		81901 cup
+170545	Tomato juice		86828 cup
+170063	Vegetable juice		85983 cup
+170491	Carrot juice		86753 cup
+170775	Strawberry banana smoothie		
+168746	Beer	lager	83687 can
+168749	Beer, light	lager	83693 can
+173190	Red wine		92067 glass
+174837	White wine		94977 glass
+171908	Rose wine		
+174818	Vodka	spirits	94951* shot
+174819	Whiskey	whisky, spirits	94953 shot
+174817	Rum	spirits	94949* shot
+174815	Gin	spirits	94946 shot
+173468	Salt	table	92594 tsp; 92595 tbsp; 92597 dash
+170931	Black pepper	ground	87560 tsp; 87563 dash
+171329	Paprika		88447 tsp; 88448 tbsp
+171320	Cinnamon	ground	88429 tsp; 88430 tbsp
+170923	Cumin	seeds	87544 tsp; 87545 tbsp
+171328	Oregano, dried		88445 tsp; 88446 tsp, ground
+172232	Basil, fresh		90126 tbsp, chopped; 90125 leaf
+172233	Dill, fresh		90128 sprig; 90129 cup
+173474	Mint, fresh	peppermint	92611 tbsp; 92610 leaf
+170924	Curry powder		87546 tsp; 87547 tbsp
+171319	Chili powder	chilli	88427 tsp; 88428 tbsp
+171325	Garlic powder		88439 tsp; 88440 tbsp
+173471	Vanilla extract		92603 tsp; 92604 tbsp
+175043	Yeast, dry	baker's	95489 tsp; 95490 tbsp; 95491 packet

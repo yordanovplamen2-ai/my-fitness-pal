@@ -1,0 +1,171 @@
+import {
+  type Food,
+  MAX_FOOD_QUERY_LENGTH,
+  type SearchFoodsRequest,
+  type SearchFoodsResponse,
+} from '@calorie-tracker/shared';
+import { eq, sql } from 'drizzle-orm';
+import { Hono } from 'hono';
+import { HTTPException } from 'hono/http-exception';
+import type { UserEnv } from '../auth/auth';
+import type { Database } from '../db/database';
+import { foods } from '../db/schema';
+import { type QueryWord, readQueryWords } from './query-words';
+
+const MAX_RESULTS = 25;
+
+/**
+ * Builds the endpoints for foods. They need a session and consent.
+ *
+ * @param db - The database.
+ * @returns The endpoints, relative to `/api`.
+ */
+export function createFoodsRoutes(db: Database) {
+  const app = new Hono<UserEnv>();
+
+  app.post('/foods/search', async (c) => {
+    const body = await c.req.json<Partial<SearchFoodsRequest> | null>().catch(() => null);
+    const query: unknown = body?.query;
+    if (typeof query !== 'string' || query.length > MAX_FOOD_QUERY_LENGTH) {
+      throw new HTTPException(400, {
+        message: `The query must be a text of at most ${MAX_FOOD_QUERY_LENGTH} characters`,
+      });
+    }
+    return c.json<SearchFoodsResponse>({ foods: await searchFoods(db, readQueryWords(query)) });
+  });
+
+  return app;
+}
+
+/**
+ * Finds foods that have every word in their name or other names.
+ *
+ * A word matches in singular and plural, as the start of a longer one, or as two words without the
+ * space. Typos are only considered when nothing matches without them.
+ *
+ * @param db - The database.
+ * @param words - The words of the search.
+ * @returns The best matches first, or none without words.
+ */
+async function searchFoods(db: Database, words: readonly QueryWord[]): Promise<Food[]> {
+  if (words.length === 0) {
+    return [];
+  }
+  const found = await findFoods(db, words, { allowTypos: false });
+  return found.length > 0 ? found : findFoods(db, words, { allowTypos: true });
+}
+
+/**
+ * Finds the foods for one of the two steps of a search.
+ *
+ * The order is by how exact the matches are, then foods with every word in the name, then foods
+ * that are what was typed ("White rice" for "rice", not "Rice pudding"), then shorter names.
+ *
+ * @param db - The database.
+ * @param words - The words of the search, at least one.
+ * @param options - `allowTypos` also finds foods that only match with a typo.
+ * @returns The best matches first.
+ */
+function findFoods(
+  db: Database,
+  words: readonly QueryWord[],
+  { allowTypos }: { allowTypos: boolean },
+): Promise<Food[]> {
+  // 0 is the word itself, 1 the start of a longer word, and the rest are typos.
+  const typoCost = sql`
+    WHEN word = ANY (swapped) THEN 3
+    WHEN typos > 0 AND distance <= typos THEN 2 + distance
+    WHEN length(text) > 4 AND start_distance <= typos THEN 5 + start_distance`;
+  const distances = sql`
+    CROSS JOIN LATERAL (
+      SELECT
+        (SELECT min(levenshtein_less_equal(word, form, typos)) FROM unnest(forms) AS form)
+          AS distance,
+        least(
+          levenshtein_less_equal(left(word, length(text)), text, typos),
+          levenshtein_less_equal(left(word, length(text) + 1), text, typos)
+        ) AS start_distance
+    ) AS distances`;
+  const matches = sql`(
+    WITH query AS (
+      SELECT *
+      FROM jsonb_to_recordset(${JSON.stringify(words)}::jsonb)
+        AS query (text text, forms text[], swapped text[], typos int)
+      -- PostgreSQL would expect 100 words and compile the query first, which takes much longer.
+      LIMIT ${words.length}
+    ),
+    word_matches AS (
+      SELECT DISTINCT ON (food_id, text) food_id, text, cost, in_name, is_main, name_length
+      FROM (
+        SELECT
+          ${foods.id} AS food_id,
+          text,
+          CASE
+            WHEN word = ANY (forms) THEN 0
+            WHEN starts_with(word, text) THEN 1
+            ${allowTypos ? typoCost : sql``}
+          END AS cost,
+          position <= cardinality(name_words) AS in_name,
+          position = cardinality(main_words) AS is_main,
+          cardinality(main_words) * 100 + cardinality(name_words) AS name_length
+        FROM ${foods}
+        CROSS JOIN LATERAL (
+          SELECT
+            regexp_split_to_array(lower(${foods.name}), '[^[:alnum:]]+') AS name_words,
+            -- "Milk" in "Milk, whole".
+            regexp_split_to_array(lower(split_part(${foods.name}, ',', 1)), '[^[:alnum:]]+')
+              AS main_words,
+            regexp_split_to_array(lower(${foods.otherNames}), '[^[:alnum:]]+') AS other_words
+        ) AS split
+        CROSS JOIN LATERAL (
+          -- The limit of levenshtein_less_equal is 255.
+          SELECT left(word, 100) AS word, position
+          FROM (
+            SELECT word, position
+            FROM unnest(name_words || other_words) WITH ORDINALITY AS words (word, position)
+            UNION ALL
+            -- "icecream" for "ice cream".
+            SELECT lag(word) OVER (ORDER BY position) || word, position
+            FROM unnest(name_words) WITH ORDINALITY AS words (word, position)
+          ) AS words
+          WHERE word <> ''
+        ) AS food_words
+        CROSS JOIN query
+        ${allowTypos ? distances : sql``}
+        WHERE ${foods.isGeneric}
+      ) AS costs
+      WHERE cost IS NOT NULL
+      ORDER BY food_id, text, cost, in_name DESC, is_main DESC
+    )
+    SELECT
+      food_id,
+      ARRAY[
+        max(cost),
+        sum(cost),
+        (NOT bool_and(in_name))::int,
+        (NOT bool_or(is_main))::int,
+        min(name_length)
+      ] AS rank
+    FROM word_matches
+    GROUP BY food_id
+    HAVING count(*) = ${words.length}
+  ) AS matches`;
+  return db
+    .select({
+      id: foods.id,
+      name: foods.name,
+      calories: foods.calories,
+      protein: foods.protein,
+      carbs: foods.carbs,
+      fat: foods.fat,
+      fibre: foods.fibre,
+      sugar: foods.sugar,
+      saturatedFat: foods.saturatedFat,
+      salt: foods.salt,
+      servings: foods.servings,
+    })
+    .from(foods)
+    .innerJoin(matches, eq(foods.id, sql`matches.food_id`))
+    .orderBy(sql`matches.rank`, foods.name, foods.id)
+    .limit(MAX_RESULTS);
+}

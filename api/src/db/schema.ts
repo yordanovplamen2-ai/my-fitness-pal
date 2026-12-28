@@ -1,7 +1,10 @@
+import type { Serving } from '@calorie-tracker/shared';
 import {
+  boolean,
   date,
   index,
   integer,
+  jsonb,
   numeric,
   pgTable,
   primaryKey,
@@ -53,6 +56,32 @@ export const goals = pgTable(
   },
   (table) => [primaryKey({ columns: [table.userId, table.startsOn] })],
 );
+
+/** Foods, with their nutrients per 100 g. The unknown ones are null. */
+export const foods = pgTable('foods', {
+  /** Stays the same when the food is loaded again. */
+  id: uuid().primaryKey().defaultRandom(),
+  /** The food's ID in USDA FoodData Central. */
+  usdaId: integer('usda_id').unique(),
+  /** Whether it is in our list of generic foods. The ones removed from the list stay here. */
+  isGeneric: boolean('is_generic').notNull().default(false),
+  name: text().notNull(),
+  /** More words to find it by, which are not shown. */
+  otherNames: text('other_names').notNull().default(''),
+  calories: per100Grams().notNull(),
+  protein: per100Grams().notNull(),
+  carbs: per100Grams().notNull(),
+  fat: per100Grams().notNull(),
+  fibre: per100Grams(),
+  sugar: per100Grams(),
+  saturatedFat: per100Grams('saturated_fat'),
+  salt: per100Grams(),
+  servings: jsonb().$type<readonly Serving[]>().notNull(),
+});
+
+function per100Grams(name = '') {
+  return numeric(name, { precision: 7, scale: 3, mode: 'number' });
+}
 
 function grams() {
   return numeric({ precision: 5, scale: 1, mode: 'number' });

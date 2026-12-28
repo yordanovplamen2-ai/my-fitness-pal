@@ -2,6 +2,14 @@ export type { ConsentRequest } from './consent';
 export { canBeToday, isDay, localDay } from './day';
 export type { ErrorResponse } from './error';
 export {
+  type Food,
+  MAX_FOOD_QUERY_LENGTH,
+  type Nutrients,
+  type SearchFoodsRequest,
+  type SearchFoodsResponse,
+  type Serving,
+} from './food';
+export {
   caloriesInMacros,
   GOAL_RANGES,
   type Goals,

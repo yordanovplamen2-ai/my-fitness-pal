@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -6,7 +5,6 @@ import {
   ElementRef,
   inject,
   resource,
-  signal,
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -59,7 +57,7 @@ export class Today {
   });
 
   /** Whether it is being checked again who is signed in. */
-  protected readonly restarting = signal(false);
+  protected readonly restarting = this.session.restarting;
 
   constructor() {
     effect(() => {
@@ -75,18 +73,8 @@ export class Today {
   }
 
   protected async retry(): Promise<void> {
-    const error = this.goals.error();
-    if (error instanceof HttpErrorResponse && [401, 403].includes(error.status)) {
-      // The session or the account has ended meanwhile, so this page can't load again.
-      this.restarting.set(true);
-      try {
-        await this.session.restart();
-      } catch {
-        // The error stays on the page.
-        return;
-      } finally {
-        this.restarting.set(false);
-      }
+    if (!(await this.session.restartIfEnded(this.goals.error()))) {
+      return;
     }
     // Also after a restart, because this page stays when a user is signed in again.
     this.retried = true;

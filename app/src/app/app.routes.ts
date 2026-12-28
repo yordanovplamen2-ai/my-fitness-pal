@@ -35,11 +35,15 @@ export const routes: Routes = [
     canActivate: [signedInGuard],
     loadComponent: () => import('./settings/settings').then((m) => m.Settings),
   },
-  ...['log', 'progress'].map((page) => ({
-    path: page,
-    data: { page },
+  {
+    path: 'log',
+    canActivate: [signedInGuard],
+    loadComponent: () => import('./foods/food-search').then((m) => m.FoodSearch),
+  },
+  {
+    path: 'progress',
     canActivate: [signedInGuard],
     loadComponent: () => import('./not-ready/not-ready').then((m) => m.NotReady),
-  })),
+  },
   { path: '**', loadComponent: () => import('./not-found/not-found').then((m) => m.NotFound) },
 ];

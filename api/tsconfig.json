@@ -3,5 +3,5 @@
   "compilerOptions": {
     "types": ["node"]
   },
-  "include": ["src", "dev", "test", "*.config.ts"]
+  "include": ["src", "dev", "foods", "test", "*.config.ts"]
 }
