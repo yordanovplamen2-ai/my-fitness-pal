@@ -14,6 +14,7 @@ import {
   type SessionResponse,
 } from '@calorie-tracker/shared';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { SelectedDay } from '../core/selected-day';
 import { EntriesApiService } from '../diary/entries-api.service';
 import { EntryDialog, type EntryValues } from '../diary/entry-dialog';
 
@@ -28,6 +29,7 @@ import { EntryDialog, type EntryValues } from '../diary/entry-dialog';
 })
 export class AddFood {
   private readonly api = inject(EntriesApiService);
+  private readonly selected = inject(SelectedDay);
   private readonly dialog = viewChild<EntryDialog<Food>>(EntryDialog);
 
   /** The meal to add to, or `null` until the user chooses one. */
@@ -56,8 +58,8 @@ export class AddFood {
     food: Food,
     values: EntryValues,
   ): Promise<Entry> => {
-    // The date is read now, because the page can have been open since yesterday.
-    const day = localDay(new Date());
+    // Today's date is read now, because the page can have been open since yesterday.
+    const day = this.selected.chosen() ?? localDay(new Date());
     const entry = await this.api.saveEntry(user, this.entryId, { day, foodId: food.id, ...values });
     this.entryId = crypto.randomUUID();
     return entry;

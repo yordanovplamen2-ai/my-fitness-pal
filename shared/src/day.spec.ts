@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { canBeLogged, canBeToday, isDay, localDay } from './index';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { addDays, canBeLogged, canBeToday, isDay, isWithinYear, localDay, weekOf } from './index';
 
 describe('localDay', () => {
   afterEach(() => vi.unstubAllEnvs());
@@ -74,5 +74,87 @@ describe('canBeLogged', () => {
     ['2028-02-29T12:00:00Z', '2029-03-02', false],
   ])('should at %s answer for %s with %s', (now, day, accepted) => {
     expect(canBeLogged(day, new Date(now))).toBe(accepted);
+  });
+});
+
+describe('isWithinYear', () => {
+  it.each([
+    ['2025-12-27', '2026-12-28', false],
+    ['2025-12-28', '2026-12-28', true],
+    ['2027-12-28', '2026-12-28', true],
+    ['2027-12-29', '2026-12-28', false],
+    ['2027-03-01', '2028-02-29', true],
+    ['2027-02-28', '2028-02-29', false],
+  ])('should compare %s with %s', (day, today, within) => {
+    expect(isWithinYear(day, today)).toBe(within);
+  });
+
+  it.each(['2026-12-28T09:59:59Z', '2026-12-28T11:00:00Z', '2026-12-28T23:00:00Z'])(
+    'should only accept days that can be logged, wherever the user is, at %s',
+    (now) => {
+      for (const today of ['2026-12-27', '2026-12-28', '2026-12-29']) {
+        if (canBeToday(today, new Date(now))) {
+          const [year, rest] = [Number(today.slice(0, 4)), today.slice(4)];
+          expect(canBeLogged(`${year - 1}${rest}`, new Date(now))).toBe(true);
+          expect(canBeLogged(`${year + 1}${rest}`, new Date(now))).toBe(true);
+        }
+      }
+    },
+  );
+});
+
+// Midnight does not exist in Santiago when summer time starts there.
+describe.each(['Europe/Sofia', 'America/Santiago', 'Pacific/Kiritimati', 'Pacific/Pago_Pago'])(
+  'dates in %s',
+  (timeZone) => {
+    beforeEach(() => vi.stubEnv('TZ', timeZone));
+    afterEach(() => vi.unstubAllEnvs());
+
+    it.each([
+      ['2026-12-31', 1, '2027-01-01'],
+      ['2027-01-01', -1, '2026-12-31'],
+      ['2026-03-28', 1, '2026-03-29'],
+      ['2026-03-29', 1, '2026-03-30'],
+      ['2026-10-24', 1, '2026-10-25'],
+      ['2026-10-25', 1, '2026-10-26'],
+      ['2026-10-26', -1, '2026-10-25'],
+      ['2026-09-05', 1, '2026-09-06'],
+      ['2026-09-06', 1, '2026-09-07'],
+      ['2028-02-28', 1, '2028-02-29'],
+      ['2026-02-28', 1, '2026-03-01'],
+      ['2026-12-28', -7, '2026-12-21'],
+      ['0050-01-01', 7, '0050-01-08'],
+    ])('should count from %s by %s to %s', (day, days, expected) => {
+      expect(addDays(day, days)).toBe(expected);
+    });
+
+    it.each([
+      // Has the end of summer time in Sofia.
+      ['2026-10-19', '2026-10-19', '2026-10-25'],
+      ['2026-10-25', '2026-10-19', '2026-10-25'],
+      ['2026-10-26', '2026-10-26', '2026-11-01'],
+      ['2026-03-29', '2026-03-23', '2026-03-29'],
+      ['2026-09-06', '2026-08-31', '2026-09-06'],
+      ['2027-01-01', '2026-12-28', '2027-01-03'],
+    ])('should put %s in the week from %s to %s', (day, monday, sunday) => {
+      const week = weekOf(day);
+
+      expect([week.length, new Set(week).size]).toEqual([7, 7]);
+      expect([week[0], week[6]]).toEqual([monday, sunday]);
+      expect(week).toContain(day);
+    });
+  },
+);
+
+describe('weekOf', () => {
+  it('should leave out dates that cannot be written', () => {
+    expect(weekOf('0001-01-01')).toHaveLength(7);
+    expect(weekOf('9999-12-31')).toEqual([
+      '9999-12-27',
+      '9999-12-28',
+      '9999-12-29',
+      '9999-12-30',
+      '9999-12-31',
+    ]);
   });
 });

@@ -20,22 +20,25 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { ButtonDirective } from 'primeng/button';
 import { Card } from 'primeng/card';
 import { Skeleton } from 'primeng/skeleton';
-import { CurrentDay } from '../core/current-day';
+import { DayNames } from '../core/day-names';
 import { injectRetry } from '../core/inject-retry';
 import { LoadError } from '../core/load-error';
+import { SelectedDay } from '../core/selected-day';
 import { EntriesApiService } from '../diary/entries-api.service';
 import { GoalsApiService } from '../goals/goals-api.service';
 import { SessionService } from '../session/session.service';
+import { DayRow } from './day-row';
 import { GoalProgress } from './goal-progress';
 
 /**
- * The first page of a signed-in user: today's goals and what was eaten.
+ * The first page of a signed-in user: the goals and what was eaten, today or on another day.
  */
 @Component({
   selector: 'app-today',
   imports: [
     ButtonDirective,
     Card,
+    DayRow,
     GoalProgress,
     LoadError,
     RouterLink,
@@ -53,11 +56,13 @@ export class Today {
     read: ElementRef,
   });
 
+  protected readonly selected = inject(SelectedDay);
+  protected readonly names = inject(DayNames);
   protected readonly macros = MACROS;
   protected readonly meals = MEALS;
   protected readonly optionalNutrients = OPTIONAL_NUTRIENTS;
   protected readonly day = resource({
-    params: inject(CurrentDay).day,
+    params: this.selected.day,
     loader: async ({ params: day }) => {
       const [goals, entries] = await Promise.all([
         this.goalsApi.getGoals(day),

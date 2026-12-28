@@ -3,6 +3,7 @@
     @let name = t('today.meal.' + meal);
     <p-card>
       <h1 #heading tabindex="-1" data-testid="meal-title">{{ name }}</h1>
+      <app-day-note />
       @if (day.error()) {
         <div data-testid="meal-error">
           <app-load-error
@@ -58,16 +59,18 @@
         } @else {
           <p data-testid="no-entries">{{ t('mealPage.empty') }}</p>
         }
-        <a
-          pButton
-          class="log"
-          [outlined]="true"
-          routerLink="/log"
-          [queryParams]="{ meal }"
-          [attr.aria-label]="t('today.logMeal', { meal: name })"
-          data-testid="log-meal"
-          >{{ t('today.log') }}</a
-        >
+        @if (selected.loggable()) {
+          <a
+            pButton
+            class="log"
+            [outlined]="true"
+            routerLink="/log"
+            [queryParams]="{ meal, day: selected.chosen() }"
+            [attr.aria-label]="t('today.logMeal', { meal: name })"
+            data-testid="log-meal"
+            >{{ t('today.log') }}</a
+          >
+        }
       } @else {
         <div role="status" [attr.aria-label]="t('app.loading')">
           <p-skeleton height="12rem" />

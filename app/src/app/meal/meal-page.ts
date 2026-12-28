@@ -24,9 +24,10 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { ButtonDirective } from 'primeng/button';
 import { Card } from 'primeng/card';
 import { Skeleton } from 'primeng/skeleton';
-import { CurrentDay } from '../core/current-day';
 import { injectRetry } from '../core/inject-retry';
 import { LoadError } from '../core/load-error';
+import { SelectedDay } from '../core/selected-day';
+import { DayNote } from '../diary/day-note';
 import { EntriesApiService } from '../diary/entries-api.service';
 import { type DialogFood, EntryDialog, type EntryValues } from '../diary/entry-dialog';
 import { UndoNotice } from '../diary/undo-notice';
@@ -46,13 +47,14 @@ interface LastChange {
 }
 
 /**
- * The page of one of today's meals, to change and remove what was logged.
+ * The page of one meal of the selected day, to change and remove what was logged.
  */
 @Component({
   selector: 'app-meal-page',
   imports: [
     ButtonDirective,
     Card,
+    DayNote,
     EntryDialog,
     LoadError,
     NotFound,
@@ -82,9 +84,10 @@ export class MealPage {
     return isMeal(meal) ? meal : null;
   });
 
+  protected readonly selected = inject(SelectedDay);
   /** What was logged that day, to all meals. */
   protected readonly day = resource({
-    params: inject(CurrentDay).day,
+    params: this.selected.day,
     loader: ({ params: day }) => this.api.getEntries(day),
   });
   protected readonly shown = computed(() => {

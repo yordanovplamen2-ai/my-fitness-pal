@@ -7,7 +7,7 @@ export {
   servingsOfAmount,
 } from './amount';
 export type { ConsentRequest } from './consent';
-export { canBeLogged, canBeToday, isDay, localDay } from './day';
+export { addDays, canBeLogged, canBeToday, isDay, isWithinYear, localDay, weekOf } from './day';
 export type {
   Amount,
   ChangeEntryRequest,

@@ -1,0 +1,39 @@
+<nav *transloco="let t" [attr.aria-label]="t('days.label')" data-testid="days">
+  <a
+    class="arrow"
+    routerLink="/"
+    [queryParams]="weekBefore()"
+    [attr.aria-label]="t('days.weekBefore')"
+    data-testid="week-before"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+  </a>
+  <ul>
+    @for (day of days(); track day.day) {
+      <li>
+        <a
+          class="day"
+          routerLink="/"
+          [class.selected]="day.isSelected"
+          [class.today]="day.isToday"
+          [queryParams]="day.query"
+          [attr.aria-current]="day.isSelected ? 'page' : null"
+          [attr.aria-label]="day.isToday ? t('days.today', { day: day.name }) : day.name"
+          data-testid="day"
+        >
+          <span class="weekday">{{ day.weekday }}</span>
+          <span class="number">{{ day.number }}</span>
+        </a>
+      </li>
+    }
+  </ul>
+  <a
+    class="arrow"
+    routerLink="/"
+    [queryParams]="weekAfter()"
+    [attr.aria-label]="t('days.weekAfter')"
+    data-testid="week-after"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+  </a>
+</nav>

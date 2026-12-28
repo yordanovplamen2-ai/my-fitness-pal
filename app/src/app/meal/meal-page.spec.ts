@@ -132,6 +132,26 @@ describe('MealPage', () => {
     expect(find('log-meal')?.getAttribute('href')).toBe('/log?meal=breakfast');
   });
 
+  it('should show and change the entries of another day', async () => {
+    await openPage('/meals/breakfast?day=2024-05-01');
+    const request = () => expectRequest('GET', '/api/entries?day=2024-05-01');
+    (await request()).flush({ entries: [FIRST] });
+    await vi.waitFor(() => expect(entries()).toHaveLength(1));
+    // More than a year ago.
+    expect(find('log-meal')).toBeNull();
+    expect(text('not-loggable')).toContain('up to a year');
+
+    pressInEntry(0, 'remove-entry');
+    (await expectRequest('DELETE', '/api/entries/first?userId=ana-id')).flush(null);
+    (await request()).flush({ entries: [] });
+    await vi.waitFor(() => expect(find('undo')).not.toBeNull());
+    undo();
+    (await expectRequest('POST', '/api/entries/first/restore')).flush(FIRST);
+    (await request()).flush({ entries: [FIRST] });
+
+    await vi.waitFor(() => expect(entries()).toHaveLength(1));
+  });
+
   it('should say that nothing was logged', async () => {
     await open([AT_LUNCH]);
 

@@ -1,0 +1,10 @@
+@if (!selected.isToday()) {
+  <p>
+    <a routerLink="/" [queryParams]="selected.query()" data-testid="day-link">{{
+      names.long(selected.day())
+    }}</a>
+  </p>
+}
+@if (!selected.loggable()) {
+  <p *transloco="let t" data-testid="not-loggable">{{ t('days.notLoggable') }}</p>
+}

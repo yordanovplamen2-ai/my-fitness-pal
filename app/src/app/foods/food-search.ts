@@ -26,6 +26,8 @@ import { Card } from 'primeng/card';
 import { InputText } from 'primeng/inputtext';
 import { Skeleton } from 'primeng/skeleton';
 import { LoadError } from '../core/load-error';
+import { SelectedDay } from '../core/selected-day';
+import { DayNote } from '../diary/day-note';
 import { EntriesApiService } from '../diary/entries-api.service';
 import { UndoNotice } from '../diary/undo-notice';
 import { SessionService } from '../session/session.service';
@@ -52,7 +54,7 @@ interface LastAdded {
  */
 @Component({
   selector: 'app-food-search',
-  imports: [AddFood, Card, InputText, LoadError, Skeleton, TranslocoDirective, UndoNotice],
+  imports: [AddFood, Card, DayNote, InputText, LoadError, Skeleton, TranslocoDirective, UndoNotice],
   templateUrl: './food-search.html',
   styleUrls: ['../diary/food-row.css', './food-search.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -66,6 +68,8 @@ export class FoodSearch {
   private readonly query = signal('');
   private timer?: ReturnType<typeof setTimeout>;
 
+  /** Whether food can be logged to the selected day. */
+  protected readonly loggable = inject(SelectedDay).loggable;
   /** The meal in the address, which a meal's Log button sets. */
   readonly meal = input<string>();
   /** The meal to add to, or `null` until the user chooses one. */

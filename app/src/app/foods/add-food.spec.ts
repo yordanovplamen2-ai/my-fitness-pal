@@ -199,6 +199,15 @@ describe('AddFood', () => {
     expect((await expectSave()).request.body).toMatchObject({ day: '2026-12-29' });
   });
 
+  it('should log to the day in the address, also after midnight', async () => {
+    await open('/log?meal=snacks&day=2026-12-20');
+    vi.setSystemTime(new Date('2026-12-28T22:00:05Z'));
+
+    submit().click();
+
+    expect((await expectSave()).request.body).toMatchObject({ day: '2026-12-20' });
+  });
+
   it('should send one request for a double tap', async () => {
     await open('/log?meal=lunch');
     const form = find('entry-dialog');
