@@ -9,6 +9,9 @@ import { createFakeGoogle } from './fake-google';
  */
 export default {
   async fetch(request: Request, env: Env, context: ExecutionContext): Promise<Response> {
+    if (new URL(request.url).hostname !== 'localhost') {
+      return new Response('Only for tests', { status: 404 });
+    }
     const fake = createFakeGoogle();
     return (await fake.handle(request)) ?? handleRequest(request, env, context, fake.google);
   },

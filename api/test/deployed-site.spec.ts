@@ -4,6 +4,7 @@ import type { ExecutionContext } from 'hono';
 import { describe, expect, it } from 'vitest';
 import { unstable_readConfig as readConfig } from 'wrangler';
 import { requireEnv } from '../src/env';
+import devWorker from '../dev/worker';
 import worker from '../src/worker';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -41,13 +42,11 @@ describe('the deployed Worker', () => {
   });
 
   it.each(['authorize', 'continue'])(
-    'should not serve the test-only sign-in at %s, whatever its settings',
+    'should not serve the test-only sign-in at %s',
     async (page) => {
       const env = {
         DATABASE_URL: requireEnv('DATABASE_URL'),
         SITE_OPEN: 'true',
-        FAKE_GOOGLE: 'true',
-        NODE_ENV: 'test',
       };
       const context = { waitUntil: () => {} } as unknown as ExecutionContext;
 
@@ -60,4 +59,19 @@ describe('the deployed Worker', () => {
       expect(response.status).toBe(401);
     },
   );
+});
+
+describe('the Worker with the test-only sign-in', () => {
+  it.each([
+    'https://calorie-tracker.pyordanov.workers.dev',
+    'https://calorie-tracker-test.pyordanov.workers.dev',
+  ])('should refuse everything if it is ever deployed to %s', async (origin) => {
+    const env = { DATABASE_URL: requireEnv('DATABASE_URL'), SITE_OPEN: 'true' };
+    const context = { waitUntil: () => {} } as unknown as ExecutionContext;
+
+    for (const path of ['/api/site', '/api/auth/google/callback', '/api/fake-google/authorize']) {
+      const response = await devWorker.fetch(new Request(origin + path), env, context);
+      expect(response.status).toBe(404);
+    }
+  });
 });

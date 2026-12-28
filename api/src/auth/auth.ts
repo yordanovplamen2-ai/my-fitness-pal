@@ -9,6 +9,7 @@ import {
   createAttempt,
   type Google,
   readAccount,
+  readErrorCode,
   type SignInAttempt,
   SignInError,
 } from './google';
@@ -70,7 +71,7 @@ export function createAuthRoutes(db: Database, google: Google | undefined) {
         return redirectWithProblem(c, 'cancelled');
       }
       if (!code) {
-        throw new SignInError('code_missing');
+        throw new SignInError(readErrorCode(error) ?? 'code_missing');
       }
       const account = await readAccount(google, callbackUrl(c), code, attempt);
       const token = await startSession(db, account, readSessionToken(c));
@@ -139,5 +140,5 @@ function callbackUrl(c: Context): string {
 }
 
 function redirectWithProblem(c: Context, problem: SignInProblem): Response {
-  return c.redirect(`/?signIn=${problem}`);
+  return c.redirect(`/?signInProblem=${problem}`);
 }

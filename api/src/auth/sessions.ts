@@ -2,7 +2,8 @@ import { createHash } from 'node:crypto';
 import { and, eq, gt, lt, or } from 'drizzle-orm';
 import type { Database } from '../db/database';
 import { sessions, users } from '../db/schema';
-import { type GoogleAccount, randomToken } from './google';
+import type { GoogleAccount } from './google';
+import { randomToken } from './token';
 
 /** How long a user stays signed in. */
 export const SESSION_SECONDS = 90 * 24 * 60 * 60;

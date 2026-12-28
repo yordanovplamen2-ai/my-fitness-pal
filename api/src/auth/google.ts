@@ -1,5 +1,6 @@
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import { createLocalJWKSet, type JSONWebKeySet, jwtVerify } from 'jose';
+import { randomToken } from './token';
 
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const KEYS_URL = 'https://www.googleapis.com/oauth2/v3/certs';
@@ -66,15 +67,6 @@ export function readGoogle(env: GoogleEnv): Google | undefined {
  */
 export function createAttempt(): SignInAttempt {
   return { state: randomToken(), nonce: randomToken(), verifier: randomToken() };
-}
-
-/**
- * Creates an unguessable token of 256 bits.
- *
- * @returns The token, safe in cookies and URLs.
- */
-export function randomToken(): string {
-  return randomBytes(32).toString('base64url');
 }
 
 /**
@@ -153,13 +145,21 @@ export async function readAccount(
   return { googleId: payload.sub, email: payload.email };
 }
 
+/**
+ * Reads an error code from Google, such as `invalid_client`.
+ *
+ * @param error - What Google sent.
+ * @returns The code, or `undefined` when it is something else, which must not reach the logs.
+ */
+export function readErrorCode(error: unknown): string | undefined {
+  return typeof error === 'string' && /^[a-z_]{1,40}$/.test(error) ? error : undefined;
+}
+
 async function requestJson<T>(google: Google, url: string, init?: RequestInit): Promise<T> {
   const response = await google.fetch(url, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) });
   if (!response.ok) {
-    // Google's code, such as `invalid_client`, tells which credential is wrong.
     const body = (await response.json().catch(() => null)) as { error?: unknown } | null;
-    const code = typeof body?.error === 'string' && /^\w{1,40}$/.test(body.error) && body.error;
-    throw new SignInError(code || `google_${response.status}`);
+    throw new SignInError(readErrorCode(body?.error) ?? `google_${response.status}`);
   }
   return (await response.json()) as T;
 }

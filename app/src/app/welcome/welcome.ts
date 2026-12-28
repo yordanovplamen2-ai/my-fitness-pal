@@ -20,7 +20,7 @@ export class Welcome {
   private readonly api = inject(WelcomeApiService);
 
   /** Why the last sign-in did not work, from the query of the address. */
-  readonly signIn = input<string>();
+  readonly signInProblem = input<string>();
 
   protected readonly text = resource({ loader: () => this.api.getText() });
 }
