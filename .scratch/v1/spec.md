@@ -4,7 +4,7 @@ Status: ready-for-agent
 
 ## Problem Statement
 
-MyFitnessPal puts everyday features, such as barcode scanning, behind a paywall. It also nags with streaks and warnings, and is weak on Bulgarian products and language. The user wants to track calories, macros and weight for free, on their phone, without being judged, and wants friends to be able to use the same app in Bulgarian.
+Calorie trackers often put everyday features behind a paywall, nag with streaks and warnings, and have little support for Bulgarian. The user wants to track calories, macros and weight for free, on their phone, without being judged, and wants friends to be able to use the same app in Bulgarian.
 
 ## Solution
 
@@ -236,7 +236,7 @@ A good test checks behaviour a user or caller can see, not how the code does it.
 - Logging offline.
 - Health app sync, exercise and steps, widgets, watch apps and native apps.
 - Social features and sharing saved meals.
-- Importing from MyFitnessPal.
+- Importing data from other apps.
 - Different goals per weekday, and renaming or adding meals.
 - Vitamins and minerals, body measurements and progress photos.
 - Reminders.
