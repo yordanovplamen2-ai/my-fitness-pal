@@ -6,13 +6,13 @@ The developer creates the Cloudflare and Neon accounts and adds their keys as re
 
 **Blocked by:** 02 Checks pipeline
 
-**Status:** ready-for-agent
+**Status:** ready-for-human
 
 - [x] The current free plan limits of Cloudflare Workers and Neon are checked and still fit
-- [ ] Merging to `main` deploys the app and the API and applies migrations
-- [ ] The test site has its own database in an EU region
+- [x] Merging to `main` deploys the app and the API and applies migrations
+- [x] The test site has its own database in an EU region
 - [ ] The first page works on the test address on a phone
-- [ ] No secrets are in the repo or in the logs
+- [x] No secrets are in the repo or in the logs
 - [ ] A failed deploy leaves the previous version running
 - [x] Local and pipeline PostgreSQL is version 18, the same as on Neon
 - [x] Browser tests run against the production build, not `ng serve`
@@ -34,3 +34,15 @@ Checked by hand before the first deploy:
 - The limits above match the Cloudflare and Neon documentation of 2026-12-28.
 - The deploy check fails when the database is down or when another commit answers.
 - The Worker connects to Neon from Cloudflare's local runtime.
+
+Checked by hand after the first deploy, of pull request #8:
+
+- The run on `main` applied the migrations to the Frankfurt database and deployed the app and the API.
+- The page works at phone size in headless Chrome, light and dark.
+- 300 requests to `/api/welcome` all succeeded, so none hit the CPU limit. The CPU time itself was not measured.
+- The database host, user and password are not in the log of the run.
+
+Left to check:
+
+- The page on a real phone.
+- A failed deploy. By design, a failed migration or upload stops before anything is replaced, and a version that fails the check is rolled back. No deploy has failed yet, so the rollback has never run.
