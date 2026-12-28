@@ -78,6 +78,20 @@
       "when": 1798499014823,
       "tag": "0010_usda-foods",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798501084771,
+      "tag": "0011_my-foods",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798502409492,
+      "tag": "0012_my-foods-search",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,186 @@
+<form *transloco="let t" novalidate (ngSubmit)="save()" data-testid="food-form">
+  @let shown = problems();
+  <app-food-form-field
+    fieldId="food-name"
+    [label]="t('foodForm.name')"
+    [maxLength]="limits.nameLength"
+    [problem]="
+      shown.name === 'missing'
+        ? t('foodForm.nameMissing')
+        : shown.name
+          ? t('foodForm.nameInvalid', { max: limits.nameLength })
+          : null
+    "
+    [(text)]="name"
+    required
+    (left)="visit('name')"
+  />
+  <fieldset>
+    <legend>{{ t('foodForm.per100g') }}</legend>
+    <div class="nutrients">
+      @for (nutrient of required; track nutrient) {
+        <app-food-form-field
+          [fieldId]="'food-' + nutrient"
+          [label]="t('foodForm.' + nutrient)"
+          [problem]="
+            shown[nutrient] === 'missing'
+              ? t('foodForm.numberMissing')
+              : shown[nutrient]
+                ? t('foodForm.numberInvalid', {
+                    min: 0,
+                    max: nutrient === 'calories' ? limits.calories : limits.nutrientGrams,
+                    decimals: limits.nutrientDecimals,
+                  })
+                : null
+          "
+          [sharedProblemId]="nutrient !== 'calories' && shown.macros ? 'macros-problem' : null"
+          [text]="nutrients()[nutrient]"
+          (textChange)="setNutrient(nutrient, $event)"
+          numeric
+          required
+          (left)="visit(nutrient)"
+        />
+      }
+    </div>
+    <div class="result" aria-live="polite">
+      @if (shown.macros) {
+        <p-message severity="error" data-testid="macros-problem">
+          <span id="macros-problem">{{ t('foodForm.macrosTooMuch') }}</span>
+        </p-message>
+      } @else if (mismatch(); as mismatch) {
+        <p-message severity="warn" data-testid="calories-warning">{{
+          t('foodForm.mismatch', mismatch)
+        }}</p-message>
+      }
+    </div>
+  </fieldset>
+  <fieldset aria-describedby="optional-hint">
+    <legend>{{ t('foodForm.optional') }}</legend>
+    <p id="optional-hint">{{ t('foodForm.optionalHint') }}</p>
+    <div class="nutrients">
+      @for (nutrient of optional; track nutrient) {
+        <app-food-form-field
+          [fieldId]="'food-' + nutrient"
+          [label]="t('foodForm.' + nutrient)"
+          [problem]="
+            shown[nutrient] === 'aboveWhole'
+              ? t('foodForm.' + nutrient + 'AboveWhole')
+              : shown[nutrient]
+                ? t('foodForm.numberInvalid', {
+                    min: 0,
+                    max: limits.nutrientGrams,
+                    decimals: limits.nutrientDecimals,
+                  })
+                : null
+          "
+          [text]="nutrients()[nutrient]"
+          (textChange)="setNutrient(nutrient, $event)"
+          numeric
+          (left)="visit(nutrient)"
+        />
+      }
+    </div>
+  </fieldset>
+  <fieldset aria-describedby="servings-hint">
+    <legend>{{ t('foodForm.servings') }}</legend>
+    <p id="servings-hint">{{ t('foodForm.servingsHint') }}</p>
+    @for (serving of servings(); track serving.key; let index = $index) {
+      @let id = 'serving-' + serving.key;
+      @let nameProblem = servingProblem(serving, 'name');
+      @let gramsProblem = servingProblem(serving, 'grams');
+      <div
+        class="serving"
+        role="group"
+        [attr.aria-label]="t('foodForm.servingName', { number: index + 1 })"
+        data-testid="serving-row"
+      >
+        <app-food-form-field
+          [fieldId]="id + '-name'"
+          [label]="t('foodForm.servingName', { number: index + 1 })"
+          [maxLength]="limits.servingNameLength"
+          [problem]="
+            nameProblem === 'missing'
+              ? t('foodForm.nameMissing')
+              : nameProblem === 'taken'
+                ? t('foodForm.nameTaken')
+                : nameProblem
+                  ? t('foodForm.nameInvalid', { max: limits.servingNameLength })
+                  : null
+          "
+          [text]="serving.name"
+          (textChange)="changeServing(serving.key, { name: $event })"
+          (left)="visit(id + '-name')"
+        />
+        <app-food-form-field
+          [fieldId]="id + '-grams'"
+          [label]="t('foodForm.servingGrams')"
+          [problem]="
+            gramsProblem === 'missing'
+              ? t('foodForm.gramsMissing')
+              : gramsProblem
+                ? t('foodForm.numberInvalid', {
+                    min: limits.minServingGrams.toLocaleString(),
+                    max: limits.maxServingGrams.toLocaleString(),
+                    decimals: limits.servingDecimals,
+                  })
+                : null
+          "
+          [text]="serving.grams"
+          (textChange)="changeServing(serving.key, { grams: $event })"
+          numeric
+          (left)="visit(id + '-grams')"
+        />
+        <button
+          pButton
+          type="button"
+          class="remove"
+          severity="secondary"
+          [text]="true"
+          [attr.aria-label]="t('foodForm.removeServing', { number: index + 1 })"
+          (click)="removeServing(serving.key)"
+          data-testid="remove-serving"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+    }
+    @if (servings().length < limits.servings) {
+      <p-button
+        severity="secondary"
+        [label]="t('foodForm.addServing')"
+        (onClick)="addServing()"
+        data-testid="add-serving"
+      />
+    }
+  </fieldset>
+  <div class="result" aria-live="polite">
+    @if (problem(); as problem) {
+      <p-message severity="error" data-testid="food-form-error">{{
+        t('foodForm.' + problem, { max: maxFoods })
+      }}</p-message>
+      @if (problem === 'changedElsewhere') {
+        <p-button
+          class="reload"
+          severity="secondary"
+          [label]="t('foodForm.loadChanged')"
+          (onClick)="reload.emit(foodId())"
+          data-testid="load-changed-food"
+        />
+      }
+    }
+  </div>
+  <div class="actions">
+    <p-button
+      type="submit"
+      [label]="t('foodForm.save')"
+      [loading]="saving()"
+      data-testid="food-save"
+    />
+    <p-button
+      severity="secondary"
+      [label]="t('foodForm.cancel')"
+      (onClick)="cancelled.emit()"
+      data-testid="food-cancel"
+    />
+  </div>
+</form>

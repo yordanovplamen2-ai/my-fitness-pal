@@ -11,7 +11,7 @@ import { HTTPException } from 'hono/http-exception';
 import { requireSameUser, type UserEnv } from '../auth/auth';
 import type { Database } from '../db/database';
 import { copies, entries } from '../db/schema';
-import { readId, readMeal } from './read-request';
+import { readId, readMeal } from '../read-request';
 
 type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0];
 

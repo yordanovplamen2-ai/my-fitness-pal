@@ -1,0 +1,26 @@
+@let id = fieldId();
+<label [for]="id">{{ label() }}</label>
+<!-- Not a number field, because browsers disagree about the decimal comma. -->
+<input
+  pInputText
+  type="text"
+  autocomplete="off"
+  [id]="id"
+  [name]="id"
+  [fluid]="true"
+  [maxLength]="maxLength() ?? 20"
+  [attr.inputmode]="numeric() ? 'decimal' : null"
+  [attr.aria-required]="required()"
+  [invalid]="invalid()"
+  [attr.aria-invalid]="invalid()"
+  [attr.aria-describedby]="problem() ? id + '-problem' : sharedProblemId()"
+  [ngModel]="text()"
+  (ngModelChange)="text.set($event)"
+  (blur)="left.emit()"
+  [attr.data-testid]="id"
+/>
+<div aria-live="polite">
+  @if (problem(); as problem) {
+    <small [id]="id + '-problem'" [attr.data-testid]="id + '-problem'">{{ problem }}</small>
+  }
+</div>

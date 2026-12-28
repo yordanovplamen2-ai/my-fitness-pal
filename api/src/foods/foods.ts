@@ -15,11 +15,13 @@ import { foods } from '../db/schema';
 import { hasEveryWord, type QueryWord, readQueryWords } from './query-words';
 import { searchUsda, type Usda } from './usda';
 import type { UsdaFoodDetails } from './read-usda-food';
-import { isSearchable, countLookup } from './save-usda-food';
+import { countLookup } from './save-usda-food';
+import { isForEveryone, isVisibleTo } from './visible-foods';
 
 const MAX_RESULTS = 25;
 
-const shownColumns = {
+/** What the app shows of a food. */
+export const shownColumns = {
   name: foods.name,
   calories: foods.calories,
   protein: foods.protein,
@@ -43,7 +45,9 @@ export function createFoodsRoutes(db: Database, usda: Usda | undefined) {
   const app = new Hono<UserEnv>();
 
   app.post('/foods/search', async (c) => {
-    return c.json<SearchFoodsResponse>({ foods: await searchFoods(db, await readWords(c)) });
+    return c.json<SearchFoodsResponse>({
+      foods: await searchFoods(db, c.var.user.id, await readWords(c)),
+    });
   });
 
   app.post('/foods/search-more', async (c) => {
@@ -84,7 +88,7 @@ async function preferOwn(
   const own = await db
     .select({ usdaId: foods.usdaId, ...shownColumns })
     .from(foods)
-    .where(and(inArray(foods.usdaId, usdaIds), isSearchable));
+    .where(and(inArray(foods.usdaId, usdaIds), isForEveryone));
   const known = found.flatMap(({ usdaId }) => {
     const food = own.find((ownFood) => ownFood.usdaId === usdaId);
     return food ? { ...food, usdaId } : [];
@@ -104,15 +108,20 @@ async function preferOwn(
  * space. Typos are only considered when nothing matches without them.
  *
  * @param db - The database.
+ * @param userId - The user who searches, and finds their own foods as well as everyone's.
  * @param words - The words of the search.
  * @returns The best matches first, or none without words.
  */
-async function searchFoods(db: Database, words: readonly QueryWord[]): Promise<Food[]> {
+async function searchFoods(
+  db: Database,
+  userId: string,
+  words: readonly QueryWord[],
+): Promise<Food[]> {
   if (words.length === 0) {
     return [];
   }
-  const found = await findFoods(db, words, { allowTypos: false });
-  return found.length > 0 ? found : findFoods(db, words, { allowTypos: true });
+  const found = await findFoods(db, userId, words, { allowTypos: false });
+  return found.length > 0 ? found : findFoods(db, userId, words, { allowTypos: true });
 }
 
 /**
@@ -122,12 +131,14 @@ async function searchFoods(db: Database, words: readonly QueryWord[]): Promise<F
  * that are what was typed ("White rice" for "rice", not "Rice pudding"), then shorter names.
  *
  * @param db - The database.
+ * @param userId - The user who searches.
  * @param words - The words of the search, at least one.
  * @param options - `allowTypos` also finds foods that only match with a typo.
  * @returns The best matches first.
  */
 function findFoods(
   db: Database,
+  userId: string,
   words: readonly QueryWord[],
   { allowTypos }: { allowTypos: boolean },
 ): Promise<Food[]> {
@@ -146,6 +157,11 @@ function findFoods(
           levenshtein_less_equal(left(word, length(text) + 1), text, typos)
         ) AS start_distance
     ) AS distances`;
+  // A user's food has its name without accents in the other names, and ranks as if it were the name.
+  const name = sql`CASE
+    WHEN ${foods.ownerId} IS NOT NULL AND ${foods.otherNames} <> '' THEN ${foods.otherNames}
+    ELSE ${foods.name}
+  END`;
   const matches = sql`(
     WITH query AS (
       SELECT *
@@ -171,9 +187,9 @@ function findFoods(
         FROM ${foods}
         CROSS JOIN LATERAL (
           SELECT
-            regexp_split_to_array(lower(${foods.name}), '[^[:alnum:]]+') AS name_words,
+            regexp_split_to_array(lower(${name}), '[^[:alnum:]]+') AS name_words,
             -- "Milk" in "Milk, whole".
-            regexp_split_to_array(lower(split_part(${foods.name}, ',', 1)), '[^[:alnum:]]+')
+            regexp_split_to_array(lower(split_part(${name}, ',', 1)), '[^[:alnum:]]+')
               AS main_words,
             regexp_split_to_array(lower(${foods.otherNames}), '[^[:alnum:]]+') AS other_words
         ) AS split
@@ -192,7 +208,7 @@ function findFoods(
         ) AS food_words
         CROSS JOIN query
         ${allowTypos ? distances : sql``}
-        WHERE ${isSearchable}
+        WHERE ${isVisibleTo(userId)}
       ) AS costs
       WHERE cost IS NOT NULL
       ORDER BY food_id, text, cost, in_name DESC, is_main DESC

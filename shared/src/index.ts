@@ -56,6 +56,21 @@ export {
 } from './goals';
 export { isMeal, type Meal, mealAt, MEALS } from './meal';
 export {
+  checkFood,
+  type CheckedFood,
+  expectedCalories,
+  FOOD_LIMITS,
+  type FoodDetails,
+  type FoodField,
+  type FoodInput,
+  type FoodProblem,
+  MAX_MY_FOODS,
+  MAX_SAVE_ATTEMPTS,
+  type MyFood,
+  type MyFoodsResponse,
+  type SaveMyFoodRequest,
+} from './my-food';
+export {
   caloriesInFood,
   nutrientsForAmount,
   nutrientsPer100g,

@@ -1,0 +1,1 @@
+CREATE INDEX "foods_for_everyone_index" ON "foods" USING btree ("id") WHERE "foods"."is_generic" OR "foods"."is_from_usda";

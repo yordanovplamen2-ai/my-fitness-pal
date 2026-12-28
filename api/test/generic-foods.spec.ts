@@ -37,6 +37,8 @@ describe('loading the generic foods', () => {
         .map((food) => ({
           ...food,
           id: expect.any(String) as string,
+          ownerId: null,
+          revision: '',
           isGeneric: true,
           isFromUsda: false,
         })),

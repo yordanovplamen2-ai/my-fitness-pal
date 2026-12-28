@@ -16,6 +16,7 @@ import { createCopiesRoutes } from './entries/copies';
 import { createEntriesRoutes } from './entries/entries';
 import { logError } from './errors';
 import { createFoodsRoutes } from './foods/foods';
+import { createMyFoodsRoutes } from './foods/my-foods';
 import { type Usda, UsdaError } from './foods/usda';
 import { createGoalsRoutes } from './goals/goals';
 import { createSettingsRoutes } from './settings/settings';
@@ -100,6 +101,7 @@ export function createApp(db: Database, site: SiteResponse, google?: Google, usd
   app.route('/api', createSettingsRoutes(db));
   app.route('/api', createGoalsRoutes(db));
   app.route('/api', createFoodsRoutes(db, usda));
+  app.route('/api', createMyFoodsRoutes(db));
   app.route('/api', createEntriesRoutes(db, usda));
   app.route('/api', createCopiesRoutes(db));
 

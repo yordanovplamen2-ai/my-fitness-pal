@@ -66,6 +66,43 @@
     "chooseMeal": "Choose a meal to add it",
     "cancel": "Cancel"
   },
+  "foodForm": {
+    "name": "Name",
+    "per100g": "Nutrients in 100 g",
+    "calories": "Calories (kcal)",
+    "protein": "Protein (g)",
+    "carbs": "Carbs (g)",
+    "fat": "Fat (g)",
+    "optional": "Optional nutrients in 100 g",
+    "optionalHint": "Leave a field empty when you don't know the value. 0 means that there is none.",
+    "fibre": "Fibre (g)",
+    "sugar": "Sugar (g)",
+    "saturatedFat": "Saturated fat (g)",
+    "salt": "Salt (g)",
+    "servings": "Servings (optional)",
+    "servingsHint": "A usual amount and its weight, such as a slice of 30 g. The first one is suggested when you log this food.",
+    "servingName": "Serving {{ number }}",
+    "servingGrams": "Grams",
+    "removeServing": "Remove serving {{ number }}",
+    "addServing": "Add a serving",
+    "nameMissing": "Enter a name.",
+    "nameInvalid": "Enter a name with at least one letter or digit, and at most {{ max }} characters.",
+    "nameTaken": "Another serving has this name.",
+    "numberMissing": "Enter a number. 0 is fine.",
+    "numberInvalid": "Enter a number from {{ min }} to {{ max }}, with at most {{ decimals }} after the decimal point.",
+    "gramsMissing": "Enter the weight.",
+    "macrosTooMuch": "Protein, carbs and fat can't be more than 100 g together.",
+    "sugarAboveWhole": "Sugar is part of the carbs, so it can't be more than them.",
+    "saturatedFatAboveWhole": "Saturated fat is part of the fat, so it can't be more than it.",
+    "mismatch": "Check these numbers: protein, carbs and fat fit about {{ expected }} kcal, and you entered {{ calories }}. This can be right, for example with alcohol or sweeteners, and you can save it.",
+    "save": "Save",
+    "cancel": "Cancel",
+    "failed": "Could not save this food. Try again.",
+    "changedElsewhere": "This food was changed on another device, so it was not saved here.",
+    "loadChanged": "Discard my changes and show it",
+    "gone": "This food was deleted, so it can't be changed anymore.",
+    "tooMany": "You have {{ max }} foods, and more can't be added. Delete one under My foods first."
+  },
   "foods": {
     "title": "Search foods",
     "label": "Food",
@@ -80,7 +117,11 @@
     "addingTo": "Adding to {{ meal }}",
     "added": "Added to {{ meal }}: {{ name }}, {{ calories }} kcal",
     "undone": "Removed from {{ meal }}: {{ name }}",
-    "undoFailed": "Could not remove {{ name }} from {{ meal }}. Try again."
+    "undoFailed": "Could not remove {{ name }} from {{ meal }}. Try again.",
+    "missing": "Is it missing? You can add it with the values on its label. Only you can see it.",
+    "add": "Add this food",
+    "addTitle": "Add a food",
+    "formError": "Could not open the form. Reload the page and try again."
   },
   "goals": {
     "title": "Goals",
@@ -146,6 +187,28 @@
     "tooMany": "The larger database was searched too often. Try again in an hour, or log a similar food.",
     "unavailable": "The larger database is not available right now. Try another word, or log a similar food."
   },
+  "myFoods": {
+    "title": "My foods",
+    "hint": "Foods that you added. Only you can see them. Choose one to change or delete it.",
+    "empty": "You have not added any foods yet.",
+    "add": "Add a food",
+    "addTitle": "Add a food",
+    "editTitle": "Change food",
+    "editHint": "What you logged before stays as it is.",
+    "saved": "Saved: {{ name }}",
+    "deleted": "Deleted: {{ name }}",
+    "missing": "This food was deleted.",
+    "back": "Back to My foods",
+    "loadError": "Could not load your foods.",
+    "delete": {
+      "open": "Delete this food",
+      "title": "Delete {{ name }}?",
+      "text": "This is permanent. What you logged stays in your diary.",
+      "cancel": "Cancel",
+      "confirm": "Delete",
+      "failed": "Could not delete this food. Try again."
+    }
+  },
   "notFound": {
     "title": "Page not found",
     "text": "There is no page at this address.",
@@ -190,6 +253,7 @@
         "When you agreed to your data being stored",
         "Your goals, with all earlier ones",
         "Your diary, with all the food you logged",
+        "The foods you added",
         "Your settings",
         "How often you used the larger food database within an hour",
         "Your sign-ins on all devices"

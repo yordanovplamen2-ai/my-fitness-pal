@@ -28,6 +28,7 @@ const DINNER_TOMORROW: DiaryPart = { day: TOMORROW, meal: 'dinner' };
 const DAY: DiaryPart = { day: TODAY, meal: null };
 const NEXT_DAY: DiaryPart = { day: TOMORROW, meal: null };
 const SOUP = {
+  isFromUsda: true,
   name: 'Test soup',
   calories: 89,
   protein: 1.09,

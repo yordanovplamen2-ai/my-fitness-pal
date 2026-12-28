@@ -21,7 +21,7 @@ describe('GoalProgress', () => {
     fixture.componentRef.setInput('eaten', eaten);
     fixture.componentRef.setInput('goal', goal);
     fixture.detectChanges();
-    await vi.waitFor(() => expect(find('amount')).not.toBeNull());
+    await vi.waitFor(() => expect(text('amount')).toBeTruthy());
   }
 
   beforeEach(() => TestBed.configureTestingModule({ providers: [provideI18n()] }));

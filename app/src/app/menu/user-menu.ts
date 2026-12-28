@@ -22,12 +22,19 @@ export class UserMenu {
   /** The user wants to sign out. */
   readonly signOut = output();
 
+  private readonly myFoods = translateSignal('myFoods.title');
   private readonly goals = translateSignal('goals.title');
   private readonly settings = translateSignal('settings.title');
   private readonly signOutLabel = translateSignal('session.signOut');
 
   protected readonly open = signal(false);
   protected readonly items = computed<MenuItem[]>(() => [
+    {
+      label: this.myFoods(),
+      routerLink: '/my-foods',
+      visible: this.pages(),
+      automationId: 'my-foods-link',
+    },
     {
       label: this.goals(),
       routerLink: '/goals',

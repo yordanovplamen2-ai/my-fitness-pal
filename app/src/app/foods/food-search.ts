@@ -1,4 +1,5 @@
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -18,11 +19,15 @@ import {
   isMeal,
   MAX_FOOD_QUERY_LENGTH,
   type Meal,
+  type MyFood,
   roundNutrient,
 } from '@calorie-tracker/shared';
+import { Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { Button } from 'primeng/button';
 import { Card } from 'primeng/card';
 import { InputText } from 'primeng/inputtext';
+import { Message } from 'primeng/message';
 import { Skeleton } from 'primeng/skeleton';
 import { LoadError } from '../core/load-error';
 import { SelectedDay } from '../core/selected-day';
@@ -32,9 +37,11 @@ import { PreselectedMeal } from '../diary/preselected-meal';
 import { UndoNotice } from '../diary/undo-notice';
 import { SessionService } from '../session/session.service';
 import { AddFood } from './add-food';
+import { FoodForm } from './food-form';
 import { FoodList } from './food-list';
 import { FoodsApiService } from './foods-api.service';
 import { MoreFoods } from './more-foods';
+import { reloadAfterSave } from './reload-after-save';
 
 /** How long the user has to stop typing before the search starts. */
 const DEBOUNCE_MS = 250;
@@ -58,11 +65,14 @@ interface LastAdded {
   selector: 'app-food-search',
   imports: [
     AddFood,
+    Button,
     Card,
     DayNote,
+    FoodForm,
     FoodList,
     InputText,
     LoadError,
+    Message,
     MoreFoods,
     Skeleton,
     TranslocoDirective,
@@ -77,15 +87,27 @@ export class FoodSearch {
   private readonly entriesApi = inject(EntriesApiService);
   private readonly session = inject(SessionService);
   private readonly preselected = inject(PreselectedMeal);
+  private readonly router = inject(Router);
+  private readonly addFood = viewChild(AddFood);
   private readonly field = viewChild<ElementRef<HTMLElement>>('field');
+  private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
   private readonly notice = viewChild(UndoNotice);
-  private readonly query = signal('');
+  protected readonly query = signal('');
+  /** What the search field starts with when it is shown again. */
+  protected readonly startText = signal('');
+  /** A food that the user just added, until it can be logged. */
+  private readonly newFood = signal<MyFood | null>(null);
   private timer?: ReturnType<typeof setTimeout>;
 
   /** Whether food can be logged to the selected day. */
   protected readonly loggable = inject(SelectedDay).loggable;
   /** The meal in the address, which a meal's Log button sets. */
   readonly meal = input<string>();
+  /**
+   * Whether the user adds a missing food. It is in the address, so that the browser's Back returns to
+   * the search.
+   */
+  readonly adding = input(false, { transform: booleanAttribute });
   /** The meal that the user picked, with a Log button or in the dialog. The next "+" forgets it. */
   protected readonly pickedMeal = linkedSignal<Meal | null>(() => {
     this.preselected.opening();
@@ -127,12 +149,56 @@ export class FoodSearch {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
     // The button or link that opened the page is gone.
     effect(() => this.field()?.nativeElement.focus());
+    effect(() => {
+      if (this.adding()) {
+        this.heading()?.nativeElement.focus();
+      }
+    });
+    reloadAfterSave(this.answer, () => this.adding());
+    // Stays after the effect that moves the focus to the field, where the dialog returns it to.
+    effect(() => {
+      const [food, dialog] = [this.newFood(), this.addFood()];
+      if (food && dialog && this.field()) {
+        this.newFood.set(null);
+        dialog.open(food);
+      }
+    });
   }
 
   protected type(event: Event): void {
     const query = (event.target as HTMLInputElement).value.trim();
     clearTimeout(this.timer);
     this.timer = setTimeout(() => this.query.set(query), query ? DEBOUNCE_MS : 0);
+  }
+
+  /** Lets the user add the food that was not found. The meal and the day stay. */
+  protected openForm(): void {
+    this.startText.set(this.query());
+    void this.router.navigate([], {
+      queryParams: { adding: true },
+      queryParamsHandling: 'merge',
+    });
+  }
+
+  protected closeForm(): Promise<boolean> {
+    return this.router.navigate([], {
+      queryParams: { adding: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
+  /** Searches for a food that was just added, and asks for its amount. */
+  protected async showNewFood(food: MyFood): Promise<void> {
+    this.startText.set(food.name);
+    this.query.set(food.name);
+    this.newFood.set(food);
+    await this.closeForm();
+  }
+
+  /** Shows an added food that another device changed. */
+  protected showChanged(id: string): void {
+    void this.router.navigate(['/my-foods'], { queryParams: { food: id } });
   }
 
   protected async retry(): Promise<void> {

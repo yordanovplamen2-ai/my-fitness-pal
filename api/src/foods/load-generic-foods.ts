@@ -28,7 +28,7 @@ export async function loadGenericFoods(db: Database, list?: readonly GenericFood
   const rows = (list ?? (await readGenericFoods())).map((food) => ({ ...food, isGeneric: true }));
   const fromList = Object.fromEntries(
     Object.entries(getTableColumns(foods))
-      .filter(([key]) => !['id', 'usdaId', 'isFromUsda'].includes(key))
+      .filter(([key]) => !['id', 'ownerId', 'revision', 'usdaId', 'isFromUsda'].includes(key))
       .map(([key, column]) => [key, sql`excluded.${sql.identifier(column.name)}`]),
   );
   await db.transaction(async (transaction) => {

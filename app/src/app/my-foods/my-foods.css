@@ -1,0 +1,13 @@
+h1 {
+  margin-top: 0;
+}
+
+h1:focus {
+  outline: none;
+}
+
+.delete {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--p-content-border-color);
+}
