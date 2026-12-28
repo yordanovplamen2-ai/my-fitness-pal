@@ -4,7 +4,7 @@ Status: ready-for-agent
 
 ## Problem Statement
 
-Calorie trackers often put everyday features behind a paywall, nag with streaks and warnings, and have little support for Bulgarian. The user wants to track calories, macros and weight for free, on their phone, without being judged, and wants friends to be able to use the same app in Bulgarian.
+Calorie trackers often put everyday features behind a paywall, and nag with streaks and warnings. The user wants to track calories, macros and weight for free, on their phone, without being judged, and wants friends to be able to use the same app.
 
 ## Solution
 
