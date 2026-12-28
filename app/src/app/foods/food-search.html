@@ -3,7 +3,8 @@
     <h1 data-testid="food-search-title">{{ t('foods.title') }}</h1>
     <app-day-note />
     @if (loggable() && chosenMeal(); as meal) {
-      <p data-testid="chosen-meal">{{ t('foods.addingTo', { meal: t('today.meal.' + meal) }) }}</p>
+      @let name = t('today.meal.' + meal);
+      <p id="chosen-meal" data-testid="chosen-meal">{{ t('foods.addingTo', { meal: name }) }}</p>
     }
     @if (loggable()) {
       <label for="food-query">{{ t('foods.label') }}</label>
@@ -13,7 +14,7 @@
         id="food-query"
         type="search"
         autocomplete="off"
-        aria-describedby="food-example"
+        [attr.aria-describedby]="chosenMeal() ? 'chosen-meal food-example' : 'food-example'"
         [fluid]="true"
         [maxLength]="maxLength"
         (input)="type($event)"
@@ -92,5 +93,10 @@
     [undoing]="undoing()"
     (undo)="last && undo(last.entry)"
   />
-  <app-add-food #addFood [(meal)]="chosenMeal" (added)="showAdded($event)" />
+  <app-add-food
+    #addFood
+    [meal]="chosenMeal()"
+    (mealChange)="pickedMeal.set($event)"
+    (added)="showAdded($event)"
+  />
 </ng-container>

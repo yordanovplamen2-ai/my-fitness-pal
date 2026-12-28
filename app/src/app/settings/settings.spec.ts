@@ -47,6 +47,102 @@ describe('Settings', () => {
     expect(find('settings')).toBeNull();
   });
 
+  describe('Preselect the meal', () => {
+    const toggle = () => find('preselect-meal')?.querySelector('input') as HTMLInputElement;
+    const expectSave = (preselectMeal: boolean) =>
+      vi.waitFor(() => {
+        const request = http.expectOne({ method: 'PUT', url: '/api/settings' });
+        expect(request.request.body).toEqual({ userId: 'ana-id', preselectMeal });
+        return request;
+      });
+    const answer = (preselectMeal: boolean) => ({
+      userId: 'ana-id',
+      email: 'ana@example.com',
+      consented: true,
+      preselectMeal,
+    });
+    const openSwitch = async (stored: boolean) => {
+      await open(answer(stored));
+      await vi.waitFor(() => expect(toggle().checked).toBe(stored));
+    };
+    const lose = { status: 500, statusText: 'Failed' };
+
+    it.each([true, false])('should be a labelled switch that shows %s', async (stored) => {
+      await openSwitch(stored);
+
+      expect(toggle().getAttribute('role')).toBe('switch');
+      expect(toggle().labels?.[0].textContent).toContain('time of day');
+    });
+
+    it('should save a change', async () => {
+      await openSwitch(true);
+      toggle().click();
+      (await expectSave(false)).flush(null);
+      await harness.fixture.whenStable();
+
+      expect(toggle().checked).toBe(false);
+      expect(find('preselect-meal-error')).toBeNull();
+    });
+
+    it('should go back and say so when it was not stored, and try again', async () => {
+      await openSwitch(true);
+      toggle().click();
+      const request = await expectSave(false);
+      await harness.fixture.whenStable();
+      request.flush(null, lose);
+      (await expectRequest('GET', '/api/session')).flush(answer(true));
+
+      await vi.waitFor(() => expect(find('preselect-meal-error')).not.toBeNull());
+      await vi.waitFor(() => expect(toggle().checked).toBe(true));
+
+      toggle().click();
+      (await expectSave(false)).flush(null);
+      await vi.waitFor(() => expect(find('preselect-meal-error')).toBeNull());
+      expect(toggle().checked).toBe(false);
+    });
+
+    it('should show what is stored when only the answer was lost', async () => {
+      await openSwitch(true);
+      toggle().click();
+      (await expectSave(false)).error(new ProgressEvent('error'));
+      (await expectRequest('GET', '/api/session')).flush(answer(false));
+      await harness.fixture.whenStable();
+
+      expect(toggle().checked).toBe(false);
+      expect(find('preselect-meal-error')).toBeNull();
+    });
+
+    it('should store the last of several quick changes', async () => {
+      await openSwitch(true);
+      toggle().click();
+      const first = await expectSave(false);
+      await harness.fixture.whenStable();
+      toggle().click();
+      await harness.fixture.whenStable();
+      http.expectNone('/api/settings');
+
+      first.flush(null);
+      (await expectSave(true)).flush(null);
+      await harness.fixture.whenStable();
+
+      expect(toggle().checked).toBe(true);
+    });
+
+    it('should lead to the sign-in when the session has ended', async () => {
+      await openSwitch(true);
+      toggle().click();
+      (await expectSave(false)).flush(null, { status: 401, statusText: 'Refused' });
+      for (let i = 0; i < 2; i++) {
+        (await expectRequest('GET', '/api/session')).flush(null, {
+          status: 401,
+          statusText: 'Refused',
+        });
+      }
+
+      await vi.waitFor(() => expect(find('sign-in')).not.toBeNull());
+    });
+  });
+
   describe('Delete account', () => {
     beforeEach(async () => {
       await open({ userId: 'ana-id', email: 'ana@example.com', consented: true });
@@ -64,6 +160,7 @@ describe('Settings', () => {
         'When you agreed to your data being stored',
         'Your goals, with all earlier ones',
         'Your diary, with all the food you logged',
+        'Your settings',
         'Your sign-ins on all devices',
       ]);
     });

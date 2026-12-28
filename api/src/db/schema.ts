@@ -26,6 +26,8 @@ export const users = pgTable('users', {
   email: text().notNull(),
   /** When the user agreed to their health data being stored and confirmed to be at least 14. */
   consentedAt: timestamp('consented_at', { withTimezone: true }),
+  /** Whether "+" selects the meal that fits the time of day. */
+  preselectMeal: boolean('preselect_meal').notNull().default(true),
 });
 
 /** Holds only a hash of each session's token, so the database can't be used to sign in. */

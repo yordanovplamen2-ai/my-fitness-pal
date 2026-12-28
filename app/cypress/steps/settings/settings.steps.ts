@@ -13,6 +13,14 @@ export class SettingsSteps {
     return cy.get('[data-testid="settings-email"]');
   }
 
+  static togglePreselectMeal() {
+    cy.get('[data-testid="preselect-meal"] label').click();
+  }
+
+  static getPreselectMeal() {
+    return cy.get('[data-testid="preselect-meal"] input');
+  }
+
   static startDeletion() {
     cy.get('[data-testid="delete-account"] button').click();
   }

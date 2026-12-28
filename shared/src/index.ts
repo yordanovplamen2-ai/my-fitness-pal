@@ -52,7 +52,7 @@ export {
   type SaveGoalsRequest,
   totalPercentage,
 } from './goals';
-export { isMeal, type Meal, MEALS } from './meal';
+export { isMeal, type Meal, mealAt, MEALS } from './meal';
 export {
   caloriesInFood,
   nutrientsForAmount,
@@ -62,5 +62,6 @@ export {
   totalNutrients,
 } from './nutrition';
 export { SIGN_IN_PROBLEMS, type SessionResponse, type SignInProblem } from './session';
+export type { SaveSettingsRequest, Settings } from './settings';
 export type { SiteResponse } from './site';
 export type { WelcomeResponse } from './welcome';

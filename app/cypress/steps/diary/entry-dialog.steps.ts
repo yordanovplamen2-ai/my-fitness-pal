@@ -18,6 +18,10 @@ export class EntryDialogSteps {
     cy.get(`[data-testid="meal-${meal}"] label`).click();
   }
 
+  static getMeal(meal: Meal) {
+    return cy.get(`[data-testid="meal-${meal}"] input`);
+  }
+
   static getCalories() {
     return cy.get('[data-testid="amount-calories"]');
   }

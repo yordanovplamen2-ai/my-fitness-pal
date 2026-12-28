@@ -24,9 +24,8 @@ describe('Log a food', () => {
     FoodSearchSteps.open();
     FoodSearchSteps.search('banana');
     FoodSearchSteps.getFoods().first().click();
-    // Then I have to choose a meal
+    // Then I see the calories in a serving
     EntryDialogSteps.getCalories().should('contain.text', '105 kcal');
-    EntryDialogSteps.getSubmitButton().should('be.disabled');
     ApplicationSteps.expectNoSidewaysScrolling();
     // When I add part of a serving, with a decimal comma
     EntryDialogSteps.chooseMeal('breakfast');

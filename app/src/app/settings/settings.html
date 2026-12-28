@@ -2,6 +2,22 @@
   @if (user.value(); as user) {
     <p-card data-testid="settings">
       <h1 data-testid="settings-title">{{ t('settings.title') }}</h1>
+      <h2>{{ t('settings.logging') }}</h2>
+      <div class="switch" data-testid="preselect-meal">
+        <label for="preselect-meal">{{ t('settings.preselectMeal.label') }}</label>
+        <p-toggleswitch
+          inputId="preselect-meal"
+          [ngModel]="preselectMeal()"
+          (ngModelChange)="setPreselectMeal($event)"
+        />
+      </div>
+      <div aria-live="polite">
+        @if (settingFailed()) {
+          <p-message severity="error" data-testid="preselect-meal-error">{{
+            t('settings.preselectMeal.failed')
+          }}</p-message>
+        }
+      </div>
       <h2>{{ t('settings.account') }}</h2>
       <p data-testid="settings-email">
         {{ t('session.signedInAs', { email: user.email }) }}

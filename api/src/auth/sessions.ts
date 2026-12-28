@@ -12,6 +12,7 @@ export interface User {
   readonly id: string;
   readonly email: string;
   readonly consentedAt: Date | null;
+  readonly preselectMeal: boolean;
 }
 
 /**
@@ -58,7 +59,12 @@ export async function startSession(
  */
 export async function findUser(db: Database, token: string): Promise<User | undefined> {
   const [user] = await db
-    .select({ id: users.id, email: users.email, consentedAt: users.consentedAt })
+    .select({
+      id: users.id,
+      email: users.email,
+      consentedAt: users.consentedAt,
+      preselectMeal: users.preselectMeal,
+    })
     .from(sessions)
     .innerJoin(users, eq(users.id, sessions.userId))
     .where(and(eq(sessions.tokenHash, hash(token)), gt(sessions.expiresAt, new Date())));

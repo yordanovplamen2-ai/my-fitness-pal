@@ -1,0 +1,1 @@
+ALTER TABLE "users" ADD COLUMN "preselect_meal" boolean DEFAULT true NOT NULL;
