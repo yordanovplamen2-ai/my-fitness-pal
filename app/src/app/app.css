@@ -1,0 +1,12 @@
+.header {
+  padding: 1rem;
+  background: var(--p-primary-color);
+  color: var(--p-primary-contrast-color);
+  font-weight: 600;
+}
+
+.main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem;
+}

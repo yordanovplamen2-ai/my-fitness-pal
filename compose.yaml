@@ -1,0 +1,21 @@
+name: calorie-tracker
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: calories
+      POSTGRES_PASSWORD: calories
+      POSTGRES_DB: calories
+    ports:
+      - '127.0.0.1:5433:5432'
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: pg_isready -h 127.0.0.1 -U calories
+      interval: 1s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  db-data:

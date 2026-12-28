@@ -13,3 +13,4 @@
 - [ ] The top right menu has Goals, Settings and Sign out
 - [ ] A user without goals is asked to set them
 - [ ] The page works on a 360 px wide screen, in both themes, and with a keyboard and screen reader
+- [ ] When the page can't load, the message has a button to try again

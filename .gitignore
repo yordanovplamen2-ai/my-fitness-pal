@@ -1,0 +1,14 @@
+node_modules/
+dist/
+out-tsc/
+coverage/
+.angular/
+.idea/
+.vscode/
+.DS_Store
+*.log
+.env
+.env.local
+app/cypress/screenshots/
+app/cypress/videos/
+app/cypress/downloads/

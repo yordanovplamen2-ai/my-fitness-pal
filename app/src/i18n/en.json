@@ -1,0 +1,9 @@
+{
+  "app": {
+    "name": "Calorie tracker"
+  },
+  "welcome": {
+    "loading": "Loading",
+    "loadError": "Could not load this page. Try again later."
+  }
+}

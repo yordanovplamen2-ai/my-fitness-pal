@@ -1,0 +1,28 @@
+{
+  "name": "@calorie-tracker/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file=.env.development src/server.ts",
+    "start:e2e": "tsx --env-file=.env.e2e src/server.ts",
+    "typecheck": "tsc",
+    "test": "vitest run",
+    "db:generate": "drizzle-kit generate",
+    "db:prepare": "tsx --env-file=.env.development src/db/prepare.ts",
+    "db:prepare:e2e": "tsx --env-file=.env.e2e src/db/prepare.ts"
+  },
+  "dependencies": {
+    "@calorie-tracker/shared": "0.0.0",
+    "@hono/node-server": "^2.2.0",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^5.0.6",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/pg": "^8.0.0",
+    "drizzle-kit": "^0.31.11",
+    "tsx": "^4.23.16"
+  }
+}
