@@ -1,9 +1,10 @@
 import type { ExecutionContext } from 'hono';
 import { type Env, handleRequest } from '../src/handle-request';
 import { createFakeGoogle } from './fake-google';
+import { createFakeUsda } from './fake-usda';
 
 /**
- * Runs the API with the fake Google on Cloudflare's local runtime, for the browser tests.
+ * Runs the API with the fake Google and USDA on Cloudflare's local runtime, for the browser tests.
  *
  * It is never deployed: `api/wrangler.jsonc` names `src/worker.ts`.
  */
@@ -13,6 +14,9 @@ export default {
       return new Response('Only for tests', { status: 404 });
     }
     const fake = createFakeGoogle();
-    return (await fake.handle(request)) ?? handleRequest(request, env, context, fake.google);
+    return (
+      (await fake.handle(request)) ??
+      handleRequest(request, env, context, fake.google, createFakeUsda().usda)
+    );
   },
 };

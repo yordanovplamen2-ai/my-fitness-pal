@@ -31,6 +31,8 @@ export interface EntriesResponse {
  *
  * The app chooses the ID, a new one for each entry. Sending an entry again replaces it, so a
  * repeated request never logs the food twice.
+ *
+ * The food is either one of ours or one from USDA, which is saved to our database with the entry.
  */
 export interface SaveEntryRequest extends Amount {
   /** The user who logs it. Another one can have signed in since, in another tab. */
@@ -38,7 +40,9 @@ export interface SaveEntryRequest extends Amount {
   /** A date in the user's time zone, as `YYYY-MM-DD`. */
   readonly day: string;
   readonly meal: Meal;
-  readonly foodId: string;
+  readonly foodId?: string;
+  /** The food's ID in USDA FoodData Central, in place of `foodId`. */
+  readonly usdaId?: number;
 }
 
 /**

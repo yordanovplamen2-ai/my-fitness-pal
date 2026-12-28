@@ -1,0 +1,3 @@
+ul[aria-busy='true'] {
+  opacity: 0.6;
+}

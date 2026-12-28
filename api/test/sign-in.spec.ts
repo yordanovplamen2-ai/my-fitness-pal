@@ -88,6 +88,8 @@ describe('signing in', () => {
         email: 'ana@example.com',
         consented_at: null,
         preselect_meal: true,
+        usda_lookups: 0,
+        usda_lookups_since: null,
       },
     ]);
   });

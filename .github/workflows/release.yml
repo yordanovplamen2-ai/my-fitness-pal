@@ -65,6 +65,7 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       GOOGLE_CLIENT_ID: ${{ secrets.LIVE_GOOGLE_CLIENT_ID }}
       GOOGLE_CLIENT_SECRET: ${{ secrets.LIVE_GOOGLE_CLIENT_SECRET }}
+      USDA_API_KEY: ${{ secrets.USDA_API_KEY }}
 
   # Apart from the deploy, so that only this job can write to the repo.
   tag:

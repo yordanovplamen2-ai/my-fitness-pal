@@ -28,6 +28,9 @@ export const users = pgTable('users', {
   consentedAt: timestamp('consented_at', { withTimezone: true }),
   /** Whether "+" selects the meal that fits the time of day. */
   preselectMeal: boolean('preselect_meal').notNull().default(true),
+  /** How many foods the user looked up at USDA since `usdaLookupsSince`. */
+  usdaLookups: integer('usda_lookups').notNull().default(0),
+  usdaLookupsSince: timestamp('usda_lookups_since', { withTimezone: true }),
 });
 
 /** Holds only a hash of each session's token, so the database can't be used to sign in. */
@@ -68,6 +71,8 @@ export const foods = pgTable('foods', {
   usdaId: integer('usda_id').unique(),
   /** Whether it is in our list of generic foods. The ones removed from the list stay here. */
   isGeneric: boolean('is_generic').notNull().default(false),
+  /** Whether a user logged it from USDA. It stays true when the food is added to our list. */
+  isFromUsda: boolean('is_from_usda').notNull().default(false),
   name: text().notNull(),
   /** More words to find it by, which are not shown. */
   otherNames: text('other_names').notNull().default(''),

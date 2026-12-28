@@ -1,0 +1,39 @@
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { caloriesInFood, type Food, type UsdaFood } from '@calorie-tracker/shared';
+import { TranslocoDirective } from '@jsverse/transloco';
+
+/** A food that can be logged: one of ours, or one that is saved to our database when logged. */
+export type LoggableFood = Food | UsdaFood;
+
+/**
+ * Lists foods to choose from, each with a serving and its calories.
+ */
+@Component({
+  selector: 'app-food-list',
+  imports: [TranslocoDirective],
+  templateUrl: './food-list.html',
+  styleUrls: ['../diary/food-row.css', './food-list.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class FoodList {
+  readonly foods = input.required<readonly LoggableFood[]>();
+  /** Whether other foods are being loaded. */
+  readonly busy = input(false);
+  /** The user chose a food. */
+  readonly chosen = output<LoggableFood>();
+
+  protected readonly rows = computed(() => this.foods().map(describe));
+}
+
+function describe(food: LoggableFood) {
+  const serving = food.servings.at(0);
+  const grams = serving?.grams ?? 100;
+  return {
+    source: food,
+    id: 'id' in food ? food.id : food.usdaId,
+    name: food.name,
+    serving: serving?.name,
+    grams: grams.toLocaleString(),
+    calories: caloriesInFood(food, grams).toLocaleString(),
+  };
+}

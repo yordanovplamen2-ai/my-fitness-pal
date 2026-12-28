@@ -1,16 +1,19 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
   inject,
   model,
   output,
+  signal,
   viewChild,
 } from '@angular/core';
-import { type Entry, type Food, type Meal, type SessionResponse } from '@calorie-tracker/shared';
+import { type Entry, type Meal, type SessionResponse } from '@calorie-tracker/shared';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { SelectedDay } from '../core/selected-day';
 import { EntriesApiService } from '../diary/entries-api.service';
 import { EntryDialog, type EntryValues } from '../diary/entry-dialog';
+import type { LoggableFood } from './food-list';
 
 /**
  * Asks for the amount and the meal of a food, and logs it.
@@ -24,12 +27,15 @@ import { EntryDialog, type EntryValues } from '../diary/entry-dialog';
 export class AddFood {
   private readonly api = inject(EntriesApiService);
   private readonly selected = inject(SelectedDay);
-  private readonly dialog = viewChild<EntryDialog<Food>>(EntryDialog);
+  private readonly dialog = viewChild<EntryDialog<LoggableFood>>(EntryDialog);
 
   /** The meal to add to, or `null` until the user chooses one. */
   readonly meal = model.required<Meal | null>();
   /** The food was logged. */
   readonly added = output<Entry>();
+
+  /** The key of the text that says why the last attempt failed. */
+  protected readonly problem = signal('addFood.failed');
 
   /**
    * The ID of the next entry. It stays the same until one is stored, because an answer can be lost
@@ -42,19 +48,40 @@ export class AddFood {
    *
    * @param food - The food to log.
    */
-  open(food: Food): void {
+  open(food: LoggableFood): void {
     const serving = food.servings.at(0)?.name ?? null;
     this.dialog()?.open(food, { amount: serving === null ? 100 : 1, serving });
   }
 
   protected readonly save = async (
     user: SessionResponse,
-    food: Food,
+    food: LoggableFood,
     values: EntryValues,
   ): Promise<Entry> => {
     const day = this.selected.readForLogging();
-    const entry = await this.api.saveEntry(user, this.entryId, { day, foodId: food.id, ...values });
+    const id = 'id' in food ? { foodId: food.id } : { usdaId: food.usdaId };
+    const entry = await this.api
+      .saveEntry(user, this.entryId, { day, ...id, ...values })
+      .catch((error: unknown) => {
+        this.problem.set(describeProblem(error));
+        throw error;
+      });
     this.entryId = crypto.randomUUID();
     return entry;
   };
+}
+
+/** The answers 429, 502 and 503 are about USDA, where a food that we don't have yet comes from. */
+function describeProblem(error: unknown): string {
+  switch (error instanceof HttpErrorResponse && error.status) {
+    case 404:
+      return 'addFood.gone';
+    case 429:
+      return 'addFood.tooMany';
+    case 502:
+    case 503:
+      return 'addFood.unavailable';
+    default:
+      return 'addFood.failed';
+  }
 }

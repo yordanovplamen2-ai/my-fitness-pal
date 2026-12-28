@@ -1,5 +1,6 @@
 import type { ExecutionContext } from 'hono';
 import { readGoogle } from './auth/google';
+import { readUsda } from './foods/usda';
 import { type Env, handleRequest } from './handle-request';
 
 /**
@@ -7,6 +8,6 @@ import { type Env, handleRequest } from './handle-request';
  */
 export default {
   fetch(request: Request, env: Env, context: ExecutionContext): Promise<Response> {
-    return handleRequest(request, env, context, readGoogle(env));
+    return handleRequest(request, env, context, readGoogle(env), readUsda(env));
   },
 };

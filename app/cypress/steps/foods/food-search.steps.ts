@@ -22,6 +22,14 @@ export class FoodSearchSteps {
     return cy.get('[data-testid="no-foods"]');
   }
 
+  static searchMore() {
+    cy.get('[data-testid="search-more"]').click();
+  }
+
+  static getMoreFoodsError() {
+    return cy.get('[data-testid="more-foods-error"]');
+  }
+
   static getChosenMeal() {
     return cy.get('[data-testid="chosen-meal"]');
   }

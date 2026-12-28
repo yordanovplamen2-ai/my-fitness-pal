@@ -1,5 +1,11 @@
 import { inject, Injectable } from '@angular/core';
-import type { Food, SearchFoodsRequest, SearchFoodsResponse } from '@calorie-tracker/shared';
+import type {
+  Food,
+  SearchFoodsRequest,
+  SearchFoodsResponse,
+  SearchMoreFoodsResponse,
+  UsdaFood,
+} from '@calorie-tracker/shared';
 import { RestClient } from '../core/rest-client';
 
 /**
@@ -19,5 +25,18 @@ export class FoodsApiService {
   async search(query: string): Promise<readonly Food[]> {
     const body: SearchFoodsRequest = { query };
     return (await this.client.post<SearchFoodsResponse>('foods/search', body)).foods;
+  }
+
+  /**
+   * Finds foods in USDA's larger database. It saves none of them.
+   *
+   * @param query - What the user typed.
+   * @returns The best matches first.
+   * @throws HttpErrorResponse when the request fails. The status is 429 after too many searches, and
+   *   503 when that database is not available.
+   */
+  async searchMore(query: string): Promise<readonly UsdaFood[]> {
+    const body: SearchFoodsRequest = { query };
+    return (await this.client.post<SearchMoreFoodsResponse>('foods/search-more', body)).foods;
   }
 }

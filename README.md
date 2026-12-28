@@ -13,6 +13,8 @@ npm start
 
 `npm start` starts PostgreSQL, applies the migrations, and starts the API and the app. The app is on http://localhost:4200 and the API on http://localhost:8787. Ctrl+C stops the app and the API, `npm run db:stop` stops PostgreSQL. A fake Google signs in with any email.
 
+"Search more foods" uses a fake USDA. It has "dragon fruit", "guava" and "novelty" with any 9 digits. "usda down", "usda limit" and "usda slow" fail.
+
 ## Test
 
 | Command               | Covers                                                           |
@@ -45,6 +47,12 @@ Each site has its own Google OAuth client of the type "Web application", with th
 After adding or changing the secrets, run the site's last deploy again. A site that never had them says that sign-in is not available. Removing them from the repo does not remove them from the site.
 
 Tests and `npm start` use the fake Google in `api/dev`, which is never deployed.
+
+## USDA
+
+"Search more foods" looks in [USDA FoodData Central](https://fdc.nal.usda.gov/api-guide/) through our API. Both sites use the [free key](https://fdc.nal.usda.gov/api-key-signup/) in the repo secret `USDA_API_KEY`, and share its limit of 1,000 requests per hour. Each user can look up 30 foods or searches per hour.
+
+After adding or changing the secret, run the site's last deploy again. A site that never had it says that the larger database is not available.
 
 ## Live site
 
