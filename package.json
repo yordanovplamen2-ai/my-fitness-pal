@@ -15,7 +15,7 @@
     "start": "npm run db:start && npm run db:prepare -w api && concurrently -k -n api,app \"npm run dev -w api\" \"npm start -w app\"",
     "build": "npm run build -ws --if-present",
     "lint": "eslint . --max-warnings 0 && prettier --check .",
-    "typecheck": "npm run typecheck -ws --if-present",
+    "typecheck": "tsc && npm run typecheck -ws --if-present",
     "test": "npm run test:shared && npm run test:api && npm run test:app && npm run test:e2e",
     "test:shared": "npm test -w shared",
     "test:api": "npm run db:start && npm test -w api",
@@ -33,5 +33,9 @@
     "typescript": "~5.9.2",
     "typescript-eslint": "^8.77.0",
     "vitest": "^4.0.8"
+  },
+  "dependencies": {
+    "@neon/config": "^1.20.0",
+    "@neon/env": "^2.2.1"
   }
 }
