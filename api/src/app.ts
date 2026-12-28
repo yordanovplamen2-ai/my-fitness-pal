@@ -1,8 +1,17 @@
-import type { SiteResponse, WelcomeResponse } from '@calorie-tracker/shared';
+import type {
+  ErrorResponse,
+  SessionResponse,
+  SiteResponse,
+  WelcomeResponse,
+} from '@calorie-tracker/shared';
 import { eq, sql } from 'drizzle-orm';
 import { Hono } from 'hono';
+import { HTTPException } from 'hono/http-exception';
+import { createAuthRoutes, requireSameOrigin, requireUser, type UserEnv } from './auth/auth';
+import type { Google } from './auth/google';
 import type { Database } from './db/database';
 import { messages } from './db/schema';
+import { logError } from './errors';
 
 /**
  * Builds the HTTP API.
@@ -11,10 +20,28 @@ import { messages } from './db/schema';
  *
  * @param db - The database every endpoint reads from and writes to.
  * @param site - The running site. When it is closed, only its description and its health can be read.
+ * @param google - Google, or `undefined` without credentials. Nobody can sign in then.
  * @returns The Hono app.
  */
-export function createApp(db: Database, site: SiteResponse) {
-  const app = new Hono();
+export function createApp(db: Database, site: SiteResponse, google?: Google) {
+  const app = new Hono<UserEnv>();
+
+  app.notFound((c) => c.json<ErrorResponse>({ error: 'Not found' }, 404));
+
+  app.onError((error, c) => {
+    if (error instanceof HTTPException) {
+      return c.json<ErrorResponse>({ error: error.message }, error.status);
+    }
+    logError('Request failed', error);
+    return c.json<ErrorResponse>({ error: 'Something went wrong' }, 500);
+  });
+
+  app.use(async (c, next) => {
+    await next();
+    c.header('Cache-Control', 'no-store');
+  });
+
+  app.use(requireSameOrigin);
 
   app.get('/api/site', (c) => c.json<SiteResponse>(site));
 
@@ -24,9 +51,12 @@ export function createApp(db: Database, site: SiteResponse) {
   });
 
   // Endpoints below this are refused while the site is closed, sign-up included.
-  app.use('/api/*', (c, next) =>
-    site.open ? next() : Promise.resolve(c.json({ error: 'The site is not open yet' }, 403)),
-  );
+  app.use('/api/*', (_, next) => {
+    if (!site.open) {
+      throw new HTTPException(403, { message: 'The site is not open yet' });
+    }
+    return next();
+  });
 
   app.get('/api/welcome', async (c) => {
     const [message] = await db.select().from(messages).where(eq(messages.key, 'welcome'));
@@ -35,6 +65,13 @@ export function createApp(db: Database, site: SiteResponse) {
     }
     return c.json<WelcomeResponse>({ text: message.text });
   });
+
+  app.route('/api', createAuthRoutes(db, google));
+
+  // Endpoints below this need a session.
+  app.use('/api/*', requireUser(db));
+
+  app.get('/api/session', (c) => c.json<SessionResponse>({ email: c.var.user.email }));
 
   return app;
 }

@@ -21,4 +21,14 @@ export class RestClient {
   get<T>(path: string): Promise<T> {
     return firstValueFrom(this.http.get<T>(`${BASE_URL}/${path}`));
   }
+
+  /**
+   * Sends a DELETE request.
+   *
+   * @param path - The path below `/api`, without a leading slash.
+   * @throws HttpErrorResponse when the request fails.
+   */
+  async delete(path: string): Promise<void> {
+    await firstValueFrom(this.http.delete(`${BASE_URL}/${path}`));
+  }
 }

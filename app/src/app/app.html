@@ -1,4 +1,28 @@
-<header class="header" data-testid="app-header">{{ name() }}</header>
-<main class="main">
-  <router-outlet />
-</main>
+<ng-container *transloco="let t">
+  <header class="header" data-testid="app-header">
+    <span data-testid="app-name">{{ name() }}</span>
+    <!-- Deferred, so that PrimeNG's button does not slow down the first load. -->
+    @if (user.hasValue() && user.value()) {
+      @defer (on immediate) {
+        <p-button
+          severity="contrast"
+          size="small"
+          [label]="t('session.signOut')"
+          [loading]="signingOut()"
+          (onClick)="signOut()"
+          data-testid="sign-out"
+        />
+      }
+    }
+  </header>
+  <main class="main">
+    @if (signOutFailed()) {
+      @defer (on immediate) {
+        <p-message severity="error" data-testid="sign-out-error">{{
+          t('session.signOutFailed')
+        }}</p-message>
+      }
+    }
+    <router-outlet />
+  </main>
+</ng-container>

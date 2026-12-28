@@ -1,0 +1,39 @@
+import { SessionSteps } from '../../steps/session/session.steps';
+import { WelcomeSteps } from '../../steps/welcome/welcome.steps';
+
+describe('Sign in with Google', () => {
+  it('should keep me signed in until I sign out', () => {
+    // Given I am a visitor
+    WelcomeSteps.visit();
+    // When I sign in with Google
+    SessionSteps.startSignIn();
+    SessionSteps.signInAtGoogle('ana@example.com');
+    // Then I see that I am signed in
+    SessionSteps.getSignedInAs().should('have.text', 'Signed in as ana@example.com');
+    // And closing the browser does not end it, because the cookie has an expiry date
+    SessionSteps.getSessionCookie().should('have.property', 'expiry');
+    // When I open the app again
+    WelcomeSteps.visit();
+    // Then I am still signed in
+    SessionSteps.getSignedInAs().should('be.visible');
+    // When I sign out
+    SessionSteps.signOut();
+    // Then I can sign in again
+    SessionSteps.getSignInButton().should('be.visible');
+    // And I am still signed out when I open the app again
+    WelcomeSteps.visit();
+    SessionSteps.getSignInButton().should('be.visible');
+  });
+
+  it('should say that I cancelled', () => {
+    // Given I started to sign in
+    WelcomeSteps.visit();
+    SessionSteps.startSignIn();
+    // When I cancel at Google
+    SessionSteps.cancelAtGoogle();
+    // Then I see that the sign-in was cancelled
+    SessionSteps.getProblem().should('be.visible').and('have.text', 'Sign-in was cancelled.');
+    // And I can try again
+    SessionSteps.getSignInButton().should('be.visible');
+  });
+});

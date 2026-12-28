@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from './app.routes';
 import { provideI18n } from './core/i18n';
+import { NotFound } from './not-found/not-found';
 import { NotOpen } from './not-open/not-open';
 import { Welcome } from './welcome/welcome';
 
@@ -42,6 +43,18 @@ describe('routes', () => {
     (await siteRequest()).flush({ open: true });
 
     expect(await page).toBeInstanceOf(Welcome);
+  });
+
+  it('should show the "page not found" page at an unknown address', async () => {
+    const harness = await RouterTestingHarness.create();
+    const page = harness.navigateByUrl('/unknown');
+    (await siteRequest()).flush({ open: true });
+
+    expect(await page).toBeInstanceOf(NotFound);
+    await vi.waitFor(() => {
+      const link = harness.routeNativeElement?.querySelector('[data-testid="not-found-link"]');
+      expect(link?.getAttribute('href')).toBe('/');
+    });
   });
 
   it('should show the first page when the API fails, and ask again on the next page', async () => {
