@@ -2,13 +2,16 @@ name: Checks
 
 on:
   pull_request:
+  # Also fills the caches that pull requests read.
+  push:
+    branches: [main]
 
 permissions:
   contents: read
 
 concurrency:
   group: checks-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # The ruleset of `main` requires this job by its name.
@@ -28,8 +31,6 @@ jobs:
           path: ~/.cache/Cypress
           key: cypress-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - run: npm ci
-      # Installs the browser when npm took Cypress from its cache.
-      - run: npx cypress install
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run build
