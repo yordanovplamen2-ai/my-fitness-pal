@@ -2,6 +2,10 @@ h1 {
   margin-top: 0;
 }
 
+h1:focus {
+  outline: none;
+}
+
 label {
   display: block;
   margin-bottom: 0.25rem;
@@ -9,7 +13,8 @@ label {
 }
 
 .error,
-.loading {
+.loading,
+.missing {
   margin-top: 1rem;
 }
 

@@ -1,5 +1,5 @@
 type ColorScheme = 'light' | 'dark';
-type MenuItem = 'goals-link' | 'settings-link' | 'sign-out';
+type MenuItem = 'my-foods-link' | 'goals-link' | 'settings-link' | 'sign-out';
 
 export class ApplicationSteps {
   /**

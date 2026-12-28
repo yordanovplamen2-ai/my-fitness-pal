@@ -40,6 +40,12 @@ const Aura = {
 };
 
 const BluePreset = definePreset(Aura, {
+  components: {
+    message: {
+      // Aura uses shade 600, whose contrast with its background is below WCAG AA.
+      colorScheme: { light: { warn: { color: '{yellow.800}' } } },
+    },
+  },
   semantic: {
     primary: palette('{blue}'),
     colorScheme: {

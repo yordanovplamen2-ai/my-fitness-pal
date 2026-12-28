@@ -1,0 +1,101 @@
+<ng-container *transloco="let t">
+  <p-card data-testid="my-foods">
+    <h1 #heading tabindex="-1" data-testid="my-foods-title">
+      {{
+        adding() ? t('myFoods.addTitle') : edited() ? t('myFoods.editTitle') : t('myFoods.title')
+      }}
+    </h1>
+    <div role="status">
+      @if (!food() && lastChange(); as last) {
+        <p data-testid="my-foods-status">{{ t('myFoods.' + last.state, { name: last.name }) }}</p>
+      }
+    </div>
+    @if (adding()) {
+      <app-food-form (saved)="showSaved($event)" (cancelled)="close()" (reload)="reload($event)" />
+    } @else if (loaded.error() && !edited()) {
+      <div data-testid="my-foods-error">
+        <app-load-error
+          [text]="t('myFoods.loadError')"
+          [retrying]="restarting() || loaded.isLoading()"
+          (retry)="retry()"
+        />
+      </div>
+    } @else if (edited(); as edited) {
+      <p>{{ t('myFoods.editHint') }}</p>
+      <app-food-form
+        [food]="edited"
+        (saved)="showSaved($event)"
+        (cancelled)="close()"
+        (reload)="reload($event)"
+      />
+      <div class="delete">
+        <p-button
+          #deleteOpener
+          severity="danger"
+          [outlined]="true"
+          [label]="t('myFoods.delete.open')"
+          (onClick)="askToDelete()"
+          data-testid="delete-food"
+        />
+      </div>
+      <p-dialog
+        [role]="'alertdialog'"
+        [modal]="true"
+        [draggable]="false"
+        [resizable]="false"
+        [closable]="!deleting()"
+        [closeAriaLabel]="t('myFoods.delete.cancel')"
+        [header]="t('myFoods.delete.title', { name: edited.name })"
+        [style]="{ width: '30rem', maxWidth: 'calc(100vw - 2rem)' }"
+        [(visible)]="confirming"
+        (onHide)="focusDeleteOpener()"
+      >
+        <p data-testid="delete-food-text">{{ t('myFoods.delete.text') }}</p>
+        @if (deleteFailed()) {
+          <p-message severity="error" data-testid="delete-food-error">{{
+            t('myFoods.delete.failed')
+          }}</p-message>
+        }
+        <ng-template #footer>
+          <p-button
+            severity="secondary"
+            [label]="t('myFoods.delete.cancel')"
+            [disabled]="deleting()"
+            (onClick)="confirming.set(false)"
+            data-testid="delete-food-cancel"
+          />
+          <p-button
+            severity="danger"
+            [label]="t('myFoods.delete.confirm')"
+            [loading]="deleting()"
+            (onClick)="deleteFood(edited)"
+            data-testid="delete-food-confirm"
+          />
+        </ng-template>
+      </p-dialog>
+    } @else if (foods() && !(food() && loaded.isLoading())) {
+      @let list = foods() ?? [];
+      @if (food()) {
+        <p data-testid="food-missing">{{ t('myFoods.missing') }}</p>
+        <a routerLink="/my-foods">{{ t('myFoods.back') }}</a>
+      } @else {
+        <p>{{ list.length > 0 ? t('myFoods.hint') : t('myFoods.empty') }}</p>
+        <a
+          pButton
+          routerLink="/my-foods"
+          [queryParams]="{ food: newFood }"
+          (click)="lastChange.set(null)"
+          data-testid="add-my-food"
+          >{{ t('myFoods.add') }}</a
+        >
+        @if (list.length > 0) {
+          <app-food-list [foods]="list" [busy]="loaded.isLoading()" (chosen)="open($event)" />
+        }
+      }
+    } @else {
+      <div role="status" [attr.aria-label]="t('app.loading')">
+        <p-skeleton height="12rem" />
+      </div>
+    }
+  </p-card>
+</ng-container>

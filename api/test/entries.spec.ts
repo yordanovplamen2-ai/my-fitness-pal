@@ -23,6 +23,7 @@ const BORIS = { sub: '1002', email: 'boris@example.com' };
 const TODAY = '2026-12-28';
 const SOUP = {
   name: 'Test soup',
+  isFromUsda: true,
   calories: 89,
   protein: 1.09,
   carbs: 22.84,
@@ -273,6 +274,17 @@ describe('logging a food', () => {
 
   it('should be refused for a food that does not exist', async () => {
     expect((await log(await start(), { foodId: randomUUID() })).status).toBe(404);
+  });
+
+  it('should be refused for a food that no search finds anymore', async () => {
+    const browser = await start();
+    try {
+      await db.update(foods).set({ isFromUsda: false }).where(eq(foods.id, soupId));
+
+      expect((await log(browser)).status).toBe(404);
+    } finally {
+      await db.update(foods).set(SOUP).where(eq(foods.id, soupId));
+    }
   });
 
   it('should be refused with an ID that is not a UUID', async () => {

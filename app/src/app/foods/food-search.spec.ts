@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import type { Food } from '@calorie-tracker/shared';
 import { routes } from '../app.routes';
@@ -233,6 +233,117 @@ describe('FoodSearch', () => {
     await harness.fixture.whenStable();
 
     http.expectNone(URL);
+  });
+
+  describe('Adding a missing food', () => {
+    const inBody = (testId: string) =>
+      document.querySelector<HTMLElement>(`[data-testid="${testId}"]`);
+    const fieldValue = (id: string) => (document.getElementById(id) as HTMLInputElement).value;
+    const expectSave = (path: string) =>
+      vi.waitFor(() =>
+        http.expectOne(({ method, url }) => method === 'PUT' && url.startsWith(`/api/${path}/`)),
+      );
+    const findNothing = async (url: string) => {
+      vi.useRealTimers();
+      await harness.navigateByUrl(url);
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      (await search('lyutenitsa')).flush({ foods: [] });
+      vi.useRealTimers();
+      await vi.waitFor(() => expect(find('add-missing-food')).not.toBeNull());
+    };
+    const openForm = async () => {
+      find('add-missing-food')?.querySelector('button')?.click();
+      await vi.waitFor(() => expect(find('food-form')).not.toBeNull());
+    };
+
+    it('should start with the typed name, and ask for the amount for the same meal and day', async () => {
+      await findNothing('/log?meal=dinner&day=2026-12-20');
+      await openForm();
+      expect(fieldValue('food-name')).toBe('lyutenitsa');
+      expect(text('food-search-title')).toBe('Add a food');
+      expect(text('chosen-meal')).toBe('Adding to Dinner');
+      expect(document.activeElement).toBe(find('food-search-title'));
+      for (const [name, value] of Object.entries({
+        calories: '60',
+        protein: '1',
+        carbs: '9',
+        fat: '2',
+      })) {
+        const input = document.getElementById(`food-${name}`) as HTMLInputElement;
+        input.value = value;
+        input.dispatchEvent(new Event('input'));
+      }
+      await harness.fixture.whenStable();
+      find('food-save')?.querySelector('button')?.click();
+      const save = await expectSave('my-foods');
+      const added = createFood('lyutenitsa', { id: 'new-id' });
+      save.flush({ ...added, revision: 'first' });
+      (await expectSearch('lyutenitsa')).flush({ foods: [added] });
+
+      await vi.waitFor(() => expect(inBody('entry-dialog')).not.toBeNull());
+      await vi.waitFor(() => expect(names()).toEqual(['lyutenitsa']));
+      expect(find('food-form')).toBeNull();
+      expect(fieldValue('food-query')).toBe('lyutenitsa');
+      inBody('entry-submit')?.querySelector('button')?.click();
+      expect((await expectSave('entries')).request.body).toMatchObject({
+        foodId: 'new-id',
+        meal: 'dinner',
+        day: '2026-12-20',
+      });
+    });
+
+    it('should return to the search when cancelled', async () => {
+      await findNothing('/log?meal=dinner');
+      await openForm();
+
+      find('food-cancel')?.querySelector('button')?.click();
+
+      await vi.waitFor(() => expect(find('add-missing-food')).not.toBeNull());
+      expect(fieldValue('food-query')).toBe('lyutenitsa');
+      expect(document.activeElement).toBe(find('food-query'));
+      expect(text('chosen-meal')).toBe('Adding to Dinner');
+    });
+
+    const saveFood = async () => {
+      await findNothing('/log');
+      await openForm();
+      for (const name of ['calories', 'protein', 'carbs', 'fat']) {
+        const input = document.getElementById(`food-${name}`) as HTMLInputElement;
+        input.value = '0';
+        input.dispatchEvent(new Event('input'));
+      }
+      await harness.fixture.whenStable();
+      find('food-save')?.querySelector('button')?.click();
+      return expectSave('my-foods');
+    };
+
+    it('should open the added food when another device changed it', async () => {
+      const save = await saveFood();
+      save.flush(null, { status: 412, statusText: 'Refused' });
+      await vi.waitFor(() => expect(find('load-changed-food')).not.toBeNull());
+
+      find('load-changed-food')?.querySelector('button')?.click();
+
+      const id = save.request.url.split('/').at(-1);
+      await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe(`/my-foods?food=${id}`));
+    });
+
+    it('should search again when the form is closed after a save without an answer', async () => {
+      (await saveFood()).error(new ProgressEvent('error'));
+      await vi.waitFor(() => expect(find('food-form-error')).not.toBeNull());
+
+      find('food-cancel')?.querySelector('button')?.click();
+      (await expectSearch('lyutenitsa')).flush({ foods: [createFood('lyutenitsa')] });
+
+      await vi.waitFor(() => expect(names()).toEqual(['lyutenitsa']));
+    });
+
+    it('should not be offered when a food was found', async () => {
+      (await search('ban')).flush({ foods: [createFood('Banana')] });
+
+      await vi.waitFor(() => expect(names()).toEqual(['Banana']));
+      expect(find('add-missing-food')).toBeNull();
+    });
   });
 
   it('should credit USDA', () => {

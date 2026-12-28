@@ -1,7 +1,9 @@
 import { MEALS, type Serving } from '@calorie-tracker/shared';
+import { sql } from 'drizzle-orm';
 import {
   bigint,
   boolean,
+  check,
   date,
   index,
   integer,
@@ -64,28 +66,47 @@ export const goals = pgTable(
 );
 
 /** Foods, with their nutrients per 100 g. The unknown ones are null. */
-export const foods = pgTable('foods', {
-  /** Stays the same when the food is loaded again. */
-  id: uuid().primaryKey().defaultRandom(),
-  /** The food's ID in USDA FoodData Central. */
-  usdaId: integer('usda_id').unique(),
-  /** Whether it is in our list of generic foods. The ones removed from the list stay here. */
-  isGeneric: boolean('is_generic').notNull().default(false),
-  /** Whether a user logged it from USDA. It stays true when the food is added to our list. */
-  isFromUsda: boolean('is_from_usda').notNull().default(false),
-  name: text().notNull(),
-  /** More words to find it by, which are not shown. */
-  otherNames: text('other_names').notNull().default(''),
-  calories: per100Grams().notNull(),
-  protein: per100Grams().notNull(),
-  carbs: per100Grams().notNull(),
-  fat: per100Grams().notNull(),
-  fibre: per100Grams(),
-  sugar: per100Grams(),
-  saturatedFat: per100Grams('saturated_fat'),
-  salt: per100Grams(),
-  servings: jsonb().$type<readonly Serving[]>().notNull(),
-});
+export const foods = pgTable(
+  'foods',
+  {
+    /** Stays the same when the food is loaded again. */
+    id: uuid().primaryKey().defaultRandom(),
+    /** The user who added this private food and alone can see it, or null for the other foods. */
+    ownerId: uuid('owner_id').references(() => users.id, { onDelete: 'cascade' }),
+    /** Chosen by the app with each save of a user's food, to notice changes from another device. */
+    revision: text().notNull().default(''),
+    /** The food's ID in USDA FoodData Central. */
+    usdaId: integer('usda_id').unique(),
+    /** Whether it is in our list of generic foods. The ones removed from the list stay here. */
+    isGeneric: boolean('is_generic').notNull().default(false),
+    /** Whether a user logged it from USDA. It stays true when the food is added to our list. */
+    isFromUsda: boolean('is_from_usda').notNull().default(false),
+    name: text().notNull(),
+    /** More words to find it by, which are not shown. */
+    otherNames: text('other_names').notNull().default(''),
+    calories: per100Grams().notNull(),
+    protein: per100Grams().notNull(),
+    carbs: per100Grams().notNull(),
+    fat: per100Grams().notNull(),
+    fibre: per100Grams(),
+    sugar: per100Grams(),
+    saturatedFat: per100Grams('saturated_fat'),
+    salt: per100Grams(),
+    servings: jsonb().$type<readonly Serving[]>().notNull(),
+  },
+  (table) => [
+    index().on(table.ownerId),
+    // Lets a search skip the foods of other users.
+    index('foods_for_everyone_index')
+      .on(table.id)
+      .where(sql`${table.isGeneric} OR ${table.isFromUsda}`),
+    // Otherwise everyone could find it, or the next deploy could replace it.
+    check(
+      'foods_owned_only_by_user',
+      sql`${table.ownerId} IS NULL OR (${table.usdaId} IS NULL AND NOT ${table.isGeneric} AND NOT ${table.isFromUsda})`,
+    ),
+  ],
+);
 
 /** What users copied in their diary. It stays after undo, so that a late request adds nothing. */
 export const copies = pgTable(

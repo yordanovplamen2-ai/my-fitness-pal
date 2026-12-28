@@ -51,6 +51,7 @@ describe('App', () => {
     await openMenu();
 
     expect(menuItems().map((item) => item.textContent.trim())).toEqual([
+      'My foods',
       'Goals',
       'Settings',
       'Sign out',

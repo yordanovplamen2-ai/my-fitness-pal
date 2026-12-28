@@ -26,6 +26,10 @@ export class FoodSearchSteps {
     cy.get('[data-testid="search-more"]').click();
   }
 
+  static addMissingFood() {
+    cy.get('[data-testid="add-missing-food"] button').click();
+  }
+
   static getMoreFoodsError() {
     return cy.get('[data-testid="more-foods-error"]');
   }

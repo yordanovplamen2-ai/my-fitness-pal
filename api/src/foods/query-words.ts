@@ -20,13 +20,7 @@ const IGNORED = new Set(['a', 'an', 'and', 'in', 'of', 'or', 'the', 'with']);
  *   there are no others.
  */
 export function readQueryWords(query: string): QueryWord[] {
-  const words = query
-    .toLowerCase()
-    .normalize('NFD')
-    // Only from Latin letters, because the Cyrillic й is another letter than и.
-    .replace(/([a-z])\p{M}+/gu, '$1')
-    .normalize('NFC')
-    .match(/[\p{L}\p{N}]+/gu);
+  const words = removeAccents(query.toLowerCase()).match(/[\p{L}\p{N}]+/gu);
   const all = [...new Set(words)];
   const important = all.filter((word) => !IGNORED.has(word));
   return (important.length > 0 ? important : all).slice(0, MAX_WORDS).map((text) => ({
@@ -35,6 +29,20 @@ export function readQueryWords(query: string): QueryWord[] {
     swapped: text.length < 3 ? [] : swapNeighbours(text).flatMap(listForms),
     typos: text.length < 3 ? 0 : text.length < 8 ? 1 : 2,
   }));
+}
+
+/**
+ * Removes the accents that a search ignores.
+ *
+ * @param text - A text in lower case.
+ * @returns The text with plain Latin letters. Others stay, because the Cyrillic й is another letter
+ *   than и.
+ */
+export function removeAccents(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/([a-z])\p{M}+/gu, '$1')
+    .normalize('NFC');
 }
 
 /**

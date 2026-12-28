@@ -1,16 +1,14 @@
-import { and, eq, not, or, type SQL, sql } from 'drizzle-orm';
+import { and, eq, not, sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import type { Database } from '../db/database';
 import { foods, users } from '../db/schema';
 import { fetchUsdaFood, type Usda } from './usda';
 import type { UsdaFoodDetails } from './read-usda-food';
+import { isForEveryone } from './visible-foods';
 
 /** All users share USDA's limit of 1,000 requests per hour, and a search needs two of them. */
 export const MAX_LOOKUPS_PER_HOUR = 30;
 const HOUR_MS = 60 * 60 * 1000;
-
-/** The foods that everyone can find. */
-export const isSearchable = or(foods.isGeneric, foods.isFromUsda) as SQL;
 
 /**
  * Counts that a user looks something up at USDA.
@@ -71,7 +69,7 @@ export async function fetchMissingFood(
   const [known] = await db
     .select({ id: foods.id })
     .from(foods)
-    .where(and(eq(foods.usdaId, usdaId), isSearchable));
+    .where(and(eq(foods.usdaId, usdaId), isForEveryone));
   return known ? undefined : fetchUsdaFood(await countLookup(db, usda, userId), usdaId);
 }
 
@@ -92,5 +90,5 @@ export async function saveUsdaFood(
   await db
     .insert(foods)
     .values(values)
-    .onConflictDoUpdate({ target: foods.usdaId, set: values, setWhere: not(isSearchable) });
+    .onConflictDoUpdate({ target: foods.usdaId, set: values, setWhere: not(isForEveryone) });
 }

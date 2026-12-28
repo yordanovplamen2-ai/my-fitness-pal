@@ -20,8 +20,9 @@ import { requireSameUser, type UserEnv } from '../auth/auth';
 import type { Database } from '../db/database';
 import { entries, foods, removedEntries } from '../db/schema';
 import type { Usda } from '../foods/usda';
-import { fetchMissingFood, isSearchable, saveUsdaFood } from '../foods/save-usda-food';
-import { readId, readMeal } from './read-request';
+import { fetchMissingFood, saveUsdaFood } from '../foods/save-usda-food';
+import { isForEveryone, isVisibleTo } from '../foods/visible-foods';
+import { readId, readMeal } from '../read-request';
 
 /** The largest `integer` in PostgreSQL. */
 const MAX_INTEGER = 2 ** 31 - 1;
@@ -59,8 +60,8 @@ export function createEntriesRoutes(db: Database, usda: Usda | undefined) {
     const knownMeal = readMeal(meal);
     const wantedFood =
       usdaId === undefined
-        ? eq(foods.id, readId(foodId))
-        : and(eq(foods.usdaId, readUsdaId(usdaId)), isSearchable);
+        ? and(eq(foods.id, readId(foodId)), isVisibleTo(c.var.user.id))
+        : and(eq(foods.usdaId, readUsdaId(usdaId)), isForEveryone);
     requireSameUser(c, shownUserId);
     const userId = c.var.user.id;
     const newFood = usdaId && (await fetchMissingFood(db, usda, userId, usdaId));
