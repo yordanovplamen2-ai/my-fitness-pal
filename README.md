@@ -1,2 +1,2 @@
-# my-fitness-pal
-Free calorie calculator. Without any of my-fitness-pal's pay walls
+# Calorie tracker
+Free calorie and macro tracker, without paywalls
