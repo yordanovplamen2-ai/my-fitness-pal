@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.13.0"
   },
   "workspaces": [
     "app",
@@ -14,6 +14,7 @@
   "scripts": {
     "start": "npm run db:start && npm run db:prepare -w api && concurrently -k -n api,app \"npm run dev -w api\" \"npm start -w app\"",
     "build": "npm run build -ws --if-present",
+    "lint": "eslint . --max-warnings 0 && prettier --check .",
     "typecheck": "npm run typecheck -ws --if-present",
     "test": "npm run test:shared && npm run test:api && npm run test:app && npm run test:e2e",
     "test:shared": "npm test -w shared",
@@ -24,9 +25,13 @@
     "db:stop": "docker compose down"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "angular-eslint": "^21.4.0",
     "concurrently": "^10.1.0",
+    "eslint": "^10.17.0",
     "prettier": "^3.8.1",
     "typescript": "~5.9.2",
+    "typescript-eslint": "^8.77.0",
     "vitest": "^4.0.8"
   }
 }

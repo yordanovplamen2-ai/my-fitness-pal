@@ -1,9 +1,10 @@
 # Calorie tracker
+
 Free calorie and macro tracker, without paywalls
 
 ## Run
 
-Needs Node 22.12 or later and Docker.
+Needs Node 22.13 or later and Docker.
 
 ```bash
 npm ci
@@ -14,23 +15,25 @@ npm start
 
 ## Test
 
-| Command | Covers |
-| --- | --- |
-| `npm test` | Everything below |
-| `npm run test:shared` | Shared logic |
-| `npm run test:api` | The API with a real PostgreSQL |
-| `npm run test:app` | Angular components |
-| `npm run test:e2e` | The app in a browser, with the real API and PostgreSQL |
+| Command               | Covers                                                 |
+| --------------------- | ------------------------------------------------------ |
+| `npm test`            | Everything below                                       |
+| `npm run test:shared` | Shared logic                                           |
+| `npm run test:api`    | The API with a real PostgreSQL                         |
+| `npm run test:app`    | Angular components                                     |
+| `npm run test:e2e`    | The app in a browser, with the real API and PostgreSQL |
 
-The API and browser tests start PostgreSQL and use their own databases. `npm run typecheck` checks the types.
+The API and browser tests start PostgreSQL and use their own databases. `npm run typecheck` checks the types and `npm run lint` checks the code style.
+
+GitHub Actions runs all of this and the build on every pull request, and one that fails can't be merged. When a browser test fails, its screenshots are under Artifacts on the run's page.
 
 ## Parts
 
-| Folder | Holds |
-| --- | --- |
-| `app` | The Angular app with PrimeNG. Its texts are in `app/src/i18n`. |
-| `api` | The Hono API. Its migrations are in `api/migrations`. |
-| `shared` | Logic and types used by both |
+| Folder   | Holds                                                          |
+| -------- | -------------------------------------------------------------- |
+| `app`    | The Angular app with PrimeNG. Its texts are in `app/src/i18n`. |
+| `api`    | The Hono API. Its migrations are in `api/migrations`.          |
+| `shared` | Logic and types used by both                                   |
 
 ## Change the database
 
