@@ -27,6 +27,22 @@
     "removeAccount": "Remove my account",
     "failed": "That did not work. Reload the page and try again."
   },
+  "copy": {
+    "openDay": "Copy this day",
+    "openMeal": "Copy {{ meal }}",
+    "title": "Copy {{ part }}",
+    "date": "To date",
+    "chooseDate": "Choose a date.",
+    "submit": "Copy",
+    "cancel": "Cancel",
+    "mealOnDay": "{{ meal }}, {{ day }}",
+    "copied": "Copied to {{ part }}",
+    "undone": "Copy removed from {{ part }}",
+    "undoFailed": "Could not remove the copy from {{ part }}. Try again.",
+    "failed": "Could not copy. Try again.",
+    "nothing": "There is nothing to copy anymore.",
+    "tooMany": "This is too much. At most {{ max }} foods can be copied at once."
+  },
   "days": {
     "label": "Days",
     "weekBefore": "Previous week",

@@ -65,7 +65,22 @@ export function canBeLogged(day: string, now: Date): boolean {
  * @returns Whether it is within a year.
  */
 export function isWithinYear(day: string, today: string): boolean {
-  return day >= addYears(today, -1) && day <= addYears(today, 1);
+  const { first, last } = yearAround(today);
+  return day >= first && day <= last;
+}
+
+/**
+ * Finds the dates that {@link isWithinYear} accepts.
+ *
+ * @param today - The date in the middle, as `YYYY-MM-DD`.
+ * @returns The first and the last one.
+ */
+export function yearAround(today: string): { readonly first: string; readonly last: string } {
+  // The year before or after a leap year has no February 29.
+  return {
+    first: addYears(today, -1).replace('-02-29', '-03-01'),
+    last: addYears(today, 1).replace('-02-29', '-02-28'),
+  };
 }
 
 /**
@@ -91,7 +106,7 @@ export function addDays(day: string, days: number): string {
   return utcDay(Date.parse(`${day}T00:00:00Z`) + days * 24 * HOUR_MS);
 }
 
-/** Only for comparing, because February 29 stays the same in every year. */
+/** The date may not exist, because February 29 stays the same in every year. */
 function addYears(day: string, years: number): string {
   return String(Number(day.slice(0, 4)) + years).padStart(4, '0') + day.slice(4);
 }

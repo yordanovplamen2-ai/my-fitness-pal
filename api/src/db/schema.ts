@@ -80,6 +80,25 @@ export const foods = pgTable('foods', {
   servings: jsonb().$type<readonly Serving[]>().notNull(),
 });
 
+/** What users copied in their diary. It stays after undo, so that a late request adds nothing. */
+export const copies = pgTable(
+  'copies',
+  {
+    /** Chosen by the app, so that a repeated request does not copy twice. */
+    id: uuid().primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    fromDay: date('from_day').notNull(),
+    /** Null for the whole day, like `toMeal`. */
+    fromMeal: text('from_meal', { enum: MEALS }),
+    toDay: date('to_day').notNull(),
+    toMeal: text('to_meal', { enum: MEALS }),
+    undone: boolean().notNull().default(false),
+  },
+  (table) => [index().on(table.userId)],
+);
+
 /**
  * What users logged, with a copy of the food's name, servings and nutrients from then (ADR-0004).
  * The unknown nutrients are null. No time is stored.
@@ -96,7 +115,11 @@ export const entries = pgTable(
     position: bigint({ mode: 'number' }).notNull().generatedAlwaysAsIdentity(),
     ...entryColumns(),
   },
-  (table) => [index().on(table.userId, table.day), index().on(table.foodId)],
+  (table) => [
+    index().on(table.userId, table.day),
+    index().on(table.foodId),
+    index().on(table.copyId),
+  ],
 );
 
 /** The entry that each user removed last, for undo. */
@@ -111,7 +134,7 @@ export const removedEntries = pgTable(
     position: bigint({ mode: 'number' }).notNull(),
     ...entryColumns(),
   },
-  (table) => [index().on(table.foodId)],
+  (table) => [index().on(table.foodId), index().on(table.copyId)],
 );
 
 /** The columns that a removed entry has, too. */
@@ -122,6 +145,8 @@ function entryColumns() {
     meal: text({ enum: MEALS }).notNull(),
     /** Empty after the food was deleted. */
     foodId: uuid('food_id').references(() => foods.id, { onDelete: 'set null' }),
+    /** The copy that added it. */
+    copyId: uuid('copy_id').references(() => copies.id, { onDelete: 'set null' }),
     name: text().notNull(),
     /** How many servings, or grams without a serving. */
     amount: numeric({ precision: 6, scale: 2, mode: 'number' }).notNull(),

@@ -138,5 +138,18 @@
         </div>
       </p-card>
     }
+    @if (day.hasValue() && day.value().hasEntries) {
+      <button
+        pButton
+        type="button"
+        class="copy"
+        severity="secondary"
+        (click)="copying.open({ day: selected.day(), meal: null })"
+        data-testid="copy-day"
+      >
+        {{ t('copy.openDay') }}
+      </button>
+    }
   }
+  <app-copy-to-day #copying (changed)="day.reload()" />
 </ng-container>

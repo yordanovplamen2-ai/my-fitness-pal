@@ -6,8 +6,6 @@ import {
   type Entry,
   gramsInAmount,
   isDay,
-  isMeal,
-  type Meal,
   nutrientsForAmount,
   nutrientsPer100g,
   type RestoreEntryRequest,
@@ -21,8 +19,7 @@ import { HTTPException } from 'hono/http-exception';
 import { requireSameUser, type UserEnv } from '../auth/auth';
 import type { Database } from '../db/database';
 import { entries, foods, removedEntries } from '../db/schema';
-
-const UUID = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i;
+import { readId, readMeal } from './read-request';
 
 /**
  * Builds the endpoints for the user's diary. They need a session and consent.
@@ -174,13 +171,6 @@ function toEntry(row: typeof entries.$inferSelect): Entry {
   return { id, meal, foodId, name, amount, serving, grams, servings, nutrients };
 }
 
-function readMeal(value: unknown): Meal {
-  if (!isMeal(value)) {
-    throw new HTTPException(400, { message: 'The meal is unknown' });
-  }
-  return value;
-}
-
 function readAmount(
   amount: number | undefined,
   serving: string | null | undefined,
@@ -197,11 +187,4 @@ function readAmount(
 
 function entryMissing(): HTTPException {
   return new HTTPException(404, { message: 'The entry does not exist' });
-}
-
-function readId(value: unknown): string {
-  if (typeof value !== 'string' || !UUID.test(value)) {
-    throw new HTTPException(400, { message: 'An ID must be a UUID' });
-  }
-  return value;
 }

@@ -59,18 +59,30 @@
         } @else {
           <p data-testid="no-entries">{{ t('mealPage.empty') }}</p>
         }
-        @if (selected.loggable()) {
-          <a
-            pButton
-            class="log"
-            [outlined]="true"
-            routerLink="/log"
-            [queryParams]="{ meal, ...selected.query() }"
-            [attr.aria-label]="t('today.logMeal', { meal: name })"
-            data-testid="log-meal"
-            >{{ t('today.log') }}</a
-          >
-        }
+        <div class="actions">
+          @if (selected.loggable()) {
+            <a
+              pButton
+              [outlined]="true"
+              routerLink="/log"
+              [queryParams]="{ meal, ...selected.query() }"
+              [attr.aria-label]="t('today.logMeal', { meal: name })"
+              data-testid="log-meal"
+              >{{ t('today.log') }}</a
+            >
+          }
+          @if (shown.entries.length > 0) {
+            <button
+              pButton
+              type="button"
+              severity="secondary"
+              (click)="copying.open({ day: selected.day(), meal })"
+              data-testid="copy-meal"
+            >
+              {{ t('copy.openMeal', { meal: name }) }}
+            </button>
+          }
+        </div>
       } @else {
         <div role="status" [attr.aria-label]="t('app.loading')">
           <p-skeleton height="12rem" />
@@ -91,6 +103,7 @@
       [undoing]="busy() !== null"
       (undo)="restore()"
     />
+    <app-copy-to-day #copying (copied)="lastChange.set(null)" (changed)="reload()" />
     <app-entry-dialog
       [submitLabel]="t('mealPage.save')"
       [failedText]="t('mealPage.changeFailed')"

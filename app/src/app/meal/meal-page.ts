@@ -27,6 +27,7 @@ import { Skeleton } from 'primeng/skeleton';
 import { injectRetry } from '../core/inject-retry';
 import { LoadError } from '../core/load-error';
 import { SelectedDay } from '../core/selected-day';
+import { CopyToDay } from '../diary/copy-to-day';
 import { DayNote } from '../diary/day-note';
 import { EntriesApiService } from '../diary/entries-api.service';
 import { type DialogFood, EntryDialog, type EntryValues } from '../diary/entry-dialog';
@@ -54,6 +55,7 @@ interface LastChange {
   imports: [
     ButtonDirective,
     Card,
+    CopyToDay,
     DayNote,
     EntryDialog,
     LoadError,
@@ -75,7 +77,8 @@ export class MealPage {
     read: ElementRef,
   });
   private readonly dialog = viewChild<EntryDialog<EditedEntry>>(EntryDialog);
-  private readonly notice = viewChild(UndoNotice);
+  private readonly notice = viewChild<UndoNotice>('notice');
+  private readonly copying = viewChild(CopyToDay);
 
   /** The meal in the address. */
   readonly meal = input.required<string>();
@@ -134,10 +137,14 @@ export class MealPage {
     }
   };
 
+  protected reload(): void {
+    this.day.reload();
+  }
+
   protected showChanged(changed: Entry): void {
     this.refresh((entries) => entries.map((entry) => (entry.id === changed.id ? changed : entry)));
     const state = changed.meal === this.meal() ? 'changed' : 'moved';
-    this.lastChange.set({ entry: changed, state });
+    this.say({ entry: changed, state });
   }
 
   protected remove(entry: Entry): Promise<void> {
@@ -153,7 +160,7 @@ export class MealPage {
       entry &&
       this.run(entry, 'restoreFailed', async (user) => {
         await this.api.restoreEntry(user, entry.id);
-        this.lastChange.set({ entry, state: 'restored' });
+        this.say({ entry, state: 'restored' });
         this.refresh((entries) => entries);
       })
     );
@@ -177,7 +184,7 @@ export class MealPage {
         this.leaveOut(entry, 'gone');
         return;
       }
-      this.lastChange.set({ entry, state: failed });
+      this.say({ entry, state: failed });
       await this.session.restartIfEnded(error);
     } finally {
       this.busy.set(null);
@@ -185,9 +192,15 @@ export class MealPage {
     }
   }
 
+  /** Says what happened last, instead of a copy. */
+  private say(change: LastChange): void {
+    this.copying()?.dismiss();
+    this.lastChange.set(change);
+  }
+
   private leaveOut(entry: Entry, state: LastChange['state']): void {
     this.refresh((entries) => entries.filter(({ id }) => id !== entry.id));
-    this.lastChange.set({ entry, state });
+    this.say({ entry, state });
   }
 
   /** Shows a change right away, and loads the day again for changes from elsewhere. */

@@ -7,7 +7,17 @@ export {
   servingsOfAmount,
 } from './amount';
 export type { ConsentRequest } from './consent';
-export { addDays, canBeLogged, canBeToday, isDay, isWithinYear, localDay, weekOf } from './day';
+export { type CopyRequest, type DiaryPart, MAX_COPIED_ENTRIES } from './copy';
+export {
+  addDays,
+  canBeLogged,
+  canBeToday,
+  isDay,
+  isWithinYear,
+  localDay,
+  weekOf,
+  yearAround,
+} from './day';
 export type {
   Amount,
   ChangeEntryRequest,

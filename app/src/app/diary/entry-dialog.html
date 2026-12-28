@@ -65,23 +65,7 @@
         </p>
       }
     </div>
-    <fieldset>
-      <legend>{{ t('entryDialog.meal') }}</legend>
-      <div class="meals">
-        @for (name of meals; track name) {
-          <div class="meal" [attr.data-testid]="'meal-' + name">
-            <p-radiobutton
-              name="meal"
-              [inputId]="'meal-' + name"
-              [value]="name"
-              [ngModel]="meal()"
-              (ngModelChange)="meal.set($event)"
-            />
-            <label [for]="'meal-' + name">{{ t('today.meal.' + name) }}</label>
-          </div>
-        }
-      </div>
-    </fieldset>
+    <app-meal-choice [(meal)]="meal" />
     <div aria-live="polite">
       @if (failed()) {
         <p-message severity="error" data-testid="entry-error">{{ failedText() }}</p-message>

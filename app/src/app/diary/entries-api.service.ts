@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import type {
   ChangeEntryRequest,
+  CopyRequest,
   EntriesResponse,
   Entry,
   RestoreEntryRequest,
@@ -86,5 +87,30 @@ export class EntriesApiService {
    */
   async removeEntry(user: SessionResponse, id: string): Promise<void> {
     await this.client.delete(`entries/${id}?userId=${user.userId}`);
+  }
+
+  /**
+   * Copies a meal or a day. Repeating it with the same ID does not copy it twice.
+   *
+   * @param user - The user whose diary it is.
+   * @param id - The ID of the copy, a new UUID for a new one.
+   * @param copy - What to copy and where to.
+   * @throws HttpErrorResponse when the request fails, or another user has signed in. The status is
+   *   404 when there is nothing to copy, and 422 when there is too much.
+   */
+  async copy(user: SessionResponse, id: string, copy: Omit<CopyRequest, 'userId'>): Promise<void> {
+    const body: CopyRequest = { userId: user.userId, ...copy };
+    await this.client.put(`copies/${id}`, body);
+  }
+
+  /**
+   * Removes everything that a copy added. It succeeds when that is already gone.
+   *
+   * @param user - The user whose diary it is.
+   * @param id - The ID of the copy.
+   * @throws HttpErrorResponse when the request fails, or another user has signed in.
+   */
+  async undoCopy(user: SessionResponse, id: string): Promise<void> {
+    await this.client.delete(`copies/${id}?userId=${user.userId}`);
   }
 }

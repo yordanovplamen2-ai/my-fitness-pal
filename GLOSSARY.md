@@ -54,6 +54,10 @@ _Avoid_: Category
 An amount of a food or saved meal logged to a meal on a day, with the nutrients and servings it had when logged.
 _Avoid_: Record, log item
 
+**Copy**:
+The entries added by copying a meal to a meal, or a day to a day. They are undone together.
+_Avoid_: Duplicate
+
 **Draft**:
 Entries read from a description, waiting for the user to confirm them.
 _Avoid_: Suggestion

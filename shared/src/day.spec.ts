@@ -1,5 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { addDays, canBeLogged, canBeToday, isDay, isWithinYear, localDay, weekOf } from './index';
+import {
+  addDays,
+  canBeLogged,
+  canBeToday,
+  isDay,
+  isWithinYear,
+  localDay,
+  weekOf,
+  yearAround,
+} from './index';
 
 describe('localDay', () => {
   afterEach(() => vi.unstubAllEnvs());
@@ -101,6 +110,16 @@ describe('isWithinYear', () => {
       }
     },
   );
+});
+
+describe('yearAround', () => {
+  it.each([
+    ['2026-12-28', '2025-12-28', '2027-12-28'],
+    ['2028-02-29', '2027-03-01', '2029-02-28'],
+    ['2027-02-28', '2026-02-28', '2028-02-28'],
+  ])('should go around %s from %s to %s', (today, first, last) => {
+    expect(yearAround(today)).toEqual({ first, last });
+  });
 });
 
 // Midnight does not exist in Santiago when summer time starts there.

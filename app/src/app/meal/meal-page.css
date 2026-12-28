@@ -51,6 +51,9 @@ svg {
   stroke-linejoin: round;
 }
 
-.log {
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
   margin-top: 1rem;
 }

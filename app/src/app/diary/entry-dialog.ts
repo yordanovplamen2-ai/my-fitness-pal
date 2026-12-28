@@ -19,7 +19,6 @@ import {
   gramsInAmount,
   maxAmount,
   type Meal,
-  MEALS,
   type Nutrients,
   parseDecimal,
   type Serving,
@@ -30,8 +29,8 @@ import { Button } from 'primeng/button';
 import { Dialog } from 'primeng/dialog';
 import { InputText } from 'primeng/inputtext';
 import { Message } from 'primeng/message';
-import { RadioButton } from 'primeng/radiobutton';
 import { SessionService } from '../session/session.service';
+import { MealChoice } from './meal-choice';
 
 /** What the dialog needs to know about a food, with its nutrients per 100 g. */
 export interface DialogFood extends Nutrients {
@@ -49,7 +48,7 @@ export interface EntryValues extends Amount {
  */
 @Component({
   selector: 'app-entry-dialog',
-  imports: [Button, Dialog, FormsModule, InputText, Message, RadioButton, TranslocoDirective],
+  imports: [Button, Dialog, FormsModule, InputText, MealChoice, Message, TranslocoDirective],
   templateUrl: './entry-dialog.html',
   styleUrl: './entry-dialog.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -74,7 +73,6 @@ export class EntryDialog<T extends DialogFood> {
 
   private opener: Element | null = null;
 
-  protected readonly meals = MEALS;
   protected readonly visible = signal(false);
   protected readonly food = signal<T | null>(null);
   /** What the user typed as the amount. */
