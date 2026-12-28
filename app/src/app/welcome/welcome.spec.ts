@@ -9,7 +9,7 @@ describe('Welcome', () => {
   let http: HttpTestingController;
 
   const find = (testId: string): HTMLElement | null =>
-    fixture.nativeElement.querySelector(`[data-testid="${testId}"]`);
+    (fixture.nativeElement as HTMLElement).querySelector(`[data-testid="${testId}"]`);
 
   beforeEach(() => {
     TestBed.configureTestingModule({
