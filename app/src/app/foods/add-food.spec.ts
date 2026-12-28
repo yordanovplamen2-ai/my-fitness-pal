@@ -6,6 +6,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import type { Food, SaveEntryRequest } from '@calorie-tracker/shared';
 import { routes } from '../app.routes';
 import { provideI18n } from '../core/i18n';
+import { SuggestedMeal } from '../diary/suggested-meal';
 
 const BANANA: Food = {
   id: 'banana-id',
@@ -77,13 +78,14 @@ describe('AddFood', () => {
     });
   };
 
-  async function open(url: string, food = BANANA): Promise<void> {
+  async function open(url: string, food = BANANA, settings = {}): Promise<void> {
     const opened = harness.navigateByUrl(url);
     (await expectRequest('GET', '/api/site')).flush({ open: true });
     (await expectRequest('GET', '/api/session')).flush({
       userId: 'ana-id',
       email: 'ana@example.com',
       consented: true,
+      ...settings,
     });
     await opened;
     await vi.waitFor(() => expect(find('food-query')).not.toBeNull());
@@ -155,6 +157,91 @@ describe('AddFood', () => {
 
     expect(submit().disabled).toBe(false);
     expect(text('chosen-meal')).toBe('Adding to Dinner');
+  });
+
+  describe('Preselected meal', () => {
+    const ON = { preselectMeal: true };
+    const setTime = (localTime: string) => vi.setSystemTime(new Date(localTime));
+    const checked = () =>
+      document.querySelector<HTMLInputElement>('[data-testid^="meal-"] input:checked')?.id;
+
+    it.each([
+      ['2026-12-28T00:00:00', 'Snacks'],
+      ['2026-12-28T04:59:59', 'Snacks'],
+      ['2026-12-28T05:00:00', 'Breakfast'],
+      ['2026-12-28T12:30:00', 'Lunch'],
+      ['2026-12-28T19:00:00', 'Dinner'],
+      ['2026-12-28T23:59:59', 'Snacks'],
+    ])('should at %s be %s, and show it before adding', async (time, meal) => {
+      setTime(time);
+      await open('/log', BANANA, ON);
+
+      expect(text('chosen-meal')).toBe(`Adding to ${meal}`);
+      expect(find('food-query')?.getAttribute('aria-describedby')).toContain('chosen-meal');
+      expect(checked()).toBe(`meal-${meal.toLowerCase()}`);
+      submit().click();
+      expect((await expectSave()).request.body).toMatchObject({ meal: meal.toLowerCase() });
+    });
+
+    it('should be the one whose Log button was used at any time', async () => {
+      setTime('2026-12-28T08:00:00');
+      await open('/log?meal=dinner', BANANA, ON);
+
+      expect(text('chosen-meal')).toBe('Adding to Dinner');
+      expect(checked()).toBe('meal-dinner');
+    });
+
+    it('should stay while the search is open, and follow the time with the next "+"', async () => {
+      setTime('2026-12-28T10:59:00');
+      await open('/log', BANANA, ON);
+      setTime('2026-12-28T11:01:00');
+      submit().click();
+      const request = await expectSave();
+      expect(request.request.body).toMatchObject({ meal: 'breakfast' });
+      answer(request);
+      await vi.waitFor(() => expect(find('entry-dialog')).toBeNull());
+      expect(text('chosen-meal')).toBe('Adding to Breakfast');
+
+      TestBed.inject(SuggestedMeal).update();
+
+      await vi.waitFor(() => expect(text('chosen-meal')).toBe('Adding to Lunch'));
+    });
+
+    it('should not replace the meal that the user picked', async () => {
+      setTime('2026-12-28T10:59:00');
+      await open('/log', BANANA, ON);
+      await chooseMeal('dinner');
+      setTime('2026-12-28T11:01:00');
+      TestBed.inject(SuggestedMeal).update();
+      await harness.fixture.whenStable();
+
+      expect(checked()).toBe('meal-dinner');
+      expect(text('chosen-meal')).toBe('Adding to Dinner');
+    });
+
+    it.each(['/log', '/log?day=2026-12-28'])('should stay after midnight at %s', async (url) => {
+      setTime('2026-12-28T23:59:55');
+      await open(url, BANANA, ON);
+      setTime('2026-12-29T00:00:05');
+      document.dispatchEvent(new Event('visibilitychange'));
+      await harness.fixture.whenStable();
+
+      expect(checked()).toBe('meal-snacks');
+    });
+
+    it.each([
+      ['on a past day', '/log?day=2026-12-27', ON],
+      ['on a future day', '/log?day=2026-12-29', ON],
+      ['when it is turned off', '/log', { preselectMeal: false }],
+      ['when the setting is not known', '/log', {}],
+    ])('should be left to the user %s', async (_, url, settings) => {
+      setTime('2026-12-28T12:30:00');
+      await open(url, BANANA, settings);
+
+      expect(find('chosen-meal')).toBeNull();
+      expect(checked()).toBeUndefined();
+      expect(submit().disabled).toBe(true);
+    });
   });
 
   it('should start with 100 g for a food without servings', async () => {

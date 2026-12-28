@@ -162,6 +162,11 @@
   },
   "settings": {
     "title": "Settings",
+    "logging": "Logging food",
+    "preselectMeal": {
+      "label": "Choose the meal by the time of day when I log with “+”",
+      "failed": "Could not save this setting. Try again."
+    },
     "account": "Account",
     "deleteAccount": {
       "open": "Delete account",
@@ -173,6 +178,7 @@
         "When you agreed to your data being stored",
         "Your goals, with all earlier ones",
         "Your diary, with all the food you logged",
+        "Your settings",
         "Your sign-ins on all devices"
       ],
       "cancel": "Cancel",

@@ -29,6 +29,7 @@ import { LoadError } from '../core/load-error';
 import { SelectedDay } from '../core/selected-day';
 import { DayNote } from '../diary/day-note';
 import { EntriesApiService } from '../diary/entries-api.service';
+import { SuggestedMeal } from '../diary/suggested-meal';
 import { UndoNotice } from '../diary/undo-notice';
 import { SessionService } from '../session/session.service';
 import { AddFood } from './add-food';
@@ -63,6 +64,7 @@ export class FoodSearch {
   private readonly api = inject(FoodsApiService);
   private readonly entriesApi = inject(EntriesApiService);
   private readonly session = inject(SessionService);
+  private readonly suggested = inject(SuggestedMeal);
   private readonly field = viewChild<ElementRef<HTMLElement>>('field');
   private readonly notice = viewChild(UndoNotice);
   private readonly query = signal('');
@@ -72,11 +74,13 @@ export class FoodSearch {
   protected readonly loggable = inject(SelectedDay).loggable;
   /** The meal in the address, which a meal's Log button sets. */
   readonly meal = input<string>();
-  /** The meal to add to, or `null` until the user chooses one. */
-  protected readonly chosenMeal = linkedSignal<Meal | null>(() => {
+  /** The meal that the user picked, with a Log button or in the dialog. */
+  protected readonly pickedMeal = linkedSignal<Meal | null>(() => {
     const meal = this.meal();
     return isMeal(meal) ? meal : null;
   });
+  /** The meal to add to, or `null` until the user chooses one. */
+  protected readonly chosenMeal = computed(() => this.pickedMeal() ?? this.suggested.meal());
   protected readonly lastAdded = signal<LastAdded | null>(null);
   protected readonly undoing = signal(false);
 
@@ -112,6 +116,7 @@ export class FoodSearch {
   protected readonly restarting = this.session.restarting;
 
   constructor() {
+    this.suggested.update();
     inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
     // The button or link that opened the page is gone.
     effect(() => this.field()?.nativeElement.focus());

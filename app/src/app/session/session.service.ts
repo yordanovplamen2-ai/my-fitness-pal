@@ -3,7 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, resource, signal } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import type { ConsentRequest, SessionResponse } from '@calorie-tracker/shared';
+import type { ConsentRequest, SaveSettingsRequest, SessionResponse } from '@calorie-tracker/shared';
 import { filter, firstValueFrom } from 'rxjs';
 import { RestClient } from '../core/rest-client';
 
@@ -89,6 +89,30 @@ export class SessionService {
     const body: ConsentRequest = { userId: user.userId, storeHealthData: true, atLeast14: true };
     await this.client.post('consent', body);
     this.user.set({ ...user, consented: true });
+  }
+
+  /**
+   * Turns the preselection of the meal on or off.
+   *
+   * @param user - The user who was asked.
+   * @param preselectMeal - Whether "+" selects the meal that fits the time of day.
+   * @throws HttpErrorResponse when it was not stored, or another user has signed in.
+   */
+  async savePreselectMeal(user: SessionResponse, preselectMeal: boolean): Promise<void> {
+    const body: SaveSettingsRequest = { userId: user.userId, preselectMeal };
+    try {
+      await this.client.put('settings', body);
+    } catch (error) {
+      // The answer can be lost after the setting was stored.
+      const stored = await this.loadUser().catch(() => null);
+      if (stored?.userId !== user.userId || stored.preselectMeal !== preselectMeal) {
+        throw error;
+      }
+    }
+    // The user can have signed out meanwhile.
+    this.user.update((current) =>
+      current?.userId === user.userId ? { ...current, preselectMeal } : current,
+    );
   }
 
   /**

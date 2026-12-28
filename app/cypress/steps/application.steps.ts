@@ -16,6 +16,16 @@ export class ApplicationSteps {
     );
   }
 
+  /**
+   * Makes it another time of today in the app. Timers still run.
+   *
+   * @param hour - The hour in the browser's time zone.
+   */
+  static setHour(hour: number) {
+    cy.clock().invoke('restore');
+    cy.clock(new Date().setHours(hour, 0, 0, 0), ['Date']);
+  }
+
   static getHeader() {
     return cy.get('[data-testid="app-header"]');
   }

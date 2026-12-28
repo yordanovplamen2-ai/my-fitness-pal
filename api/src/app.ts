@@ -17,6 +17,7 @@ import { createEntriesRoutes } from './entries/entries';
 import { logError } from './errors';
 import { createFoodsRoutes } from './foods/foods';
 import { createGoalsRoutes } from './goals/goals';
+import { createSettingsRoutes } from './settings/settings';
 
 /**
  * Builds the HTTP API.
@@ -81,6 +82,7 @@ export function createApp(db: Database, site: SiteResponse, google?: Google) {
       userId: c.var.user.id,
       email: c.var.user.email,
       consented: c.var.user.consentedAt !== null,
+      preselectMeal: c.var.user.preselectMeal,
     }),
   );
 
@@ -89,6 +91,7 @@ export function createApp(db: Database, site: SiteResponse, google?: Google) {
   // Endpoints below this need consent. All that store or return health data belong here.
   app.use('/api/*', requireConsent);
 
+  app.route('/api', createSettingsRoutes(db));
   app.route('/api', createGoalsRoutes(db));
   app.route('/api', createFoodsRoutes(db));
   app.route('/api', createEntriesRoutes(db));

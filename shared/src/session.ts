@@ -1,7 +1,9 @@
+import type { Settings } from './settings';
+
 /**
  * The body of `GET /api/session`.
  */
-export interface SessionResponse {
+export interface SessionResponse extends Settings {
   /** The ID of the signed-in user in our database. */
   readonly userId: string;
   /** The email of the signed-in user. */

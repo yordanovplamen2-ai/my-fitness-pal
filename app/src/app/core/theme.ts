@@ -13,6 +13,7 @@ import progressbar from '@primeuix/themes/aura/progressbar';
 import radiobutton from '@primeuix/themes/aura/radiobutton';
 import ripple from '@primeuix/themes/aura/ripple';
 import skeleton from '@primeuix/themes/aura/skeleton';
+import toggleswitch from '@primeuix/themes/aura/toggleswitch';
 import type { ThemeType } from 'primeng/config';
 
 /**
@@ -34,6 +35,7 @@ const Aura = {
     radiobutton,
     ripple,
     skeleton,
+    toggleswitch,
   },
 };
 

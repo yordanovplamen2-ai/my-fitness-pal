@@ -49,6 +49,7 @@ describe('signing in', () => {
       userId: expect.any(String) as string,
       email: 'ana@example.com',
       consented: false,
+      preselectMeal: true,
     });
   });
 
@@ -72,7 +73,7 @@ describe('signing in', () => {
     expect(await db.$count(users)).toBe(2);
   });
 
-  it('should store only the Google account ID and the email', async () => {
+  it('should store only the Google account ID, the email and the settings', async () => {
     const named = createFakeGoogle({
       claims: { name: 'Ana Ivanova', picture: 'https://example.com/ana.png' },
     });
@@ -86,6 +87,7 @@ describe('signing in', () => {
         google_id: '1001',
         email: 'ana@example.com',
         consented_at: null,
+        preselect_meal: true,
       },
     ]);
   });

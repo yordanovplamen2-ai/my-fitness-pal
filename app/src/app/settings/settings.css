@@ -1,0 +1,15 @@
+.switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+label {
+  flex: 1;
+}
+
+p-toggleswitch {
+  flex-shrink: 0;
+}
