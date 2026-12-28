@@ -51,7 +51,7 @@ One of the four parts of a day: Breakfast, Lunch, Dinner or Snacks.
 _Avoid_: Category
 
 **Entry**:
-An amount of a food or saved meal logged to a meal on a day, with the nutrients it had when logged.
+An amount of a food or saved meal logged to a meal on a day, with the nutrients and servings it had when logged.
 _Avoid_: Record, log item
 
 **Draft**:

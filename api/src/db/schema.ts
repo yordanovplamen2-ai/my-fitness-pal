@@ -94,7 +94,7 @@ export const entries = pgTable(
       .references(() => users.id, { onDelete: 'cascade' }),
     /** Only for the order in which entries were added. */
     position: bigint({ mode: 'number' }).notNull().generatedAlwaysAsIdentity(),
-    ...loggedFood(),
+    ...entryColumns(),
   },
   (table) => [index().on(table.userId, table.day), index().on(table.foodId)],
 );
@@ -109,13 +109,13 @@ export const removedEntries = pgTable(
       .unique()
       .references(() => users.id, { onDelete: 'cascade' }),
     position: bigint({ mode: 'number' }).notNull(),
-    ...loggedFood(),
+    ...entryColumns(),
   },
   (table) => [index().on(table.foodId)],
 );
 
-/** The columns of an entry that a removed one keeps. */
-function loggedFood() {
+/** The columns that a removed entry has, too. */
+function entryColumns() {
   return {
     /** A date in the user's time zone. */
     day: date().notNull(),

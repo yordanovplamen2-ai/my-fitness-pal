@@ -102,9 +102,10 @@ export class MealPage {
   /** The meal chosen in the dialog. */
   protected readonly editedMeal = signal<Meal | null>(null);
   protected readonly lastChange = signal<LastChange | null>(null);
-  protected readonly undoable = computed(() =>
-    ['removed', 'restoreFailed'].includes(this.lastChange()?.state ?? ''),
-  );
+  protected readonly undoable = computed(() => {
+    const state = this.lastChange()?.state;
+    return state === 'removed' || state === 'restoreFailed';
+  });
   /** The ID of the entry that is being removed or restored. */
   protected readonly busy = signal<string | null>(null);
 
