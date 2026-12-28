@@ -17,6 +17,8 @@ import { Menu } from 'primeng/menu';
 export class UserMenu {
   /** Whether the user can open pages. Without consent, they can only sign out. */
   readonly pages = input.required<boolean>();
+  /** Whether the user is being signed out. */
+  readonly busy = input(false);
   /** The user wants to sign out. */
   readonly signOut = output();
 

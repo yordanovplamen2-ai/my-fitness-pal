@@ -4,14 +4,14 @@
     <p-card data-testid="today-error">
       <app-load-error
         [text]="t('today.loadError')"
-        [retrying]="goals.isLoading()"
+        [retrying]="restarting() || goals.isLoading()"
         (retry)="retry()"
       />
     </p-card>
   } @else {
     @if (goals.hasValue()) {
-      @let goal = goals.value();
-      @if (!goal) {
+      @let current = goals.value();
+      @if (!current) {
         <p-card data-testid="no-goals">
           <p>{{ t('today.noGoals') }}</p>
           <a pButton routerLink="/goals" data-testid="set-goals">{{ t('today.setGoals') }}</a>
@@ -19,7 +19,11 @@
       }
       <p-card data-testid="calories">
         <h2>{{ t('today.calories') }}</h2>
-        <app-goal-progress unit="kcal" [eaten]="eaten.calories" [goal]="goal?.calories ?? null" />
+        <app-goal-progress
+          unit="kcal"
+          [eaten]="eaten.calories"
+          [goal]="current?.calories ?? null"
+        />
       </p-card>
       <p-card data-testid="macros">
         <h2>{{ t('today.macros') }}</h2>
@@ -27,7 +31,11 @@
           @for (macro of macros; track macro) {
             <div [attr.data-testid]="macro">
               <h3>{{ t('today.' + macro) }}</h3>
-              <app-goal-progress unit="g" [eaten]="eaten[macro]" [goal]="goal?.[macro] ?? null" />
+              <app-goal-progress
+                unit="g"
+                [eaten]="eaten[macro]"
+                [goal]="current?.[macro] ?? null"
+              />
             </div>
           }
         </div>

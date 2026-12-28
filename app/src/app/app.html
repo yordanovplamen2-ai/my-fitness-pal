@@ -4,11 +4,11 @@
     @if (user.hasValue() && user.value(); as user) {
       <!-- Deferred, so that PrimeNG's menu does not slow down the first load. -->
       @defer (on immediate) {
-        <app-user-menu [pages]="user.consented" (signOut)="signOut()" />
+        <app-user-menu [pages]="user.consented" [busy]="signingOut()" (signOut)="signOut()" />
       }
     }
   </header>
-  <main class="main">
+  <main class="main" tabindex="-1">
     @if (signOutFailed()) {
       @defer (on immediate) {
         <p-message severity="error" data-testid="sign-out-error">{{

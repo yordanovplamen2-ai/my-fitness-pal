@@ -5,6 +5,10 @@
   justify-content: center;
 }
 
+.opener[aria-busy='true'] {
+  opacity: 0.6;
+}
+
 svg {
   width: 1.5rem;
   fill: none;

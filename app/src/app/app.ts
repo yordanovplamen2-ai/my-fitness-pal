@@ -23,7 +23,7 @@ export class App {
 
   protected readonly name = translateSignal('app.name');
   protected readonly user = this.session.user;
-  private signingOut = false;
+  protected readonly signingOut = signal(false);
   protected readonly signOutFailed = signal(false);
 
   constructor() {
@@ -32,10 +32,10 @@ export class App {
   }
 
   protected async signOut(): Promise<void> {
-    if (this.signingOut) {
+    if (this.signingOut()) {
       return;
     }
-    this.signingOut = true;
+    this.signingOut.set(true);
     this.signOutFailed.set(false);
     try {
       await this.session.signOut();
@@ -44,7 +44,7 @@ export class App {
     } catch {
       this.signOutFailed.set(true);
     } finally {
-      this.signingOut = false;
+      this.signingOut.set(false);
     }
   }
 }

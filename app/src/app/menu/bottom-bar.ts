@@ -3,7 +3,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 
 /**
- * The links at the bottom of every page: Today, logging food, and Progress.
+ * The links at the bottom of a user's pages: Today, logging food, and Progress.
  */
 @Component({
   selector: 'app-bottom-bar',

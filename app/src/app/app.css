@@ -33,3 +33,7 @@
   margin: 0 auto;
   padding: 1rem;
 }
+
+.main:focus {
+  outline: none;
+}

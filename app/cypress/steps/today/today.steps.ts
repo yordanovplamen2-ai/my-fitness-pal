@@ -1,3 +1,5 @@
+type Meal = 'breakfast' | 'lunch' | 'dinner' | 'snacks';
+
 export class TodaySteps {
   static getTitle() {
     return cy.get('[data-testid="today-title"]');
@@ -7,13 +9,11 @@ export class TodaySteps {
     return cy.get('[data-testid="set-goals"]');
   }
 
-  static getCard(
-    name: 'calories' | 'protein' | 'carbs' | 'fat' | 'breakfast' | 'lunch' | 'dinner' | 'snacks',
-  ) {
+  static getCard(name: 'calories' | 'protein' | 'carbs' | 'fat' | Meal) {
     return cy.get(`[data-testid="${name}"]`);
   }
 
-  static log(meal: 'breakfast' | 'lunch' | 'dinner' | 'snacks') {
+  static log(meal: Meal) {
     this.getCard(meal).find('[data-testid="log-meal"]').click();
   }
 }

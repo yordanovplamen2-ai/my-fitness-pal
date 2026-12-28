@@ -71,9 +71,13 @@ describe('SessionCard', () => {
     answer(500);
     await vi.waitFor(() => expect(find('session-error')?.textContent).toContain('Could not check'));
 
+    const main = document.body.appendChild(document.createElement('main'));
+    main.tabIndex = -1;
     tryAgain();
     answer(401);
     await vi.waitFor(() => expect(find('sign-in')).not.toBeNull());
     expect(find('session-error')).toBeNull();
+    await vi.waitFor(() => expect(document.activeElement).toBe(main));
+    main.remove();
   });
 });
