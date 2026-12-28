@@ -2,7 +2,7 @@
 
 **What to build:** Anyone can read what the app stores and why, in English and Bulgarian.
 
-**Blocked by:** 06 Consent and age check
+**Blocked by:** 09 Today page, 31 Bulgarian interface
 
 **Status:** ready-for-agent
 

@@ -2,7 +2,7 @@
 
 **What to build:** A user saves foods they eat together and logs them at once.
 
-**Blocked by:** 12 Open a meal
+**Blocked by:** 12 Open a meal, 17 My foods
 
 **Status:** ready-for-agent
 

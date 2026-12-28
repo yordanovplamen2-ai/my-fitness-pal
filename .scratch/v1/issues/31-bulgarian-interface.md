@@ -2,7 +2,7 @@
 
 **What to build:** A user switches the app to Bulgarian and sees every text, number and date in it.
 
-**Blocked by:** 05 Sign in with Google
+**Blocked by:** 07 Delete account
 
 **Status:** ready-for-agent
 

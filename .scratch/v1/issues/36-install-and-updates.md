@@ -2,7 +2,7 @@
 
 **What to build:** A user puts the app on their home screen, and it tells them when they are offline or a new version is ready.
 
-**Blocked by:** 03 Test site
+**Blocked by:** 03 Test site, 09 Today page
 
 **Status:** ready-for-agent
 
