@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch --env-file=.env.development src/server.ts",
-    "start:e2e": "wrangler dev --env=\"\" --env-file .env.e2e --port 4201",
+    "dev": "tsx watch --env-file=.env.development dev/server.ts",
+    "start:e2e": "wrangler dev dev/worker.ts --env=\"\" --env-file .env.e2e --port 4201",
     "start:e2e:live": "wrangler dev --env live --env-file .env.e2e --port 4202 --inspector-port 9230 --persist-to .wrangler/live",
     "typecheck": "tsc",
     "test": "vitest run",
@@ -18,12 +18,14 @@
     "@hono/node-server": "^2.2.0",
     "drizzle-orm": "^0.45.4",
     "hono": "^5.0.6",
+    "jose": "^6.3.1",
     "pg": "^8.23.1"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
     "@types/pg": "^8.0.0",
     "drizzle-kit": "^0.31.11",
+    "esbuild": "0.28.1",
     "tsx": "^4.23.16",
     "wrangler": "~4.172.1"
   }

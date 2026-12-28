@@ -1,0 +1,80 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideI18n } from '../core/i18n';
+import { SessionCard } from './session-card';
+import { SignInProvider } from './sign-in-provider';
+
+describe('SessionCard', () => {
+  let fixture: ComponentFixture<SessionCard>;
+  let http: HttpTestingController;
+  const start = vi.fn();
+
+  const find = (testId: string): HTMLElement | null =>
+    (fixture.nativeElement as HTMLElement).querySelector(`[data-testid="${testId}"]`);
+  const answer = (status: number) =>
+    http.expectOne('/api/session').flush({ error: 'Refused' }, { status, statusText: 'Refused' });
+
+  beforeEach(() => {
+    start.mockReset();
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideI18n(),
+        { provide: SignInProvider, useValue: { start } },
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(SessionCard);
+    fixture.detectChanges();
+  });
+
+  it('should show who is signed in, without an earlier problem', async () => {
+    fixture.componentRef.setInput('problem', 'failed');
+    http.expectOne('/api/session').flush({ email: 'ana@example.com' });
+
+    await vi.waitFor(() =>
+      expect(find('signed-in-as')?.textContent).toBe('Signed in as ana@example.com'),
+    );
+    expect(find('sign-in')).toBeNull();
+    expect(find('sign-in-problem')).toBeNull();
+  });
+
+  it('should let a visitor sign in', async () => {
+    answer(401);
+    await vi.waitFor(() => expect(find('sign-in')).not.toBeNull());
+    expect(find('sign-in-problem')).toBeNull();
+
+    find('sign-in')?.querySelector('button')?.click();
+
+    expect(start).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    ['cancelled', 'Sign-in was cancelled.'],
+    ['failed', 'Sign-in did not work. Try again.'],
+    ['unavailable', 'Sign-in is not available right now. Try again later.'],
+  ])('should say when the sign-in was %s', async (problem, text) => {
+    fixture.componentRef.setInput('problem', problem);
+    answer(401);
+
+    await vi.waitFor(() => expect(find('sign-in-problem')?.textContent).toContain(text));
+    expect(find('sign-in')).not.toBeNull();
+  });
+
+  it('should ignore an unknown problem', async () => {
+    fixture.componentRef.setInput('problem', 'Send your password to evil.test');
+    answer(401);
+
+    await vi.waitFor(() => expect(find('sign-in')).not.toBeNull());
+    expect(find('sign-in-problem')).toBeNull();
+  });
+
+  it('should say so when the API fails', async () => {
+    answer(500);
+
+    await vi.waitFor(() => expect(find('session-error')).not.toBeNull());
+    expect(find('sign-in')).toBeNull();
+  });
+});

@@ -27,6 +27,11 @@ on:
         required: true
       CLOUDFLARE_API_TOKEN:
         required: true
+      # Without these two, the site runs and says that sign-in is unavailable.
+      GOOGLE_CLIENT_ID:
+        required: false
+      GOOGLE_CLIENT_SECRET:
+        required: false
 
 permissions:
   contents: read
@@ -71,7 +76,11 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
       - name: Deploy
         run: |
-          jq -n '{ DATABASE_URL: env.DATABASE_URL }' > "$RUNNER_TEMP/secrets.json"
+          if [ -z "$GOOGLE_CLIENT_ID" ] || [ -z "$GOOGLE_CLIENT_SECRET" ]; then
+            echo '::warning::The Google credentials are missing, so nobody can sign in.'
+          fi
+          jq -n 'env | { DATABASE_URL, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } | map_values(select(. != ""))' \
+            > "$RUNNER_TEMP/secrets.json"
           npx wrangler deploy --env "$ENVIRONMENT" --secrets-file "$RUNNER_TEMP/secrets.json" \
             --var "VERSION:$VERSION" --var "COMMIT:$COMMIT" --var "DEPLOYED_AT:$(date -u +%FT%TZ)"
         working-directory: api
@@ -79,6 +88,8 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
       - name: Check the site
         id: check
         run: |

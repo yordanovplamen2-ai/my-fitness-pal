@@ -11,7 +11,7 @@ npm ci
 npm start
 ```
 
-`npm start` starts PostgreSQL, applies the migrations, and starts the API and the app. The app is on http://localhost:4200 and the API on http://localhost:8787. Ctrl+C stops the app and the API, `npm run db:stop` stops PostgreSQL.
+`npm start` starts PostgreSQL, applies the migrations, and starts the API and the app. The app is on http://localhost:4200 and the API on http://localhost:8787. Ctrl+C stops the app and the API, `npm run db:stop` stops PostgreSQL. A fake Google signs in with any email.
 
 ## Test
 
@@ -32,6 +32,19 @@ GitHub Actions runs all of this and the build on every pull request, and one tha
 Merging to `main` deploys to https://calorie-tracker-test.pyordanov.workers.dev after the checks pass. The pipeline applies the migrations first, and restores the previous version when the new one does not answer. The migrations stay applied, so they must also work with the previous version.
 
 It runs on the free plans of Cloudflare Workers and Neon, configured in `api/wrangler.jsonc`. The pipeline reads the repo secrets `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` and `TEST_DATABASE_URL`.
+
+## Sign-in
+
+Each site has its own Google OAuth client of the type "Web application", with the scopes `openid` and `email`.
+
+| Site | Redirect URI                                                                  | Repo secrets                                            |
+| ---- | ----------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Test | `https://calorie-tracker-test.pyordanov.workers.dev/api/auth/google/callback` | `TEST_GOOGLE_CLIENT_ID` and `TEST_GOOGLE_CLIENT_SECRET` |
+| Live | `https://calorie-tracker.pyordanov.workers.dev/api/auth/google/callback`      | `LIVE_GOOGLE_CLIENT_ID` and `LIVE_GOOGLE_CLIENT_SECRET` |
+
+After adding or changing the secrets, run the site's last deploy again. Without them, the site says that sign-in is not available.
+
+Tests and `npm start` use the fake Google in `api/dev`, which is never deployed.
 
 ## Live site
 
@@ -58,11 +71,11 @@ Run the same action from `release` with the earlier version and "Put this earlie
 
 ## Parts
 
-| Folder   | Holds                                                          |
-| -------- | -------------------------------------------------------------- |
-| `app`    | The Angular app with PrimeNG. Its texts are in `app/src/i18n`. |
-| `api`    | The Hono API. Its migrations are in `api/migrations`.          |
-| `shared` | Logic and types used by both                                   |
+| Folder   | Holds                                                                              |
+| -------- | ---------------------------------------------------------------------------------- |
+| `app`    | The Angular app with PrimeNG. Its texts are in `app/src/i18n`.                     |
+| `api`    | The Hono API. Its migrations are in `api/migrations`. `api/dev` is never deployed. |
+| `shared` | Logic and types used by both                                                       |
 
 ## Change the database
 

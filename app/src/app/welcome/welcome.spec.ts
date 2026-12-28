@@ -18,6 +18,7 @@ describe('Welcome', () => {
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(Welcome);
     fixture.detectChanges();
+    http.expectOne('/api/session');
   });
 
   afterEach(() => http.verify());

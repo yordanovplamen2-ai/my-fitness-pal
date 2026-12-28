@@ -1,4 +1,8 @@
 .header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.5rem;
   padding: 1rem;
   background: var(--p-primary-color);
   color: var(--p-primary-contrast-color);
@@ -9,4 +13,9 @@
   max-width: 40rem;
   margin: 0 auto;
   padding: 1rem;
+}
+
+p-message {
+  display: block;
+  margin-bottom: 1rem;
 }

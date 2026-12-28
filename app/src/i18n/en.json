@@ -2,9 +2,26 @@
   "app": {
     "name": "Calorie tracker"
   },
+  "notFound": {
+    "title": "Page not found",
+    "text": "There is no page at this address.",
+    "link": "Go to the first page"
+  },
   "notOpen": {
     "title": "Not open yet",
     "text": "This app is still being built. Come back later."
+  },
+  "session": {
+    "signIn": "Sign in with Google",
+    "signOut": "Sign out",
+    "signedInAs": "Signed in as {{ email }}",
+    "signOutFailed": "Could not sign out. Try again.",
+    "loadError": "Could not check whether you are signed in. Try again later.",
+    "problem": {
+      "cancelled": "Sign-in was cancelled.",
+      "failed": "Sign-in did not work. Try again.",
+      "unavailable": "Sign-in is not available right now. Try again later."
+    }
   },
   "welcome": {
     "loading": "Loading",

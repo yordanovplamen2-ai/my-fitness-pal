@@ -9,4 +9,5 @@ export const routes: Routes = [
     loadComponent: () => import('./not-open/not-open').then((m) => m.NotOpen),
   },
   { path: '', loadComponent: () => import('./welcome/welcome').then((m) => m.Welcome) },
+  { path: '**', loadComponent: () => import('./not-found/not-found').then((m) => m.NotFound) },
 ];

@@ -15,6 +15,13 @@
       "when": 1798462178621,
       "tag": "0001_welcome-message",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798480544909,
+      "tag": "0002_users-and-sessions",
+      "breakpoints": true
     }
   ]
 }
