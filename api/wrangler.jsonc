@@ -12,4 +12,11 @@
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"],
   },
+  "vars": { "SITE_OPEN": "true" },
+  "env": {
+    "live": {
+      "name": "calorie-tracker",
+      "vars": { "SITE_OPEN": "false" },
+    },
+  },
 }

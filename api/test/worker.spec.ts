@@ -31,7 +31,11 @@ describe('worker', () => {
 
     for (let count = 1; count <= 2; count++) {
       const request = new Request('http://localhost/api/welcome');
-      const response = await worker.fetch(request, { DATABASE_URL: url.href }, context);
+      const response = await worker.fetch(
+        request,
+        { DATABASE_URL: url.href, SITE_OPEN: 'true' },
+        context,
+      );
 
       expect(await response.json()).toEqual({ text: 'Good morning' });
       expect(waitUntil).toHaveBeenCalledTimes(count);

@@ -7,7 +7,7 @@
     "typecheck": "ngc -p tsconfig.app.json --noEmit && ngc -p tsconfig.spec.json --noEmit && tsc -p cypress",
     "test": "ng test --watch=false",
     "cy:open": "cypress open",
-    "cy:run": "wait-on -t 2m http-get://localhost:4201/api/welcome && cypress run"
+    "cy:run": "wait-on -t 2m http-get://localhost:4201/api/health http-get://localhost:4202/api/health && cypress run"
   },
   "private": true,
   "dependencies": {

@@ -2,6 +2,10 @@
   "app": {
     "name": "Calorie tracker"
   },
+  "notOpen": {
+    "title": "Not open yet",
+    "text": "This app is still being built. Come back later."
+  },
   "welcome": {
     "loading": "Loading",
     "loadError": "Could not load this page. Try again later."

@@ -33,6 +33,29 @@ Merging to `main` deploys to https://calorie-tracker-test.pyordanov.workers.dev 
 
 It runs on the free plans of Cloudflare Workers and Neon, configured in `api/wrangler.jsonc`. The pipeline reads the repo secrets `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` and `TEST_DATABASE_URL`.
 
+## Live site
+
+https://calorie-tracker.pyordanov.workers.dev runs the `release` branch, with its own database in the repo secret `LIVE_DATABASE_URL`. `/api/site` returns the running version, commit and deploy date.
+
+The site is closed: `SITE_OPEN` of the `live` environment in `api/wrangler.jsonc` is `false`. It shows a "not open yet" page, and the API refuses everything but `/api/site` and `/api/health`.
+
+### Release
+
+1. Open a pull request from `main` into `release`, and merge it with a merge commit when the checks pass. Squashing or rebasing makes later merges conflict.
+2. Under Actions > Release > Run workflow, choose the `release` branch and enter the version. Raise the middle number for features and the last for fixes.
+
+The action applies the migrations, deploys, checks the site and then tags the version, such as `v1.2.0`. When the site does not answer, it restores the previous version and does not tag. If only the `tag` job fails, run the failed job again, or push the tag by hand to the commit in `/api/site`.
+
+### Put an earlier version back
+
+Run the same action from `release` with the earlier version and "Put this earlier version back" ticked. The migrations stay applied and are only sure to work with the version before the current one.
+
+### Urgent fix
+
+1. Branch from `release`, fix, and merge a pull request into `release`.
+2. Release it with the last number raised.
+3. Merge `release` back into `main` with a pull request and a merge commit.
+
 ## Parts
 
 | Folder   | Holds                                                          |

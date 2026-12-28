@@ -1,0 +1,80 @@
+name: Release
+run-name: Release ${{ inputs.version }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The version, such as 1.2.0
+        required: true
+        type: string
+      restore:
+        description: Put this earlier version back
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.resolve.outputs.tag }}
+      commit: ${{ steps.resolve.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Find the commit of the version
+        id: resolve
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          number='(0|[1-9][0-9]*)'
+          [ "$GITHUB_REF" = refs/heads/release ] || fail 'Run this from the release branch.'
+          [[ $VERSION =~ ^v?($number\.$number\.$number)$ ]] || fail 'Enter a version such as 1.2.0.'
+          tag="v${BASH_REMATCH[1]}"
+          if [ "$RESTORE" = true ]; then
+            commit=$(git rev-parse --verify --quiet "refs/tags/$tag^{commit}") || fail "$tag does not exist."
+            git merge-base --is-ancestor "$commit" HEAD || fail "$tag is not in the release branch."
+          else
+            ! git rev-parse --verify --quiet "refs/tags/$tag" > /dev/null || fail "$tag exists already."
+            commit=$GITHUB_SHA
+          fi
+          { echo "tag=$tag"; echo "commit=$commit"; } >> "$GITHUB_OUTPUT"
+        env:
+          VERSION: ${{ inputs.version }}
+          RESTORE: ${{ inputs.restore }}
+
+  deploy:
+    needs: resolve
+    uses: ./.github/workflows/deploy.yml
+    with:
+      ref: ${{ needs.resolve.outputs.commit }}
+      version: ${{ needs.resolve.outputs.tag }}
+      environment: live
+      url: https://calorie-tracker.pyordanov.workers.dev
+    secrets:
+      DATABASE_URL: ${{ secrets.LIVE_DATABASE_URL }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+  # Apart from the deploy, so that only this job can write to the repo.
+  tag:
+    if: ${{ !inputs.restore }}
+    needs: [resolve, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - run: gh api "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$TAG" -f "sha=$COMMIT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.resolve.outputs.tag }}
+          COMMIT: ${{ needs.resolve.outputs.commit }}
