@@ -1,10 +1,16 @@
+import { ApplicationSteps } from '../application.steps';
+
 export class SettingsSteps {
   static open() {
-    cy.get('[data-testid="settings-link"]').click();
+    ApplicationSteps.chooseInMenu('settings-link');
   }
 
   static getTitle() {
     return cy.get('[data-testid="settings-title"]');
+  }
+
+  static getEmail() {
+    return cy.get('[data-testid="settings-email"]');
   }
 
   static startDeletion() {

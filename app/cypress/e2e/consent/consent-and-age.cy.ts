@@ -1,6 +1,7 @@
 import { ConsentSteps } from '../../steps/consent/consent.steps';
 import { NotFoundSteps } from '../../steps/not-found/not-found.steps';
 import { SessionSteps } from '../../steps/session/session.steps';
+import { TodaySteps } from '../../steps/today/today.steps';
 import { WelcomeSteps } from '../../steps/welcome/welcome.steps';
 
 describe('Consent and age', () => {
@@ -27,13 +28,13 @@ describe('Consent and age', () => {
     WelcomeSteps.visit();
     ConsentSteps.agree();
     // Then I can use the app
-    WelcomeSteps.getText().should('be.visible');
+    TodaySteps.getTitle().should('be.visible');
     // When I sign out and in again
     SessionSteps.signOut();
     SessionSteps.startSignIn();
     SessionSteps.signInAtGoogle(email);
     // Then I am not asked again
-    SessionSteps.getSignedInAs().should('be.visible');
+    TodaySteps.getTitle().should('be.visible');
     ConsentSteps.getPage().should('not.exist');
   });
 

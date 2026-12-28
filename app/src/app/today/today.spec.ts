@@ -1,0 +1,154 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { routes } from '../app.routes';
+import { provideI18n } from '../core/i18n';
+
+const GOALS = { calories: 2000, protein: 150, carbs: 200, fat: 66.7 };
+
+describe('Today', () => {
+  let harness: RouterTestingHarness;
+  let http: HttpTestingController;
+
+  const find = (testId: string): HTMLElement | null =>
+    (harness.fixture.nativeElement as HTMLElement).querySelector(`[data-testid="${testId}"]`);
+  const text = (testId: string) => find(testId)?.textContent.replace(/\s+/g, ' ').trim();
+  const expectRequest = (url: string) => vi.waitFor(() => http.expectOne({ method: 'GET', url }));
+  const answerGoals = async (day: string, goals: object | null) =>
+    (await expectRequest(`/api/goals?day=${day}`)).flush(goals);
+  const refuseGoals = async (status: number) =>
+    (await expectRequest('/api/goals?day=2026-12-28')).flush(null, {
+      status,
+      statusText: 'Refused',
+    });
+  const tryAgain = async () => {
+    await vi.waitFor(() => expect(find('try-again')).not.toBeNull());
+    find('try-again')?.querySelector('button')?.click();
+  };
+
+  beforeEach(async () => {
+    vi.stubEnv('TZ', 'Europe/Sofia');
+    vi.useFakeTimers({
+      toFake: ['Date', 'setInterval', 'clearInterval'],
+      now: new Date('2026-12-28T21:59:55Z'),
+    });
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideI18n(),
+        provideRouter(routes, withComponentInputBinding()),
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+    harness = await RouterTestingHarness.create();
+    const page = harness.navigateByUrl('/');
+    (await expectRequest('/api/site')).flush({ open: true });
+    (await expectRequest('/api/session')).flush({
+      userId: 'ana-id',
+      email: 'ana@example.com',
+      consented: true,
+    });
+    await page;
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+  });
+
+  it('should show the goals and what is left', async () => {
+    await answerGoals('2026-12-28', GOALS);
+
+    await vi.waitFor(() =>
+      expect(text('calories')).toBe('Calories 0 of 2,000 kcal eaten 2,000 kcal left'),
+    );
+    expect(['protein', 'carbs', 'fat'].map(text)).toEqual([
+      'Protein 0 of 150 g',
+      'Carbs 0 of 200 g',
+      'Fat 0 of 66.7 g',
+    ]);
+    expect(find('no-goals')).toBeNull();
+  });
+
+  it('should show the four meals, each with a way to log', async () => {
+    await answerGoals('2026-12-28', GOALS);
+    await vi.waitFor(() => expect(find('snacks')).not.toBeNull());
+
+    const meals = ['breakfast', 'lunch', 'dinner', 'snacks'].map((meal) => {
+      const link = find(meal)?.querySelector('a');
+      return [text(meal), link?.getAttribute('aria-label'), link?.getAttribute('href')];
+    });
+    expect(meals).toEqual([
+      ['Breakfast 0 kcal Log', 'Log Breakfast', '/log'],
+      ['Lunch 0 kcal Log', 'Log Lunch', '/log'],
+      ['Dinner 0 kcal Log', 'Log Dinner', '/log'],
+      ['Snacks 0 kcal Log', 'Log Snacks', '/log'],
+    ]);
+  });
+
+  it('should ask a user without goals to set them', async () => {
+    await answerGoals('2026-12-28', null);
+
+    await vi.waitFor(() => expect(find('set-goals')?.getAttribute('href')).toBe('/goals'));
+    expect(text('calories')).toBe('Calories 0 kcal eaten');
+    expect(['protein', 'carbs', 'fat'].map(text)).toEqual(['Protein 0 g', 'Carbs 0 g', 'Fat 0 g']);
+    expect(find('breakfast')).not.toBeNull();
+  });
+
+  it('should show the next day when midnight passes while it stays open', async () => {
+    await answerGoals('2026-12-28', GOALS);
+
+    vi.advanceTimersByTime(10_000);
+    await answerGoals('2026-12-29', { ...GOALS, calories: 1800 });
+
+    await vi.waitFor(() => expect(text('calories')).toContain('1,800 kcal left'));
+  });
+
+  it('should show the next day when it is opened again from the background', async () => {
+    await answerGoals('2026-12-28', GOALS);
+
+    // The timers were paused meanwhile.
+    vi.setSystemTime(new Date('2026-12-29T06:00:00Z'));
+    document.dispatchEvent(new Event('visibilitychange'));
+    await answerGoals('2026-12-29', { ...GOALS, calories: 1800 });
+
+    await vi.waitFor(() => expect(text('calories')).toContain('1,800 kcal left'));
+  });
+
+  it('should not load again while the day stays the same', async () => {
+    await answerGoals('2026-12-28', GOALS);
+
+    document.dispatchEvent(new Event('visibilitychange'));
+    await harness.fixture.whenStable();
+
+    http.verify();
+  });
+
+  it('should try again when it could not be loaded', async () => {
+    await refuseGoals(500);
+    await vi.waitFor(() => expect(text('today-error')).toContain('Could not load this page.'));
+    expect(find('breakfast')).toBeNull();
+
+    await tryAgain();
+    await vi.waitFor(() => expect(text('today-error')).toContain('Loading'));
+    await refuseGoals(500);
+    await vi.waitFor(() => expect(text('today-error')).toContain('Could not load this page.'));
+
+    await tryAgain();
+    await answerGoals('2026-12-28', GOALS);
+    await vi.waitFor(() => expect(text('calories')).toContain('2,000 kcal left'));
+    expect(find('today-error')).toBeNull();
+    expect(document.activeElement).toBe(find('today-title'));
+  });
+
+  it('should lead to the sign-in when the session has ended', async () => {
+    await refuseGoals(401);
+    await tryAgain();
+    (await expectRequest('/api/session')).flush(null, { status: 401, statusText: 'Refused' });
+
+    await vi.waitFor(() => expect(find('sign-in')).not.toBeNull());
+  });
+});

@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { App } from './app';
 import { provideI18n } from './core/i18n';
 
@@ -11,6 +11,25 @@ describe('App', () => {
 
   const find = (testId: string): HTMLElement | null =>
     (fixture.nativeElement as HTMLElement).querySelector(`[data-testid="${testId}"]`);
+  // The menu is a child of the body, and PrimeNG has its own attribute for tests.
+  const menuItems = () => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+  const menuItem = (id: string) =>
+    document.querySelector<HTMLElement>(`a[data-automationid="${id}"]`);
+
+  async function open(session: object | null): Promise<void> {
+    fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    http
+      .expectOne('/api/session')
+      .flush(session, session ? {} : { status: 401, statusText: 'Refused' });
+    await fixture.whenStable();
+  }
+
+  async function openMenu(): Promise<void> {
+    await vi.waitFor(() => expect(find('menu')).not.toBeNull());
+    find('menu')?.click();
+    await vi.waitFor(() => expect(menuItem('sign-out')).not.toBeNull());
+  }
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
@@ -24,26 +43,72 @@ describe('App', () => {
     });
     await TestBed.compileComponents();
     http = TestBed.inject(HttpTestingController);
-    fixture = TestBed.createComponent(App);
-    fixture.detectChanges();
-    http.expectOne('/api/session').flush({ email: 'ana@example.com', consented: true });
-    await vi.waitFor(() => expect(find('sign-out')).not.toBeNull());
-    find('sign-out')?.querySelector('button')?.click();
   });
 
-  it('should sign out', async () => {
-    http.expectOne({ method: 'DELETE', url: '/api/session' }).flush(null);
+  it('should have a menu and a bottom bar for a user', async () => {
+    await TestBed.inject(Router).navigateByUrl('/');
+    await open({ email: 'ana@example.com', consented: true });
+    await openMenu();
 
-    await vi.waitFor(() => expect(find('sign-out')).toBeNull());
-    expect(find('sign-out-error')).toBeNull();
+    expect(menuItems().map((item) => item.textContent.trim())).toEqual([
+      'Goals',
+      'Settings',
+      'Sign out',
+    ]);
+    expect(menuItem('goals-link')?.getAttribute('href')).toBe('/goals');
+    expect(menuItem('settings-link')?.getAttribute('href')).toBe('/settings');
+    const links = [...(find('bottom-bar')?.querySelectorAll('a') ?? [])];
+    expect(
+      links.map((link) => [
+        link.getAttribute('aria-label') ?? link.textContent.trim(),
+        link.getAttribute('href'),
+      ]),
+    ).toEqual([
+      ['Today', '/'],
+      ['Log food', '/log'],
+      ['Progress', '/progress'],
+    ]);
+    expect(links.every((link) => link.querySelector('svg'))).toBe(true);
+    expect(links[0].getAttribute('aria-current')).toBe('page');
   });
 
-  it('should stay signed in and say so when signing out fails', async () => {
-    http
-      .expectOne({ method: 'DELETE', url: '/api/session' })
-      .flush(null, { status: 500, statusText: 'Server Error' });
+  it('should only let a user without consent sign out', async () => {
+    await open({ email: 'ana@example.com', consented: false });
+    await openMenu();
 
-    await vi.waitFor(() => expect(find('sign-out-error')).not.toBeNull());
-    expect(find('sign-out')).not.toBeNull();
+    expect(menuItems().map((item) => item.textContent.trim())).toEqual(['Sign out']);
+    expect(find('bottom-bar')).toBeNull();
+  });
+
+  it('should have no menu and no bottom bar for a visitor', async () => {
+    await open(null);
+
+    expect(find('app-name')).not.toBeNull();
+    expect(find('menu')).toBeNull();
+    expect(find('bottom-bar')).toBeNull();
+  });
+
+  describe('Sign out', () => {
+    beforeEach(async () => {
+      await open({ email: 'ana@example.com', consented: true });
+      await openMenu();
+      menuItem('sign-out')?.click();
+    });
+
+    it('should sign out', async () => {
+      http.expectOne({ method: 'DELETE', url: '/api/session' }).flush(null);
+
+      await vi.waitFor(() => expect(find('menu')).toBeNull());
+      expect(find('sign-out-error')).toBeNull();
+    });
+
+    it('should stay signed in and say so when it fails', async () => {
+      http
+        .expectOne({ method: 'DELETE', url: '/api/session' })
+        .flush(null, { status: 500, statusText: 'Server Error' });
+
+      await vi.waitFor(() => expect(find('sign-out-error')).not.toBeNull());
+      expect(find('menu')).not.toBeNull();
+    });
   });
 });

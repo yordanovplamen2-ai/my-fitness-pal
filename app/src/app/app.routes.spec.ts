@@ -1,13 +1,15 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from './app.routes';
 import { Consent } from './consent/consent';
 import { provideI18n } from './core/i18n';
 import { NotFound } from './not-found/not-found';
+import { NotReady } from './not-ready/not-ready';
 import { NotOpen } from './not-open/not-open';
+import { Today } from './today/today';
 import { Welcome } from './welcome/welcome';
 
 describe('routes', () => {
@@ -26,7 +28,7 @@ describe('routes', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideI18n(),
-        provideRouter(routes),
+        provideRouter(routes, withComponentInputBinding()),
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -54,7 +56,7 @@ describe('routes', () => {
 
   it.each([
     [false, Consent],
-    [true, Welcome],
+    [true, Today],
   ])('should show the right page when consent is %s', async (consented, component) => {
     const harness = await RouterTestingHarness.create();
     const page = harness.navigateByUrl('/');
@@ -62,6 +64,42 @@ describe('routes', () => {
     await answerSession({ email: 'ana@example.com', consented });
 
     expect(await page).toBeInstanceOf(component);
+  });
+
+  it('should open the page of a signed-in user after trying again', async () => {
+    const harness = await RouterTestingHarness.create();
+    const page = harness.navigateByUrl('/');
+    (await siteRequest()).flush({ open: true });
+    await answerSession(null, 500);
+    expect(await page).toBeInstanceOf(Welcome);
+    await vi.waitFor(() =>
+      expect(harness.routeNativeElement?.querySelector('[data-testid="try-again"]')).toBeTruthy(),
+    );
+
+    harness.routeNativeElement
+      ?.querySelector<HTMLElement>('[data-testid="try-again"] button')
+      ?.click();
+    await answerSession({ email: 'ana@example.com', consented: true });
+
+    await vi.waitFor(() =>
+      expect(harness.fixture.nativeElement).toHaveProperty(
+        'textContent',
+        expect.stringContaining('Breakfast'),
+      ),
+    );
+  });
+
+  it.each([
+    ['/log', "You can't log food yet."],
+    ['/progress', 'There is no progress to see yet.'],
+  ])('should say at %s that it is still being built', async (url, text) => {
+    const harness = await RouterTestingHarness.create();
+    const page = harness.navigateByUrl(url);
+    (await siteRequest()).flush({ open: true });
+    await answerSession({ email: 'ana@example.com', consented: true });
+
+    expect(await page).toBeInstanceOf(NotReady);
+    await vi.waitFor(() => expect(harness.routeNativeElement?.textContent).toContain(text));
   });
 
   it('should show the "page not found" page at an unknown address', async () => {

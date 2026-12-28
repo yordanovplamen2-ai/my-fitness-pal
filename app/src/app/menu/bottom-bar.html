@@ -1,0 +1,35 @@
+<nav *transloco="let t" [attr.aria-label]="t('menu.pages')" data-testid="bottom-bar">
+  <a
+    routerLink="/"
+    routerLinkActive="active"
+    [routerLinkActiveOptions]="{ exact: true }"
+    ariaCurrentWhenActive="page"
+    data-testid="today-link"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 11l9-8 9 8M5.5 9.5V20h13V9.5M10 20v-6h4v6" />
+    </svg>
+    {{ t('today.title') }}
+  </a>
+  <a
+    class="log"
+    routerLink="/log"
+    routerLinkActive
+    ariaCurrentWhenActive="page"
+    [attr.aria-label]="t('menu.log')"
+    data-testid="log-link"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+  </a>
+  <a
+    routerLink="/progress"
+    routerLinkActive="active"
+    ariaCurrentWhenActive="page"
+    data-testid="progress-link"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 20h16M6 16v-4M11 16V8M16 16v-6M5 7l5-4 5 3 5-4" />
+    </svg>
+    {{ t('notReady.progress.title') }}
+  </a>
+</nav>

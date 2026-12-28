@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable, resource } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
 import type { ConsentRequest, SessionResponse } from '@calorie-tracker/shared';
 import { filter, firstValueFrom } from 'rxjs';
 import { RestClient } from '../core/rest-client';
@@ -11,6 +12,7 @@ import { RestClient } from '../core/rest-client';
 @Injectable({ providedIn: 'root' })
 export class SessionService {
   private readonly client = inject(RestClient);
+  private readonly router = inject(Router);
 
   /** The signed-in user, or `null` when nobody is. */
   readonly user = resource({ loader: () => this.loadUser() });
@@ -33,6 +35,17 @@ export class SessionService {
    */
   async isSignedIn(): Promise<boolean> {
     return (await this.waitForUser()) !== null;
+  }
+
+  /**
+   * Checks again who is signed in, and opens their first page.
+   *
+   * @throws HttpErrorResponse when the request fails.
+   */
+  async restart(): Promise<void> {
+    this.user.set(await this.loadUser());
+    // Reloads, because every kind of user has another page at the same address.
+    await this.router.navigateByUrl('/', { onSameUrlNavigation: 'reload' });
   }
 
   /**

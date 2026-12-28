@@ -1,3 +1,5 @@
+import { ApplicationSteps } from '../application.steps';
+
 export class SessionSteps {
   /** Creates an email that never signed in, because the database stays between runs. */
   static createEmail() {
@@ -24,15 +26,11 @@ export class SessionSteps {
   }
 
   static signOut() {
-    cy.get('[data-testid="sign-out"]').click();
+    ApplicationSteps.chooseInMenu('sign-out');
   }
 
   static getSessionCookie() {
     return cy.getCookie('__Host-session');
-  }
-
-  static getSignedInAs() {
-    return cy.get('[data-testid="signed-in-as"]');
   }
 
   static getSignInButton() {

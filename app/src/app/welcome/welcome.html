@@ -9,4 +9,4 @@
     </div>
   }
 </p-card>
-<app-session-card [problem]="signInProblem()" />
+<app-session-card [problem]="signInProblem()" (retry)="text.reload()" />

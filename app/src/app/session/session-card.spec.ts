@@ -30,17 +30,6 @@ describe('SessionCard', () => {
     fixture.detectChanges();
   });
 
-  it('should show who is signed in, without an earlier problem', async () => {
-    fixture.componentRef.setInput('problem', 'failed');
-    http.expectOne('/api/session').flush({ email: 'ana@example.com', consented: true });
-
-    await vi.waitFor(() =>
-      expect(find('signed-in-as')?.textContent).toBe('Signed in as ana@example.com'),
-    );
-    expect(find('sign-in')).toBeNull();
-    expect(find('sign-in-problem')).toBeNull();
-  });
-
   it('should let a visitor sign in', async () => {
     answer(401);
     await vi.waitFor(() => expect(find('sign-in')).not.toBeNull());
@@ -72,10 +61,19 @@ describe('SessionCard', () => {
     expect(find('sign-in-problem')).toBeNull();
   });
 
-  it('should say so when the API fails', async () => {
+  it('should say so when the API fails, and try again', async () => {
+    const tryAgain = () => find('try-again')?.querySelector('button')?.click();
     answer(500);
-
-    await vi.waitFor(() => expect(find('session-error')).not.toBeNull());
+    await vi.waitFor(() => expect(find('session-error')?.textContent).toContain('Could not check'));
     expect(find('sign-in')).toBeNull();
+
+    tryAgain();
+    answer(500);
+    await vi.waitFor(() => expect(find('session-error')?.textContent).toContain('Could not check'));
+
+    tryAgain();
+    answer(401);
+    await vi.waitFor(() => expect(find('sign-in')).not.toBeNull());
+    expect(find('session-error')).toBeNull();
   });
 });

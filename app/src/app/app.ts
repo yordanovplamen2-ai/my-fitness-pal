@@ -2,8 +2,9 @@ import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@ang
 import { Title } from '@angular/platform-browser';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { TranslocoDirective, translateSignal } from '@jsverse/transloco';
-import { Button } from 'primeng/button';
 import { Message } from 'primeng/message';
+import { BottomBar } from './menu/bottom-bar';
+import { UserMenu } from './menu/user-menu';
 import { SessionService } from './session/session.service';
 
 /**
@@ -11,7 +12,7 @@ import { SessionService } from './session/session.service';
  */
 @Component({
   selector: 'app-root',
-  imports: [Button, Message, RouterLink, RouterOutlet, TranslocoDirective],
+  imports: [BottomBar, Message, RouterLink, RouterOutlet, TranslocoDirective, UserMenu],
   templateUrl: './app.html',
   styleUrl: './app.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -22,7 +23,7 @@ export class App {
 
   protected readonly name = translateSignal('app.name');
   protected readonly user = this.session.user;
-  protected readonly signingOut = signal(false);
+  private signingOut = false;
   protected readonly signOutFailed = signal(false);
 
   constructor() {
@@ -31,7 +32,10 @@ export class App {
   }
 
   protected async signOut(): Promise<void> {
-    this.signingOut.set(true);
+    if (this.signingOut) {
+      return;
+    }
+    this.signingOut = true;
     this.signOutFailed.set(false);
     try {
       await this.session.signOut();
@@ -40,7 +44,7 @@ export class App {
     } catch {
       this.signOutFailed.set(true);
     } finally {
-      this.signingOut.set(false);
+      this.signingOut = false;
     }
   }
 }
