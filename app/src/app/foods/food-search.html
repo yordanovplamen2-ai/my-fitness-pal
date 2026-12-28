@@ -2,10 +2,13 @@
   <p-card>
     <h1 data-testid="food-search-title">{{ t('foods.title') }}</h1>
     <app-day-note />
-    @if (loggable() && chosenMeal(); as meal) {
-      @let name = t('today.meal.' + meal);
-      <p id="chosen-meal" data-testid="chosen-meal">{{ t('foods.addingTo', { meal: name }) }}</p>
-    }
+    <!-- The next "+" can change it while this page stays open. -->
+    <div aria-live="polite">
+      @if (loggable() && chosenMeal(); as meal) {
+        @let name = t('today.meal.' + meal);
+        <p id="chosen-meal" data-testid="chosen-meal">{{ t('foods.addingTo', { meal: name }) }}</p>
+      }
+    </div>
     @if (loggable()) {
       <label for="food-query">{{ t('foods.label') }}</label>
       <input

@@ -6,7 +6,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import type { Food, SaveEntryRequest } from '@calorie-tracker/shared';
 import { routes } from '../app.routes';
 import { provideI18n } from '../core/i18n';
-import { SuggestedMeal } from '../diary/suggested-meal';
+import { PreselectedMeal } from '../diary/preselected-meal';
 
 const BANANA: Food = {
   id: 'banana-id',
@@ -191,6 +191,12 @@ describe('AddFood', () => {
       expect(checked()).toBe('meal-dinner');
     });
 
+    const passMidnight = async (localTime: string) => {
+      setTime(localTime);
+      document.dispatchEvent(new Event('visibilitychange'));
+      await harness.fixture.whenStable();
+    };
+
     it('should stay while the search is open, and follow the time with the next "+"', async () => {
       setTime('2026-12-28T10:59:00');
       await open('/log', BANANA, ON);
@@ -202,31 +208,45 @@ describe('AddFood', () => {
       await vi.waitFor(() => expect(find('entry-dialog')).toBeNull());
       expect(text('chosen-meal')).toBe('Adding to Breakfast');
 
-      TestBed.inject(SuggestedMeal).update();
+      TestBed.inject(PreselectedMeal).open();
 
       await vi.waitFor(() => expect(text('chosen-meal')).toBe('Adding to Lunch'));
     });
 
-    it('should not replace the meal that the user picked', async () => {
+    it('should not replace the meal that the user picked until the next "+"', async () => {
       setTime('2026-12-28T10:59:00');
       await open('/log', BANANA, ON);
       await chooseMeal('dinner');
-      setTime('2026-12-28T11:01:00');
-      TestBed.inject(SuggestedMeal).update();
-      await harness.fixture.whenStable();
-
+      await passMidnight('2026-12-29T08:00:00');
       expect(checked()).toBe('meal-dinner');
       expect(text('chosen-meal')).toBe('Adding to Dinner');
+
+      TestBed.inject(PreselectedMeal).open();
+
+      await vi.waitFor(() => expect(text('chosen-meal')).toBe('Adding to Breakfast'));
     });
 
-    it.each(['/log', '/log?day=2026-12-28'])('should stay after midnight at %s', async (url) => {
-      setTime('2026-12-28T23:59:55');
-      await open(url, BANANA, ON);
-      setTime('2026-12-29T00:00:05');
-      document.dispatchEvent(new Event('visibilitychange'));
-      await harness.fixture.whenStable();
+    it.each([
+      ['2026-12-29T00:00:05', 'Snacks'],
+      ['2026-12-29T08:00:00', 'Breakfast'],
+    ])('should fit the new day when the search of an evening is used at %s', async (time, meal) => {
+      setTime('2026-12-28T21:00:00');
+      await open('/log', BANANA, ON);
+      expect(text('chosen-meal')).toBe('Adding to Dinner');
 
-      expect(checked()).toBe('meal-snacks');
+      await passMidnight(time);
+
+      expect(text('chosen-meal')).toBe(`Adding to ${meal}`);
+    });
+
+    it('should be asked for again with the next "+" when it is turned off', async () => {
+      await open('/log', BANANA, { preselectMeal: false });
+      await chooseMeal('dinner');
+
+      TestBed.inject(PreselectedMeal).open();
+
+      await vi.waitFor(() => expect(find('chosen-meal')).toBeNull());
+      expect(submit().disabled).toBe(true);
     });
 
     it.each([

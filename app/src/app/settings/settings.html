@@ -12,7 +12,7 @@
         />
       </div>
       <div aria-live="polite">
-        @if (settingFailed()) {
+        @if (preselectMealFailed()) {
           <p-message severity="error" data-testid="preselect-meal-error">{{
             t('settings.preselectMeal.failed')
           }}</p-message>
