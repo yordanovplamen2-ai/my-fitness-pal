@@ -1,0 +1,32 @@
+{
+  "name": "calorie-tracker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "workspaces": [
+    "app",
+    "api",
+    "shared"
+  ],
+  "scripts": {
+    "start": "npm run db:start && npm run db:prepare -w api && concurrently -k -n api,app \"npm run dev -w api\" \"npm start -w app\"",
+    "build": "npm run build -ws --if-present",
+    "typecheck": "npm run typecheck -ws --if-present",
+    "test": "npm run test:shared && npm run test:api && npm run test:app && npm run test:e2e",
+    "test:shared": "npm test -w shared",
+    "test:api": "npm run db:start && npm test -w api",
+    "test:app": "npm test -w app",
+    "test:e2e": "npm run db:start && npm run db:prepare:e2e -w api && concurrently -k -s command-cypress -n api,app,cypress \"npm run start:e2e -w api\" \"npm run start:e2e -w app\" \"npm run cy:run -w app\"",
+    "db:start": "docker compose up -d --wait",
+    "db:stop": "docker compose down"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "prettier": "^3.8.1",
+    "typescript": "~5.9.2",
+    "vitest": "^4.0.8"
+  }
+}
