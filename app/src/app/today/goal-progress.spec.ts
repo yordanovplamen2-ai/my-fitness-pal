@@ -11,9 +11,13 @@ describe('GoalProgress', () => {
   const barWidth = () =>
     find('progress-bar')?.querySelector<HTMLElement>('.p-progressbar-value')?.style.width;
 
-  async function show(unit: 'kcal' | 'g', eaten: number, goal: number | null): Promise<void> {
+  async function show(
+    nutrient: 'calories' | 'protein',
+    eaten: number,
+    goal: number | null,
+  ): Promise<void> {
     fixture = TestBed.createComponent(GoalProgress);
-    fixture.componentRef.setInput('unit', unit);
+    fixture.componentRef.setInput('nutrient', nutrient);
     fixture.componentRef.setInput('eaten', eaten);
     fixture.componentRef.setInput('goal', goal);
     fixture.detectChanges();
@@ -28,7 +32,7 @@ describe('GoalProgress', () => {
     [1999.6, 2000, '2,000 of 2,000 kcal eaten', '0 kcal left', '100%'],
     [2150, 2000, '2,150 of 2,000 kcal eaten', '150 kcal over', '100%'],
   ])('should show %s of %s kcal', async (eaten, goal, amount, left, width) => {
-    await show('kcal', eaten, goal);
+    await show('calories', eaten, goal);
 
     expect(text('amount')).toBe(amount);
     expect(text('left')).toBe(left);
@@ -41,7 +45,7 @@ describe('GoalProgress', () => {
     [0, 0, '0 of 0 g', '0%'],
     [5, 0, '5 of 0 g', '100%'],
   ])('should show %s of %s g, without what is left', async (eaten, goal, amount, width) => {
-    await show('g', eaten, goal);
+    await show('protein', eaten, goal);
 
     expect(text('amount')).toBe(amount);
     expect(find('left')).toBeNull();
@@ -49,10 +53,10 @@ describe('GoalProgress', () => {
   });
 
   it.each([
-    ['kcal', '500 kcal eaten'],
-    ['g', '500 g'],
-  ] as const)('should show only what was eaten without a goal in %s', async (unit, amount) => {
-    await show(unit, 500, null);
+    ['calories', '500 kcal eaten'],
+    ['protein', '500 g'],
+  ] as const)('should show only what was eaten without a goal for %s', async (nutrient, amount) => {
+    await show(nutrient, 500, null);
 
     expect(text('amount')).toBe(amount);
     expect(find('left')).toBeNull();

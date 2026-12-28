@@ -38,7 +38,7 @@ describe('App', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideI18n(),
-        provideRouter([]),
+        provideRouter([{ path: 'log', children: [] }]),
       ],
     });
     await TestBed.compileComponents();
@@ -65,11 +65,28 @@ describe('App', () => {
       ]),
     ).toEqual([
       ['Today', '/'],
-      ['Log food', '/log'],
       ['Progress', '/progress'],
     ]);
     expect(links.every((link) => link.querySelector('svg'))).toBe(true);
+    expect(find('log-open')?.getAttribute('aria-label')).toBe('Log food');
     expect(links[0].getAttribute('aria-current')).toBe('page');
+  });
+
+  it('should open a drawer with the ways to log food with "+"', async () => {
+    await open({ email: 'ana@example.com', consented: true });
+    await vi.waitFor(() => expect(find('log-open')).not.toBeNull());
+    const option = () => document.querySelector<HTMLElement>('[data-testid="search-foods"]');
+    expect(option()).toBeNull();
+
+    find('log-open')?.click();
+    await vi.waitFor(() => expect(option()).not.toBeNull());
+    expect(option()?.textContent.trim()).toBe('Search foods');
+    expect(option()?.getAttribute('href')).toBe('/log');
+    expect(find('log-open')?.getAttribute('aria-expanded')).toBe('true');
+
+    option()?.click();
+    await vi.waitFor(() => expect(option()).toBeNull());
+    expect(find('log-open')?.getAttribute('aria-expanded')).toBe('false');
   });
 
   it('should only let a user without consent sign out', async () => {

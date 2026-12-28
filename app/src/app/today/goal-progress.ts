@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { type Macro, roundNutrient } from '@calorie-tracker/shared';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { ProgressBar } from 'primeng/progressbar';
 
@@ -18,13 +19,11 @@ export class GoalProgress {
   readonly eaten = input.required<number>();
   /** The daily goal, or `null` when there is none. */
   readonly goal = input.required<number | null>();
-  /** Calories are shown whole and macros with one decimal. Only calories say what is left. */
-  readonly unit = input.required<'kcal' | 'g'>();
+  /** Only calories say what is left. */
+  readonly nutrient = input.required<'calories' | Macro>();
 
-  protected readonly roundedEaten = computed(() => {
-    const factor = this.unit() === 'kcal' ? 1 : 10;
-    return Math.round(this.eaten() * factor) / factor;
-  });
+  protected readonly unit = computed(() => (this.nutrient() === 'calories' ? 'kcal' : 'g'));
+  protected readonly roundedEaten = computed(() => roundNutrient(this.nutrient(), this.eaten()));
   /** Uses the rounded amount, so that the numbers on the page add up. */
   protected readonly left = computed(() => {
     const goal = this.goal();
