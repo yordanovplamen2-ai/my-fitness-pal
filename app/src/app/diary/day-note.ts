@@ -12,6 +12,7 @@ import { SelectedDay } from '../core/selected-day';
   selector: 'app-day-note',
   imports: [RouterLink, TranslocoDirective],
   templateUrl: './day-note.html',
+  styleUrl: './day-note.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DayNote {

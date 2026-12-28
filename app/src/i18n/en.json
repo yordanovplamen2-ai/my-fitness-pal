@@ -32,6 +32,8 @@
     "weekBefore": "Previous week",
     "weekAfter": "Next week",
     "today": "Today, {{ day }}",
+    "other": "{{ day }}",
+    "otherNotLoggable": "{{ day }}, food can't be logged",
     "backToToday": "Back to today",
     "notLoggable": "Food can only be logged up to a year before or after today."
   },

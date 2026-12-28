@@ -6,13 +6,7 @@ import {
   output,
   viewChild,
 } from '@angular/core';
-import {
-  type Entry,
-  type Food,
-  localDay,
-  type Meal,
-  type SessionResponse,
-} from '@calorie-tracker/shared';
+import { type Entry, type Food, type Meal, type SessionResponse } from '@calorie-tracker/shared';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { SelectedDay } from '../core/selected-day';
 import { EntriesApiService } from '../diary/entries-api.service';
@@ -58,8 +52,7 @@ export class AddFood {
     food: Food,
     values: EntryValues,
   ): Promise<Entry> => {
-    // Today's date is read now, because the page can have been open since yesterday.
-    const day = this.selected.chosen() ?? localDay(new Date());
+    const day = this.selected.readForLogging();
     const entry = await this.api.saveEntry(user, this.entryId, { day, foodId: food.id, ...values });
     this.entryId = crypto.randomUUID();
     return entry;

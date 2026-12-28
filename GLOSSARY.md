@@ -43,7 +43,7 @@ _Avoid_: Serving
 ## Diary
 
 **Diary**:
-Everything a user has logged, by day. The screen for the current day is called Today.
+Everything a user has logged, by day. Its screen is called Today, and can also show another day.
 _Avoid_: Journal, log
 
 **Meal**:

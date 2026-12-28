@@ -16,9 +16,15 @@
           routerLink="/"
           [class.selected]="day.isSelected"
           [class.today]="day.isToday"
+          [class.not-loggable]="!day.isLoggable"
           [queryParams]="day.query"
           [attr.aria-current]="day.isSelected ? 'page' : null"
-          [attr.aria-label]="day.isToday ? t('days.today', { day: day.name }) : day.name"
+          [attr.aria-label]="
+            t(
+              day.isToday ? 'days.today' : day.isLoggable ? 'days.other' : 'days.otherNotLoggable',
+              { day: day.name }
+            )
+          "
           data-testid="day"
         >
           <span class="weekday">{{ day.weekday }}</span>
