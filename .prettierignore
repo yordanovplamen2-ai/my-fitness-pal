@@ -1,3 +1,4 @@
 .scratch/
 package-lock.json
 api/migrations/meta/
+api/foods/generic-foods.json

@@ -27,10 +27,11 @@ export class RestClient {
    *
    * @param path - The path below `/api`, without a leading slash.
    * @param body - The request body, sent as JSON.
+   * @returns The response body.
    * @throws HttpErrorResponse when the request fails.
    */
-  async post(path: string, body: object): Promise<void> {
-    await firstValueFrom(this.http.post(`${BASE_URL}/${path}`, body));
+  post<T = void>(path: string, body: object): Promise<T> {
+    return firstValueFrom(this.http.post<T>(`${BASE_URL}/${path}`, body));
   }
 
   /**

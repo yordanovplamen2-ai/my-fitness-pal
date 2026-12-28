@@ -13,6 +13,7 @@ import type { Google } from './auth/google';
 import type { Database } from './db/database';
 import { messages } from './db/schema';
 import { logError } from './errors';
+import { createFoodsRoutes } from './foods/foods';
 import { createGoalsRoutes } from './goals/goals';
 
 /**
@@ -87,6 +88,7 @@ export function createApp(db: Database, site: SiteResponse, google?: Google) {
   app.use('/api/*', requireConsent);
 
   app.route('/api', createGoalsRoutes(db));
+  app.route('/api', createFoodsRoutes(db));
 
   return app;
 }

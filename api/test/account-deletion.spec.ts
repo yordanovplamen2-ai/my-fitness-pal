@@ -6,7 +6,7 @@ import { requireEnv } from '../src/env';
 const db = openDatabase(requireEnv('DATABASE_URL'));
 
 // Only add a table here if none of its rows say anything about a user.
-const WITHOUT_USER_DATA = ['messages'];
+const WITHOUT_USER_DATA = ['foods', 'messages'];
 
 /**
  * Finds the tables whose rows can stay behind when their user is deleted.
@@ -80,6 +80,15 @@ afterAll(() => db.$client.end());
 describe('deleting an account', () => {
   it('should cover every table with user data', async () => {
     expect(await findUncovered(db)).toEqual([]);
+  });
+
+  it('should not leave out a table that refers to a user', async () => {
+    const { rows } = await db.execute(sql`
+      SELECT conrelid::regclass::text AS name FROM pg_constraint
+      WHERE contype = 'f' AND conrelid::regclass::text = ANY (${sql.param(WITHOUT_USER_DATA)})
+    `);
+
+    expect(rows).toEqual([]);
   });
 
   it.each([

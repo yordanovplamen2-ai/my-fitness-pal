@@ -29,7 +29,7 @@ GitHub Actions runs all of this and the build on every pull request, and one tha
 
 ## Test site
 
-Merging to `main` deploys to https://calorie-tracker-test.pyordanov.workers.dev after the checks pass. The pipeline applies the migrations first, and restores the previous version when the new one does not answer. The migrations stay applied, so they must also work with the previous version.
+Merging to `main` deploys to https://calorie-tracker-test.pyordanov.workers.dev after the checks pass. The pipeline first applies the migrations and loads the [generic foods](#change-the-generic-foods), and restores the previous version when the new one does not answer. The migrations stay applied, so they must also work with the previous version.
 
 It runs on the free plans of Cloudflare Workers and Neon, configured in `api/wrangler.jsonc`. The pipeline reads the repo secrets `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` and `TEST_DATABASE_URL`.
 
@@ -57,7 +57,7 @@ The site is closed: `SITE_OPEN` of the `live` environment in `api/wrangler.jsonc
 1. Open a pull request from `main` into `release`, and merge it with a merge commit when the checks pass. Squashing or rebasing makes later merges conflict.
 2. Under Actions > Release > Run workflow, choose the `release` branch and enter the version. Raise the middle number for features and the last for fixes.
 
-The action applies the migrations, deploys, checks the site and then tags the version, such as `v1.2.0`. When the site does not answer, it restores the previous version and does not tag. If only the `tag` job fails, run the failed job again, or push the tag by hand to the commit in `/api/site`.
+The action applies the migrations, loads the generic foods, deploys, checks the site and then tags the version, such as `v1.2.0`. When the site does not answer, it restores the previous version and does not tag. If only the `tag` job fails, run the failed job again, or push the tag by hand to the commit in `/api/site`.
 
 ### Put an earlier version back
 
@@ -82,3 +82,13 @@ Run the same action from `release` with the earlier version and "Put this earlie
 1. Edit `api/src/db/schema.ts`.
 2. Run `npm run db:generate -w api -- --name <change>` and commit the new migration.
 3. Restart `npm start` to apply it.
+
+## Change the generic foods
+
+`api/foods/generic-foods.tsv` lists them. `api/foods/generic-foods.json` is built from it and from [USDA FoodData Central](https://fdc.nal.usda.gov), where all weights and nutrients come from.
+
+1. Edit `generic-foods.tsv`. A serving is the ID of a portion in USDA's `food_portion.csv` and our name for one of it. A `*` after the ID means the whole portion, such as half a fillet that USDA lists as 0.5. The first serving is shown in search results.
+2. Download the "SR Legacy" CSV files from https://fdc.nal.usda.gov/download-datasets and unpack them outside this repo.
+3. Run `npm run foods:build -w api -- <folder with the CSV files>` and commit both files.
+
+`npm start` and every deploy load the list. Foods keep their ID in our database. One that is removed from the list stays there, but is not found anymore.

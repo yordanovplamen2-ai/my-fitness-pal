@@ -1,6 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { inject, Injectable, resource } from '@angular/core';
+import { inject, Injectable, resource, signal } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import type { ConsentRequest, SessionResponse } from '@calorie-tracker/shared';
@@ -18,6 +18,9 @@ export class SessionService {
 
   /** The signed-in user, or `null` when nobody is. */
   readonly user = resource({ loader: () => this.loadUser() });
+
+  /** Whether {@link restartIfEnded} is checking again who is signed in. */
+  readonly restarting = signal(false);
 
   private readonly loaded = toObservable(this.user.isLoading).pipe(filter((loading) => !loading));
 
@@ -49,6 +52,27 @@ export class SessionService {
     // Reloads, because every kind of user has another page at the same address.
     await this.router.navigateByUrl('/', { onSameUrlNavigation: 'reload' });
     this.document.querySelector('main')?.focus();
+  }
+
+  /**
+   * Restarts when a request failed because the session or the account has ended meanwhile.
+   *
+   * @param error - The error of the request.
+   * @returns Whether the request can be sent again. It is `false` when the API does not answer.
+   */
+  async restartIfEnded(error: unknown): Promise<boolean> {
+    if (!(error instanceof HttpErrorResponse && [401, 403].includes(error.status))) {
+      return true;
+    }
+    this.restarting.set(true);
+    try {
+      await this.restart();
+      return true;
+    } catch {
+      return false;
+    } finally {
+      this.restarting.set(false);
+    }
   }
 
   /**

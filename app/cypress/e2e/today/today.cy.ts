@@ -1,5 +1,6 @@
 import { ApplicationSteps } from '../../steps/application.steps';
 import { ConsentSteps } from '../../steps/consent/consent.steps';
+import { FoodSearchSteps } from '../../steps/foods/food-search.steps';
 import { GoalsSteps } from '../../steps/goals/goals.steps';
 import { NotReadySteps } from '../../steps/not-ready/not-ready.steps';
 import { SessionSteps } from '../../steps/session/session.steps';
@@ -35,9 +36,9 @@ describe('Today', () => {
     ApplicationSteps.expectNoSidewaysScrolling();
     // When I want to log food
     TodaySteps.log('breakfast');
-    // Then I see that it is not ready yet
-    NotReadySteps.getTitle().should('have.text', 'Log food');
-    // And so is Progress
+    // Then I can search for it
+    FoodSearchSteps.getTitle().should('be.visible');
+    // But there is no progress to see yet
     ApplicationSteps.followInBottomBar('progress');
     NotReadySteps.getTitle().should('have.text', 'Progress');
   });

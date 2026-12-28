@@ -89,17 +89,16 @@ describe('routes', () => {
     );
   });
 
-  it.each([
-    ['/log', "You can't log food yet."],
-    ['/progress', 'There is no progress to see yet.'],
-  ])('should say at %s that it is still being built', async (url, text) => {
+  it('should say that the progress page is still being built', async () => {
     const harness = await RouterTestingHarness.create();
-    const page = harness.navigateByUrl(url);
+    const page = harness.navigateByUrl('/progress');
     (await siteRequest()).flush({ open: true });
     await answerSession({ email: 'ana@example.com', consented: true });
 
     expect(await page).toBeInstanceOf(NotReady);
-    await vi.waitFor(() => expect(harness.routeNativeElement?.textContent).toContain(text));
+    await vi.waitFor(() =>
+      expect(harness.routeNativeElement?.textContent).toContain('There is no progress to see yet.'),
+    );
   });
 
   it('should show the "page not found" page at an unknown address', async () => {
