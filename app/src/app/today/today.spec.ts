@@ -264,7 +264,11 @@ describe('Today', () => {
     await tryAgain();
     await vi.waitFor(() => expect(text('today-error')).toContain('Loading'));
     await tryAgain();
-    (await expectRequest('/api/session')).flush({ email: 'ana@example.com', consented: true });
+    (await expectRequest('/api/session')).flush({
+      userId: 'ana-id',
+      email: 'ana@example.com',
+      consented: true,
+    });
     await answerGoals('2026-12-28', GOALS);
 
     await vi.waitFor(() => expect(text('calories')).toContain('2,000 kcal left'));

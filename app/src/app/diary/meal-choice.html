@@ -1,5 +1,5 @@
 <fieldset *transloco="let t">
-  <legend>{{ t('entryDialog.meal') }}</legend>
+  <legend>{{ t('mealChoice.label') }}</legend>
   <div class="meals">
     @for (name of meals; track name) {
       <div class="meal" [attr.data-testid]="'meal-' + name">

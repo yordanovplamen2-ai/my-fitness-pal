@@ -3,6 +3,7 @@ import {
   Component,
   effect,
   inject,
+  linkedSignal,
   output,
   signal,
   viewChild,
@@ -18,7 +19,7 @@ import { UndoNotice } from './undo-notice';
 /** The copy that was made last, which can be undone. */
 interface LastCopy {
   readonly copy: Copy;
-  readonly state: 'copied' | 'undone' | 'undoFailed';
+  readonly state: 'copied' | 'unconfirmed' | 'undone' | 'undoFailed';
 }
 
 /**
@@ -34,25 +35,30 @@ interface LastCopy {
 export class CopyToDay {
   private readonly api = inject(EntriesApiService);
   private readonly session = inject(SessionService);
-  private readonly dialog = viewChild(CopyDialog);
+  // By name, because a reference to the class would load it with the page.
+  private readonly dialog = viewChild<CopyDialog>('dialog');
   private readonly notice = viewChild(UndoNotice);
 
-  /** A copy was made. */
+  /** A copy was made, or can have been made. */
   readonly copied = output();
-  /** Entries were added or removed, on any day. */
+  /** Entries can have been added or removed, on any day. */
   readonly changed = output();
 
   protected readonly names = inject(DayNames);
-  /** What to copy, until the dialog has loaded. */
-  protected readonly asked = signal<DiaryPart | null>(null);
-  protected readonly lastCopy = signal<LastCopy | null>(null);
+  /** What to copy, until the dialog has opened. */
+  protected readonly requested = signal<DiaryPart | null>(null);
+  /** Belongs to one user, like the open dialog. */
+  protected readonly lastCopy = linkedSignal<unknown, LastCopy | null>({
+    source: this.session.userId,
+    computation: () => null,
+  });
   protected readonly undoing = signal(false);
 
   constructor() {
     effect(() => {
-      const [dialog, from] = [this.dialog(), this.asked()];
+      const [dialog, from] = [this.dialog(), this.requested()];
       if (dialog && from) {
-        this.asked.set(null);
+        this.requested.set(null);
         dialog.open(from);
       }
     });
@@ -64,16 +70,17 @@ export class CopyToDay {
    * @param from - What to copy.
    */
   open(from: DiaryPart): void {
-    this.asked.set(from);
+    this.requested.set(from);
   }
 
-  /** Stops offering to undo the last copy. */
+  /** Removes the message about the last copy. */
   dismiss(): void {
+    this.requested.set(null);
     this.lastCopy.set(null);
   }
 
-  protected show(copy: Copy): void {
-    this.lastCopy.set({ copy, state: 'copied' });
+  protected show(copy: Copy, state: 'copied' | 'unconfirmed'): void {
+    this.lastCopy.set({ copy, state });
     this.copied.emit();
     this.changed.emit();
   }

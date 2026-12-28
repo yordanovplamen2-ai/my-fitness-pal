@@ -54,6 +54,7 @@ import { GoalProgress } from './goal-progress';
 export class Today {
   private readonly entriesApi = inject(EntriesApiService);
   private readonly goalsApi = inject(GoalsApiService);
+  private readonly session = inject(SessionService);
   private readonly title = viewChild<string, ElementRef<HTMLElement>>('title', {
     read: ElementRef,
   });
@@ -64,8 +65,12 @@ export class Today {
   protected readonly meals = MEALS;
   protected readonly optionalNutrients = OPTIONAL_NUTRIENTS;
   protected readonly day = resource({
-    params: this.selected.day,
-    loader: async ({ params: day }) => {
+    // Loads again for another user, and not while nobody is signed in.
+    params: () => {
+      const userId = this.session.userId();
+      return userId ? { day: this.selected.day(), userId } : undefined;
+    },
+    loader: async ({ params: { day } }) => {
       const [goals, entries] = await Promise.all([
         this.goalsApi.getGoals(day),
         this.entriesApi.getEntries(day),
@@ -81,5 +86,5 @@ export class Today {
 
   protected readonly retry = injectRetry(this.day, this.title);
   /** Whether it is being checked again who is signed in. */
-  protected readonly restarting = inject(SessionService).restarting;
+  protected readonly restarting = this.session.restarting;
 }

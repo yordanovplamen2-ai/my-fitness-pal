@@ -15,7 +15,7 @@
     "
     [style]="{ width: '30rem', maxWidth: 'calc(100vw - 2rem)' }"
     [(visible)]="visible"
-    (onHide)="returnFocus()"
+    (onHide)="finish()"
   >
     <form (ngSubmit)="submit()" data-testid="copy-dialog">
       <label for="copy-date">{{ t('copy.date') }}</label>

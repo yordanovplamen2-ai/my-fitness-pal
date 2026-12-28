@@ -14,7 +14,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { Button } from 'primeng/button';
 
 /**
- * Says above the bottom bar what happened to an entry, with a button to undo it.
+ * Says above the bottom bar what happened to entries, with a button to undo it.
  */
 @Component({
   selector: 'app-undo-notice',

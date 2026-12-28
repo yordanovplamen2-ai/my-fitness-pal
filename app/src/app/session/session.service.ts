@@ -1,6 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { inject, Injectable, resource, signal } from '@angular/core';
+import { computed, inject, Injectable, resource, signal } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import type { ConsentRequest, SessionResponse } from '@calorie-tracker/shared';
@@ -18,6 +18,9 @@ export class SessionService {
 
   /** The signed-in user, or `null` when nobody is. */
   readonly user = resource({ loader: () => this.loadUser() });
+
+  /** The ID of the signed-in user. A page can stay open while another user signs in. */
+  readonly userId = computed(() => (this.user.hasValue() ? this.user.value()?.userId : undefined));
 
   /** Whether {@link restartIfEnded} is checking again who is signed in. */
   readonly restarting = signal(false);
