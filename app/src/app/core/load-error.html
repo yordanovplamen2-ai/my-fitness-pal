@@ -1,0 +1,9 @@
+<ng-container *transloco="let t">
+  @if (retrying()) {
+    <p role="status">{{ t('app.loading') }}</p>
+  } @else {
+    <p-message severity="error">{{ text() }}</p-message>
+  }
+  <!-- Stays enabled while retrying, because a disabled button loses the focus. -->
+  <p-button [label]="t('app.tryAgain')" (onClick)="tryAgain()" data-testid="try-again" />
+</ng-container>

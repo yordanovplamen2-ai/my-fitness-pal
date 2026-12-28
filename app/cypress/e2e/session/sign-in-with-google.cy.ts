@@ -1,5 +1,7 @@
 import { ConsentSteps } from '../../steps/consent/consent.steps';
 import { SessionSteps } from '../../steps/session/session.steps';
+import { SettingsSteps } from '../../steps/settings/settings.steps';
+import { TodaySteps } from '../../steps/today/today.steps';
 import { WelcomeSteps } from '../../steps/welcome/welcome.steps';
 
 describe('Sign in with Google', () => {
@@ -12,14 +14,17 @@ describe('Sign in with Google', () => {
     SessionSteps.signInAtGoogle(email);
     // And I agree to my data being stored
     ConsentSteps.agree();
-    // Then I see that I am signed in
-    SessionSteps.getSignedInAs().should('have.text', `Signed in as ${email}`);
+    // Then I land on Today
+    TodaySteps.getTitle().should('be.visible');
+    // And I see in Settings that I am signed in
+    SettingsSteps.open();
+    SettingsSteps.getEmail().should('contain.text', `Signed in as ${email}`);
     // And closing the browser does not end it, because the cookie has an expiry date
     SessionSteps.getSessionCookie().should('have.property', 'expiry');
     // When I open the app again
     WelcomeSteps.visit();
     // Then I am still signed in
-    SessionSteps.getSignedInAs().should('be.visible');
+    TodaySteps.getTitle().should('be.visible');
     // When I sign out
     SessionSteps.signOut();
     // Then I can sign in again

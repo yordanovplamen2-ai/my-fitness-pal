@@ -1,0 +1,60 @@
+<ng-container *transloco="let t">
+  <h1 #title tabindex="-1" data-testid="today-title">{{ t('today.title') }}</h1>
+  @if (goals.error()) {
+    <p-card data-testid="today-error">
+      <app-load-error
+        [text]="t('today.loadError')"
+        [retrying]="goals.isLoading()"
+        (retry)="retry()"
+      />
+    </p-card>
+  } @else {
+    @if (goals.hasValue()) {
+      @let goal = goals.value();
+      @if (!goal) {
+        <p-card data-testid="no-goals">
+          <p>{{ t('today.noGoals') }}</p>
+          <a pButton routerLink="/goals" data-testid="set-goals">{{ t('today.setGoals') }}</a>
+        </p-card>
+      }
+      <p-card data-testid="calories">
+        <h2>{{ t('today.calories') }}</h2>
+        <app-goal-progress unit="kcal" [eaten]="eaten.calories" [goal]="goal?.calories ?? null" />
+      </p-card>
+      <p-card data-testid="macros">
+        <h2>{{ t('today.macros') }}</h2>
+        <div class="macros">
+          @for (macro of macros; track macro) {
+            <div [attr.data-testid]="macro">
+              <h3>{{ t('today.' + macro) }}</h3>
+              <app-goal-progress unit="g" [eaten]="eaten[macro]" [goal]="goal?.[macro] ?? null" />
+            </div>
+          }
+        </div>
+      </p-card>
+    } @else {
+      <div role="status" [attr.aria-label]="t('app.loading')">
+        <p-skeleton height="14rem" />
+      </div>
+    }
+    @for (meal of meals; track meal) {
+      @let name = t('today.meal.' + meal);
+      <p-card [attr.data-testid]="meal">
+        <div class="meal">
+          <h2>{{ name }}</h2>
+          <p data-testid="meal-calories">
+            {{ t('today.mealCalories', { calories: eaten.calories.toLocaleString() }) }}
+          </p>
+          <a
+            pButton
+            [outlined]="true"
+            routerLink="/log"
+            [attr.aria-label]="t('today.logMeal', { meal: name })"
+            data-testid="log-meal"
+            >{{ t('today.log') }}</a
+          >
+        </div>
+      </p-card>
+    }
+  }
+</ng-container>

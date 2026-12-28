@@ -1,6 +1,8 @@
+import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
 import { consentMissingGuard } from './consent/consent-missing.guard';
 import { siteClosedGuard } from './not-open/site-closed.guard';
+import { SessionService } from './session/session.service';
 import { signedInGuard } from './session/signed-in.guard';
 
 export const routes: Routes = [
@@ -16,6 +18,12 @@ export const routes: Routes = [
     canMatch: [consentMissingGuard],
     loadComponent: () => import('./consent/consent').then((m) => m.Consent),
   },
+  {
+    path: '',
+    pathMatch: 'full',
+    canMatch: [() => inject(SessionService).isSignedIn()],
+    loadComponent: () => import('./today/today').then((m) => m.Today),
+  },
   { path: '', loadComponent: () => import('./welcome/welcome').then((m) => m.Welcome) },
   {
     path: 'goals',
@@ -27,5 +35,11 @@ export const routes: Routes = [
     canActivate: [signedInGuard],
     loadComponent: () => import('./settings/settings').then((m) => m.Settings),
   },
+  ...['log', 'progress'].map((page) => ({
+    path: page,
+    data: { page },
+    canActivate: [signedInGuard],
+    loadComponent: () => import('./not-ready/not-ready').then((m) => m.NotReady),
+  })),
   { path: '**', loadComponent: () => import('./not-found/not-found').then((m) => m.NotFound) },
 ];

@@ -1,8 +1,6 @@
 <p-card *transloco="let t" data-testid="session">
   @if (user.hasValue()) {
-    @if (user.value(); as user) {
-      <p data-testid="signed-in-as">{{ t('session.signedInAs', { email: user.email }) }}</p>
-    } @else {
+    @if (!user.value()) {
       @if (shownProblem(); as problem) {
         <p-message
           [severity]="problem === 'cancelled' || problem === 'underAge' ? 'info' : 'error'"
@@ -13,7 +11,12 @@
       <p-button [label]="t('session.signIn')" (onClick)="signIn()" data-testid="sign-in" />
     }
   } @else if (user.error()) {
-    <p-message severity="error" data-testid="session-error">{{ t('session.loadError') }}</p-message>
+    <app-load-error
+      [text]="t('session.loadError')"
+      [retrying]="retrying()"
+      (retry)="tryAgain()"
+      data-testid="session-error"
+    />
   } @else {
     <div role="status" [attr.aria-label]="t('app.loading')">
       <p-skeleton height="2rem" />

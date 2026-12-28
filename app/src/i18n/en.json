@@ -1,7 +1,8 @@
 {
   "app": {
     "name": "Calorie tracker",
-    "loading": "Loading"
+    "loading": "Loading",
+    "tryAgain": "Try again"
   },
   "consent": {
     "title": "Before you start",
@@ -50,6 +51,11 @@
     "failed": "Could not save your goals. Reload the page and try again.",
     "loadError": "Could not load your goals. Try again later."
   },
+  "menu": {
+    "open": "Menu",
+    "pages": "Pages",
+    "log": "Log food"
+  },
   "notFound": {
     "title": "Page not found",
     "text": "There is no page at this address.",
@@ -59,12 +65,22 @@
     "title": "Not open yet",
     "text": "This app is still being built. Come back later."
   },
+  "notReady": {
+    "log": {
+      "title": "Log food",
+      "text": "You can't log food yet. This part is still being built."
+    },
+    "progress": {
+      "title": "Progress",
+      "text": "There is no progress to see yet. This part is still being built."
+    }
+  },
   "session": {
     "signIn": "Sign in with Google",
     "signOut": "Sign out",
     "signedInAs": "Signed in as {{ email }}",
     "signOutFailed": "Could not sign out. Try again.",
-    "loadError": "Could not check whether you are signed in. Try again later.",
+    "loadError": "Could not check whether you are signed in.",
     "problem": {
       "cancelled": "Sign-in was cancelled.",
       "failed": "Sign-in did not work. Try again.",
@@ -90,6 +106,36 @@
       "confirm": "Delete account",
       "failed": "That did not work. Reload the page and try again."
     }
+  },
+  "today": {
+    "title": "Today",
+    "calories": "Calories",
+    "macros": "Macros",
+    "protein": "Protein",
+    "carbs": "Carbs",
+    "fat": "Fat",
+    "amount": {
+      "kcal": "{{ eaten }} kcal eaten",
+      "g": "{{ eaten }} g"
+    },
+    "amountOfGoal": {
+      "kcal": "{{ eaten }} of {{ goal }} kcal eaten",
+      "g": "{{ eaten }} of {{ goal }} g"
+    },
+    "left": "{{ amount }} kcal left",
+    "over": "{{ amount }} kcal over",
+    "meal": {
+      "breakfast": "Breakfast",
+      "lunch": "Lunch",
+      "dinner": "Dinner",
+      "snacks": "Snacks"
+    },
+    "mealCalories": "{{ calories }} kcal",
+    "log": "Log",
+    "logMeal": "Log {{ meal }}",
+    "noGoals": "Set your goals to see how much is left each day.",
+    "setGoals": "Set goals",
+    "loadError": "Could not load this page."
   },
   "welcome": {
     "loadError": "Could not load this page. Try again later."

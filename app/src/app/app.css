@@ -1,9 +1,17 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
 .header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 2.5rem;
-  padding: 1rem;
+  box-sizing: border-box;
+  /* As high as with the menu, which loads later. */
+  min-height: 4.25rem;
+  padding: 0.75rem 1rem;
   background: var(--p-primary-color);
   color: var(--p-primary-contrast-color);
   font-weight: 600;
@@ -17,13 +25,10 @@
   text-decoration: none;
 }
 
-.menu {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
 .main {
+  box-sizing: border-box;
+  flex: 1;
+  width: 100%;
   max-width: 40rem;
   margin: 0 auto;
   padding: 1rem;

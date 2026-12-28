@@ -1,8 +1,10 @@
+import { ApplicationSteps } from '../application.steps';
+
 type Field = 'calories' | 'protein' | 'carbs' | 'fat';
 
 export class GoalsSteps {
   static open() {
-    cy.get('[data-testid="goals-link"]').click();
+    ApplicationSteps.chooseInMenu('goals-link');
   }
 
   static getField(name: Field) {

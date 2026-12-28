@@ -19,6 +19,34 @@ export class ApplicationSteps {
     return cy.get('[data-testid="app-header"]');
   }
 
+  /** Opens the menu at the top right. */
+  static openMenu() {
+    cy.get('[data-testid="menu"]').click();
+  }
+
+  static getMenuItem(name: 'goals-link' | 'settings-link' | 'sign-out') {
+    return cy.get(`[data-automationid="${name}"]`);
+  }
+
+  static chooseInMenu(name: 'goals-link' | 'settings-link' | 'sign-out') {
+    this.openMenu();
+    this.getMenuItem(name).click();
+  }
+
+  static getBottomBar() {
+    return cy.get('[data-testid="bottom-bar"]');
+  }
+
+  static followInBottomBar(name: 'today' | 'log' | 'progress') {
+    this.getBottomBar().find(`[data-testid="${name}-link"]`).click();
+  }
+
+  static expectNoSidewaysScrolling() {
+    cy.document().should(({ documentElement }) => {
+      expect(documentElement.scrollWidth).to.eq(documentElement.clientWidth);
+    });
+  }
+
   static getBody() {
     return cy.get('body');
   }
