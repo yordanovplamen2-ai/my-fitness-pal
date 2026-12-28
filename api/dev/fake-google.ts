@@ -115,10 +115,7 @@ export function createFakeGoogle(faults: FakeGoogleFaults = {}) {
    * @returns The page, or `undefined` when the request is not for the fake Google.
    */
   async function handle(request: Request): Promise<Response | undefined> {
-    const { hostname, pathname, searchParams } = new URL(request.url);
-    if (!['localhost', '127.0.0.1'].includes(hostname)) {
-      return undefined;
-    }
+    const { pathname, searchParams } = new URL(request.url);
     if (pathname === AUTHORIZE_PATH) {
       const page = await signInPage(searchParams.toString());
       return new Response(page.toString(), {

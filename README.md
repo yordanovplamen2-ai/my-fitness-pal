@@ -35,14 +35,14 @@ It runs on the free plans of Cloudflare Workers and Neon, configured in `api/wra
 
 ## Sign-in
 
-Each site has its own Google OAuth client of the type "Web application", with the scopes `openid` and `email`.
+Each site has its own Google OAuth client of the type "Web application", with the scopes `openid` and `email`. Its consent screen has the audience "External" and is published, because otherwise only listed test users can sign in.
 
 | Site | Redirect URI                                                                  | Repo secrets                                            |
 | ---- | ----------------------------------------------------------------------------- | ------------------------------------------------------- |
 | Test | `https://calorie-tracker-test.pyordanov.workers.dev/api/auth/google/callback` | `TEST_GOOGLE_CLIENT_ID` and `TEST_GOOGLE_CLIENT_SECRET` |
 | Live | `https://calorie-tracker.pyordanov.workers.dev/api/auth/google/callback`      | `LIVE_GOOGLE_CLIENT_ID` and `LIVE_GOOGLE_CLIENT_SECRET` |
 
-After adding or changing the secrets, run the site's last deploy again. Without them, the site says that sign-in is not available.
+After adding or changing the secrets, run the site's last deploy again. A site that never had them says that sign-in is not available. Removing them from the repo does not remove them from the site.
 
 Tests and `npm start` use the fake Google in `api/dev`, which is never deployed.
 

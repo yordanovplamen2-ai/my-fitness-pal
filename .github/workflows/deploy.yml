@@ -27,7 +27,7 @@ on:
         required: true
       CLOUDFLARE_API_TOKEN:
         required: true
-      # Without these two, the site runs and says that sign-in is unavailable.
+      # Without these two, the site keeps the ones of its last deploy. If it never had any, sign-in is unavailable.
       GOOGLE_CLIENT_ID:
         required: false
       GOOGLE_CLIENT_SECRET:
@@ -77,7 +77,7 @@ jobs:
       - name: Deploy
         run: |
           if [ -z "$GOOGLE_CLIENT_ID" ] || [ -z "$GOOGLE_CLIENT_SECRET" ]; then
-            echo '::warning::The Google credentials are missing, so nobody can sign in.'
+            echo '::warning::The Google credentials are missing. The site keeps those of its last deploy, if there are any.'
           fi
           jq -n 'env | { DATABASE_URL, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } | map_values(select(. != ""))' \
             > "$RUNNER_TEMP/secrets.json"

@@ -4,9 +4,9 @@
   } @else if (text.error()) {
     <p-message severity="error" data-testid="welcome-error">{{ t('welcome.loadError') }}</p-message>
   } @else {
-    <div role="status" [attr.aria-label]="t('welcome.loading')">
+    <div role="status" [attr.aria-label]="t('app.loading')">
       <p-skeleton height="2rem" />
     </div>
   }
 </p-card>
-<app-session-card [problem]="signIn()" />
+<app-session-card [problem]="signInProblem()" />

@@ -108,7 +108,7 @@ describe('signing in', () => {
 
       for (const path of ['/api/auth/google', '/api/auth/google/callback?code=1&state=1']) {
         const response = await browser.request(path);
-        expect(response.headers.get('Location')).toBe('/?signIn=unavailable');
+        expect(response.headers.get('Location')).toBe('/?signInProblem=unavailable');
       }
     },
   );
@@ -123,7 +123,7 @@ describe('a sign-in that does not finish', () => {
 
   async function expectRefused(response: Response, code: string) {
     expect(response.status).toBe(302);
-    expect(response.headers.get('Location')).toBe('/?signIn=failed');
+    expect(response.headers.get('Location')).toBe('/?signInProblem=failed');
     expect(response.headers.get('Set-Cookie') ?? '').not.toContain(SESSION);
     expect(await db.$count(users)).toBe(0);
     expect(JSON.stringify(log.mock.calls)).toContain(code);
@@ -137,8 +137,23 @@ describe('a sign-in that does not finish', () => {
       `/api/auth/google/callback?error=access_denied&state=${state}`,
     );
 
-    expect(response.headers.get('Location')).toBe('/?signIn=cancelled');
+    expect(response.headers.get('Location')).toBe('/?signInProblem=cancelled');
     expect(log).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['server_error', 'server_error'],
+    ['ana@example.com', 'code_missing'],
+  ])('should fail when Google sends the error %s', async (error, code) => {
+    const browser = createBrowser(app);
+    const state = (await browser.startSignIn()).get('state');
+
+    const response = await browser.request(
+      `/api/auth/google/callback?error=${error}&state=${state}`,
+    );
+
+    await expectRefused(response, code);
+    expect(JSON.stringify(log.mock.calls)).not.toContain('ana@');
   });
 
   it('should refuse another state', async () => {
@@ -241,6 +256,16 @@ describe('a sign-in that does not finish', () => {
 });
 
 describe('a session', () => {
+  it('should lead to a JSON error at an unknown address', async () => {
+    const browser = createBrowser(app);
+    await browser.signIn(fake);
+
+    const response = await browser.request('/api/unknown');
+
+    expect(response.status).toBe(404);
+    expect(await response.json()).toEqual({ error: 'Not found' });
+  });
+
   it('should stay for 90 days in a cookie that scripts and other sites cannot use', async () => {
     const response = await createBrowser(app).signIn(fake);
 
