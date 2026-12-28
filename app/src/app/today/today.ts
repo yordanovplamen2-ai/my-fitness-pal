@@ -24,6 +24,7 @@ import { DayNames } from '../core/day-names';
 import { injectRetry } from '../core/inject-retry';
 import { LoadError } from '../core/load-error';
 import { SelectedDay } from '../core/selected-day';
+import { CopyToDay } from '../diary/copy-to-day';
 import { EntriesApiService } from '../diary/entries-api.service';
 import { GoalsApiService } from '../goals/goals-api.service';
 import { SessionService } from '../session/session.service';
@@ -38,6 +39,7 @@ import { GoalProgress } from './goal-progress';
   imports: [
     ButtonDirective,
     Card,
+    CopyToDay,
     DayRow,
     GoalProgress,
     LoadError,
@@ -73,7 +75,7 @@ export class Today {
       const meals = Object.fromEntries(
         MEALS.map((name) => [name, total(entries.filter(({ meal }) => meal === name))]),
       ) as Record<Meal, NutrientTotals>;
-      return { goals, meals, eaten: total(entries) };
+      return { goals, meals, eaten: total(entries), hasEntries: entries.length > 0 };
     },
   });
 

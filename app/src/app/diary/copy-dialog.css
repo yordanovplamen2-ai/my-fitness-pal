@@ -1,0 +1,14 @@
+label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+
+input {
+  /* Safari makes a date field as wide as its text. */
+  min-width: 0;
+}
+
+.day {
+  margin: 0.5rem 0 1rem;
+}

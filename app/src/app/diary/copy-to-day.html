@@ -1,0 +1,22 @@
+<ng-container *transloco="let t">
+  @let last = lastCopy();
+  @let to = last?.copy?.to;
+  <app-undo-notice
+    [text]="
+      last &&
+      to &&
+      t('copy.' + last.state, {
+        part: to.meal
+          ? t('copy.mealOnDay', { meal: t('today.meal.' + to.meal), day: names.long(to.day) })
+          : names.long(to.day),
+      })
+    "
+    [undoable]="last?.state !== 'undone'"
+    [undoing]="undoing()"
+    (undo)="last && undo(last.copy)"
+  />
+  <!-- Deferred, because few visits to a page need it. -->
+  @defer (when asked(); prefetch on idle) {
+    <app-copy-dialog (copied)="show($event)" />
+  }
+</ng-container>

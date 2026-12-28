@@ -1,0 +1,9 @@
+:host {
+  /* Lets the notice stick within the whole page. */
+  display: contents;
+}
+
+app-copy-dialog {
+  /* Takes no space in the page. */
+  position: absolute;
+}

@@ -12,6 +12,7 @@ import { createAuthRoutes, requireSameOrigin, requireUser, type UserEnv } from '
 import type { Google } from './auth/google';
 import type { Database } from './db/database';
 import { messages } from './db/schema';
+import { createCopiesRoutes } from './entries/copies';
 import { createEntriesRoutes } from './entries/entries';
 import { logError } from './errors';
 import { createFoodsRoutes } from './foods/foods';
@@ -91,6 +92,7 @@ export function createApp(db: Database, site: SiteResponse, google?: Google) {
   app.route('/api', createGoalsRoutes(db));
   app.route('/api', createFoodsRoutes(db));
   app.route('/api', createEntriesRoutes(db));
+  app.route('/api', createCopiesRoutes(db));
 
   return app;
 }

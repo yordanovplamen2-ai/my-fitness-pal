@@ -57,6 +57,13 @@
       "when": 1798490653698,
       "tag": "0007_change-entries",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798493978359,
+      "tag": "0008_copies",
+      "breakpoints": true
     }
   ]
 }
