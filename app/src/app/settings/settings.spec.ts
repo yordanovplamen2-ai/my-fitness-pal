@@ -63,6 +63,7 @@ describe('Settings', () => {
         'Your email and Google account ID',
         'When you agreed to your data being stored',
         'Your goals, with all earlier ones',
+        'Your diary, with all the food you logged',
         'Your sign-ins on all devices',
       ]);
     });

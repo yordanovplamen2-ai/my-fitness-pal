@@ -38,7 +38,7 @@ export class ApplicationSteps {
     return cy.get('[data-testid="bottom-bar"]');
   }
 
-  static followInBottomBar(name: 'today' | 'log' | 'progress') {
+  static followInBottomBar(name: 'today' | 'progress') {
     this.getBottomBar().find(`[data-testid="${name}-link"]`).click();
   }
 

@@ -1,0 +1,264 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import type { Food, SaveEntryRequest } from '@calorie-tracker/shared';
+import { routes } from '../app.routes';
+import { provideI18n } from '../core/i18n';
+
+const BANANA: Food = {
+  id: 'banana-id',
+  name: 'Banana',
+  calories: 89,
+  protein: 1.09,
+  carbs: 22.84,
+  fat: 0.33,
+  fibre: 2.6,
+  sugar: null,
+  saturatedFat: 0.112,
+  salt: 0.003,
+  servings: [
+    { name: 'medium', grams: 118 },
+    { name: 'large', grams: 136 },
+  ],
+};
+
+describe('AddFood', () => {
+  let harness: RouterTestingHarness;
+  let http: HttpTestingController;
+
+  // The dialog is a child of the body.
+  const find = (testId: string) => document.querySelector<HTMLElement>(`[data-testid="${testId}"]`);
+  const text = (testId: string) => find(testId)?.textContent.replace(/\s+/g, ' ').trim();
+  const amount = () => find('amount') as HTMLInputElement;
+  const submit = () => find('add-food-submit')?.querySelector('button') as HTMLButtonElement;
+  const expectRequest = (method: string, url: string) =>
+    vi.waitFor(() => http.expectOne({ method, url }));
+  const expectSave = () =>
+    vi.waitFor(() => http.expectOne(({ method, url }) => method === 'PUT' && /entries/.test(url)));
+  const refuse = (status: number) => [null, { status, statusText: 'Refused' }] as const;
+  const type = async (value: string) => {
+    amount().value = value;
+    amount().dispatchEvent(new Event('input'));
+    await harness.fixture.whenStable();
+  };
+  const chooseUnit = async (label: string) => {
+    const select = find('serving') as HTMLSelectElement;
+    select.selectedIndex = [...select.options].findIndex((option) =>
+      option.textContent.includes(label),
+    );
+    select.dispatchEvent(new Event('change'));
+    await harness.fixture.whenStable();
+  };
+  const chooseMeal = async (meal: string) => {
+    find(`meal-${meal}`)?.querySelector('input')?.click();
+    await harness.fixture.whenStable();
+  };
+  const answer = (request: Awaited<ReturnType<typeof expectSave>>) => {
+    const { meal, foodId, amount, serving } = request.request.body as SaveEntryRequest;
+    const nutrients = { ...BANANA, calories: 105.02 };
+    const id = request.request.url.split('/').at(-1);
+    request.flush({ id, meal, foodId, name: 'Banana', amount, serving, grams: 118, nutrients });
+  };
+
+  async function open(url: string, food = BANANA): Promise<void> {
+    const opened = harness.navigateByUrl(url);
+    (await expectRequest('GET', '/api/site')).flush({ open: true });
+    (await expectRequest('GET', '/api/session')).flush({
+      userId: 'ana-id',
+      email: 'ana@example.com',
+      consented: true,
+    });
+    await opened;
+    await vi.waitFor(() => expect(find('food-query')).not.toBeNull());
+    const field = find('food-query') as HTMLInputElement;
+    field.value = 'food';
+    field.dispatchEvent(new Event('input'));
+    (await expectRequest('POST', '/api/foods/search')).flush({ foods: [food] });
+    await openFood();
+  }
+
+  async function openFood(): Promise<void> {
+    await vi.waitFor(() => expect(find('food')).not.toBeNull());
+    find('food')?.focus();
+    find('food')?.click();
+    await vi.waitFor(() => expect(find('add-food')).not.toBeNull());
+    await harness.fixture.whenStable();
+  }
+
+  beforeEach(async () => {
+    vi.stubEnv('TZ', 'Europe/Sofia');
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-28T21:59:55Z') });
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideI18n(),
+        provideRouter(routes, withComponentInputBinding()),
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+    harness = await RouterTestingHarness.create();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+  });
+
+  it('should log a serving to the meal whose Log button was used', async () => {
+    await open('/log?meal=lunch');
+    expect(text('chosen-meal')).toBe('Adding to Lunch');
+    expect(amount().value).toBe('1');
+    expect(text('amount-calories')).toBe('105 kcal');
+
+    submit().click();
+    const request = await expectSave();
+    expect(request.request.body).toEqual({
+      userId: 'ana-id',
+      day: '2026-12-28',
+      meal: 'lunch',
+      foodId: 'banana-id',
+      amount: 1,
+      serving: 'medium',
+    });
+    answer(request);
+
+    await vi.waitFor(() => expect(find('add-food')).toBeNull());
+    expect(text('added')).toBe('Added to Lunch: Banana, 105 kcal Undo');
+    expect(document.activeElement).toBe(find('food'));
+  });
+
+  it.each(['/log', '/log?meal=brunch'])('should ask for the meal at %s', async (url) => {
+    await open(url);
+    expect(find('chosen-meal')).toBeNull();
+    expect(submit().disabled).toBe(true);
+    expect(submit().textContent).toContain('Choose a meal to add it');
+
+    await chooseMeal('dinner');
+
+    expect(submit().disabled).toBe(false);
+    expect(text('chosen-meal')).toBe('Adding to Dinner');
+  });
+
+  it('should start with 100 g for a food without servings', async () => {
+    await open('/log?meal=lunch', { ...BANANA, servings: [] });
+
+    expect(amount().value).toBe('100');
+    expect(text('amount-calories')).toBe('89 kcal');
+  });
+
+  it('should update the calories, and convert the amount to another unit', async () => {
+    await open('/log?meal=lunch');
+    await type('1,5');
+    expect(text('amount-calories')).toBe('158 kcal');
+
+    await chooseUnit('grams');
+    expect(amount().value).toBe('177');
+    expect(text('amount-calories')).toBe('158 kcal');
+
+    await type('200.5');
+    expect(text('amount-calories')).toBe('178 kcal');
+    await chooseUnit('large');
+    expect(amount().value).toBe('1.47');
+  });
+
+  it.each(['0', '1,555', '43', 'two', '-1'])('should refuse %s servings', async (value) => {
+    await open('/log?meal=lunch');
+    await type(value);
+
+    expect(text('amount-problem')).toBe(
+      'Enter a number above 0 and up to 42.37, with at most 2 after the decimal point.',
+    );
+    expect(amount().getAttribute('aria-describedby')).toBe('amount-problem');
+    expect(submit().disabled).toBe(true);
+  });
+
+  it('should log to the new day when midnight passes while it is open', async () => {
+    await open('/log?meal=snacks');
+    vi.setSystemTime(new Date('2026-12-28T22:00:05Z'));
+
+    submit().click();
+
+    expect((await expectSave()).request.body).toMatchObject({ day: '2026-12-29' });
+  });
+
+  it('should send one request for a double tap', async () => {
+    await open('/log?meal=lunch');
+    const form = find('add-food');
+    form?.dispatchEvent(new Event('submit'));
+    form?.dispatchEvent(new Event('submit'));
+
+    answer(await expectSave());
+    await vi.waitFor(() => expect(find('add-food')).toBeNull());
+    http.verify();
+  });
+
+  it('should keep the ID after a lost answer, and use a new one after a success', async () => {
+    await open('/log?meal=lunch');
+    submit().click();
+    const lost = await expectSave();
+    lost.error(new ProgressEvent('error'));
+    await vi.waitFor(() => expect(text('add-food-error')).toContain('Could not add this food.'));
+
+    await type('2');
+    submit().click();
+    const repeated = await expectSave();
+    expect(repeated.request.url).toBe(lost.request.url);
+    expect(repeated.request.body).toMatchObject({ amount: 2 });
+    answer(repeated);
+    await vi.waitFor(() => expect(find('add-food')).toBeNull());
+
+    await openFood();
+    submit().click();
+    expect((await expectSave()).request.url).not.toBe(lost.request.url);
+  });
+
+  it.each([401, 409])('should check who is signed in after the answer %s', async (status) => {
+    await open('/log?meal=lunch');
+    submit().click();
+    (await expectSave()).flush(...refuse(status));
+    (await expectRequest('GET', '/api/session')).flush(...refuse(401));
+
+    await vi.waitFor(() => expect(find('sign-in')).not.toBeNull());
+    expect(find('add-food')).toBeNull();
+  });
+
+  describe('Undo', () => {
+    let entryUrl: string;
+    const undo = () => find('undo')?.querySelector('button')?.click();
+    const expectRemoval = () => expectRequest('DELETE', `${entryUrl}?userId=ana-id`);
+
+    beforeEach(async () => {
+      await open('/log?meal=lunch');
+      submit().click();
+      const request = await expectSave();
+      entryUrl = request.request.url;
+      answer(request);
+      await vi.waitFor(() => expect(find('undo')).not.toBeNull());
+    });
+
+    it('should remove the entry just added', async () => {
+      undo();
+      (await expectRemoval()).flush(null);
+
+      await vi.waitFor(() => expect(text('added')).toBe('Removed from Lunch: Banana'));
+      expect(find('undo')).toBeNull();
+      expect(document.activeElement).toBe(find('added')?.parentElement);
+    });
+
+    it('should say when it failed, and try again', async () => {
+      undo();
+      (await expectRemoval()).flush(...refuse(500));
+      await vi.waitFor(() =>
+        expect(text('added')).toBe('Could not remove Banana from Lunch. Try again. Undo'),
+      );
+
+      undo();
+      (await expectRemoval()).flush(null);
+
+      await vi.waitFor(() => expect(text('added')).toBe('Removed from Lunch: Banana'));
+    });
+  });
+});

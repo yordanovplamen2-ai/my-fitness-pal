@@ -1,64 +1,101 @@
-<p-card *transloco="let t">
-  <h1 data-testid="food-search-title">{{ t('foods.title') }}</h1>
-  <label for="food-query">{{ t('foods.label') }}</label>
-  <input
-    #field
-    pInputText
-    id="food-query"
-    type="search"
-    autocomplete="off"
-    aria-describedby="food-example"
-    [fluid]="true"
-    [maxLength]="maxLength"
-    (input)="type($event)"
-    data-testid="food-query"
-  />
-  <small id="food-example">{{ t('foods.example') }}</small>
-  @let results = shown();
-  <div role="status">
-    @if (results && !answer.isLoading()) {
-      @if (results.foods.length > 0) {
-        <p class="p-hidden-accessible">{{ t('foods.found', { count: results.foods.length }) }}</p>
-      } @else {
-        <p data-testid="no-foods">{{ t('foods.none', { query: results.query }) }}</p>
+<ng-container *transloco="let t">
+  <p-card>
+    <h1 data-testid="food-search-title">{{ t('foods.title') }}</h1>
+    @if (chosenMeal(); as meal) {
+      <p data-testid="chosen-meal">{{ t('foods.addingTo', { meal: t('today.meal.' + meal) }) }}</p>
+    }
+    <label for="food-query">{{ t('foods.label') }}</label>
+    <input
+      #field
+      pInputText
+      id="food-query"
+      type="search"
+      autocomplete="off"
+      aria-describedby="food-example"
+      [fluid]="true"
+      [maxLength]="maxLength"
+      (input)="type($event)"
+      data-testid="food-query"
+    />
+    <small id="food-example">{{ t('foods.example') }}</small>
+    @let results = shown();
+    <div role="status">
+      @if (results && !answer.isLoading()) {
+        @if (results.foods.length > 0) {
+          <p class="p-hidden-accessible">{{ t('foods.found', { count: results.foods.length }) }}</p>
+        } @else {
+          <p data-testid="no-foods">{{ t('foods.none', { query: results.query }) }}</p>
+        }
       }
+    </div>
+    @if (answer.error()) {
+      <div class="error" data-testid="food-search-error">
+        <app-load-error
+          [text]="t('foods.loadError')"
+          [retrying]="restarting() || answer.isLoading()"
+          (retry)="retry()"
+        />
+      </div>
+    } @else if (results && results.foods.length > 0) {
+      <ul [attr.aria-busy]="answer.isLoading()" data-testid="foods">
+        @for (food of results.foods; track food.id) {
+          <li>
+            <button
+              type="button"
+              class="food"
+              (click)="addFood.open(food.source)"
+              data-testid="food"
+            >
+              <span class="name" data-testid="food-name">{{ food.name }}</span>
+              <span class="serving" data-testid="food-serving">{{
+                food.serving
+                  ? t('foods.serving', { name: food.serving, grams: food.grams })
+                  : t('foods.grams', { grams: food.grams })
+              }}</span>
+              <span class="calories" data-testid="food-calories">{{
+                t('foods.calories', { calories: food.calories })
+              }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+    } @else if (answer.isLoading()) {
+      <div class="loading" role="status" [attr.aria-label]="t('app.loading')">
+        <p-skeleton height="12rem" />
+      </div>
+    }
+    <!-- USDA asks for this. The name of the source is not translated. -->
+    <p class="source" data-testid="food-source">
+      {{ t('foods.source') }}
+      <span lang="en"
+        >U.S. Department of Agriculture, Agricultural Research Service. FoodData Central, 2019.
+        <a href="https://fdc.nal.usda.gov" target="_blank" rel="noopener">fdc.nal.usda.gov</a>
+      </span>
+    </p>
+  </p-card>
+  <div #notice class="notice" role="status" tabindex="-1">
+    @if (lastAdded(); as last) {
+      <div class="added" data-testid="added">
+        <p>
+          {{
+            t('foods.' + last.state, {
+              name: last.entry.name,
+              meal: t('today.meal.' + last.entry.meal),
+              calories: last.calories,
+            })
+          }}
+        </p>
+        @if (last.state !== 'undone') {
+          <p-button
+            severity="secondary"
+            [label]="t('foods.undo')"
+            [loading]="undoing()"
+            (onClick)="undo(last.entry)"
+            data-testid="undo"
+          />
+        }
+      </div>
     }
   </div>
-  @if (answer.error()) {
-    <div class="error" data-testid="food-search-error">
-      <app-load-error
-        [text]="t('foods.loadError')"
-        [retrying]="restarting() || answer.isLoading()"
-        (retry)="retry()"
-      />
-    </div>
-  } @else if (results && results.foods.length > 0) {
-    <ul [attr.aria-busy]="answer.isLoading()" data-testid="foods">
-      @for (food of results.foods; track food.id) {
-        <li data-testid="food">
-          <span class="name" data-testid="food-name">{{ food.name }}</span>
-          <span class="serving" data-testid="food-serving">{{
-            food.serving
-              ? t('foods.serving', { name: food.serving, grams: food.grams })
-              : t('foods.grams', { grams: food.grams })
-          }}</span>
-          <span class="calories" data-testid="food-calories">{{
-            t('foods.calories', { calories: food.calories })
-          }}</span>
-        </li>
-      }
-    </ul>
-  } @else if (answer.isLoading()) {
-    <div class="loading" role="status" [attr.aria-label]="t('app.loading')">
-      <p-skeleton height="12rem" />
-    </div>
-  }
-  <!-- USDA asks for this. The name of the source is not translated. -->
-  <p class="source" data-testid="food-source">
-    {{ t('foods.source') }}
-    <span lang="en"
-      >U.S. Department of Agriculture, Agricultural Research Service. FoodData Central, 2019.
-      <a href="https://fdc.nal.usda.gov" target="_blank" rel="noopener">fdc.nal.usda.gov</a>
-    </span>
-  </p>
-</p-card>
+  <app-add-food #addFood [(meal)]="chosenMeal" (added)="showAdded($event)" />
+</ng-container>

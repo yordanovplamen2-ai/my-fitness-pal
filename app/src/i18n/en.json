@@ -1,4 +1,15 @@
 {
+  "addFood": {
+    "amount": "Amount",
+    "unit": "Unit",
+    "grams": "grams",
+    "limits": "Enter a number above 0 and up to {{ max }}, with at most {{ decimals }} after the decimal point.",
+    "meal": "Meal",
+    "add": "Add",
+    "chooseMeal": "Choose a meal to add it",
+    "failed": "Could not add this food. Try again.",
+    "cancel": "Cancel"
+  },
   "app": {
     "name": "Calorie tracker",
     "loading": "Loading",
@@ -33,7 +44,12 @@
     "serving": "{{ name }} ({{ grams }} g)",
     "grams": "{{ grams }} g",
     "calories": "{{ calories }} kcal",
-    "source": "Source of the nutrients:"
+    "source": "Source of the nutrients:",
+    "addingTo": "Adding to {{ meal }}",
+    "added": "Added to {{ meal }}: {{ name }}, {{ calories }} kcal",
+    "undo": "Undo",
+    "undone": "Removed from {{ meal }}: {{ name }}",
+    "undoFailed": "Could not remove {{ name }} from {{ meal }}. Try again."
   },
   "goals": {
     "title": "Goals",
@@ -67,7 +83,8 @@
     "open": "Menu",
     "pages": "Pages",
     "log": "Log food",
-    "progress": "Progress"
+    "progress": "Progress",
+    "close": "Close"
   },
   "notFound": {
     "title": "Page not found",
@@ -107,6 +124,7 @@
         "Your email and Google account ID",
         "When you agreed to your data being stored",
         "Your goals, with all earlier ones",
+        "Your diary, with all the food you logged",
         "Your sign-ins on all devices"
       ],
       "cancel": "Cancel",

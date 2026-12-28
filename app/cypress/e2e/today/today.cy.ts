@@ -38,6 +38,7 @@ describe('Today', () => {
     TodaySteps.log('breakfast');
     // Then I can search for it
     FoodSearchSteps.getTitle().should('be.visible');
+    FoodSearchSteps.getChosenMeal().should('have.text', 'Adding to Breakfast');
     // But there is no progress to see yet
     ApplicationSteps.followInBottomBar('progress');
     NotReadySteps.getTitle().should('have.text', 'Progress');

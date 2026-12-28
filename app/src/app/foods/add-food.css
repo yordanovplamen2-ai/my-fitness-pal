@@ -1,0 +1,52 @@
+.amount {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 1rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.25rem;
+}
+
+label,
+legend {
+  font-weight: 600;
+}
+
+.result {
+  margin: 0.75rem 0;
+}
+
+.calories {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+fieldset {
+  margin: 0 0 1.25rem;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0;
+}
+
+.meals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 0.25rem;
+}
+
+.meal {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.meal label {
+  flex: 1;
+  padding: 0.5rem 0;
+  font-weight: normal;
+}

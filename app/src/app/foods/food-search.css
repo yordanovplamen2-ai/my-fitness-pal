@@ -19,11 +19,32 @@ ul[aria-busy='true'] {
 }
 
 li {
+  border-top: 1px solid var(--p-content-border-color);
+}
+
+.food {
   display: grid;
   grid-template-columns: 1fr auto;
   column-gap: 1rem;
+  width: 100%;
   padding: 0.75rem 0;
-  border-top: 1px solid var(--p-content-border-color);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  /* Keeps the focused food clear of the notice. */
+  scroll-margin-bottom: 5rem;
+}
+
+.food:hover .name {
+  text-decoration: underline;
+}
+
+.food:focus-visible {
+  outline: 2px solid var(--p-primary-color);
+  outline-offset: 2px;
 }
 
 .name {
@@ -60,4 +81,33 @@ li {
 
 .source a {
   color: inherit;
+}
+
+.notice {
+  position: sticky;
+  /* Above the bottom bar. */
+  bottom: calc(5rem + env(safe-area-inset-bottom));
+  z-index: 1;
+}
+
+.notice:focus {
+  outline: none;
+}
+
+.added {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: var(--p-content-border-radius);
+  background: var(--p-content-background);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 20%);
+}
+
+.added p {
+  margin: 0;
+  overflow-wrap: anywhere;
 }

@@ -55,13 +55,14 @@ export class SessionService {
   }
 
   /**
-   * Restarts when a request failed because the session or the account has ended meanwhile.
+   * Restarts when a request failed because the session or the account has ended meanwhile, or
+   * another user has signed in.
    *
    * @param error - The error of the request.
    * @returns Whether the request can be sent again. It is `false` when the API does not answer.
    */
   async restartIfEnded(error: unknown): Promise<boolean> {
-    if (!(error instanceof HttpErrorResponse && [401, 403].includes(error.status))) {
+    if (!(error instanceof HttpErrorResponse && [401, 403, 409].includes(error.status))) {
       return true;
     }
     this.restarting.set(true);

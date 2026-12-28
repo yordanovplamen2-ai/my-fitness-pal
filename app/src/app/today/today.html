@@ -1,17 +1,18 @@
 <ng-container *transloco="let t">
   <h1 #title tabindex="-1" data-testid="today-title">{{ t('today.title') }}</h1>
-  @if (goals.error()) {
+  @if (day.error()) {
     <p-card data-testid="today-error">
       <app-load-error
         [text]="t('today.loadError')"
-        [retrying]="restarting() || goals.isLoading()"
+        [retrying]="restarting() || day.isLoading()"
         (retry)="retry()"
       />
     </p-card>
   } @else {
-    @if (goals.hasValue()) {
-      @let current = goals.value();
-      @if (!current) {
+    @if (day.hasValue()) {
+      @let goals = day.value().goals;
+      @let eaten = day.value().eaten;
+      @if (!goals) {
         <p-card data-testid="no-goals">
           <p>{{ t('today.noGoals') }}</p>
           <a pButton routerLink="/goals" data-testid="set-goals">{{ t('today.setGoals') }}</a>
@@ -20,9 +21,9 @@
       <p-card data-testid="calories">
         <h2>{{ t('today.calories') }}</h2>
         <app-goal-progress
-          unit="kcal"
+          nutrient="calories"
           [eaten]="eaten.calories"
-          [goal]="current?.calories ?? null"
+          [goal]="goals?.calories ?? null"
         />
       </p-card>
       <p-card data-testid="macros">
@@ -32,9 +33,9 @@
             <div [attr.data-testid]="macro">
               <h3>{{ t('today.' + macro) }}</h3>
               <app-goal-progress
-                unit="g"
+                [nutrient]="macro"
                 [eaten]="eaten[macro]"
-                [goal]="current?.[macro] ?? null"
+                [goal]="goals?.[macro] ?? null"
               />
             </div>
           }
@@ -51,12 +52,22 @@
         <div class="meal">
           <h2>{{ name }}</h2>
           <p data-testid="meal-calories">
-            {{ t('today.mealCalories', { calories: eaten.calories.toLocaleString() }) }}
+            @if (day.hasValue()) {
+              {{
+                t('today.mealCalories', {
+                  calories: day.value().meals[meal].calories.toLocaleString(),
+                })
+              }}
+            } @else {
+              <!-- Not known yet. Keeps the height. -->
+              &nbsp;
+            }
           </p>
           <a
             pButton
             [outlined]="true"
             routerLink="/log"
+            [queryParams]="{ meal }"
             [attr.aria-label]="t('today.logMeal', { meal: name })"
             data-testid="log-meal"
             >{{ t('today.log') }}</a

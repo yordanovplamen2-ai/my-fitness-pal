@@ -3,20 +3,33 @@ import {
   Component,
   computed,
   DestroyRef,
+  effect,
   type ElementRef,
   inject,
+  input,
   linkedSignal,
   resource,
   signal,
   viewChild,
 } from '@angular/core';
-import { type Food, MAX_FOOD_QUERY_LENGTH, nutrientForAmount } from '@calorie-tracker/shared';
+import {
+  type Entry,
+  type Food,
+  isMeal,
+  MAX_FOOD_QUERY_LENGTH,
+  type Meal,
+  nutrientsForAmount,
+  roundNutrient,
+} from '@calorie-tracker/shared';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { Button } from 'primeng/button';
 import { Card } from 'primeng/card';
 import { InputText } from 'primeng/inputtext';
 import { Skeleton } from 'primeng/skeleton';
 import { LoadError } from '../core/load-error';
+import { EntriesApiService } from '../diary/entries-api.service';
 import { SessionService } from '../session/session.service';
+import { AddFood } from './add-food';
 import { FoodsApiService } from './foods-api.service';
 
 /** How long the user has to stop typing before the search starts. */
@@ -27,22 +40,41 @@ interface Results {
   readonly foods: readonly Food[];
 }
 
+/** The entry that was added last, which can be removed again. */
+interface LastAdded {
+  readonly entry: Entry;
+  readonly calories: string;
+  readonly state: 'added' | 'undone' | 'undoFailed';
+}
+
 /**
- * The page to search for foods, which searches while the user types.
+ * The page to search for foods and log them. It searches while the user types.
  */
 @Component({
   selector: 'app-food-search',
-  imports: [Card, InputText, LoadError, Skeleton, TranslocoDirective],
+  imports: [AddFood, Button, Card, InputText, LoadError, Skeleton, TranslocoDirective],
   templateUrl: './food-search.html',
   styleUrl: './food-search.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FoodSearch {
   private readonly api = inject(FoodsApiService);
+  private readonly entriesApi = inject(EntriesApiService);
   private readonly session = inject(SessionService);
   private readonly field = viewChild<ElementRef<HTMLElement>>('field');
+  private readonly notice = viewChild<ElementRef<HTMLElement>>('notice');
   private readonly query = signal('');
   private timer?: ReturnType<typeof setTimeout>;
+
+  /** The meal in the address, which a meal's Log button sets. */
+  readonly meal = input<string>();
+  /** The meal to add to, or `null` until the user chooses one. */
+  protected readonly chosenMeal = linkedSignal<Meal | null>(() => {
+    const meal = this.meal();
+    return isMeal(meal) ? meal : null;
+  });
+  protected readonly lastAdded = signal<LastAdded | null>(null);
+  protected readonly undoing = signal(false);
 
   protected readonly maxLength = MAX_FOOD_QUERY_LENGTH;
 
@@ -77,6 +109,8 @@ export class FoodSearch {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
+    // The button or link that opened the page is gone.
+    effect(() => this.field()?.nativeElement.focus());
   }
 
   protected type(event: Event): void {
@@ -93,16 +127,46 @@ export class FoodSearch {
     this.field()?.nativeElement.focus();
     this.answer.reload();
   }
+
+  protected showAdded(entry: Entry): void {
+    const calories = roundNutrient('calories', entry.nutrients.calories).toLocaleString();
+    this.lastAdded.set({ entry, calories, state: 'added' });
+  }
+
+  protected async undo(entry: Entry): Promise<void> {
+    const user = this.session.user.value();
+    if (!user || this.undoing()) {
+      return;
+    }
+    this.undoing.set(true);
+    try {
+      await this.entriesApi.removeEntry(user, entry.id);
+      this.changeState(entry, 'undone');
+      // The button that had the focus is gone.
+      this.notice()?.nativeElement.focus();
+    } catch (error) {
+      this.changeState(entry, 'undoFailed');
+      await this.session.restartIfEnded(error);
+    } finally {
+      this.undoing.set(false);
+    }
+  }
+
+  /** Does nothing when another food was added meanwhile. */
+  private changeState(entry: Entry, state: LastAdded['state']): void {
+    this.lastAdded.update((last) => (last?.entry === entry ? { ...last, state } : last));
+  }
 }
 
-function describe({ id, name, calories, servings }: Food) {
-  const serving = servings.at(0);
+function describe(food: Food) {
+  const serving = food.servings.at(0);
   const grams = serving?.grams ?? 100;
   return {
-    id,
-    name,
+    source: food,
+    id: food.id,
+    name: food.name,
     serving: serving?.name,
     grams: grams.toLocaleString(),
-    calories: Math.round(nutrientForAmount(calories, grams)).toLocaleString(),
+    calories: roundNutrient('calories', nutrientsForAmount(food, grams).calories).toLocaleString(),
   };
 }

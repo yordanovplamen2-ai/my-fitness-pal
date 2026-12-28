@@ -2,7 +2,8 @@ import { ApplicationSteps } from '../application.steps';
 
 export class FoodSearchSteps {
   static open() {
-    ApplicationSteps.followInBottomBar('log');
+    ApplicationSteps.getBottomBar().find('[data-testid="log-open"]').click();
+    cy.get('[data-testid="search-foods"]').click();
   }
 
   static getTitle() {
@@ -19,6 +20,10 @@ export class FoodSearchSteps {
 
   static getNoFoods() {
     return cy.get('[data-testid="no-foods"]');
+  }
+
+  static getChosenMeal() {
+    return cy.get('[data-testid="chosen-meal"]');
   }
 
   static getSource() {

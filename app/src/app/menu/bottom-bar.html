@@ -1,35 +1,57 @@
-<nav *transloco="let t" [attr.aria-label]="t('menu.pages')" data-testid="bottom-bar">
-  <a
-    routerLink="/"
-    routerLinkActive="active"
-    [routerLinkActiveOptions]="{ exact: true }"
-    ariaCurrentWhenActive="page"
-    data-testid="today-link"
+<ng-container *transloco="let t">
+  <nav [attr.aria-label]="t('menu.pages')" data-testid="bottom-bar">
+    <a
+      routerLink="/"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      ariaCurrentWhenActive="page"
+      data-testid="today-link"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 11l9-8 9 8M5.5 9.5V20h13V9.5M10 20v-6h4v6" />
+      </svg>
+      {{ t('today.title') }}
+    </a>
+    <button
+      #opener
+      type="button"
+      class="log"
+      aria-haspopup="dialog"
+      [attr.aria-expanded]="open()"
+      [attr.aria-label]="t('menu.log')"
+      (click)="open.set(true)"
+      data-testid="log-open"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+    </button>
+    <a
+      routerLink="/progress"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+      data-testid="progress-link"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 20h16M6 16v-4M11 16V8M16 16v-6M5 7l5-4 5 3 5-4" />
+      </svg>
+      {{ t('menu.progress') }}
+    </a>
+  </nav>
+  <!-- In the body, because this bar would keep it below its mask. -->
+  <p-drawer
+    appendTo="body"
+    position="bottom"
+    [header]="t('menu.log')"
+    [ariaCloseLabel]="t('menu.close')"
+    [style]="{ height: 'auto' }"
+    [(visible)]="open"
+    (onHide)="focusOpener()"
   >
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M3 11l9-8 9 8M5.5 9.5V20h13V9.5M10 20v-6h4v6" />
-    </svg>
-    {{ t('today.title') }}
-  </a>
-  <a
-    class="log"
-    routerLink="/log"
-    routerLinkActive
-    ariaCurrentWhenActive="page"
-    [attr.aria-label]="t('menu.log')"
-    data-testid="log-link"
-  >
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-  </a>
-  <a
-    routerLink="/progress"
-    routerLinkActive="active"
-    ariaCurrentWhenActive="page"
-    data-testid="progress-link"
-  >
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M4 20h16M6 16v-4M11 16V8M16 16v-6M5 7l5-4 5 3 5-4" />
-    </svg>
-    {{ t('menu.progress') }}
-  </a>
-</nav>
+    <ul>
+      <li>
+        <a class="option" routerLink="/log" (click)="open.set(false)" data-testid="search-foods">{{
+          t('foods.title')
+        }}</a>
+      </li>
+    </ul>
+  </p-drawer>
+</ng-container>

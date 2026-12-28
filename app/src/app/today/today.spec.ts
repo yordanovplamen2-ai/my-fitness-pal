@@ -3,10 +3,34 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import type { Entry, Meal } from '@calorie-tracker/shared';
 import { routes } from '../app.routes';
 import { provideI18n } from '../core/i18n';
 
 const GOALS = { calories: 2000, protein: 150, carbs: 200, fat: 66.7 };
+
+function createEntry(meal: Meal, calories: number, protein = 0): Entry {
+  const nutrients = {
+    calories,
+    protein,
+    carbs: 0,
+    fat: 0,
+    fibre: null,
+    sugar: null,
+    saturatedFat: null,
+    salt: null,
+  };
+  return {
+    id: `${meal}-${calories}`,
+    meal,
+    foodId: 'egg-id',
+    name: 'Egg',
+    amount: 50,
+    serving: null,
+    grams: 50,
+    nutrients,
+  };
+}
 
 describe('Today', () => {
   let harness: RouterTestingHarness;
@@ -16,13 +40,17 @@ describe('Today', () => {
     (harness.fixture.nativeElement as HTMLElement).querySelector(`[data-testid="${testId}"]`);
   const text = (testId: string) => find(testId)?.textContent.replace(/\s+/g, ' ').trim();
   const expectRequest = (url: string) => vi.waitFor(() => http.expectOne({ method: 'GET', url }));
-  const answerGoals = async (day: string, goals: object | null) =>
+  const answerGoals = async (day: string, goals: object | null, entries: readonly Entry[] = []) => {
     (await expectRequest(`/api/goals?day=${day}`)).flush(goals);
-  const refuseGoals = async (status: number) =>
+    (await expectRequest(`/api/entries?day=${day}`)).flush({ entries });
+  };
+  const refuseGoals = async (status: number) => {
+    (await expectRequest('/api/entries?day=2026-12-28')).flush({ entries: [] });
     (await expectRequest('/api/goals?day=2026-12-28')).flush(null, {
       status,
       statusText: 'Refused',
     });
+  };
   const tryAgain = async () => {
     await vi.waitFor(() => expect(find('try-again')).not.toBeNull());
     find('try-again')?.querySelector('button')?.click();
@@ -82,11 +110,44 @@ describe('Today', () => {
       return [text(meal), link?.getAttribute('aria-label'), link?.getAttribute('href')];
     });
     expect(meals).toEqual([
-      ['Breakfast 0 kcal Log', 'Log Breakfast', '/log'],
-      ['Lunch 0 kcal Log', 'Log Lunch', '/log'],
-      ['Dinner 0 kcal Log', 'Log Dinner', '/log'],
-      ['Snacks 0 kcal Log', 'Log Snacks', '/log'],
+      ['Breakfast 0 kcal Log', 'Log Breakfast', '/log?meal=breakfast'],
+      ['Lunch 0 kcal Log', 'Log Lunch', '/log?meal=lunch'],
+      ['Dinner 0 kcal Log', 'Log Dinner', '/log?meal=dinner'],
+      ['Snacks 0 kcal Log', 'Log Snacks', '/log?meal=snacks'],
     ]);
+  });
+
+  it('should show totals that agree with what each meal shows', async () => {
+    await answerGoals('2026-12-28', GOALS, [
+      createEntry('breakfast', 105.4, 1.14),
+      createEntry('breakfast', 105.4, 1.14),
+      createEntry('dinner', 200.4, 30.04),
+    ]);
+
+    await vi.waitFor(() => expect(text('breakfast')).toBe('Breakfast 210 kcal Log'));
+    expect(text('lunch')).toBe('Lunch 0 kcal Log');
+    expect(text('dinner')).toBe('Dinner 200 kcal Log');
+    expect(text('calories')).toBe('Calories 410 of 2,000 kcal eaten 1,590 kcal left');
+    expect(text('protein')).toBe('Protein 32.2 of 150 g');
+  });
+
+  it('should say neutrally how much is over the goal', async () => {
+    await answerGoals('2026-12-28', GOALS, [createEntry('dinner', 2150)]);
+
+    await vi.waitFor(() =>
+      expect(text('calories')).toBe('Calories 2,150 of 2,000 kcal eaten 150 kcal over'),
+    );
+    expect(find('calories')?.querySelector('p-message')).toBeNull();
+  });
+
+  it('should not load without the entries', async () => {
+    (await expectRequest('/api/goals?day=2026-12-28')).flush(GOALS);
+    (await expectRequest('/api/entries?day=2026-12-28')).flush(null, {
+      status: 500,
+      statusText: 'Refused',
+    });
+
+    await vi.waitFor(() => expect(text('today-error')).toContain('Could not load this page.'));
   });
 
   it('should ask a user without goals to set them', async () => {
