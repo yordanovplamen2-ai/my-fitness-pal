@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch --env-file=.env.development src/server.ts",
-    "start:e2e": "wrangler dev --env-file .env.e2e --port 4201",
+    "start:e2e": "wrangler dev --env=\"\" --env-file .env.e2e --port 4201",
+    "start:e2e:live": "wrangler dev --env live --env-file .env.e2e --port 4202",
     "typecheck": "tsc",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",

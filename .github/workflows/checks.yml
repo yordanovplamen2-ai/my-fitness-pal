@@ -48,61 +48,12 @@ jobs:
   deploy-test:
     if: github.event_name == 'push'
     needs: checks
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-        env:
-          CYPRESS_INSTALL_BINARY: 0
-      - run: npm run build
-      # GitHub hides only the whole secret, but errors can name the host or the user.
-      - name: Hide the parts of the database URL
-        run: |
-          node -e '
-            const { hostname, username, password } = new URL(process.env.DATABASE_URL);
-            for (const part of [hostname, hostname.split(".")[0], username, password, decodeURIComponent(password)]) {
-              console.log(`::add-mask::${part}`);
-            }
-          '
-        env:
-          DATABASE_URL: ${{ secrets.TEST_DATABASE_URL }}
-      - name: Apply the migrations
-        run: npx tsx src/db/prepare.ts
-        working-directory: api
-        env:
-          DATABASE_URL: ${{ secrets.TEST_DATABASE_URL }}
-      - name: Deploy
-        run: |
-          jq -n '{ DATABASE_URL: env.DATABASE_URL }' > "$RUNNER_TEMP/secrets.json"
-          echo "$GITHUB_SHA" > ../app/dist/app/browser/commit.txt
-          npx wrangler deploy --secrets-file "$RUNNER_TEMP/secrets.json"
-        working-directory: api
-        env:
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          DATABASE_URL: ${{ secrets.TEST_DATABASE_URL }}
-      - name: Check the test site
-        id: check
-        run: |
-          get() { curl -sSf --max-time 15 "https://calorie-tracker-test.pyordanov.workers.dev$1"; }
-          for attempt in {1..12}; do
-            if [ "$(get /commit.txt)" = "$GITHUB_SHA" ] && get / | grep -q '<app-root' && get /api/welcome; then
-              exit 0
-            fi
-            sleep 5
-          done
-          exit 1
-      - name: Restore the previous version
-        if: failure() && steps.check.outcome == 'failure'
-        run: npx wrangler rollback --yes --message "The test site did not answer"
-        working-directory: api
-        env:
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    uses: ./.github/workflows/deploy.yml
+    with:
+      ref: ${{ github.sha }}
+      version: main
+      url: https://calorie-tracker-test.pyordanov.workers.dev
+    secrets:
+      DATABASE_URL: ${{ secrets.TEST_DATABASE_URL }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
