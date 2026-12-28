@@ -45,7 +45,7 @@ export class Settings {
   protected readonly preselectMeal = computed(
     () => this.wanted() ?? this.user.value()?.preselectMeal ?? false,
   );
-  protected readonly settingFailed = signal(false);
+  protected readonly preselectMealFailed = signal(false);
 
   /** Saves the switch. When that fails, it goes back to what is stored. */
   protected async setPreselectMeal(value: boolean): Promise<void> {
@@ -55,7 +55,7 @@ export class Settings {
       // Saved after the current request, so that the last change wins.
       return;
     }
-    this.settingFailed.set(false);
+    this.preselectMealFailed.set(false);
     try {
       let user = this.user.value();
       while (user && user.preselectMeal !== this.wanted()) {
@@ -63,7 +63,7 @@ export class Settings {
         user = this.user.value();
       }
     } catch (error) {
-      this.settingFailed.set(this.user.value()?.preselectMeal !== this.wanted());
+      this.preselectMealFailed.set(true);
       await this.session.restartIfEnded(error);
     } finally {
       this.wanted.set(null);

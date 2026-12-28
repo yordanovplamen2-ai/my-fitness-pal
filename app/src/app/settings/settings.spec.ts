@@ -128,6 +128,19 @@ describe('Settings', () => {
       expect(toggle().checked).toBe(true);
     });
 
+    it('should say so when it is not known what was stored after quick changes', async () => {
+      await openSwitch(true);
+      toggle().click();
+      const request = await expectSave(false);
+      await harness.fixture.whenStable();
+      toggle().click();
+      request.error(new ProgressEvent('error'));
+      (await expectRequest('GET', '/api/session')).error(new ProgressEvent('error'));
+
+      await vi.waitFor(() => expect(find('preselect-meal-error')).not.toBeNull());
+      expect(toggle().checked).toBe(true);
+    });
+
     it('should lead to the sign-in when the session has ended', async () => {
       await openSwitch(true);
       toggle().click();
