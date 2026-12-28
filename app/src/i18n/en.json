@@ -27,6 +27,14 @@
     "removeAccount": "Remove my account",
     "failed": "That did not work. Reload the page and try again."
   },
+  "days": {
+    "label": "Days",
+    "weekBefore": "Previous week",
+    "weekAfter": "Next week",
+    "today": "Today, {{ day }}",
+    "backToToday": "Back to today",
+    "notLoggable": "Food can only be logged up to a year before or after today."
+  },
   "entryDialog": {
     "amount": "Amount",
     "unit": "Unit",
@@ -185,6 +193,7 @@
     "log": "Log",
     "logMeal": "Log {{ meal }}",
     "noGoals": "Set your goals to see how much is left each day.",
+    "noGoalsThen": "You had no goals yet on this day.",
     "setGoals": "Set goals",
     "loadError": "Could not load this page."
   },

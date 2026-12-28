@@ -91,6 +91,18 @@ describe('App', () => {
     expect(find('log-open')?.getAttribute('aria-expanded')).toBe('false');
   });
 
+  it('should keep the selected day with "+", and lead back to today', async () => {
+    await TestBed.inject(Router).navigateByUrl('/log?day=2026-12-20');
+    await open({ email: 'ana@example.com', consented: true });
+    await vi.waitFor(() => expect(find('log-open')).not.toBeNull());
+
+    find('log-open')?.click();
+
+    const option = () => document.querySelector('[data-testid="search-foods"]');
+    await vi.waitFor(() => expect(option()?.getAttribute('href')).toBe('/log?day=2026-12-20'));
+    expect(find('today-link')?.getAttribute('href')).toBe('/');
+  });
+
   it('should return the focus to "+" when the drawer is closed with Escape', async () => {
     await open({ email: 'ana@example.com', consented: true });
     await vi.waitFor(() => expect(find('log-open')).not.toBeNull());

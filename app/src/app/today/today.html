@@ -1,5 +1,26 @@
 <ng-container *transloco="let t">
-  <h1 #title tabindex="-1" data-testid="today-title">{{ t('today.title') }}</h1>
+  <app-day-row />
+  <div class="heading">
+    <!-- Live, because the focus stays on the date that was chosen. -->
+    <h1 #title tabindex="-1" aria-live="polite" data-testid="today-title">
+      {{ selected.isToday() ? t('today.title') : names.long(selected.day()) }}
+    </h1>
+    @if (!selected.isToday()) {
+      <!-- Moves the focus, because the link disappears. -->
+      <a
+        pButton
+        routerLink="/"
+        severity="secondary"
+        size="small"
+        (click)="title.focus()"
+        data-testid="back-to-today"
+        >{{ t('days.backToToday') }}</a
+      >
+    }
+  </div>
+  @if (!selected.loggable()) {
+    <p data-testid="not-loggable">{{ t('days.notLoggable') }}</p>
+  }
   @if (day.error()) {
     <p-card data-testid="today-error">
       <app-load-error
@@ -14,8 +35,13 @@
       @let eaten = day.value().eaten;
       @if (!goals) {
         <p-card data-testid="no-goals">
-          <p>{{ t('today.noGoals') }}</p>
-          <a pButton routerLink="/goals" data-testid="set-goals">{{ t('today.setGoals') }}</a>
+          @if (selected.isPast()) {
+            <!-- Goals set now would not apply on this day. -->
+            <p>{{ t('today.noGoalsThen') }}</p>
+          } @else {
+            <p>{{ t('today.noGoals') }}</p>
+            <a pButton routerLink="/goals" data-testid="set-goals">{{ t('today.setGoals') }}</a>
+          }
         </p-card>
       }
       <p-card data-testid="calories">
@@ -77,7 +103,13 @@
       <p-card [attr.data-testid]="meal">
         <div class="meal">
           <h2>
-            <a class="open" [routerLink]="['/meals', meal]" data-testid="open-meal">{{ name }}</a>
+            <a
+              class="open"
+              [routerLink]="['/meals', meal]"
+              [queryParams]="selected.query()"
+              data-testid="open-meal"
+              >{{ name }}</a
+            >
           </h2>
           <p data-testid="meal-calories">
             @if (day.hasValue()) {
@@ -91,16 +123,18 @@
               &nbsp;
             }
           </p>
-          <a
-            pButton
-            class="log"
-            [outlined]="true"
-            routerLink="/log"
-            [queryParams]="{ meal }"
-            [attr.aria-label]="t('today.logMeal', { meal: name })"
-            data-testid="log-meal"
-            >{{ t('today.log') }}</a
-          >
+          @if (selected.loggable()) {
+            <a
+              pButton
+              class="log"
+              [outlined]="true"
+              routerLink="/log"
+              [queryParams]="{ meal, day: selected.chosen() }"
+              [attr.aria-label]="t('today.logMeal', { meal: name })"
+              data-testid="log-meal"
+              >{{ t('today.log') }}</a
+            >
+          }
         </div>
       </p-card>
     }

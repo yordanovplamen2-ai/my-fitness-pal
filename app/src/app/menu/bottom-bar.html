@@ -49,9 +49,15 @@
   >
     <ul>
       <li>
-        <a #option class="option" routerLink="/log" (click)="close()" data-testid="search-foods">{{
-          t('foods.title')
-        }}</a>
+        <a
+          #option
+          class="option"
+          routerLink="/log"
+          [queryParams]="selected.query()"
+          (click)="close()"
+          data-testid="search-foods"
+          >{{ t('foods.title') }}</a
+        >
       </li>
     </ul>
   </p-drawer>

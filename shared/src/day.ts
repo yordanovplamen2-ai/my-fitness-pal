@@ -50,9 +50,45 @@ export function canBeToday(day: string, now: Date): boolean {
  */
 export function canBeLogged(day: string, now: Date): boolean {
   return (
-    day >= addYears(utcDay(now.getTime() - 12 * HOUR_MS), -1) &&
-    day <= addYears(utcDay(now.getTime() + 14 * HOUR_MS), 1)
+    isWithinYear(day, utcDay(now.getTime() - 12 * HOUR_MS)) ||
+    isWithinYear(day, utcDay(now.getTime() + 14 * HOUR_MS))
   );
+}
+
+/**
+ * Checks that a date is at most a year before or after another one.
+ *
+ * With the user's date as `today`, {@link canBeLogged} accepts it too.
+ *
+ * @param day - The date, as `YYYY-MM-DD`.
+ * @param today - The other date, as `YYYY-MM-DD`.
+ * @returns Whether it is within a year.
+ */
+export function isWithinYear(day: string, today: string): boolean {
+  return day >= addYears(today, -1) && day <= addYears(today, 1);
+}
+
+/**
+ * Finds the week of a date, from Monday to Sunday.
+ *
+ * @param day - The date, as `YYYY-MM-DD`.
+ * @returns Its dates in order. Those before year 1 or after year 9999 are left out.
+ */
+export function weekOf(day: string): string[] {
+  const weekday = (new Date(`${day}T00:00:00Z`).getUTCDay() + 6) % 7;
+  return Array.from({ length: 7 }, (_, index) => addDays(day, index - weekday)).filter(isDay);
+}
+
+/**
+ * Finds the date some days before or after another one.
+ *
+ * @param day - The date, as `YYYY-MM-DD`.
+ * @param days - How many days later, or earlier when negative.
+ * @returns The date as `YYYY-MM-DD`, for years 1 to 9999.
+ */
+export function addDays(day: string, days: number): string {
+  // In UTC, where every day has 24 hours.
+  return utcDay(Date.parse(`${day}T00:00:00Z`) + days * 24 * HOUR_MS);
 }
 
 /** Only for comparing, because February 29 stays the same in every year. */
