@@ -7,7 +7,7 @@
 **Status:** ready-for-human
 
 - [x] An empty search shows a "Search more foods" button
-- [x] It searches USDA through our API, and the key never reaches the app
+- [ ] It searches USDA through our API, and the key never reaches the app
 - [x] Logging a result saves it to our database, so the next search finds it
 - [x] The same USDA food is saved only once
 - [x] If USDA is slow, down or over its limit, the user sees a clear message and can go on
