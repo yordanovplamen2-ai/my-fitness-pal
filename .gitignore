@@ -12,3 +12,4 @@ coverage/
 app/cypress/screenshots/
 app/cypress/videos/
 app/cypress/downloads/
+.neon
