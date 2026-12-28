@@ -1,19 +1,23 @@
 import {
   canBeLogged,
+  type ChangeEntryRequest,
   type EntriesResponse,
   type Entry,
   gramsInAmount,
   isDay,
   isMeal,
   nutrientsForAmount,
+  nutrientsPer100g,
+  type RestoreEntryRequest,
   type SaveEntryRequest,
+  servingsOfAmount,
 } from '@calorie-tracker/shared';
 import { and, eq } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { requireSameUser, type UserEnv } from '../auth/auth';
 import type { Database } from '../db/database';
-import { entries, foods } from '../db/schema';
+import { entries, foods, removedEntries } from '../db/schema';
 
 const UUID = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i;
 
@@ -57,9 +61,7 @@ export function createEntriesRoutes(db: Database) {
     }
     const grams = gramsInAmount(amount, serving, food.servings);
     if (grams === null || amount === undefined || serving === undefined) {
-      throw new HTTPException(400, {
-        message: 'The amount is out of range or has no such serving',
-      });
+      throw amountRefused();
     }
     const values = {
       day,
@@ -69,6 +71,7 @@ export function createEntriesRoutes(db: Database) {
       amount,
       serving,
       grams,
+      servings: food.servings,
       ...nutrientsForAmount(food, grams),
     };
     const [saved] = await db
@@ -86,12 +89,85 @@ export function createEntriesRoutes(db: Database) {
     return c.json<Entry>(toEntry(saved));
   });
 
+  // Never reads the food, because it can have changed or be gone (ADR-0004).
+  app.patch('/entries/:id', async (c) => {
+    const id = readId(c.req.param('id'));
+    const body = await c.req.json<Partial<ChangeEntryRequest> | null>().catch(() => null);
+    const { userId: shownUserId, meal, amount, serving } = body ?? {};
+    if (!isMeal(meal)) {
+      throw new HTTPException(400, { message: 'The meal is unknown' });
+    }
+    requireSameUser(c, shownUserId);
+    const own = and(eq(entries.id, id), eq(entries.userId, c.var.user.id));
+    const [row] = await db.select().from(entries).where(own);
+    if (!row) {
+      throw entryMissing();
+    }
+    const entry = toEntry(row);
+    const grams = gramsInAmount(amount, serving, entry.servings);
+    if (grams === null || amount === undefined || serving === undefined) {
+      throw amountRefused();
+    }
+    const nutrients = nutrientsForAmount(nutrientsPer100g(entry.nutrients, entry.grams), grams);
+    const [changed] = await db
+      .update(entries)
+      .set({ meal, amount, serving, grams, servings: entry.servings, ...nutrients })
+      .where(own)
+      .returning();
+    if (!changed) {
+      throw entryMissing();
+    }
+    return c.json<Entry>(toEntry(changed));
+  });
+
   // Also succeeds when there is no such entry, so that a repeated request does.
   app.delete('/entries/:id', async (c) => {
     const id = readId(c.req.param('id'));
     requireSameUser(c, c.req.query('userId'));
-    await db.delete(entries).where(and(eq(entries.id, id), eq(entries.userId, c.var.user.id)));
+    await db.transaction(async (transaction) => {
+      const [removed] = await transaction
+        .delete(entries)
+        .where(and(eq(entries.id, id), eq(entries.userId, c.var.user.id)))
+        .returning();
+      if (removed) {
+        await transaction
+          .insert(removedEntries)
+          .values(removed)
+          .onConflictDoUpdate({ target: removedEntries.userId, set: removed });
+      }
+    });
     return c.body(null, 204);
+  });
+
+  // Also succeeds when the entry is already back, so that a repeated request does.
+  app.post('/entries/:id/restore', async (c) => {
+    const id = readId(c.req.param('id'));
+    const body = await c.req.json<Partial<RestoreEntryRequest> | null>().catch(() => null);
+    requireSameUser(c, body?.userId);
+    const userId = c.var.user.id;
+    const restored = await db.transaction(async (transaction) => {
+      const [removed] = await transaction
+        .delete(removedEntries)
+        .where(and(eq(removedEntries.id, id), eq(removedEntries.userId, userId)))
+        .returning();
+      if (removed) {
+        // Keeps the position, and with it the place among the other entries.
+        await transaction
+          .insert(entries)
+          .overridingSystemValue()
+          .values(removed)
+          .onConflictDoNothing();
+      }
+      const [entry] = await transaction
+        .select()
+        .from(entries)
+        .where(and(eq(entries.id, id), eq(entries.userId, userId)));
+      return entry;
+    });
+    if (!restored) {
+      throw entryMissing();
+    }
+    return c.json<Entry>(toEntry(restored));
   });
 
   return app;
@@ -102,7 +178,16 @@ function toEntry(row: typeof entries.$inferSelect): Entry {
   const { id, meal, foodId, name, amount, serving, grams } = row;
   const { calories, protein, carbs, fat, fibre, sugar, saturatedFat, salt } = row;
   const nutrients = { calories, protein, carbs, fat, fibre, sugar, saturatedFat, salt };
-  return { id, meal, foodId, name, amount, serving, grams, nutrients };
+  const servings = servingsOfAmount(row, row.servings);
+  return { id, meal, foodId, name, amount, serving, grams, servings, nutrients };
+}
+
+function amountRefused(): HTTPException {
+  return new HTTPException(400, { message: 'The amount is out of range or has no such serving' });
+}
+
+function entryMissing(): HTTPException {
+  return new HTTPException(404, { message: 'The entry does not exist' });
 }
 
 function readId(value: unknown): string {

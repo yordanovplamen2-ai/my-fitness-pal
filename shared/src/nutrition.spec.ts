@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { type Nutrients, nutrientsForAmount, roundNutrient, totalNutrients } from './index';
+import {
+  type Nutrients,
+  nutrientsForAmount,
+  nutrientsPer100g,
+  roundNutrient,
+  totalNutrients,
+} from './index';
 
 const BANANA: Nutrients = {
   calories: 89,
@@ -45,6 +51,17 @@ describe('nutrientsForAmount', () => {
 
     expect([protein, fat]).toEqual([1.1523, 0.501501]);
   });
+});
+
+describe('nutrientsPer100g', () => {
+  it.each([0.1, 0.3, 33.3, 118, 853.5, 4999.9, 5000])(
+    'should return exactly what was scaled to %s g',
+    (grams) => {
+      const food = { ...BANANA, calories: 899.999, protein: 0.001, fat: 99.999 };
+
+      expect(nutrientsPer100g(nutrientsForAmount(food, grams), grams)).toEqual(food);
+    },
+  );
 });
 
 describe('roundNutrient', () => {

@@ -1,11 +1,16 @@
 import { randomUUID } from 'node:crypto';
-import type { EntriesResponse, Entry, SessionResponse } from '@calorie-tracker/shared';
+import {
+  type EntriesResponse,
+  type Entry,
+  nutrientsForAmount,
+  type SessionResponse,
+} from '@calorie-tracker/shared';
 import { eq } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFakeGoogle } from '../dev/fake-google';
 import { createApp } from '../src/app';
 import { openDatabase } from '../src/db/database';
-import { entries, foods, users } from '../src/db/schema';
+import { entries, foods, removedEntries, users } from '../src/db/schema';
 import { requireEnv } from '../src/env';
 import { readSite } from '../src/site';
 import { createBrowser } from './browser';
@@ -81,6 +86,22 @@ async function log(browser: Browser, changes: object = {}, id: string = randomUU
   });
 }
 
+async function change(browser: Browser, id: string, changes: object): Promise<Response> {
+  return send(browser, 'PATCH', `/api/entries/${id}`, {
+    userId: await readUserId(browser),
+    meal: 'breakfast',
+    amount: 1,
+    serving: 'bowl',
+    ...changes,
+  });
+}
+
+async function restore(browser: Browser, id: string, userId?: string): Promise<Response> {
+  return send(browser, 'POST', `/api/entries/${id}/restore`, {
+    userId: userId ?? (await readUserId(browser)),
+  });
+}
+
 async function read(browser: Browser, day = TODAY): Promise<readonly Entry[]> {
   const response = await browser.request(`/api/entries?day=${day}`);
   expect(response.status).toBe(200);
@@ -124,6 +145,7 @@ describe('logging a food', () => {
       amount: 1,
       serving: 'bowl',
       grams: 118,
+      servings: SOUP.servings,
       nutrients: SOUP_IN_A_BOWL,
     };
     expect(response.status).toBe(200);
@@ -263,9 +285,10 @@ describe('logging a food', () => {
   it.each(['null', '[]', 'soup'])('should be refused with the body %s', async (body) => {
     const browser = await start();
 
-    const response = await browser.request(`/api/entries/${randomUUID()}`, { method: 'PUT', body });
+    const path = `/api/entries/${randomUUID()}`;
 
-    expect(response.status).toBe(400);
+    expect((await browser.request(path, { method: 'PUT', body })).status).toBe(400);
+    expect((await browser.request(path, { method: 'PATCH', body })).status).toBe(400);
   });
 
   it.each(['', '?day=', '?day=today', '?day=2026-02-30'])(
@@ -274,6 +297,140 @@ describe('logging a food', () => {
       expect((await (await start()).request(`/api/entries${query}`)).status).toBe(400);
     },
   );
+});
+
+describe('changing an entry', () => {
+  it('should scale its nutrients, change its meal and keep its place', async () => {
+    const browser = await start();
+    const [first, second] = [randomUUID(), randomUUID()];
+    await log(browser, {}, first);
+    await log(browser, {}, second);
+
+    const response = await change(browser, first, { meal: 'lunch', amount: 200.5, serving: null });
+
+    const changed = {
+      id: first,
+      meal: 'lunch',
+      foodId: soupId,
+      name: 'Test soup',
+      amount: 200.5,
+      serving: null,
+      grams: 200.5,
+      servings: SOUP.servings,
+      nutrients: { calories: 178.445, fibre: 5.213, sugar: null, salt: 0.006015 },
+    };
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject(changed);
+    expect(await read(browser)).toMatchObject([changed, { id: second, meal: 'breakfast' }]);
+  });
+
+  it('should not add up rounding errors', async () => {
+    const browser = await start();
+    const id = randomUUID();
+    await log(browser, {}, id);
+    const before = await read(browser);
+
+    for (const [amount, serving] of [
+      [0.1, null],
+      [33.3, null],
+      [0.01, 'bowl'],
+      [5.85, 'pot'],
+      [0.33, 'pot'],
+      [4999.9, null],
+    ] as const) {
+      const entry = (await (await change(browser, id, { amount, serving })).json()) as Entry;
+      expect(entry.nutrients).toEqual(nutrientsForAmount(SOUP, entry.grams));
+    }
+    await change(browser, id, {});
+
+    expect(await read(browser)).toEqual(before);
+  });
+
+  it('should use the food as it was when logged', async () => {
+    const browser = await start();
+    const id = randomUUID();
+    await log(browser, {}, id);
+    try {
+      await db
+        .update(foods)
+        .set({ name: 'Other soup', calories: 500, sugar: 9, servings: [] })
+        .where(eq(foods.id, soupId));
+      await change(browser, id, { amount: 2 });
+
+      expect(await read(browser)).toMatchObject([
+        { name: 'Test soup', grams: 236, nutrients: { calories: 210.04, sugar: null } },
+      ]);
+    } finally {
+      await db.update(foods).set(SOUP).where(eq(foods.id, soupId));
+    }
+  });
+
+  it('should work after the food was deleted', async () => {
+    const browser = await start();
+    const [{ id: foodId }] = await db.insert(foods).values(SOUP).returning();
+    const id = randomUUID();
+    await log(browser, { foodId, amount: 100, serving: null }, id);
+    await db.delete(foods).where(eq(foods.id, foodId));
+
+    expect((await change(browser, id, { amount: 1, serving: 'bowl' })).status).toBe(200);
+
+    expect(await read(browser)).toMatchObject([{ foodId: null, nutrients: SOUP_IN_A_BOWL }]);
+  });
+
+  it('should work when the day is more than a year ago', async () => {
+    const browser = await start();
+    const id = randomUUID();
+    await log(browser, {}, id);
+    vi.setSystemTime(new Date('2028-06-01T12:00:00Z'));
+    const later = await start();
+
+    expect((await change(later, id, { amount: 2 })).status).toBe(200);
+
+    expect(await read(later)).toMatchObject([{ id, grams: 236 }]);
+  });
+
+  it('should know the serving of an entry stored by an earlier version', async () => {
+    const browser = await start();
+    const id = randomUUID();
+    await log(browser, { amount: 0.33 }, id);
+    await db.update(entries).set({ servings: null });
+
+    expect(await read(browser)).toMatchObject([
+      { grams: 38.9, servings: [{ name: 'bowl', grams: 117.8788 }] },
+    ]);
+    expect((await change(browser, id, { amount: 0.66 })).status).toBe(200);
+    expect((await change(browser, id, { amount: 0.33 })).status).toBe(200);
+    expect(await read(browser)).toMatchObject([
+      { grams: 38.9, nutrients: nutrientsForAmount(SOUP, 38.9) },
+    ]);
+  });
+
+  it.each([
+    [{ meal: undefined }],
+    [{ meal: 'brunch' }],
+    [{ amount: undefined }],
+    [{ amount: '1' }],
+    [{ amount: 0 }],
+    [{ amount: 6, serving: 'pot' }],
+    [{ serving: undefined }],
+    [{ serving: 'slice' }],
+  ])('should be refused with %j', async (wrong) => {
+    const browser = await start();
+    const id = randomUUID();
+    await log(browser, {}, id);
+    const before = await read(browser);
+
+    expect((await change(browser, id, wrong)).status).toBe(400);
+
+    expect(await read(browser)).toEqual(before);
+  });
+
+  it('should be refused for an entry that does not exist, and with a wrong ID', async () => {
+    const browser = await start();
+
+    expect((await change(browser, randomUUID(), {})).status).toBe(404);
+    expect((await change(browser, 'first', {})).status).toBe(400);
+  });
 });
 
 describe('removing an entry', () => {
@@ -290,6 +447,55 @@ describe('removing an entry', () => {
   });
 });
 
+describe('restoring an entry', () => {
+  it('should bring it back as it was, in its place, also when repeated', async () => {
+    const browser = await start();
+    const [{ id: foodId }] = await db.insert(foods).values(SOUP).returning();
+    const id = randomUUID();
+    await log(browser);
+    await log(browser, { foodId, meal: 'dinner', amount: 0.25, serving: 'pot' }, id);
+    await log(browser);
+    const before = await read(browser);
+
+    await remove(browser, id);
+    await remove(browser, id);
+    // The food is not read again.
+    await db.update(foods).set({ calories: 500 }).where(eq(foods.id, foodId));
+    const response = await restore(browser, id);
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual(before[1]);
+    expect((await restore(browser, id)).status).toBe(200);
+    expect(await read(browser)).toEqual(before);
+    expect(await db.$count(removedEntries)).toBe(0);
+
+    await remove(browser, id);
+    await db.delete(foods).where(eq(foods.id, foodId));
+    await restore(browser, id);
+    expect(await read(browser)).toEqual([before[0], { ...before[1], foodId: null }, before[2]]);
+  });
+
+  it('should keep only the last removed entry', async () => {
+    const browser = await start();
+    const [first, second] = [randomUUID(), randomUUID()];
+    await log(browser, {}, first);
+    await log(browser, {}, second);
+    await remove(browser, first);
+    await remove(browser, second);
+
+    expect((await restore(browser, first)).status).toBe(404);
+    expect((await restore(browser, second)).status).toBe(200);
+    expect((await read(browser)).map(({ id }) => id)).toEqual([second]);
+  });
+
+  it('should be refused for an entry that does not exist, and with a wrong ID', async () => {
+    const browser = await start();
+
+    expect((await restore(browser, randomUUID())).status).toBe(404);
+    expect((await restore(browser, 'first')).status).toBe(400);
+  });
+});
+
 describe("another user's entries", () => {
   it('should not be read, replaced or removed', async () => {
     const [ana, boris] = [await start(ANA), await start(BORIS)];
@@ -299,10 +505,28 @@ describe("another user's entries", () => {
 
     expect(await read(boris)).toEqual([]);
     expect((await log(boris, { amount: 3 }, id)).status).toBe(409);
+    expect((await change(boris, id, { amount: 3 })).status).toBe(404);
+    expect((await restore(boris, id)).status).toBe(404);
     await remove(boris, id);
 
     expect(await read(ana)).toEqual(before);
     expect(await read(boris)).toEqual([]);
+  });
+
+  it('should not be restored, and only its owner can still do so', async () => {
+    const [ana, boris] = [await start(ANA), await start(BORIS)];
+    const [id, borisId] = [randomUUID(), randomUUID()];
+    await log(ana, {}, id);
+    await log(boris, {}, borisId);
+    await remove(ana, id);
+    await remove(boris, borisId);
+
+    expect((await restore(boris, id)).status).toBe(404);
+    expect((await restore(boris, id, await readUserId(ana))).status).toBe(409);
+    expect(await read(boris)).toEqual([]);
+
+    expect((await restore(ana, id)).status).toBe(200);
+    expect(await read(ana)).toHaveLength(1);
   });
 
   it('should not be added or removed by naming that user, or from a tab that shows them', async () => {
@@ -312,6 +536,8 @@ describe("another user's entries", () => {
 
     expect((await log(boris, { userId: anaId })).status).toBe(409);
     expect((await log(boris, { userId: undefined })).status).toBe(409);
+    expect((await change(boris, id, { userId: anaId })).status).toBe(409);
+    expect((await change(boris, id, { userId: undefined })).status).toBe(409);
     expect(await remove(boris, id, anaId)).toBe(409);
 
     expect(await read(ana)).toHaveLength(1);
@@ -320,22 +546,28 @@ describe("another user's entries", () => {
 
   it('should stay when a user removes their account, and their own should go', async () => {
     const [ana, boris] = [await start(ANA), await start(BORIS)];
+    const removed = randomUUID();
+    await log(ana, {}, removed);
+    await remove(ana, removed);
     await log(ana);
     await log(boris);
 
     await ana.request(`/api/account?userId=${await readUserId(ana)}`, { method: 'DELETE' });
 
     expect(await db.$count(entries)).toBe(1);
+    expect(await db.$count(removedEntries)).toBe(0);
     expect(await read(boris)).toHaveLength(1);
     expect(await read(await start(ANA))).toEqual([]);
   });
 
-  it('should not be read, added or removed without a session', async () => {
+  it('should not be read, added, changed, removed or restored without a session', async () => {
     const visitor = createBrowser(app);
     const path = `/api/entries/${randomUUID()}`;
 
     expect((await visitor.request(`/api/entries?day=${TODAY}`)).status).toBe(401);
     expect((await send(visitor, 'PUT', path, {})).status).toBe(401);
+    expect((await send(visitor, 'PATCH', path, {})).status).toBe(401);
     expect((await visitor.request(path, { method: 'DELETE' })).status).toBe(401);
+    expect((await send(visitor, 'POST', `${path}/restore`, {})).status).toBe(401);
   });
 });

@@ -14,6 +14,9 @@ const DECIMALS: Readonly<Record<keyof Nutrients, number>> = {
 
 const NAMES = Object.keys(DECIMALS) as (keyof Nutrients)[];
 
+/** How many decimals the nutrients of a food have per 100 g. */
+const PER_100_G_DECIMALS = 3;
+
 /** Enough for the exact amount in grams with one decimal of a food with three decimals per 100 g. */
 const EXACT_DECIMALS = 6;
 
@@ -37,6 +40,23 @@ export function nutrientsForAmount(per100g: Nutrients, grams: number): Nutrients
   return mapNutrients((name) => {
     const amount = per100g[name];
     return amount === null ? null : roundTo((amount * grams) / 100, EXACT_DECIMALS);
+  });
+}
+
+/**
+ * Finds the nutrients per 100 g from those in an amount of food.
+ *
+ * It returns exactly what {@link nutrientsForAmount} was given, so an amount can be changed any
+ * number of times without adding up rounding errors.
+ *
+ * @param nutrients - The nutrients in the amount, not rounded.
+ * @param grams - The amount of food in grams.
+ * @returns The nutrients per 100 g. The unknown ones stay `null`.
+ */
+export function nutrientsPer100g(nutrients: Nutrients, grams: number): Nutrients {
+  return mapNutrients((name) => {
+    const amount = nutrients[name];
+    return amount === null ? null : roundTo((amount * 100) / grams, PER_100_G_DECIMALS);
   });
 }
 

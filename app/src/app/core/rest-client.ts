@@ -47,6 +47,18 @@ export class RestClient {
   }
 
   /**
+   * Sends a PATCH request.
+   *
+   * @param path - The path below `/api`, without a leading slash.
+   * @param body - The request body, sent as JSON.
+   * @returns The response body.
+   * @throws HttpErrorResponse when the request fails.
+   */
+  patch<T = void>(path: string, body: object): Promise<T> {
+    return firstValueFrom(this.http.patch<T>(`${BASE_URL}/${path}`, body));
+  }
+
+  /**
    * Sends a DELETE request.
    *
    * @param path - The path below `/api`, without a leading slash.

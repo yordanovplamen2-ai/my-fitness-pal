@@ -81,8 +81,8 @@ export const foods = pgTable('foods', {
 });
 
 /**
- * What users logged, with a copy of the food's name and nutrients from then (ADR-0004). The unknown
- * nutrients are null. No time is stored.
+ * What users logged, with a copy of the food's name, servings and nutrients from then (ADR-0004).
+ * The unknown nutrients are null. No time is stored.
  */
 export const entries = pgTable(
   'entries',
@@ -94,6 +94,29 @@ export const entries = pgTable(
       .references(() => users.id, { onDelete: 'cascade' }),
     /** Only for the order in which entries were added. */
     position: bigint({ mode: 'number' }).notNull().generatedAlwaysAsIdentity(),
+    ...loggedFood(),
+  },
+  (table) => [index().on(table.userId, table.day), index().on(table.foodId)],
+);
+
+/** The entry that each user removed last, for undo. */
+export const removedEntries = pgTable(
+  'removed_entries',
+  {
+    id: uuid().primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .unique()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    position: bigint({ mode: 'number' }).notNull(),
+    ...loggedFood(),
+  },
+  (table) => [index().on(table.foodId)],
+);
+
+/** The columns of an entry that a removed one keeps. */
+function loggedFood() {
+  return {
     /** A date in the user's time zone. */
     day: date().notNull(),
     meal: text({ enum: MEALS }).notNull(),
@@ -104,6 +127,8 @@ export const entries = pgTable(
     amount: numeric({ precision: 6, scale: 2, mode: 'number' }).notNull(),
     serving: text(),
     grams: grams().notNull(),
+    /** Null in entries that an earlier version of the API stored. */
+    servings: jsonb().$type<readonly Serving[]>(),
     calories: inEntry().notNull(),
     protein: inEntry().notNull(),
     carbs: inEntry().notNull(),
@@ -112,9 +137,8 @@ export const entries = pgTable(
     sugar: inEntry(),
     saturatedFat: inEntry('saturated_fat'),
     salt: inEntry(),
-  },
-  (table) => [index().on(table.userId, table.day), index().on(table.foodId)],
-);
+  };
+}
 
 /** Has all decimals of `per100Grams` times `grams`. */
 function inEntry(name = '') {

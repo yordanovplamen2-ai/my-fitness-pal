@@ -1,5 +1,8 @@
 import type { Macros } from './goals';
 
+/** The nutrients that a food can leave unknown, in the order they are shown. */
+export const OPTIONAL_NUTRIENTS = ['fibre', 'sugar', 'saturatedFat', 'salt'] as const;
+
 /** What a food contains: calories in kcal, the rest in grams. */
 export interface Nutrients extends Macros {
   readonly calories: number;

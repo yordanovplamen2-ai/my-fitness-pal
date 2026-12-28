@@ -1,6 +1,7 @@
 import { ApplicationSteps } from '../../steps/application.steps';
 import { ConsentSteps } from '../../steps/consent/consent.steps';
-import { AddFoodSteps } from '../../steps/foods/add-food.steps';
+import { EntryDialogSteps } from '../../steps/diary/entry-dialog.steps';
+import { UndoNoticeSteps } from '../../steps/diary/undo-notice.steps';
 import { FoodSearchSteps } from '../../steps/foods/food-search.steps';
 import { GoalsSteps } from '../../steps/goals/goals.steps';
 import { SessionSteps } from '../../steps/session/session.steps';
@@ -24,17 +25,17 @@ describe('Log a food', () => {
     FoodSearchSteps.search('banana');
     FoodSearchSteps.getFoods().first().click();
     // Then I have to choose a meal
-    AddFoodSteps.getCalories().should('contain.text', '105 kcal');
-    AddFoodSteps.getAddButton().should('be.disabled');
+    EntryDialogSteps.getCalories().should('contain.text', '105 kcal');
+    EntryDialogSteps.getSubmitButton().should('be.disabled');
     ApplicationSteps.expectNoSidewaysScrolling();
     // When I add part of a serving, with a decimal comma
-    AddFoodSteps.chooseMeal('breakfast');
-    AddFoodSteps.enterAmount('1,5');
-    AddFoodSteps.getCalories().should('contain.text', '158 kcal');
-    AddFoodSteps.add();
+    EntryDialogSteps.chooseMeal('breakfast');
+    EntryDialogSteps.enterAmount('1,5');
+    EntryDialogSteps.getCalories().should('contain.text', '158 kcal');
+    EntryDialogSteps.submit();
     // Then I see that it was added
-    AddFoodSteps.getForm().should('not.exist');
-    AddFoodSteps.getAdded().should('contain.text', 'Added to Breakfast: Banana, 158 kcal');
+    EntryDialogSteps.getDialog().should('not.exist');
+    UndoNoticeSteps.getNotice().should('contain.text', 'Added to Breakfast: Banana, 158 kcal');
     // And Today counts it
     ApplicationSteps.followInBottomBar('today');
     TodaySteps.getCard('breakfast').should('contain.text', '158 kcal');
@@ -47,12 +48,12 @@ describe('Log a food', () => {
     FoodSearchSteps.getChosenMeal().should('have.text', 'Adding to Lunch');
     FoodSearchSteps.search('banana');
     FoodSearchSteps.getFoods().first().click();
-    AddFoodSteps.chooseUnit('grams');
-    AddFoodSteps.enterAmount('553');
-    AddFoodSteps.getCalories().should('contain.text', '492 kcal');
-    AddFoodSteps.chooseMeal('dinner');
-    AddFoodSteps.add();
-    AddFoodSteps.getAdded().should('contain.text', 'Added to Dinner: Banana, 492 kcal');
+    EntryDialogSteps.chooseUnit('grams');
+    EntryDialogSteps.enterAmount('553');
+    EntryDialogSteps.getCalories().should('contain.text', '492 kcal');
+    EntryDialogSteps.chooseMeal('dinner');
+    EntryDialogSteps.submit();
+    UndoNoticeSteps.getNotice().should('contain.text', 'Added to Dinner: Banana, 492 kcal');
     // Then Today says neutrally that I am over my goal
     ApplicationSteps.followInBottomBar('today');
     TodaySteps.getCard('lunch').should('contain.text', '0 kcal');
@@ -62,10 +63,10 @@ describe('Log a food', () => {
     TodaySteps.log('snacks');
     FoodSearchSteps.search('apple');
     FoodSearchSteps.getFoods().first().click();
-    AddFoodSteps.add();
-    AddFoodSteps.getAdded().should('contain.text', 'Added to Snacks');
-    AddFoodSteps.undo();
-    AddFoodSteps.getAdded().should('contain.text', 'Removed from Snacks');
+    EntryDialogSteps.submit();
+    UndoNoticeSteps.getNotice().should('contain.text', 'Added to Snacks');
+    UndoNoticeSteps.undo();
+    UndoNoticeSteps.getNotice().should('contain.text', 'Removed from Snacks');
     // Then only the others are left
     ApplicationSteps.followInBottomBar('today');
     TodaySteps.getCard('snacks').should('contain.text', '0 kcal');

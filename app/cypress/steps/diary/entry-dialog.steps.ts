@@ -1,8 +1,8 @@
 import type { Meal } from '@calorie-tracker/shared';
 
-export class AddFoodSteps {
-  static getForm() {
-    return cy.get('[data-testid="add-food"]');
+export class EntryDialogSteps {
+  static getDialog() {
+    return cy.get('[data-testid="entry-dialog"]');
   }
 
   static enterAmount(value: string) {
@@ -22,19 +22,11 @@ export class AddFoodSteps {
     return cy.get('[data-testid="amount-calories"]');
   }
 
-  static getAddButton() {
-    return cy.get('[data-testid="add-food-submit"] button');
+  static getSubmitButton() {
+    return cy.get('[data-testid="entry-submit"] button');
   }
 
-  static add() {
-    this.getAddButton().click();
-  }
-
-  static getAdded() {
-    return cy.get('[data-testid="added"]');
-  }
-
-  static undo() {
-    cy.get('[data-testid="undo"] button').click();
+  static submit() {
+    this.getSubmitButton().click();
   }
 }

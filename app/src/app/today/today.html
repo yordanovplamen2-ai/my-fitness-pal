@@ -40,6 +40,32 @@
             </div>
           }
         </div>
+        <details data-testid="breakdown">
+          <summary>{{ t('today.moreNutrients') }}</summary>
+          <dl>
+            @for (nutrient of optionalNutrients; track nutrient) {
+              @let amount = eaten[nutrient];
+              <div [attr.data-testid]="nutrient">
+                <dt>{{ t('today.' + nutrient) }}</dt>
+                <dd>
+                  {{
+                    amount === null
+                      ? t('today.unknown')
+                      : t(
+                          eaten.incomplete.includes(nutrient) ? 'today.atLeast' : 'today.amount.g',
+                          {
+                            eaten: amount.toLocaleString(),
+                          }
+                        )
+                  }}
+                </dd>
+              </div>
+            }
+          </dl>
+          @if (eaten.incomplete.length > 0) {
+            <p data-testid="incomplete">{{ t('today.incomplete') }}</p>
+          }
+        </details>
       </p-card>
     } @else {
       <div role="status" [attr.aria-label]="t('app.loading')">
@@ -50,7 +76,9 @@
       @let name = t('today.meal.' + meal);
       <p-card [attr.data-testid]="meal">
         <div class="meal">
-          <h2>{{ name }}</h2>
+          <h2>
+            <a class="open" [routerLink]="['/meals', meal]" data-testid="open-meal">{{ name }}</a>
+          </h2>
           <p data-testid="meal-calories">
             @if (day.hasValue()) {
               {{
@@ -65,6 +93,7 @@
           </p>
           <a
             pButton
+            class="log"
             [outlined]="true"
             routerLink="/log"
             [queryParams]="{ meal }"
