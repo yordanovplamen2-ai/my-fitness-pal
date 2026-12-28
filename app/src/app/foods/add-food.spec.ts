@@ -362,6 +362,19 @@ describe('AddFood', () => {
     expect((await expectSave()).request.url).not.toBe(lost.request.url);
   });
 
+  it.each([
+    [404, 'This food is no longer available.'],
+    [429, 'Could not add this food. Try again.'],
+    [502, 'Could not add this food. Try again.'],
+    [503, 'Could not add this food. Try again.'],
+  ])('should not blame USDA for the answer %s', async (status, message) => {
+    await open('/log?meal=lunch');
+    submit().click();
+    (await expectSave()).flush(...refuse(status));
+
+    await vi.waitFor(() => expect(text('entry-error')).toContain(message));
+  });
+
   it.each([401, 409])('should check who is signed in after the answer %s', async (status) => {
     await open('/log?meal=lunch');
     submit().click();

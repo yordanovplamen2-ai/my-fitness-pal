@@ -61,6 +61,7 @@ export {
   nutrientsPer100g,
   type NutrientTotals,
   roundNutrient,
+  roundTo,
   totalNutrients,
 } from './nutrition';
 export { SIGN_IN_PROBLEMS, type SessionResponse, type SignInProblem } from './session';

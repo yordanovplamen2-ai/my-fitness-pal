@@ -5,7 +5,7 @@ import {
   type UsdaAnswer,
   type UsdaFoodDetails,
   WANTED_NUTRIENTS,
-} from './usda-food';
+} from './read-usda-food';
 
 const BASE_URL = 'https://api.nal.usda.gov/fdc/v1';
 const TIMEOUT_MS = 10_000;

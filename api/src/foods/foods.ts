@@ -14,8 +14,8 @@ import type { Database } from '../db/database';
 import { foods } from '../db/schema';
 import { hasEveryWord, type QueryWord, readQueryWords } from './query-words';
 import { searchUsda, type Usda } from './usda';
-import type { UsdaFoodDetails } from './usda-food';
-import { isPublic, startLookup } from './usda-foods';
+import type { UsdaFoodDetails } from './read-usda-food';
+import { isSearchable, countLookup } from './save-usda-food';
 
 const MAX_RESULTS = 25;
 
@@ -51,7 +51,7 @@ export function createFoodsRoutes(db: Database, usda: Usda | undefined) {
     if (words.length === 0) {
       return c.json<SearchMoreFoodsResponse>({ foods: [] });
     }
-    const found = await searchUsda(await startLookup(db, usda, c.var.user.id), words);
+    const found = await searchUsda(await countLookup(db, usda, c.var.user.id), words);
     return c.json<SearchMoreFoodsResponse>({ foods: await preferOwn(db, words, found) });
   });
 
@@ -71,6 +71,7 @@ async function readWords(c: Context): Promise<QueryWord[]> {
 
 /**
  * Replaces the foods from USDA that our database has, because those are logged as they are here.
+ * They come first, because USDA can also have the same food under another ID.
  *
  * It leaves out new foods that our search would not find with the same words once they are saved.
  */
@@ -83,14 +84,17 @@ async function preferOwn(
   const own = await db
     .select({ usdaId: foods.usdaId, ...shownColumns })
     .from(foods)
-    .where(and(inArray(foods.usdaId, usdaIds), isPublic));
-  return found.flatMap(({ otherNames, ...food }) => {
-    const ownFood = own.find(({ usdaId }) => usdaId === food.usdaId);
-    if (ownFood) {
-      return { ...ownFood, usdaId: food.usdaId };
-    }
-    return hasEveryWord(`${food.name} ${otherNames}`, words) ? food : [];
+    .where(and(inArray(foods.usdaId, usdaIds), isSearchable));
+  const known = found.flatMap(({ usdaId }) => {
+    const food = own.find((ownFood) => ownFood.usdaId === usdaId);
+    return food ? { ...food, usdaId } : [];
   });
+  const others = found
+    .filter(({ usdaId }) => !known.some((food) => food.usdaId === usdaId))
+    .flatMap(({ otherNames, ...food }) =>
+      hasEveryWord(`${food.name} ${otherNames}`, words) ? food : [],
+    );
+  return [...known, ...others];
 }
 
 /**
@@ -188,7 +192,7 @@ function findFoods(
         ) AS food_words
         CROSS JOIN query
         ${allowTypos ? distances : sql``}
-        WHERE ${isPublic}
+        WHERE ${isSearchable}
       ) AS costs
       WHERE cost IS NOT NULL
       ORDER BY food_id, text, cost, in_name DESC, is_main DESC

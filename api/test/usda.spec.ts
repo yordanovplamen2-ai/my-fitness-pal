@@ -15,7 +15,7 @@ import { entries, foods, users } from '../src/db/schema';
 import { requireEnv } from '../src/env';
 import { loadGenericFoods, readGenericFoods } from '../src/foods/load-generic-foods';
 import { readUsda } from '../src/foods/usda';
-import { MAX_LOOKUPS_PER_HOUR } from '../src/foods/usda-foods';
+import { MAX_LOOKUPS_PER_HOUR } from '../src/foods/save-usda-food';
 import { readSite } from '../src/site';
 import { createBrowser } from './browser';
 
@@ -173,12 +173,16 @@ describe('searching more foods', () => {
     expect(await findMore(browser, 'dessert')).toEqual([]);
   });
 
-  it('should show a food that we have as it is here', async () => {
-    useFoods([createUsdaFood(BANANA_ID, 'Bananas, raw', { dataType: 'SR Legacy' })]);
+  it('should show a food that we have as it is here, and first', async () => {
+    useFoods([
+      createUsdaFood(900_001, 'Bananas, raw, sliced'),
+      createUsdaFood(BANANA_ID, 'Bananas, raw', { dataType: 'SR Legacy' }),
+    ]);
 
-    const [banana] = await findMore(await start(), 'bananas raw');
+    const [banana, ...others] = await findMore(await start(), 'bananas raw');
 
     expect(banana).toMatchObject({ usdaId: BANANA_ID, name: 'Banana', calories: 89 });
+    expect(others).toHaveLength(1);
   });
 
   it('should not ask USDA without words', async () => {
