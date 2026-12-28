@@ -4,7 +4,7 @@ Status: ready-for-agent
 
 ## Problem Statement
 
-Calorie trackers often put everyday features behind a paywall, and nag with streaks and warnings. The user wants to track calories, macros and weight for free, on their phone, without being judged, and wants friends to be able to use the same app.
+Calorie trackers often put everyday features behind a paywall, and nag with streaks and warnings. The user wants to track calories, macros and weight for free, on their phone and without being judged.
 
 ## Solution
 
@@ -262,4 +262,4 @@ Build order:
 
 - The Cloudflare and Neon accounts and the Google sign-in credentials have to be created by the developer.
 - How well Open Food Facts covers Bulgarian products is unknown, which is why adding missing products is a core feature.
-- The privacy page is not legal advice and needs a proper review if the app grows beyond friends.
+- The privacy page is not legal advice and needs a proper review if the app gets many users.
