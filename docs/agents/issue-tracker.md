@@ -11,6 +11,7 @@ Issues and specs for this repo live as markdown files in `.scratch/`.
 - The v1 feature slug is `v1`
 - `.scratch/` is committed: specs and tickets reach `main` through a pull request
 - The pull request that finishes a ticket sets its `Status:` to `done`
+- Every ticket also has to meet these: each acceptance criterion has a test or a stated manual check, controls are accessible, and new user data is covered by account deletion
 - Comments and conversation history append to the bottom of the file under a `## Comments` heading
 
 ## When a skill says "publish to the issue tracker"
