@@ -23,8 +23,16 @@ export class SessionService {
    * @returns Whether a user is signed in who has not given consent.
    */
   async isConsentMissing(): Promise<boolean> {
-    await firstValueFrom(this.loaded);
-    return this.user.hasValue() && this.user.value()?.consented === false;
+    return (await this.waitForUser())?.consented === false;
+  }
+
+  /**
+   * Waits until it is known who is signed in.
+   *
+   * @returns Whether a user is signed in. It is `false` when the API does not answer.
+   */
+  async isSignedIn(): Promise<boolean> {
+    return (await this.waitForUser()) !== null;
   }
 
   /**
@@ -58,6 +66,12 @@ export class SessionService {
   async signOut(): Promise<void> {
     await this.client.delete('session');
     this.user.set(null);
+  }
+
+  /** Waits for the signed-in user. It is `null` when nobody is, or when the API does not answer. */
+  private async waitForUser(): Promise<SessionResponse | null> {
+    await firstValueFrom(this.loaded);
+    return this.user.hasValue() ? this.user.value() : null;
   }
 
   private async loadUser(): Promise<SessionResponse | null> {

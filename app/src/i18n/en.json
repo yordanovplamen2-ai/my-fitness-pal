@@ -44,6 +44,24 @@
       "underAge": "You can't sign up, because you have to be at least 14. Your account was removed."
     }
   },
+  "settings": {
+    "title": "Settings",
+    "account": "Account",
+    "deleteAccount": {
+      "open": "Delete account",
+      "title": "Delete your account?",
+      "permanent": "This is permanent: the account {{ email }} can't be restored.",
+      "whatIsRemoved": "This is removed:",
+      "removed": [
+        "Your email and Google account ID",
+        "When you agreed to your data being stored",
+        "Your sign-ins on all devices"
+      ],
+      "cancel": "Cancel",
+      "confirm": "Delete account",
+      "failed": "That did not work. Reload the page and try again."
+    }
+  },
   "welcome": {
     "loadError": "Could not load this page. Try again later."
   }
