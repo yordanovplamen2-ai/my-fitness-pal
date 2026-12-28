@@ -1,4 +1,5 @@
 import {
+  type Amount,
   canBeLogged,
   type ChangeEntryRequest,
   type EntriesResponse,
@@ -6,10 +7,12 @@ import {
   gramsInAmount,
   isDay,
   isMeal,
+  type Meal,
   nutrientsForAmount,
   nutrientsPer100g,
   type RestoreEntryRequest,
   type SaveEntryRequest,
+  type Serving,
   servingsOfAmount,
 } from '@calorie-tracker/shared';
 import { and, eq } from 'drizzle-orm';
@@ -50,29 +53,22 @@ export function createEntriesRoutes(db: Database) {
     if (!isDay(day) || !canBeLogged(day, new Date())) {
       throw new HTTPException(400, { message: 'The day must be within a year of today' });
     }
-    if (!isMeal(meal)) {
-      throw new HTTPException(400, { message: 'The meal is unknown' });
-    }
+    const knownMeal = readMeal(meal);
     const wantedFoodId = readId(foodId);
     requireSameUser(c, shownUserId);
     const [food] = await db.select().from(foods).where(eq(foods.id, wantedFoodId));
     if (!food) {
       throw new HTTPException(404, { message: 'The food does not exist' });
     }
-    const grams = gramsInAmount(amount, serving, food.servings);
-    if (grams === null || amount === undefined || serving === undefined) {
-      throw amountRefused();
-    }
+    const eaten = readAmount(amount, serving, food.servings);
     const values = {
       day,
-      meal,
+      meal: knownMeal,
       foodId: food.id,
       name: food.name,
-      amount,
-      serving,
-      grams,
+      ...eaten,
       servings: food.servings,
-      ...nutrientsForAmount(food, grams),
+      ...nutrientsForAmount(food, eaten.grams),
     };
     const [saved] = await db
       .insert(entries)
@@ -94,9 +90,7 @@ export function createEntriesRoutes(db: Database) {
     const id = readId(c.req.param('id'));
     const body = await c.req.json<Partial<ChangeEntryRequest> | null>().catch(() => null);
     const { userId: shownUserId, meal, amount, serving } = body ?? {};
-    if (!isMeal(meal)) {
-      throw new HTTPException(400, { message: 'The meal is unknown' });
-    }
+    const knownMeal = readMeal(meal);
     requireSameUser(c, shownUserId);
     const own = and(eq(entries.id, id), eq(entries.userId, c.var.user.id));
     const [row] = await db.select().from(entries).where(own);
@@ -104,14 +98,12 @@ export function createEntriesRoutes(db: Database) {
       throw entryMissing();
     }
     const entry = toEntry(row);
-    const grams = gramsInAmount(amount, serving, entry.servings);
-    if (grams === null || amount === undefined || serving === undefined) {
-      throw amountRefused();
-    }
-    const nutrients = nutrientsForAmount(nutrientsPer100g(entry.nutrients, entry.grams), grams);
+    const eaten = readAmount(amount, serving, entry.servings);
+    const per100g = nutrientsPer100g(entry.nutrients, entry.grams);
+    const nutrients = nutrientsForAmount(per100g, eaten.grams);
     const [changed] = await db
       .update(entries)
-      .set({ meal, amount, serving, grams, servings: entry.servings, ...nutrients })
+      .set({ meal: knownMeal, ...eaten, servings: entry.servings, ...nutrients })
       .where(own)
       .returning();
     if (!changed) {
@@ -182,8 +174,25 @@ function toEntry(row: typeof entries.$inferSelect): Entry {
   return { id, meal, foodId, name, amount, serving, grams, servings, nutrients };
 }
 
-function amountRefused(): HTTPException {
-  return new HTTPException(400, { message: 'The amount is out of range or has no such serving' });
+function readMeal(value: unknown): Meal {
+  if (!isMeal(value)) {
+    throw new HTTPException(400, { message: 'The meal is unknown' });
+  }
+  return value;
+}
+
+function readAmount(
+  amount: number | undefined,
+  serving: string | null | undefined,
+  servings: readonly Serving[],
+): Amount & { grams: number } {
+  const grams = gramsInAmount(amount, serving, servings);
+  if (grams === null || amount === undefined || serving === undefined) {
+    throw new HTTPException(400, {
+      message: 'The amount is out of range or has no such serving',
+    });
+  }
+  return { amount, serving, grams };
 }
 
 function entryMissing(): HTTPException {
