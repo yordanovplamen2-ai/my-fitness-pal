@@ -16,3 +16,9 @@
 - [ ] A user's own copy of a product wins over the shared one
 - [ ] Camera access sits behind an interface, and tests feed in a barcode without a camera
 - [ ] Checked by hand on a real Android phone and iPhone
+
+## Comments
+
+Left for the user:
+
+- [ ] Scan barcodes on a real Android phone and iPhone.

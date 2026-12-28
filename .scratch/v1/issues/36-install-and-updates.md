@@ -13,3 +13,9 @@
 - [ ] An open older version keeps working with the new API
 - [ ] Settings shows the running version with its date and commit
 - [ ] Installing is checked by hand on a real Android phone and iPhone
+
+## Comments
+
+Left for the user:
+
+- [ ] Install the app on a real Android phone and iPhone.

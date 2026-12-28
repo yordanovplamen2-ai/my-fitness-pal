@@ -12,3 +12,9 @@
 - [ ] The same USDA food is saved only once
 - [ ] If USDA is slow, down or over its limit, the user sees a clear message and can go on
 - [ ] Tests use a fake USDA
+
+## Comments
+
+Left for the user:
+
+- [ ] Get a free USDA FoodData Central API key and add it as a repo secret.
