@@ -37,9 +37,11 @@
     "cancel": "Cancel",
     "mealOnDay": "{{ meal }}, {{ day }}",
     "copied": "Copied to {{ part }}",
+    "unconfirmed": "May have been copied to {{ part }}",
     "undone": "Copy removed from {{ part }}",
     "undoFailed": "Could not remove the copy from {{ part }}. Try again.",
     "failed": "Could not copy. Try again.",
+    "loadError": "Could not open this. Reload the page and try again.",
     "nothing": "There is nothing to copy anymore.",
     "tooMany": "This is too much. At most {{ max }} foods can be copied at once."
   },
@@ -58,7 +60,6 @@
     "unit": "Unit",
     "grams": "grams",
     "limits": "Enter a number above 0 and up to {{ max }}, with at most {{ decimals }} after the decimal point.",
-    "meal": "Meal",
     "chooseMeal": "Choose a meal to add it",
     "cancel": "Cancel"
   },
@@ -105,6 +106,9 @@
     "saved": "Saved. These goals apply from today.",
     "failed": "Could not save your goals. Reload the page and try again.",
     "loadError": "Could not load your goals. Try again later."
+  },
+  "mealChoice": {
+    "label": "Meal"
   },
   "mealPage": {
     "total": "{{ calories }} kcal in total",

@@ -113,3 +113,10 @@ details p {
 .copy {
   align-self: center;
 }
+
+/* Keeps the focused control clear of the notice. */
+.open,
+.log,
+.copy {
+  scroll-margin-bottom: 5rem;
+}

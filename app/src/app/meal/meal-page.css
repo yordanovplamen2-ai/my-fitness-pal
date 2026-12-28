@@ -57,3 +57,8 @@ svg {
   gap: 0.75rem;
   margin-top: 1rem;
 }
+
+.actions > * {
+  /* Keeps the focused button clear of the notice. */
+  scroll-margin-bottom: 5rem;
+}

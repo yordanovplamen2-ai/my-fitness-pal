@@ -5,6 +5,7 @@ import {
   Component,
   computed,
   inject,
+  linkedSignal,
   output,
   signal,
 } from '@angular/core';
@@ -29,7 +30,7 @@ import { SessionService } from '../session/session.service';
 import { EntriesApiService } from './entries-api.service';
 import { MealChoice } from './meal-choice';
 
-/** A copy that was stored. */
+/** A copy to undo. */
 export interface Copy {
   readonly id: string;
   readonly to: DiaryPart;
@@ -53,17 +54,25 @@ export class CopyDialog {
   private readonly today = inject(CurrentDay).day;
 
   readonly copied = output<Copy>();
+  /** The dialog was closed after an answer was lost, so the copy can have been stored. */
+  readonly unconfirmed = output<Copy>();
 
   /**
-   * The ID of the next copy. It stays the same until one is stored, because an answer can be lost
-   * after the copy was stored. The next attempt then replaces that copy.
+   * The ID of the copy, a new one each time the dialog opens. It stays the same for another attempt,
+   * because an answer can be lost after the copy was stored. That attempt then replaces the copy.
    */
-  private copyId = crypto.randomUUID();
+  private copyId = '';
+  /** The last attempt whose answer was lost, and who made it. */
+  private lost: { readonly userId: string; readonly copy: Copy } | null = null;
   private opener: Element | null = null;
 
   protected readonly names = inject(DayNames);
   protected readonly max = MAX_COPIED_ENTRIES;
-  protected readonly visible = signal(false);
+  /** Closes when another user has signed in. */
+  protected readonly visible = linkedSignal({
+    source: this.session.userId,
+    computation: () => false,
+  });
   protected readonly from = signal<DiaryPart | null>(null);
   /** The chosen date, which is empty while it is incomplete. */
   protected readonly day = signal('');
@@ -85,6 +94,7 @@ export class CopyDialog {
     this.opener = this.document.activeElement;
     if (!this.saving()) {
       const today = this.today();
+      this.copyId = crypto.randomUUID();
       this.from.set(from);
       this.day.set(from.day === today ? addDays(today, 1) : today);
       this.meal.set(from.meal);
@@ -94,8 +104,13 @@ export class CopyDialog {
     this.visible.set(true);
   }
 
-  /** Returns the focus to what opened the dialog, because PrimeNG does not. */
-  protected returnFocus(): void {
+  protected finish(): void {
+    const lost = this.lost;
+    this.lost = null;
+    if (lost && lost.userId === this.session.userId()) {
+      this.unconfirmed.emit(lost.copy);
+    }
+    // PrimeNG does not return the focus.
     if (this.opener instanceof HTMLElement) {
       this.opener.focus();
     }
@@ -107,19 +122,22 @@ export class CopyDialog {
       return;
     }
     const to: DiaryPart = { day: this.day(), meal: this.meal() };
+    const copy: Copy = { id: this.copyId, to };
     this.saving.set(true);
     this.problem.set(null);
     try {
-      const id = this.copyId;
-      await this.api.copy(user, id, { from, to });
-      this.copyId = crypto.randomUUID();
+      await this.api.copy(user, copy.id, { from, to });
+      this.lost = null;
       this.visible.set(false);
-      this.copied.emit({ id, to });
+      this.copied.emit(copy);
     } catch (error) {
-      const status = error instanceof HttpErrorResponse ? error.status : null;
+      const status = error instanceof HttpErrorResponse ? error.status : 0;
+      if (status === 0 || status >= 500) {
+        this.lost = { userId: user.userId, copy };
+      }
       this.problem.set(status === 404 ? 'nothing' : status === 422 ? 'tooMany' : 'failed');
       // Escape can have closed the dialog, which shows the problem.
-      this.visible.set(true);
+      this.visible.set(this.session.userId() === user.userId);
       await this.session.restartIfEnded(error);
     } finally {
       this.saving.set(false);

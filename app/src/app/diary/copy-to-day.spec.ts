@@ -1,11 +1,12 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { TestBed } from '@angular/core/testing';
+import { DeferBlockBehavior, DeferBlockState, TestBed } from '@angular/core/testing';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import type { CopyRequest, Entry } from '@calorie-tracker/shared';
 import { routes } from '../app.routes';
 import { provideI18n } from '../core/i18n';
+import { CopyToDay } from './copy-to-day';
 
 const EGG: Entry = {
   id: 'egg',
@@ -220,7 +221,7 @@ describe('CopyToDay', () => {
     expect(find('copy-day')).toBeNull();
   });
 
-  it('should send the same copy again after a lost answer, and then a new one', async () => {
+  it('should repeat the same copy after a lost answer, and offer to undo it when closed', async () => {
     await openBreakfast();
     await openDialog('copy-meal');
     press('copy-submit');
@@ -230,12 +231,40 @@ describe('CopyToDay', () => {
 
     press('copy-submit');
     const second = await expectCopy();
-    second.flush(null);
-    await answerEntries(TODAY, [EGG]);
-    await vi.waitFor(() => expect(find('copy-dialog')).toBeNull());
-
+    await vi.waitFor(() => expect(find('copy-error')).toBeNull());
+    second.flush(null, { status: 500, ...REFUSED });
+    await vi.waitFor(() => expect(find('copy-error')).not.toBeNull());
     expect(second.id).toBe(first.id);
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await vi.waitFor(() => expect(find('copy-dialog')).toBeNull());
+    await answerEntries(TODAY, [EGG]);
+    expect(text('notice')).toBe('May have been copied to Breakfast, Tuesday 29 December Undo');
+    press('undo');
+    (await expectRequest('DELETE', `/api/copies/${first.id}`)).flush(null);
+    await answerEntries(TODAY, [EGG]);
+    await vi.waitFor(() => expect(text('notice')).toContain('Copy removed from'));
+
     expect(await copyBreakfast()).not.toBe(first.id);
+  });
+
+  it('should offer to undo an earlier attempt that was refused later', async () => {
+    await openBreakfast();
+    await openDialog('copy-meal');
+    press('copy-submit');
+    const { id, flush } = await expectCopy();
+    flush(null, { status: 0, ...REFUSED });
+    await vi.waitFor(() => expect(find('copy-error')).not.toBeNull());
+    await chooseDate('2026-12-31');
+    press('copy-submit');
+    (await expectCopy()).flush(null, { status: 422, ...REFUSED });
+    await vi.waitFor(() => expect(text('copy-error')).toContain('too much'));
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await answerEntries(TODAY, [EGG]);
+    await vi.waitFor(() => expect(text('notice')).toContain('Tuesday 29 December Undo'));
+    press('undo');
+    await expectRequest('DELETE', `/api/copies/${id}`);
   });
 
   it.each([
@@ -282,6 +311,39 @@ describe('CopyToDay', () => {
     expect(notices()).toBe(1);
   });
 
+  it('should show nothing of the first user when another one has signed in', async () => {
+    const conflict = { status: 409, ...REFUSED };
+    const switchTo = async (userId: string, entries: readonly Entry[]) => {
+      const user = { userId, email: 'other@example.com', consented: true };
+      (await expectRequest('GET', '/api/session')).flush(user);
+      await answerGoals(TODAY);
+      await answerEntries(TODAY, entries);
+    };
+    await openPage('/');
+    await answerGoals(TODAY);
+    await answerEntries(TODAY, [EGG]);
+    await openDialog('copy-day');
+    press('copy-submit');
+    (await expectCopy()).flush(null, conflict);
+    await switchTo('boris-id', [EGG, { ...EGG, id: 'other' }]);
+
+    await vi.waitFor(() => expect(find('copy-dialog')).toBeNull());
+    await vi.waitFor(() => expect(text('calories')).toContain('144 kcal'));
+
+    await openDialog('copy-day');
+    press('copy-submit');
+    (await expectCopy()).flush(null);
+    await answerGoals(TODAY);
+    await answerEntries(TODAY, [EGG]);
+    await vi.waitFor(() => expect(find('undo')).not.toBeNull());
+    press('undo');
+    (await expectRequest('DELETE', '/api/copies/')).flush(null, conflict);
+    await switchTo('ana-id', []);
+
+    await vi.waitFor(() => expect(find('notice')).toBeNull());
+    await vi.waitFor(() => expect(text('calories')).toContain('0 kcal'));
+  });
+
   it('should lead to the sign-in when the session has ended', async () => {
     await openBreakfast();
     await openDialog('copy-meal');
@@ -290,5 +352,32 @@ describe('CopyToDay', () => {
     (await expectRequest('GET', '/api/session')).flush(null, { status: 401, ...REFUSED });
 
     await vi.waitFor(() => expect(find('sign-in')).not.toBeNull());
+  });
+});
+
+describe('CopyToDay without its dialog', () => {
+  it('should say that it could not be loaded', async () => {
+    await TestBed.configureTestingModule({
+      deferBlockBehavior: DeferBlockBehavior.Manual,
+      imports: [CopyToDay],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideI18n(),
+        provideRouter([]),
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(CopyToDay);
+    fixture.componentInstance.open({ day: TODAY, meal: null });
+    const page = fixture.nativeElement as HTMLElement;
+    const [dialog] = await vi.waitFor(async () => {
+      const blocks = await fixture.getDeferBlocks();
+      expect(blocks).toHaveLength(1);
+      return blocks;
+    });
+
+    await dialog.render(DeferBlockState.Error);
+
+    expect(page.textContent).toContain('Could not open this. Reload the page and try again.');
   });
 });

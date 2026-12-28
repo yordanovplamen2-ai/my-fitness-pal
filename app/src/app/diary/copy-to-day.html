@@ -16,7 +16,15 @@
     (undo)="last && undo(last.copy)"
   />
   <!-- Deferred, because few visits to a page need it. -->
-  @defer (when asked(); prefetch on idle) {
-    <app-copy-dialog (copied)="show($event)" />
+  @defer (when requested(); prefetch on idle) {
+    <app-copy-dialog
+      #dialog
+      (copied)="show($event, 'copied')"
+      (unconfirmed)="show($event, 'unconfirmed')"
+    />
+  } @error {
+    @if (requested()) {
+      <app-undo-notice [text]="t('copy.loadError')" [undoable]="false" [undoing]="false" />
+    }
   }
 </ng-container>
