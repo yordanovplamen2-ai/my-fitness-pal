@@ -13,3 +13,9 @@
 - [ ] It gives a way to contact the developer, chosen by them
 - [ ] It is available in English and Bulgarian
 - [ ] The app makes no requests to ads, analytics or trackers, and a test checks this
+
+## Comments
+
+Left for the user:
+
+- [ ] Choose the contact address to publish.

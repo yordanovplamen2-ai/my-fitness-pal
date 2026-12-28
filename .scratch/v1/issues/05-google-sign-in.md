@@ -29,11 +29,14 @@ Checked by hand on 2026-12-28, locally with the fake Google:
 
 Sessions last 90 days from the sign-in and are not extended.
 
+Checked by the user on 2026-12-28: signing in with their own Google account on the test site, on a phone, reaches the consent step.
+
 Left for the user:
 
-- [ ] Create the Google credentials for the test site, as in the README under "Sign-in". The consent screen has to be "External" and published.
-- [ ] Add the repo secrets `TEST_GOOGLE_CLIENT_ID` and `TEST_GOOGLE_CLIENT_SECRET`, and run the last deploy of `main` again.
-- [ ] On the test site, sign in with your own Google account, and with one that has nothing to do with the project.
+- [x] Create the Google credentials for the test site, as in the README under "Sign-in".
+- [x] Add the repo secrets `TEST_GOOGLE_CLIENT_ID` and `TEST_GOOGLE_CLIENT_SECRET`, and run the last deploy of `main` again.
+- [ ] On the test site, sign in with a Google account that has nothing to do with the project. While the Google app is in "Testing", add it as a test user first.
 - [ ] Close the browser on a phone and open the site again: you are still signed in. Sign out.
 - [ ] Cancel at Google: the site says that the sign-in was cancelled.
+- [ ] After ticket 35, before the live site opens: the consent screen is "External" and published, so that anyone can sign in.
 - [ ] Before the live site opens: the same with a second pair of credentials, `LIVE_GOOGLE_CLIENT_ID` and `LIVE_GOOGLE_CLIENT_SECRET`.
