@@ -9,6 +9,20 @@
   font-weight: 600;
 }
 
+.header a {
+  color: inherit;
+}
+
+.header a:not(:hover) {
+  text-decoration: none;
+}
+
+.menu {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
 .main {
   max-width: 40rem;
   margin: 0 auto;

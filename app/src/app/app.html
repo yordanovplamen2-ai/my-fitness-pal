@@ -1,18 +1,23 @@
 <ng-container *transloco="let t">
   <header class="header" data-testid="app-header">
-    <span data-testid="app-name">{{ name() }}</span>
-    <!-- Deferred, so that PrimeNG's button does not slow down the first load. -->
-    @if (user.hasValue() && user.value()) {
-      @defer (on immediate) {
-        <p-button
-          severity="contrast"
-          size="small"
-          [label]="t('session.signOut')"
-          [loading]="signingOut()"
-          (onClick)="signOut()"
-          data-testid="sign-out"
-        />
-      }
+    <a routerLink="/" data-testid="app-name">{{ name() }}</a>
+    @if (user.hasValue() && user.value(); as user) {
+      <nav class="menu">
+        @if (user.consented) {
+          <a routerLink="/settings" data-testid="settings-link">{{ t('settings.title') }}</a>
+        }
+        <!-- Deferred, so that PrimeNG's button does not slow down the first load. -->
+        @defer (on immediate) {
+          <p-button
+            severity="contrast"
+            size="small"
+            [label]="t('session.signOut')"
+            [loading]="signingOut()"
+            (onClick)="signOut()"
+            data-testid="sign-out"
+          />
+        }
+      </nav>
     }
   </header>
   <main class="main">

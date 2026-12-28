@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { Router, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { TranslocoDirective, translateSignal } from '@jsverse/transloco';
 import { Button } from 'primeng/button';
 import { Message } from 'primeng/message';
@@ -11,7 +11,7 @@ import { SessionService } from './session/session.service';
  */
 @Component({
   selector: 'app-root',
-  imports: [Button, Message, RouterOutlet, TranslocoDirective],
+  imports: [Button, Message, RouterLink, RouterOutlet, TranslocoDirective],
   templateUrl: './app.html',
   styleUrl: './app.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

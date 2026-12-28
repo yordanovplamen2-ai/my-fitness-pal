@@ -1,0 +1,62 @@
+<ng-container *transloco="let t">
+  @if (user.value(); as user) {
+    <p-card data-testid="settings">
+      <h1 data-testid="settings-title">{{ t('settings.title') }}</h1>
+      <h2>{{ t('settings.account') }}</h2>
+      <p data-testid="settings-email">
+        {{ t('session.signedInAs', { email: user.email }) }}
+      </p>
+      <p-button
+        #opener
+        severity="danger"
+        [outlined]="true"
+        [label]="t('settings.deleteAccount.open')"
+        (onClick)="askToDelete()"
+        data-testid="delete-account"
+      />
+    </p-card>
+    <p-dialog
+      [role]="'alertdialog'"
+      [modal]="true"
+      [draggable]="false"
+      [resizable]="false"
+      [closable]="!deleting()"
+      [closeAriaLabel]="t('settings.deleteAccount.cancel')"
+      [header]="t('settings.deleteAccount.title')"
+      [style]="{ width: '30rem', maxWidth: 'calc(100vw - 2rem)' }"
+      [(visible)]="confirming"
+      (onHide)="focusOpener()"
+    >
+      <div data-testid="delete-account-text">
+        <p>{{ t('settings.deleteAccount.permanent', { email: user.email }) }}</p>
+        <p>{{ t('settings.deleteAccount.whatIsRemoved') }}</p>
+        <ul>
+          @for (item of t('settings.deleteAccount.removed'); track item) {
+            <li>{{ item }}</li>
+          }
+        </ul>
+      </div>
+      @if (failed()) {
+        <p-message severity="error" data-testid="delete-account-error">{{
+          t('settings.deleteAccount.failed')
+        }}</p-message>
+      }
+      <ng-template #footer>
+        <p-button
+          severity="secondary"
+          [label]="t('settings.deleteAccount.cancel')"
+          [disabled]="deleting()"
+          (onClick)="confirming.set(false)"
+          data-testid="delete-account-cancel"
+        />
+        <p-button
+          severity="danger"
+          [label]="t('settings.deleteAccount.confirm')"
+          [loading]="deleting()"
+          (onClick)="deleteAccount()"
+          data-testid="delete-account-confirm"
+        />
+      </ng-template>
+    </p-dialog>
+  }
+</ng-container>

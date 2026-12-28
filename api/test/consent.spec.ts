@@ -191,10 +191,13 @@ describe('removing the account', () => {
 
   it('should lead to a new account without consent at the next sign-in', async () => {
     const browser = await signIn();
+    const earlierId = await readUserId(browser);
     await consent(browser);
     await removeAccount(browser);
 
-    expect(await readSession(await signIn())).toMatchObject({ email: ANA.email, consented: false });
+    const next = await signIn();
+    expect(await readSession(next)).toMatchObject({ email: ANA.email, consented: false });
+    expect(await readUserId(next)).not.toBe(earlierId);
   });
 
   it('should be refused from a tab that still shows another user', async () => {
