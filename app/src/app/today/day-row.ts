@@ -32,6 +32,7 @@ export class DayRow {
       weekday: this.names.shortWeekday(day),
       number: Number(day.slice(-2)),
       name: this.names.long(day),
+      isLoggable: this.selected.isLoggable(day),
       isSelected: day === this.selected.day(),
       isToday: day === this.today(),
     })),

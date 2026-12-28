@@ -65,7 +65,7 @@
             class="log"
             [outlined]="true"
             routerLink="/log"
-            [queryParams]="{ meal, day: selected.chosen() }"
+            [queryParams]="{ meal, ...selected.query() }"
             [attr.aria-label]="t('today.logMeal', { meal: name })"
             data-testid="log-meal"
             >{{ t('today.log') }}</a

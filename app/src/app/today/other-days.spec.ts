@@ -196,6 +196,28 @@ describe('Other days', () => {
     expect(find('open-meal')).not.toBeNull();
   });
 
+  it('should say in the row which days food cannot be logged to', async () => {
+    await open('/?day=2025-12-28');
+    await answer('2025-12-28');
+
+    expect(
+      days().map((day) => day.getAttribute('aria-label')?.includes("can't be logged")),
+    ).toEqual([true, true, true, true, true, true, false]);
+  });
+
+  it('should become today when its midnight comes', async () => {
+    await open('/?day=2026-12-29');
+    await answer('2026-12-29');
+    expect(text('today-title')).toContain('Tuesday');
+
+    vi.advanceTimersByTime(10_000);
+
+    await vi.waitFor(() => expect(text('today-title')).toBe('Today'));
+    expect(current()).toEqual(['Today, Tuesday 29 December']);
+    expect(find('back-to-today')).toBeNull();
+    http.verify();
+  });
+
   it('should not offer to set goals for a past day', async () => {
     await open('/?day=2026-12-27');
     await answer('2026-12-27', null);
@@ -248,10 +270,11 @@ describe('Other days', () => {
   it('should offer no search for a day that food cannot be logged to', async () => {
     await open('/?day=2020-01-01');
     await answer('2020-01-01');
-    await harness.navigateByUrl('/log?day=2020-01-01');
+    await harness.navigateByUrl('/log?day=2020-01-01&meal=lunch');
 
     await vi.waitFor(() => expect(text('not-loggable')).toBe(NOT_LOGGABLE));
     expect(date('day-link')).toBe('Wednesday 1 January 2020');
     expect(find('food-query')).toBeNull();
+    expect(find('chosen-meal')).toBeNull();
   });
 });

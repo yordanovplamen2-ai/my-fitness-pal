@@ -1,7 +1,7 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
-import { isDay, isWithinYear } from '@calorie-tracker/shared';
+import { isDay, isWithinYear, localDay } from '@calorie-tracker/shared';
 import { filter, map } from 'rxjs';
 import { CurrentDay } from './current-day';
 
@@ -15,7 +15,7 @@ export class SelectedDay {
   private readonly current = inject(CurrentDay).day;
 
   /** The day in the address, as `YYYY-MM-DD`, or `null` for today. */
-  readonly chosen = toSignal(
+  private readonly inAddress = toSignal(
     this.router.events.pipe(
       filter((event) => event instanceof NavigationEnd),
       map(() => this.readAddress()),
@@ -23,13 +23,13 @@ export class SelectedDay {
     { initialValue: this.readAddress() },
   );
   /** The day, as `YYYY-MM-DD`. */
-  readonly day = computed(() => this.chosen() ?? this.current());
+  readonly day = computed(() => this.inAddress() ?? this.current());
   readonly isToday = computed(() => this.day() === this.current());
   readonly isPast = computed(() => this.day() < this.current());
   /** Whether food can be logged to it. */
-  readonly loggable = computed(() => isWithinYear(this.day(), this.current()));
+  readonly loggable = computed(() => this.isLoggable(this.day()));
   /** The query of a link that keeps the day. */
-  readonly query = computed(() => ({ day: this.chosen() }));
+  readonly query = computed(() => ({ day: this.inAddress() }));
 
   /**
    * Builds the query of a link that selects a day.
@@ -39,6 +39,26 @@ export class SelectedDay {
    */
   queryFor(day: string): { day: string | null } {
     return { day: day === this.current() ? null : day };
+  }
+
+  /**
+   * Checks that food can be logged to a day.
+   *
+   * @param day - The day, as `YYYY-MM-DD`.
+   * @returns Whether it is within a year of today.
+   */
+  isLoggable(day: string): boolean {
+    return isWithinYear(day, this.current());
+  }
+
+  /**
+   * Finds the day to log to at this moment.
+   *
+   * @returns The day, as `YYYY-MM-DD`.
+   */
+  readForLogging(): string {
+    // Today's date is read now, because the signal can be some seconds late after midnight.
+    return this.inAddress() ?? localDay(new Date());
   }
 
   private readAddress(): string | null {
