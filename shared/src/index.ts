@@ -1,5 +1,7 @@
+export { AMOUNT_DECIMALS, AMOUNT_RANGES, gramsInAmount, parseDecimal } from './amount';
 export type { ConsentRequest } from './consent';
-export { canBeToday, isDay, localDay } from './day';
+export { canBeLogged, canBeToday, isDay, localDay } from './day';
+export type { Amount, EntriesResponse, Entry, SaveEntryRequest } from './entry';
 export type { ErrorResponse } from './error';
 export {
   type Food,
@@ -25,8 +27,13 @@ export {
   type SaveGoalsRequest,
   totalPercentage,
 } from './goals';
-export { type Meal, MEALS } from './meal';
-export { nutrientForAmount } from './nutrition';
+export { isMeal, type Meal, MEALS } from './meal';
+export {
+  nutrientsForAmount,
+  type NutrientTotals,
+  roundNutrient,
+  totalNutrients,
+} from './nutrition';
 export { SIGN_IN_PROBLEMS, type SessionResponse, type SignInProblem } from './session';
 export type { SiteResponse } from './site';
 export type { WelcomeResponse } from './welcome';

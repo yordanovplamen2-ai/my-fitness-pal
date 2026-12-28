@@ -1,5 +1,6 @@
-import type { Serving } from '@calorie-tracker/shared';
+import { MEALS, type Serving } from '@calorie-tracker/shared';
 import {
+  bigint,
   boolean,
   date,
   index,
@@ -78,6 +79,47 @@ export const foods = pgTable('foods', {
   salt: per100Grams(),
   servings: jsonb().$type<readonly Serving[]>().notNull(),
 });
+
+/**
+ * What users logged, with a copy of the food's name and nutrients from then (ADR-0004). The unknown
+ * nutrients are null. No time is stored.
+ */
+export const entries = pgTable(
+  'entries',
+  {
+    /** Chosen by the app, so that a repeated request does not add a second entry. */
+    id: uuid().primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    /** Only for the order in which entries were added. */
+    position: bigint({ mode: 'number' }).notNull().generatedAlwaysAsIdentity(),
+    /** A date in the user's time zone. */
+    day: date().notNull(),
+    meal: text({ enum: MEALS }).notNull(),
+    /** Empty after the food was deleted. */
+    foodId: uuid('food_id').references(() => foods.id, { onDelete: 'set null' }),
+    name: text().notNull(),
+    /** How many servings, or grams without a serving. */
+    amount: numeric({ precision: 6, scale: 2, mode: 'number' }).notNull(),
+    serving: text(),
+    grams: grams().notNull(),
+    calories: inEntry().notNull(),
+    protein: inEntry().notNull(),
+    carbs: inEntry().notNull(),
+    fat: inEntry().notNull(),
+    fibre: inEntry(),
+    sugar: inEntry(),
+    saturatedFat: inEntry('saturated_fat'),
+    salt: inEntry(),
+  },
+  (table) => [index().on(table.userId, table.day), index().on(table.foodId)],
+);
+
+/** Has all decimals of `per100Grams` times `grams`. */
+function inEntry(name = '') {
+  return numeric(name, { precision: 12, scale: 6, mode: 'number' });
+}
 
 function per100Grams(name = '') {
   return numeric(name, { precision: 7, scale: 3, mode: 'number' });

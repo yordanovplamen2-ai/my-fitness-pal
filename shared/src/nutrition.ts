@@ -1,12 +1,90 @@
+import type { Nutrients } from './food';
+
+/** How many decimals of each nutrient are shown and added up. */
+const DECIMALS: Readonly<Record<keyof Nutrients, number>> = {
+  calories: 0,
+  protein: 1,
+  carbs: 1,
+  fat: 1,
+  fibre: 1,
+  sugar: 1,
+  saturatedFat: 1,
+  salt: 2,
+};
+
+const NAMES = Object.keys(DECIMALS) as (keyof Nutrients)[];
+
+/** Enough for the exact amount in grams with one decimal of a food with three decimals per 100 g. */
+const EXACT_DECIMALS = 6;
+
+/** The sum of several entries. */
+export interface NutrientTotals extends Nutrients {
+  /**
+   * The nutrients that at least one entry does not know. Their totals only have the known amounts,
+   * and are `null` when no entry knows them.
+   */
+  readonly incomplete: readonly (keyof Nutrients)[];
+}
+
 /**
- * Scales a nutrient to an amount of food.
+ * Scales nutrients to an amount of food.
  *
- * @param per100g - The nutrient per 100 g, or `null` when unknown.
+ * @param per100g - The nutrients per 100 g.
  * @param grams - The amount of food in grams.
- * @returns The nutrient in that amount, or `null` when unknown.
+ * @returns The nutrients in that amount, not rounded. The unknown ones stay `null`.
  */
-export function nutrientForAmount(per100g: number, grams: number): number;
-export function nutrientForAmount(per100g: number | null, grams: number): number | null;
-export function nutrientForAmount(per100g: number | null, grams: number): number | null {
-  return per100g === null ? null : (per100g * grams) / 100;
+export function nutrientsForAmount(per100g: Nutrients, grams: number): Nutrients {
+  return mapNutrients((name) => {
+    const amount = per100g[name];
+    return amount === null ? null : roundTo((amount * grams) / 100, EXACT_DECIMALS);
+  });
+}
+
+/**
+ * Rounds a nutrient to what is shown.
+ *
+ * This is the only rounding of what was eaten. Totals add up rounded amounts, so that they agree
+ * with what is shown for each entry and meal.
+ *
+ * @param name - The nutrient.
+ * @param amount - Its amount, in kcal or grams.
+ * @returns Whole calories, salt with two decimals, or another nutrient with one.
+ */
+export function roundNutrient(name: keyof Nutrients, amount: number): number {
+  return roundTo(amount, DECIMALS[name]);
+}
+
+/**
+ * Adds up nutrients, each rounded as it is shown.
+ *
+ * @param entries - The nutrients of entries, or the totals of meals.
+ * @returns The totals. An unknown nutrient is never counted as 0 without saying so.
+ */
+export function totalNutrients(entries: readonly (Nutrients | NutrientTotals)[]): NutrientTotals {
+  const totals = mapNutrients((name) => {
+    const known = entries.flatMap((entry) => entry[name] ?? []);
+    return known.length === 0 && entries.length > 0
+      ? null
+      : roundNutrient(
+          name,
+          known.reduce((total, amount) => total + roundNutrient(name, amount), 0),
+        );
+  });
+  const incomplete = NAMES.filter((name) =>
+    entries.some(
+      (entry) => entry[name] === null || ('incomplete' in entry && entry.incomplete.includes(name)),
+    ),
+  );
+  return { ...totals, incomplete };
+}
+
+function mapNutrients(read: (name: keyof Nutrients) => number | null): Nutrients {
+  // Calories and macros are always known, so they are only `null` if they were before.
+  return Object.fromEntries(NAMES.map((name) => [name, read(name)])) as unknown as Nutrients;
+}
+
+/** Rounds the decimal number that is meant, because 1.005 is slightly less in floating point. */
+export function roundTo(value: number, decimals: number): number {
+  const factor = 10 ** decimals;
+  return Math.round(Number((value * factor).toPrecision(12))) / factor;
 }
