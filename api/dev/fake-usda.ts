@@ -1,5 +1,5 @@
 import type { Usda } from '../src/foods/usda';
-import type { UsdaAnswer } from '../src/foods/usda-food';
+import type { UsdaAnswer } from '../src/foods/read-usda-food';
 
 const API_KEY = 'fake-usda-key';
 
@@ -78,7 +78,7 @@ export function createUsdaFood(
     foodNutrients: Object.entries(nutrients).map(([number, amount]) => ({
       nutrient: {
         number,
-        unitName: { 208: 'kcal', 957: 'kcal', 958: 'kcal', 268: 'kJ', 307: 'mg' }[number] ?? 'g',
+        unitName: { 208: 'kcal', 268: 'kJ', 307: 'mg' }[number] ?? 'g',
       },
       amount,
     })),

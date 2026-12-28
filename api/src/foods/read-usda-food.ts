@@ -1,9 +1,8 @@
-import type { Serving, UsdaFood } from '@calorie-tracker/shared';
+import { gramsInAmount, roundTo, type Serving, type UsdaFood } from '@calorie-tracker/shared';
 
-/** USDA's numbers of the nutrients we store. Energy can come in several ways, the best one first. */
+/** USDA's numbers of the nutrients we store. Energy comes in kcal, in kJ or in both. */
 const NUTRIENT_NUMBERS = {
-  // As used in most data, then by Atwater's specific and general factors, then in kJ.
-  calories: ['208', '958', '957', '268'],
+  calories: ['208', '268'],
   protein: ['203'],
   carbs: ['205'],
   fat: ['204'],
@@ -32,8 +31,6 @@ const GRAMS_PER_UNIT: Readonly<Record<string, number>> = { g: 1, mg: 0.001 };
 const MAX_CALORIES = 902;
 /** The macros of pure fats add up to slightly more than 100 g in USDA's data. */
 const MAX_MACROS = 101;
-/** The most that can be logged at once. */
-const MAX_SERVING_GRAMS = 5000;
 
 /** Units that we don't use, such as in "fl oz (no ice)". */
 const IMPERIAL =
@@ -77,8 +74,8 @@ interface UsdaPortion {
 /**
  * Converts sodium to salt, as labels in the EU do.
  *
- * @param sodium - The sodium in grams.
- * @returns The salt in grams.
+ * @param sodium - The sodium, in any unit.
+ * @returns The salt in the same unit.
  */
 export function saltInSodium(sodium: number): number {
   return sodium * 2.5;
@@ -88,14 +85,21 @@ export function saltInSodium(sodium: number): number {
  * Converts a food from USDA to ours, per 100 g.
  *
  * @param answer - The food in USDA's answer.
- * @returns The food, or `null` when it is of other data, has no calories or macros, or has values
- *   that are not possible. An unknown optional nutrient is `null`.
+ * @returns The food, or `null` when it is of other data, has no calories or macros, or has a value
+ *   that is not possible. An unknown optional nutrient is `null`.
  */
 export function readUsdaFood(answer: UsdaAnswer): UsdaFoodDetails | null {
-  const calories = readNutrient(answer, 'calories', KCAL_PER_UNIT);
-  const readGrams = (name: keyof typeof NUTRIENT_NUMBERS) =>
-    readNutrient(answer, name, GRAMS_PER_UNIT);
+  const readGrams = (nutrient: keyof typeof NUTRIENT_NUMBERS) =>
+    roundKnown(readNutrient(answer, nutrient, GRAMS_PER_UNIT));
+  const calories = roundKnown(readNutrient(answer, 'calories', KCAL_PER_UNIT));
   const [protein, carbs, fat] = [readGrams('protein'), readGrams('carbs'), readGrams('fat')];
+  const sodium = readNutrient(answer, 'sodium', GRAMS_PER_UNIT);
+  const optional = {
+    fibre: readGrams('fibre'),
+    sugar: readGrams('sugar'),
+    saturatedFat: readGrams('saturatedFat'),
+    salt: roundKnown(sodium === null ? null : saltInSodium(sodium)),
+  };
   const { fdcId, dataType = '', description } = answer;
   const name = description?.trim();
   if (
@@ -106,31 +110,31 @@ export function readUsdaFood(answer: UsdaAnswer): UsdaFoodDetails | null {
     protein === null ||
     carbs === null ||
     fat === null ||
-    calories > MAX_CALORIES ||
-    protein + carbs + fat > MAX_MACROS
+    !isWithin(MAX_CALORIES, calories) ||
+    !isWithin(MAX_MACROS, protein, carbs, fat, protein + carbs + fat) ||
+    !isWithin(100, ...Object.values(optional))
   ) {
     return null;
   }
-  const readOptional = (nutrient: 'fibre' | 'sugar' | 'saturatedFat' | 'sodium') => {
-    const amount = readGrams(nutrient);
-    return amount === null || amount > 100 ? null : amount;
-  };
-  const sodium = readOptional('sodium');
-  const salt = sodium === null ? null : saltInSodium(sodium);
   return {
     usdaId: fdcId,
     name,
     otherNames: readOtherNames(answer),
-    calories: round(calories, 3),
-    protein: round(protein, 3),
-    carbs: round(carbs, 3),
-    fat: round(fat, 3),
-    fibre: roundKnown(readOptional('fibre')),
-    sugar: roundKnown(readOptional('sugar')),
-    saturatedFat: roundKnown(readOptional('saturatedFat')),
-    salt: salt === null || salt > 100 ? null : round(salt, 3),
+    calories,
+    protein,
+    carbs,
+    fat,
+    ...optional,
     servings: readServings(answer.foodPortions ?? []),
   };
+}
+
+function roundKnown(amount: number | null): number | null {
+  return amount === null ? null : roundTo(amount, 3);
+}
+
+function isWithin(max: number, ...amounts: readonly (number | null)[]): boolean {
+  return amounts.every((amount) => amount === null || (amount >= 0 && amount <= max));
 }
 
 function readNutrient(
@@ -141,8 +145,8 @@ function readNutrient(
   for (const number of NUTRIENT_NUMBERS[name]) {
     for (const { nutrient, amount } of foodNutrients) {
       const factor = units[nutrient?.unitName?.toLowerCase() ?? ''];
-      if (nutrient?.number === number && factor && isAmount(amount)) {
-        return amount * factor;
+      if (nutrient?.number === number && factor && Number.isFinite(amount)) {
+        return Number(amount) * factor;
       }
     }
   }
@@ -166,26 +170,16 @@ function readServings(portions: readonly UsdaPortion[]): Serving[] {
       portionDescription === undefined
         ? modifier?.trim()
         : /^1 (.+)$/.exec(portionDescription)?.[1];
-    const grams = isAmount(gramWeight) ? round(gramWeight / (amount ?? 1), 1) : 0;
-    if (name && !IMPERIAL.test(name) && !servings.has(name) && isServing(grams)) {
+    const grams = roundTo((gramWeight ?? 0) / (amount ?? 1), 1);
+    // Also checks that one serving can be logged.
+    if (
+      name &&
+      !IMPERIAL.test(name) &&
+      !servings.has(name) &&
+      gramsInAmount(1, name, [{ name, grams }]) !== null
+    ) {
       servings.set(name, grams);
     }
   }
   return [...servings].map(([name, grams]) => ({ name, grams }));
-}
-
-function isAmount(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value) && value >= 0;
-}
-
-function isServing(grams: number): boolean {
-  return grams > 0 && grams <= MAX_SERVING_GRAMS;
-}
-
-function roundKnown(value: number | null): number | null {
-  return value === null ? null : round(value, 3);
-}
-
-function round(value: number, decimals: number): number {
-  return Number(value.toFixed(decimals));
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createUsdaFood } from '../dev/fake-usda';
-import { readUsdaFood, type UsdaAnswer } from '../src/foods/usda-food';
+import { readUsdaFood, type UsdaAnswer } from '../src/foods/read-usda-food';
 
 const MACROS = { 203: 1, 204: 2, 205: 10 };
 
@@ -58,8 +58,6 @@ describe('converting a food from USDA', () => {
     ['kcal before the same in kJ', { 208: 62, 268: 259 }, 62],
     ['kJ alone', { 268: 418.4 }, 100],
     ['0 kcal', { 208: 0, 268: 0 }, 0],
-    ["Atwater's specific factors before the general ones", { 957: 60, 958: 58 }, 58],
-    ["Atwater's general factors alone", { 957: 60 }, 60],
   ])('should read the calories from %s', (_, energy, calories) => {
     expect(readNutrients({ ...MACROS, ...energy })?.calories).toBe(calories);
   });
@@ -72,20 +70,16 @@ describe('converting a food from USDA', () => {
     ['negative calories', { ...MACROS, 208: -5 }],
     ['more calories than pure fat', { ...MACROS, 208: 903 }],
     ['more macros than food', { 203: 40, 204: 22, 205: 40, 208: 500 }],
+    ['negative fat', { ...MACROS, 204: -1, 208: 62 }],
+    ['negative fibre', { ...MACROS, 208: 62, 291: -1 }],
+    ['more than 100 g of sugar', { ...MACROS, 208: 62, 269: 101 }],
+    ['more than 100 g of salt', { ...MACROS, 208: 62, 307: 60_000 }],
   ])('should leave out a food with %s', (_, nutrients) => {
     expect(readNutrients(nutrients)).toBeNull();
   });
 
   it('should keep a pure fat, whose rounded macros are slightly above 100 g', () => {
     expect(readNutrients({ 203: 0.11, 204: 100, 205: 0, 208: 902 })).not.toBeNull();
-  });
-
-  it('should take impossible optional nutrients as unknown', () => {
-    expect(readNutrients({ ...MACROS, 208: 62, 269: 101, 291: -1, 307: 60_000 })).toMatchObject({
-      sugar: null,
-      fibre: null,
-      salt: null,
-    });
   });
 
   it('should not read an amount in an unknown unit', () => {

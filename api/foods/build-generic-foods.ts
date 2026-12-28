@@ -1,6 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { saltInSodium } from '../src/foods/usda-food';
+import { saltInSodium } from '../src/foods/read-usda-food';
 import type { GenericFood } from './generic-food';
 import { parseTable, type Row } from './parse-table';
 
@@ -63,7 +63,7 @@ async function build(usdaFolder: string): Promise<void> {
       fibre: read('fibre'),
       sugar: read('sugar'),
       saturatedFat: read('saturatedFat'),
-      salt: sodium === null ? null : round(saltInSodium(sodium / 1000), 3),
+      salt: sodium === null ? null : round(saltInSodium(sodium) / 1000, 3),
       servings: row.servings
         .split('; ')
         .filter(Boolean)

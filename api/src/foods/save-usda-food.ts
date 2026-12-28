@@ -3,14 +3,14 @@ import { HTTPException } from 'hono/http-exception';
 import type { Database } from '../db/database';
 import { foods, users } from '../db/schema';
 import { fetchUsdaFood, type Usda } from './usda';
-import type { UsdaFoodDetails } from './usda-food';
+import type { UsdaFoodDetails } from './read-usda-food';
 
 /** All users share USDA's limit of 1,000 requests per hour, and a search needs two of them. */
 export const MAX_LOOKUPS_PER_HOUR = 30;
 const HOUR_MS = 60 * 60 * 1000;
 
 /** The foods that everyone can find. */
-export const isPublic = or(foods.isGeneric, foods.isFromUsda) as SQL;
+export const isSearchable = or(foods.isGeneric, foods.isFromUsda) as SQL;
 
 /**
  * Counts that a user looks something up at USDA.
@@ -21,7 +21,7 @@ export const isPublic = or(foods.isGeneric, foods.isFromUsda) as SQL;
  * @returns USDA.
  * @throws HTTPException without a key, or when the user has looked up too much within an hour.
  */
-export async function startLookup(
+export async function countLookup(
   db: Database,
   usda: Usda | undefined,
   userId: string,
@@ -59,7 +59,7 @@ export async function startLookup(
  * @param userId - The user who logs it.
  * @param usdaId - The food's ID in FoodData Central.
  * @returns The food to save, or `undefined` when there is nothing to save.
- * @throws HTTPException when it can't be looked up, as {@link startLookup}.
+ * @throws HTTPException when it can't be looked up, as {@link countLookup}.
  * @throws UsdaError when USDA does not answer as it should.
  */
 export async function fetchMissingFood(
@@ -71,8 +71,8 @@ export async function fetchMissingFood(
   const [known] = await db
     .select({ id: foods.id })
     .from(foods)
-    .where(and(eq(foods.usdaId, usdaId), isPublic));
-  return known ? undefined : fetchUsdaFood(await startLookup(db, usda, userId), usdaId);
+    .where(and(eq(foods.usdaId, usdaId), isSearchable));
+  return known ? undefined : fetchUsdaFood(await countLookup(db, usda, userId), usdaId);
 }
 
 /**
@@ -92,5 +92,5 @@ export async function saveUsdaFood(
   await db
     .insert(foods)
     .values(values)
-    .onConflictDoUpdate({ target: foods.usdaId, set: values, setWhere: not(isPublic) });
+    .onConflictDoUpdate({ target: foods.usdaId, set: values, setWhere: not(isSearchable) });
 }

@@ -28,7 +28,7 @@ export const users = pgTable('users', {
   consentedAt: timestamp('consented_at', { withTimezone: true }),
   /** Whether "+" selects the meal that fits the time of day. */
   preselectMeal: boolean('preselect_meal').notNull().default(true),
-  /** How many foods the user looked up at USDA since `usdaLookupsSince`. */
+  /** How many searches and foods the user looked up at USDA since `usdaLookupsSince`. */
   usdaLookups: integer('usda_lookups').notNull().default(0),
   usdaLookupsSince: timestamp('usda_lookups_since', { withTimezone: true }),
 });

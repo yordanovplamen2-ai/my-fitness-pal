@@ -63,7 +63,7 @@ export class AddFood {
     const entry = await this.api
       .saveEntry(user, this.entryId, { day, ...id, ...values })
       .catch((error: unknown) => {
-        this.problem.set(describeProblem(error));
+        this.problem.set(describeProblem(food, error));
         throw error;
       });
     this.entryId = crypto.randomUUID();
@@ -71,11 +71,13 @@ export class AddFood {
   };
 }
 
-/** The answers 429, 502 and 503 are about USDA, where a food that we don't have yet comes from. */
-function describeProblem(error: unknown): string {
-  switch (error instanceof HttpErrorResponse && error.status) {
-    case 404:
-      return 'addFood.gone';
+function describeProblem(food: LoggableFood, error: unknown): string {
+  const status = error instanceof HttpErrorResponse && error.status;
+  if (status === 404) {
+    return 'addFood.gone';
+  }
+  // Only a food that comes from USDA can fail because of it.
+  switch ('usdaId' in food && status) {
     case 429:
       return 'addFood.tooMany';
     case 502:
