@@ -9,11 +9,19 @@ export class TodaySteps {
     return cy.get('[data-testid="set-goals"]');
   }
 
-  static getCard(name: 'calories' | 'protein' | 'carbs' | 'fat' | Meal) {
+  static getCard(name: 'calories' | 'protein' | 'carbs' | 'fat' | 'fibre' | Meal) {
     return cy.get(`[data-testid="${name}"]`);
   }
 
   static log(meal: Meal) {
     this.getCard(meal).find('[data-testid="log-meal"]').click();
+  }
+
+  static open(meal: Meal) {
+    this.getCard(meal).find('[data-testid="open-meal"]').click();
+  }
+
+  static openBreakdown() {
+    cy.get('[data-testid="breakdown"] summary').click();
   }
 }

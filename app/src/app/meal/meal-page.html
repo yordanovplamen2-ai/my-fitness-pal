@@ -1,0 +1,102 @@
+@if (knownMeal(); as meal) {
+  <ng-container *transloco="let t">
+    @let name = t('today.meal.' + meal);
+    <p-card>
+      <h1 #heading tabindex="-1" data-testid="meal-title">{{ name }}</h1>
+      @if (day.error()) {
+        <div data-testid="meal-error">
+          <app-load-error
+            [text]="t('mealPage.loadError')"
+            [retrying]="restarting() || day.isLoading()"
+            (retry)="retry()"
+          />
+        </div>
+      } @else if (shown(); as shown) {
+        <p class="total" data-testid="meal-total">
+          {{ t('mealPage.total', { calories: shown.calories }) }}
+        </p>
+        @if (shown.entries.length > 0) {
+          <p>{{ t('mealPage.hint') }}</p>
+          <ul data-testid="entries">
+            @for (entry of shown.entries; track entry.id) {
+              <li class="entry" data-testid="entry">
+                <button
+                  type="button"
+                  class="food"
+                  (click)="edit(entry.source)"
+                  data-testid="change-entry"
+                >
+                  <span class="name">{{ entry.name }}</span>
+                  <span class="serving">{{
+                    entry.serving === null
+                      ? t('foods.grams', { grams: entry.grams })
+                      : t('mealPage.servings', {
+                          amount: entry.amount,
+                          name: entry.serving,
+                          grams: entry.grams,
+                        })
+                  }}</span>
+                  <span class="calories">{{
+                    t('foods.calories', { calories: entry.calories })
+                  }}</span>
+                </button>
+                <button
+                  type="button"
+                  class="remove"
+                  [attr.aria-label]="t('mealPage.remove', { name: entry.name })"
+                  [attr.aria-disabled]="busy() !== null"
+                  (click)="remove(entry.source)"
+                  data-testid="remove-entry"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" />
+                  </svg>
+                </button>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p data-testid="no-entries">{{ t('mealPage.empty') }}</p>
+        }
+        <a
+          pButton
+          class="log"
+          [outlined]="true"
+          routerLink="/log"
+          [queryParams]="{ meal }"
+          [attr.aria-label]="t('today.logMeal', { meal: name })"
+          data-testid="log-meal"
+          >{{ t('today.log') }}</a
+        >
+      } @else {
+        <div role="status" [attr.aria-label]="t('app.loading')">
+          <p-skeleton height="12rem" />
+        </div>
+      }
+    </p-card>
+    @let last = lastChange();
+    <app-undo-notice
+      #notice
+      [text]="
+        last &&
+        t('mealPage.' + last.state, {
+          name: last.entry.name,
+          meal: t('today.meal.' + last.entry.meal),
+        })
+      "
+      [undoable]="undoable()"
+      [undoing]="busy() !== null"
+      (undo)="restore()"
+    />
+    <app-entry-dialog
+      [submitLabel]="t('mealPage.save')"
+      [failedText]="t('mealPage.changeFailed')"
+      [save]="change"
+      [fallbackFocus]="notice.element"
+      [(meal)]="editedMeal"
+      (saved)="showChanged($event)"
+    />
+  </ng-container>
+} @else {
+  <app-not-found />
+}

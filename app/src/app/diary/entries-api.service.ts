@@ -1,7 +1,9 @@
 import { inject, Injectable } from '@angular/core';
 import type {
+  ChangeEntryRequest,
   EntriesResponse,
   Entry,
+  RestoreEntryRequest,
   SaveEntryRequest,
   SessionResponse,
 } from '@calorie-tracker/shared';
@@ -41,6 +43,38 @@ export class EntriesApiService {
   ): Promise<Entry> {
     const body: SaveEntryRequest = { userId: user.userId, ...entry };
     return this.client.put<Entry>(`entries/${id}`, body);
+  }
+
+  /**
+   * Changes the amount and the meal of an entry. Its food stays as it was when logged.
+   *
+   * @param user - The user who logged it.
+   * @param id - The ID of the entry.
+   * @param values - The new amount and meal.
+   * @returns The entry as it was stored.
+   * @throws HttpErrorResponse when the request fails, or another user has signed in. The status is
+   *   404 when the entry is gone.
+   */
+  changeEntry(
+    user: SessionResponse,
+    id: string,
+    values: Omit<ChangeEntryRequest, 'userId'>,
+  ): Promise<Entry> {
+    const body: ChangeEntryRequest = { userId: user.userId, ...values };
+    return this.client.patch<Entry>(`entries/${id}`, body);
+  }
+
+  /**
+   * Brings back the entry that was removed last. It succeeds when the entry is already back.
+   *
+   * @param user - The user who logged it.
+   * @param id - The ID of the entry.
+   * @throws HttpErrorResponse when the request fails, or another user has signed in. The status is
+   *   404 when another entry was removed since.
+   */
+  async restoreEntry(user: SessionResponse, id: string): Promise<void> {
+    const body: RestoreEntryRequest = { userId: user.userId };
+    await this.client.post(`entries/${id}/restore`, body);
   }
 
   /**

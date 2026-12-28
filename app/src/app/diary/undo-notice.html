@@ -1,0 +1,14 @@
+@if (text(); as text) {
+  <div class="notice" *transloco="let t" data-testid="notice">
+    <p>{{ text }}</p>
+    @if (undoable()) {
+      <p-button
+        severity="secondary"
+        [label]="t('undoNotice.undo')"
+        [loading]="undoing()"
+        (onClick)="undo.emit()"
+        data-testid="undo"
+      />
+    }
+  </div>
+}

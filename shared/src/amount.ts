@@ -1,3 +1,4 @@
+import type { Amount } from './entry';
 import type { Serving } from './food';
 import { roundTo } from './nutrition';
 
@@ -31,6 +32,24 @@ export function gramsInAmount(
   }
   const grams = roundTo(amount * weight, AMOUNT_DECIMALS.grams);
   return grams >= AMOUNT_RANGES.minGrams && grams <= AMOUNT_RANGES.maxGrams ? grams : null;
+}
+
+/**
+ * Finds the servings in which a logged amount can be changed.
+ *
+ * @param logged - The amount, with its grams.
+ * @param servings - The servings that the food had when it was logged, or `null` when unknown.
+ * @returns These servings, or only the amount's own one when they don't lead to its grams.
+ */
+export function servingsOfAmount(
+  { amount, serving, grams }: Amount & { readonly grams: number },
+  servings: readonly Serving[] | null,
+): readonly Serving[] {
+  if (servings && gramsInAmount(amount, serving, servings) === grams) {
+    return servings;
+  }
+  // Enough decimals for the same grams again.
+  return serving === null ? [] : [{ name: serving, grams: roundTo(grams / amount, 4) }];
 }
 
 /**

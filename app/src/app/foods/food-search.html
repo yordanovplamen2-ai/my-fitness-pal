@@ -73,29 +73,19 @@
       </span>
     </p>
   </p-card>
-  <div #notice class="notice" role="status" tabindex="-1">
-    @if (lastAdded(); as last) {
-      <div class="added" data-testid="added">
-        <p>
-          {{
-            t('foods.' + last.state, {
-              name: last.entry.name,
-              meal: t('today.meal.' + last.entry.meal),
-              calories: last.calories,
-            })
-          }}
-        </p>
-        @if (last.state !== 'undone') {
-          <p-button
-            severity="secondary"
-            [label]="t('foods.undo')"
-            [loading]="undoing()"
-            (onClick)="undo(last.entry)"
-            data-testid="undo"
-          />
-        }
-      </div>
-    }
-  </div>
+  @let last = lastAdded();
+  <app-undo-notice
+    [text]="
+      last &&
+      t('foods.' + last.state, {
+        name: last.entry.name,
+        meal: t('today.meal.' + last.entry.meal),
+        calories: last.calories,
+      })
+    "
+    [undoable]="last?.state !== 'undone'"
+    [undoing]="undoing()"
+    (undo)="last && undo(last.entry)"
+  />
   <app-add-food #addFood [(meal)]="chosenMeal" (added)="showAdded($event)" />
 </ng-container>

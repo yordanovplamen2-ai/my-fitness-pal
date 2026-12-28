@@ -1,4 +1,4 @@
-import type { Nutrients } from './food';
+import type { Nutrients, Serving } from './food';
 import type { Meal } from './meal';
 
 /** How much of a food was eaten: grams, or a number of servings. */
@@ -15,6 +15,8 @@ export interface Entry extends Amount {
   readonly foodId: string | null;
   readonly name: string;
   readonly grams: number;
+  /** The servings that the food had then. */
+  readonly servings: readonly Serving[];
   /** In the whole amount, not rounded. */
   readonly nutrients: Nutrients;
 }
@@ -37,4 +39,25 @@ export interface SaveEntryRequest extends Amount {
   readonly day: string;
   readonly meal: Meal;
   readonly foodId: string;
+}
+
+/**
+ * The body of `PATCH /api/entries/<id>`, which is answered with the {@link Entry}.
+ *
+ * The entry keeps its food as it was when logged. Only the amount of it and the meal change.
+ */
+export interface ChangeEntryRequest extends Amount {
+  /** The user who changes it, as in {@link SaveEntryRequest}. */
+  readonly userId: string;
+  readonly meal: Meal;
+}
+
+/**
+ * The body of `POST /api/entries/<id>/restore`, which is answered with the {@link Entry}.
+ *
+ * It brings back the entry that the user removed last, as it was.
+ */
+export interface RestoreEntryRequest {
+  /** The user who restores it, as in {@link SaveEntryRequest}. */
+  readonly userId: string;
 }

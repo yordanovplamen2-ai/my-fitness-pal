@@ -30,9 +30,14 @@ describe('AddFood', () => {
 
   // The dialog is a child of the body.
   const find = (testId: string) => document.querySelector<HTMLElement>(`[data-testid="${testId}"]`);
-  const text = (testId: string) => find(testId)?.textContent.replace(/\s+/g, ' ').trim();
+  /** Reads the text, with a space between elements. */
+  const text = (testId: string) =>
+    find(testId)
+      ?.innerHTML.replace(/<[^>]*>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
   const amount = () => find('amount') as HTMLInputElement;
-  const submit = () => find('add-food-submit')?.querySelector('button') as HTMLButtonElement;
+  const submit = () => find('entry-submit')?.querySelector('button') as HTMLButtonElement;
   const expectRequest = (method: string, url: string) =>
     vi.waitFor(() => http.expectOne({ method, url }));
   const expectSave = () =>
@@ -59,7 +64,17 @@ describe('AddFood', () => {
     const { meal, foodId, amount, serving } = request.request.body as SaveEntryRequest;
     const nutrients = { ...BANANA, calories: 105.02 };
     const id = request.request.url.split('/').at(-1);
-    request.flush({ id, meal, foodId, name: 'Banana', amount, serving, grams: 118, nutrients });
+    request.flush({
+      id,
+      meal,
+      foodId,
+      name: 'Banana',
+      amount,
+      serving,
+      grams: 118,
+      servings: BANANA.servings,
+      nutrients,
+    });
   };
 
   async function open(url: string, food = BANANA): Promise<void> {
@@ -83,7 +98,7 @@ describe('AddFood', () => {
     await vi.waitFor(() => expect(find('food')).not.toBeNull());
     find('food')?.focus();
     find('food')?.click();
-    await vi.waitFor(() => expect(find('add-food')).not.toBeNull());
+    await vi.waitFor(() => expect(find('entry-dialog')).not.toBeNull());
     await harness.fixture.whenStable();
   }
 
@@ -125,8 +140,8 @@ describe('AddFood', () => {
     });
     answer(request);
 
-    await vi.waitFor(() => expect(find('add-food')).toBeNull());
-    expect(text('added')).toBe('Added to Lunch: Banana, 105 kcal Undo');
+    await vi.waitFor(() => expect(find('entry-dialog')).toBeNull());
+    expect(text('notice')).toBe('Added to Lunch: Banana, 105 kcal Undo');
     expect(document.activeElement).toBe(find('food'));
   });
 
@@ -186,12 +201,12 @@ describe('AddFood', () => {
 
   it('should send one request for a double tap', async () => {
     await open('/log?meal=lunch');
-    const form = find('add-food');
+    const form = find('entry-dialog');
     form?.dispatchEvent(new Event('submit'));
     form?.dispatchEvent(new Event('submit'));
 
     answer(await expectSave());
-    await vi.waitFor(() => expect(find('add-food')).toBeNull());
+    await vi.waitFor(() => expect(find('entry-dialog')).toBeNull());
     http.verify();
   });
 
@@ -200,14 +215,14 @@ describe('AddFood', () => {
     submit().click();
     const request = await expectSave();
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-    await vi.waitFor(() => expect(find('add-food')).toBeNull());
+    await vi.waitFor(() => expect(find('entry-dialog')).toBeNull());
 
     await openFood();
     expect(submit().disabled).toBe(true);
     answer(request);
 
-    await vi.waitFor(() => expect(find('add-food')).toBeNull());
-    expect(text('added')).toContain('Added to Lunch: Banana');
+    await vi.waitFor(() => expect(find('entry-dialog')).toBeNull());
+    expect(text('notice')).toContain('Added to Lunch: Banana');
     http.verify();
   });
 
@@ -216,7 +231,7 @@ describe('AddFood', () => {
     submit().click();
     const lost = await expectSave();
     lost.error(new ProgressEvent('error'));
-    await vi.waitFor(() => expect(text('add-food-error')).toContain('Could not add this food.'));
+    await vi.waitFor(() => expect(text('entry-error')).toContain('Could not add this food.'));
 
     await type('2');
     submit().click();
@@ -224,7 +239,7 @@ describe('AddFood', () => {
     expect(repeated.request.url).toBe(lost.request.url);
     expect(repeated.request.body).toMatchObject({ amount: 2 });
     answer(repeated);
-    await vi.waitFor(() => expect(find('add-food')).toBeNull());
+    await vi.waitFor(() => expect(find('entry-dialog')).toBeNull());
 
     await openFood();
     submit().click();
@@ -238,7 +253,7 @@ describe('AddFood', () => {
     (await expectRequest('GET', '/api/session')).flush(...refuse(401));
 
     await vi.waitFor(() => expect(find('sign-in')).not.toBeNull());
-    expect(find('add-food')).toBeNull();
+    expect(find('entry-dialog')).toBeNull();
   });
 
   describe('Undo', () => {
@@ -263,9 +278,9 @@ describe('AddFood', () => {
       undo();
       (await expectRemoval()).flush(null);
 
-      await vi.waitFor(() => expect(text('added')).toBe('Removed from Lunch: Banana'));
+      await vi.waitFor(() => expect(text('notice')).toBe('Removed from Lunch: Banana'));
       expect(find('undo')).toBeNull();
-      expect(document.activeElement).toBe(find('added')?.parentElement);
+      expect(document.activeElement).toBe(find('notice')?.parentElement);
     });
 
     it('should say when it failed after another food was added', async () => {
@@ -275,12 +290,12 @@ describe('AddFood', () => {
       await chooseMeal('dinner');
       submit().click();
       answer(await expectSave());
-      await vi.waitFor(() => expect(text('added')).toContain('Added to Dinner'));
+      await vi.waitFor(() => expect(text('notice')).toContain('Added to Dinner'));
 
       removal.flush(...refuse(500));
 
       await vi.waitFor(() =>
-        expect(text('added')).toContain('Could not remove Banana from Lunch.'),
+        expect(text('notice')).toContain('Could not remove Banana from Lunch.'),
       );
     });
 
@@ -290,7 +305,7 @@ describe('AddFood', () => {
       find('food-query')?.focus();
       removal.flush(null);
 
-      await vi.waitFor(() => expect(text('added')).toBe('Removed from Lunch: Banana'));
+      await vi.waitFor(() => expect(text('notice')).toBe('Removed from Lunch: Banana'));
       expect(document.activeElement).toBe(find('food-query'));
     });
 
@@ -298,13 +313,13 @@ describe('AddFood', () => {
       undo();
       (await expectRemoval()).flush(...refuse(500));
       await vi.waitFor(() =>
-        expect(text('added')).toBe('Could not remove Banana from Lunch. Try again. Undo'),
+        expect(text('notice')).toBe('Could not remove Banana from Lunch. Try again. Undo'),
       );
 
       undo();
       (await expectRemoval()).flush(null);
 
-      await vi.waitFor(() => expect(text('added')).toBe('Removed from Lunch: Banana'));
+      await vi.waitFor(() => expect(text('notice')).toBe('Removed from Lunch: Banana'));
     });
   });
 });

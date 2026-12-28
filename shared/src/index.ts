@@ -1,12 +1,27 @@
-export { amountDecimals, amountFromGrams, gramsInAmount, maxAmount, parseDecimal } from './amount';
+export {
+  amountDecimals,
+  amountFromGrams,
+  gramsInAmount,
+  maxAmount,
+  parseDecimal,
+  servingsOfAmount,
+} from './amount';
 export type { ConsentRequest } from './consent';
 export { canBeLogged, canBeToday, isDay, localDay } from './day';
-export type { Amount, EntriesResponse, Entry, SaveEntryRequest } from './entry';
+export type {
+  Amount,
+  ChangeEntryRequest,
+  EntriesResponse,
+  Entry,
+  RestoreEntryRequest,
+  SaveEntryRequest,
+} from './entry';
 export type { ErrorResponse } from './error';
 export {
   type Food,
   MAX_FOOD_QUERY_LENGTH,
   type Nutrients,
+  OPTIONAL_NUTRIENTS,
   type SearchFoodsRequest,
   type SearchFoodsResponse,
   type Serving,
@@ -31,6 +46,7 @@ export { isMeal, type Meal, MEALS } from './meal';
 export {
   caloriesInFood,
   nutrientsForAmount,
+  nutrientsPer100g,
   type NutrientTotals,
   roundNutrient,
   totalNutrients,

@@ -1,14 +1,7 @@
 {
   "addFood": {
-    "amount": "Amount",
-    "unit": "Unit",
-    "grams": "grams",
-    "limits": "Enter a number above 0 and up to {{ max }}, with at most {{ decimals }} after the decimal point.",
-    "meal": "Meal",
     "add": "Add",
-    "chooseMeal": "Choose a meal to add it",
-    "failed": "Could not add this food. Try again.",
-    "cancel": "Cancel"
+    "failed": "Could not add this food. Try again."
   },
   "app": {
     "name": "Calorie tracker",
@@ -34,6 +27,15 @@
     "removeAccount": "Remove my account",
     "failed": "That did not work. Reload the page and try again."
   },
+  "entryDialog": {
+    "amount": "Amount",
+    "unit": "Unit",
+    "grams": "grams",
+    "limits": "Enter a number above 0 and up to {{ max }}, with at most {{ decimals }} after the decimal point.",
+    "meal": "Meal",
+    "chooseMeal": "Choose a meal to add it",
+    "cancel": "Cancel"
+  },
   "foods": {
     "title": "Search foods",
     "label": "Food",
@@ -47,7 +49,6 @@
     "source": "Source of the nutrients:",
     "addingTo": "Adding to {{ meal }}",
     "added": "Added to {{ meal }}: {{ name }}, {{ calories }} kcal",
-    "undo": "Undo",
     "undone": "Removed from {{ meal }}: {{ name }}",
     "undoFailed": "Could not remove {{ name }} from {{ meal }}. Try again."
   },
@@ -78,6 +79,23 @@
     "saved": "Saved. These goals apply from today.",
     "failed": "Could not save your goals. Reload the page and try again.",
     "loadError": "Could not load your goals. Try again later."
+  },
+  "mealPage": {
+    "total": "{{ calories }} kcal in total",
+    "hint": "Choose a food to change its amount or meal.",
+    "empty": "Nothing logged yet.",
+    "servings": "{{ amount }} × {{ name }} ({{ grams }} g)",
+    "remove": "Remove {{ name }}",
+    "save": "Save",
+    "changeFailed": "Could not save this change. Try again.",
+    "changed": "Changed: {{ name }}",
+    "moved": "Moved to {{ meal }}: {{ name }}",
+    "removed": "Removed from {{ meal }}: {{ name }}",
+    "removeFailed": "Could not remove {{ name }}. Try again.",
+    "restored": "Back in {{ meal }}: {{ name }}",
+    "restoreFailed": "Could not bring back {{ name }}. Try again.",
+    "gone": "{{ name }} is no longer in your diary.",
+    "loadError": "Could not load this meal."
   },
   "menu": {
     "open": "Menu",
@@ -139,6 +157,14 @@
     "protein": "Protein",
     "carbs": "Carbs",
     "fat": "Fat",
+    "moreNutrients": "More nutrients",
+    "fibre": "Fibre",
+    "sugar": "Sugar",
+    "saturatedFat": "Saturated fat",
+    "salt": "Salt",
+    "atLeast": "At least {{ eaten }} g",
+    "unknown": "Unknown",
+    "incomplete": "“At least” and “Unknown” mean that a food you logged has no value for it.",
     "amount": {
       "kcal": "{{ eaten }} kcal eaten",
       "g": "{{ eaten }} g"
@@ -161,6 +187,9 @@
     "noGoals": "Set your goals to see how much is left each day.",
     "setGoals": "Set goals",
     "loadError": "Could not load this page."
+  },
+  "undoNotice": {
+    "undo": "Undo"
   },
   "welcome": {
     "loadError": "Could not load this page. Try again later."

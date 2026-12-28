@@ -1,0 +1,212 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  input,
+  resource,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { RouterLink } from '@angular/router';
+import {
+  type Entry,
+  isMeal,
+  type Meal,
+  nutrientsPer100g,
+  roundNutrient,
+  type SessionResponse,
+  totalNutrients,
+} from '@calorie-tracker/shared';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { ButtonDirective } from 'primeng/button';
+import { Card } from 'primeng/card';
+import { Skeleton } from 'primeng/skeleton';
+import { CurrentDay } from '../core/current-day';
+import { injectRetry } from '../core/inject-retry';
+import { LoadError } from '../core/load-error';
+import { EntriesApiService } from '../diary/entries-api.service';
+import { type DialogFood, EntryDialog, type EntryValues } from '../diary/entry-dialog';
+import { UndoNotice } from '../diary/undo-notice';
+import { NotFound } from '../not-found/not-found';
+import { SessionService } from '../session/session.service';
+
+/** An entry in the dialog, with its nutrients per 100 g. */
+interface EditedEntry extends DialogFood {
+  readonly entry: Entry;
+}
+
+/** What happened last to an entry. */
+interface LastChange {
+  readonly entry: Entry;
+  readonly state:
+    'changed' | 'moved' | 'removed' | 'removeFailed' | 'restored' | 'restoreFailed' | 'gone';
+}
+
+/**
+ * The page of one of today's meals, to change and remove what was logged.
+ */
+@Component({
+  selector: 'app-meal-page',
+  imports: [
+    ButtonDirective,
+    Card,
+    EntryDialog,
+    LoadError,
+    NotFound,
+    RouterLink,
+    Skeleton,
+    TranslocoDirective,
+    UndoNotice,
+  ],
+  templateUrl: './meal-page.html',
+  styleUrls: ['../diary/food-row.css', './meal-page.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class MealPage {
+  private readonly api = inject(EntriesApiService);
+  private readonly session = inject(SessionService);
+  // PrimeNG's card reads "#title" as a template.
+  private readonly heading = viewChild<string, ElementRef<HTMLElement>>('heading', {
+    read: ElementRef,
+  });
+  private readonly dialog = viewChild<EntryDialog<EditedEntry>>(EntryDialog);
+  private readonly notice = viewChild(UndoNotice);
+
+  /** The meal in the address. */
+  readonly meal = input.required<string>();
+  protected readonly knownMeal = computed(() => {
+    const meal = this.meal();
+    return isMeal(meal) ? meal : null;
+  });
+
+  /** What was logged that day, to all meals. */
+  protected readonly day = resource({
+    params: inject(CurrentDay).day,
+    loader: ({ params: day }) => this.api.getEntries(day),
+  });
+  protected readonly shown = computed(() => {
+    if (!this.day.hasValue()) {
+      return null;
+    }
+    const entries = this.day.value().filter(({ meal }) => meal === this.meal());
+    const total = totalNutrients(entries.map(({ nutrients }) => nutrients));
+    return { entries: entries.map(describe), calories: total.calories.toLocaleString() };
+  });
+  protected readonly retry = injectRetry(this.day, this.heading);
+  /** Whether it is being checked again who is signed in. */
+  protected readonly restarting = this.session.restarting;
+
+  /** The meal chosen in the dialog. */
+  protected readonly editedMeal = signal<Meal | null>(null);
+  protected readonly lastChange = signal<LastChange | null>(null);
+  protected readonly undoable = computed(() =>
+    ['removed', 'restoreFailed'].includes(this.lastChange()?.state ?? ''),
+  );
+  /** The ID of the entry that is being removed or restored. */
+  protected readonly busy = signal<string | null>(null);
+
+  protected edit(entry: Entry): void {
+    const { name, servings, amount, serving, meal } = entry;
+    const per100g = nutrientsPer100g(entry.nutrients, entry.grams);
+    this.dialog()?.open({ entry, name, servings, ...per100g }, { amount, serving, meal });
+  }
+
+  protected readonly change = async (
+    user: SessionResponse,
+    { entry }: EditedEntry,
+    values: EntryValues,
+  ): Promise<Entry | null> => {
+    try {
+      return await this.api.changeEntry(user, entry.id, values);
+    } catch (error) {
+      if (!isMissing(error)) {
+        throw error;
+      }
+      this.leaveOut(entry, 'gone');
+      return null;
+    }
+  };
+
+  protected showChanged(changed: Entry): void {
+    this.refresh((entries) => entries.map((entry) => (entry.id === changed.id ? changed : entry)));
+    const state = changed.meal === this.meal() ? 'changed' : 'moved';
+    this.lastChange.set({ entry: changed, state });
+  }
+
+  protected remove(entry: Entry): Promise<void> {
+    return this.run(entry, 'removeFailed', async (user) => {
+      await this.api.removeEntry(user, entry.id);
+      this.leaveOut(entry, 'removed');
+    });
+  }
+
+  protected restore(): Promise<void> | undefined {
+    const entry = this.lastChange()?.entry;
+    return (
+      entry &&
+      this.run(entry, 'restoreFailed', async (user) => {
+        await this.api.restoreEntry(user, entry.id);
+        this.lastChange.set({ entry, state: 'restored' });
+        this.refresh((entries) => entries);
+      })
+    );
+  }
+
+  /** Runs one removal or undo at a time, because only the last removal can be undone. */
+  private async run(
+    entry: Entry,
+    failed: LastChange['state'],
+    action: (user: SessionResponse) => Promise<void>,
+  ): Promise<void> {
+    const user = this.session.user.value();
+    if (!user || this.busy()) {
+      return;
+    }
+    this.busy.set(entry.id);
+    try {
+      await action(user);
+    } catch (error) {
+      if (isMissing(error)) {
+        this.leaveOut(entry, 'gone');
+        return;
+      }
+      this.lastChange.set({ entry, state: failed });
+      await this.session.restartIfEnded(error);
+    } finally {
+      this.busy.set(null);
+      this.notice()?.focusIfLost();
+    }
+  }
+
+  private leaveOut(entry: Entry, state: LastChange['state']): void {
+    this.refresh((entries) => entries.filter(({ id }) => id !== entry.id));
+    this.lastChange.set({ entry, state });
+  }
+
+  /** Shows a change right away, and loads the day again for changes from elsewhere. */
+  private refresh(change: (entries: readonly Entry[]) => readonly Entry[]): void {
+    if (this.day.hasValue()) {
+      this.day.set(change(this.day.value()));
+    }
+    this.day.reload();
+  }
+}
+
+function describe(entry: Entry) {
+  return {
+    source: entry,
+    id: entry.id,
+    name: entry.name,
+    amount: entry.amount.toLocaleString(),
+    serving: entry.serving,
+    grams: entry.grams.toLocaleString(),
+    calories: roundNutrient('calories', entry.nutrients.calories).toLocaleString(),
+  };
+}
+
+function isMissing(error: unknown): boolean {
+  return error instanceof HttpErrorResponse && error.status === 404;
+}

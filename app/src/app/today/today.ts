@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  effect,
   ElementRef,
   inject,
   resource,
@@ -14,6 +13,7 @@ import {
   type Meal,
   MEALS,
   type NutrientTotals,
+  OPTIONAL_NUTRIENTS,
   totalNutrients,
 } from '@calorie-tracker/shared';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -21,6 +21,7 @@ import { ButtonDirective } from 'primeng/button';
 import { Card } from 'primeng/card';
 import { Skeleton } from 'primeng/skeleton';
 import { CurrentDay } from '../core/current-day';
+import { injectRetry } from '../core/inject-retry';
 import { LoadError } from '../core/load-error';
 import { EntriesApiService } from '../diary/entries-api.service';
 import { GoalsApiService } from '../goals/goals-api.service';
@@ -48,14 +49,13 @@ import { GoalProgress } from './goal-progress';
 export class Today {
   private readonly entriesApi = inject(EntriesApiService);
   private readonly goalsApi = inject(GoalsApiService);
-  private readonly session = inject(SessionService);
   private readonly title = viewChild<string, ElementRef<HTMLElement>>('title', {
     read: ElementRef,
   });
-  private retried = false;
 
   protected readonly macros = MACROS;
   protected readonly meals = MEALS;
+  protected readonly optionalNutrients = OPTIONAL_NUTRIENTS;
   protected readonly day = resource({
     params: inject(CurrentDay).day,
     loader: async ({ params: day }) => {
@@ -72,28 +72,7 @@ export class Today {
     },
   });
 
+  protected readonly retry = injectRetry(this.day, this.title);
   /** Whether it is being checked again who is signed in. */
-  protected readonly restarting = this.session.restarting;
-
-  constructor() {
-    effect(() => {
-      if (this.day.isLoading() || !this.retried) {
-        return;
-      }
-      this.retried = false;
-      if (this.day.hasValue()) {
-        // The button that had the focus is gone.
-        this.title()?.nativeElement.focus();
-      }
-    });
-  }
-
-  protected async retry(): Promise<void> {
-    if (!(await this.session.restartIfEnded(this.day.error()))) {
-      return;
-    }
-    // Also after a restart, because this page stays when a user is signed in again.
-    this.retried = true;
-    this.day.reload();
-  }
+  protected readonly restarting = inject(SessionService).restarting;
 }

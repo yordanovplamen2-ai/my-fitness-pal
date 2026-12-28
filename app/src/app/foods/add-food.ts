@@ -1,50 +1,34 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  computed,
   inject,
   model,
   output,
-  signal,
+  viewChild,
 } from '@angular/core';
-import { DOCUMENT } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import {
-  amountDecimals,
-  amountFromGrams,
-  caloriesInFood,
   type Entry,
   type Food,
-  gramsInAmount,
   localDay,
-  maxAmount,
   type Meal,
-  MEALS,
-  parseDecimal,
+  type SessionResponse,
 } from '@calorie-tracker/shared';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { Button } from 'primeng/button';
-import { Dialog } from 'primeng/dialog';
-import { InputText } from 'primeng/inputtext';
-import { Message } from 'primeng/message';
-import { RadioButton } from 'primeng/radiobutton';
 import { EntriesApiService } from '../diary/entries-api.service';
-import { SessionService } from '../session/session.service';
+import { EntryDialog, type EntryValues } from '../diary/entry-dialog';
 
 /**
- * The dialog that asks for the amount and the meal of a food, and logs it.
+ * Asks for the amount and the meal of a food, and logs it.
  */
 @Component({
   selector: 'app-add-food',
-  imports: [Button, Dialog, FormsModule, InputText, Message, RadioButton, TranslocoDirective],
+  imports: [EntryDialog, TranslocoDirective],
   templateUrl: './add-food.html',
-  styleUrl: './add-food.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AddFood {
   private readonly api = inject(EntriesApiService);
-  private readonly document = inject(DOCUMENT);
-  private readonly session = inject(SessionService);
+  private readonly dialog = viewChild<EntryDialog<Food>>(EntryDialog);
 
   /** The meal to add to, or `null` until the user chooses one. */
   readonly meal = model.required<Meal | null>();
@@ -56,35 +40,6 @@ export class AddFood {
    * after the entry was stored. The next attempt then replaces that entry.
    */
   private entryId = crypto.randomUUID();
-  private opener: Element | null = null;
-
-  protected readonly meals = MEALS;
-  protected readonly visible = signal(false);
-  protected readonly food = signal<Food | null>(null);
-  /** What the user typed as the amount. */
-  protected readonly text = signal('');
-  /** The name of the chosen serving, or `null` for grams. */
-  protected readonly serving = signal<string | null>(null);
-  protected readonly saving = signal(false);
-  protected readonly failed = signal(false);
-
-  protected readonly servings = computed(() => this.food()?.servings ?? []);
-  private readonly amount = computed(() =>
-    parseDecimal(this.text(), amountDecimals(this.serving())),
-  );
-  private readonly grams = computed(() =>
-    gramsInAmount(this.amount(), this.serving(), this.servings()),
-  );
-  protected readonly calories = computed(() => {
-    const [food, grams] = [this.food(), this.grams()];
-    return food && grams !== null ? caloriesInFood(food, grams).toLocaleString() : null;
-  });
-  protected readonly invalid = computed(() => this.text().trim() !== '' && this.grams() === null);
-  protected readonly limits = computed(() => ({
-    max: maxAmount(this.serving(), this.servings()).toLocaleString(),
-    decimals: amountDecimals(this.serving()),
-  }));
-  protected readonly complete = computed(() => this.grams() !== null && this.meal() !== null);
 
   /**
    * Asks for the amount of a food, starting with its first serving or 100 g.
@@ -92,67 +47,19 @@ export class AddFood {
    * @param food - The food to log.
    */
   open(food: Food): void {
-    this.opener = this.document.activeElement;
-    if (this.saving()) {
-      // Escape closed the dialog, and the answer still belongs to the food in it.
-      this.visible.set(true);
-      return;
-    }
     const serving = food.servings.at(0)?.name ?? null;
-    this.food.set(food);
-    this.serving.set(serving);
-    this.text.set(serving === null ? '100' : '1');
-    this.failed.set(false);
-    this.visible.set(true);
+    this.dialog()?.open(food, { amount: serving === null ? 100 : 1, serving });
   }
 
-  /** Switches between servings and grams, and converts the amount. */
-  protected setServing(serving: string | null): void {
-    const grams = this.grams();
-    this.serving.set(serving);
-    if (grams !== null) {
-      this.text.set(String(amountFromGrams(grams, serving, this.servings()) || ''));
-    }
-  }
-
-  /** Returns the focus to the food that opened the dialog, because PrimeNG does not. */
-  protected focusOpener(): void {
-    if (this.opener instanceof HTMLElement) {
-      this.opener.focus();
-    }
-  }
-
-  protected async add(): Promise<void> {
-    const [user, food, amount, meal] = [
-      this.session.user.value(),
-      this.food(),
-      this.amount(),
-      this.meal(),
-    ];
-    if (!user || !food || amount === null || !meal || !this.complete() || this.saving()) {
-      return;
-    }
-    this.saving.set(true);
-    this.failed.set(false);
-    try {
-      const entry = await this.api.saveEntry(user, this.entryId, {
-        // The date is read now, because the page can have been open since yesterday.
-        day: localDay(new Date()),
-        meal,
-        foodId: food.id,
-        amount,
-        serving: this.serving(),
-      });
-      this.entryId = crypto.randomUUID();
-      this.visible.set(false);
-      this.added.emit(entry);
-    } catch (error) {
-      this.failed.set(true);
-      // Escape can have closed the dialog, which shows the problem.
-      this.visible.set(true);
-      await this.session.restartIfEnded(error);
-    } finally {
-      this.saving.set(false);
-    }
-  }
+  protected readonly save = async (
+    user: SessionResponse,
+    food: Food,
+    values: EntryValues,
+  ): Promise<Entry> => {
+    // The date is read now, because the page can have been open since yesterday.
+    const day = localDay(new Date());
+    const entry = await this.api.saveEntry(user, this.entryId, { day, foodId: food.id, ...values });
+    this.entryId = crypto.randomUUID();
+    return entry;
+  };
 }

@@ -1,4 +1,3 @@
-import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -23,12 +22,12 @@ import {
   roundNutrient,
 } from '@calorie-tracker/shared';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { Button } from 'primeng/button';
 import { Card } from 'primeng/card';
 import { InputText } from 'primeng/inputtext';
 import { Skeleton } from 'primeng/skeleton';
 import { LoadError } from '../core/load-error';
 import { EntriesApiService } from '../diary/entries-api.service';
+import { UndoNotice } from '../diary/undo-notice';
 import { SessionService } from '../session/session.service';
 import { AddFood } from './add-food';
 import { FoodsApiService } from './foods-api.service';
@@ -53,18 +52,17 @@ interface LastAdded {
  */
 @Component({
   selector: 'app-food-search',
-  imports: [AddFood, Button, Card, InputText, LoadError, Skeleton, TranslocoDirective],
+  imports: [AddFood, Card, InputText, LoadError, Skeleton, TranslocoDirective, UndoNotice],
   templateUrl: './food-search.html',
-  styleUrl: './food-search.css',
+  styleUrls: ['../diary/food-row.css', './food-search.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FoodSearch {
   private readonly api = inject(FoodsApiService);
-  private readonly document = inject(DOCUMENT);
   private readonly entriesApi = inject(EntriesApiService);
   private readonly session = inject(SessionService);
   private readonly field = viewChild<ElementRef<HTMLElement>>('field');
-  private readonly notice = viewChild<ElementRef<HTMLElement>>('notice');
+  private readonly notice = viewChild(UndoNotice);
   private readonly query = signal('');
   private timer?: ReturnType<typeof setTimeout>;
 
@@ -145,7 +143,7 @@ export class FoodSearch {
       // Another food can have been added meanwhile.
       if (this.lastAdded()?.entry === entry) {
         this.show(entry, 'undone');
-        this.focusNotice();
+        this.notice()?.focusIfLost();
       }
     } catch (error) {
       this.show(entry, 'undoFailed');
@@ -158,14 +156,6 @@ export class FoodSearch {
   private show(entry: Entry, state: LastAdded['state']): void {
     const calories = roundNutrient('calories', entry.nutrients.calories).toLocaleString();
     this.lastAdded.set({ entry, calories, state });
-  }
-
-  /** Keeps the focus of the button that is gone, unless the user has moved on. */
-  private focusNotice(): void {
-    const [notice, active] = [this.notice()?.nativeElement, this.document.activeElement];
-    if (active === this.document.body || notice?.contains(active)) {
-      notice?.focus();
-    }
   }
 }
 
