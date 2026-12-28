@@ -1,6 +1,41 @@
 import { definePreset, palette } from '@primeuix/themes';
-import Aura from '@primeuix/themes/aura';
+import base from '@primeuix/themes/aura/base';
+import button from '@primeuix/themes/aura/button';
+import card from '@primeuix/themes/aura/card';
+import checkbox from '@primeuix/themes/aura/checkbox';
+import dialog from '@primeuix/themes/aura/dialog';
+import drawer from '@primeuix/themes/aura/drawer';
+import inputnumber from '@primeuix/themes/aura/inputnumber';
+import inputtext from '@primeuix/themes/aura/inputtext';
+import menu from '@primeuix/themes/aura/menu';
+import message from '@primeuix/themes/aura/message';
+import progressbar from '@primeuix/themes/aura/progressbar';
+import radiobutton from '@primeuix/themes/aura/radiobutton';
+import ripple from '@primeuix/themes/aura/ripple';
+import skeleton from '@primeuix/themes/aura/skeleton';
 import type { ThemeType } from 'primeng/config';
+
+/**
+ * Aura with only the components that the app uses, because all of them add 75 kB to the first load.
+ */
+const Aura = {
+  ...base,
+  components: {
+    button,
+    card,
+    checkbox,
+    dialog,
+    drawer,
+    inputnumber,
+    inputtext,
+    menu,
+    message,
+    progressbar,
+    radiobutton,
+    ripple,
+    skeleton,
+  },
+};
 
 const BluePreset = definePreset(Aura, {
   semantic: {
