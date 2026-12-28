@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -13,12 +14,12 @@ import {
   viewChild,
 } from '@angular/core';
 import {
+  caloriesInFood,
   type Entry,
   type Food,
   isMeal,
   MAX_FOOD_QUERY_LENGTH,
   type Meal,
-  nutrientsForAmount,
   roundNutrient,
 } from '@calorie-tracker/shared';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -59,6 +60,7 @@ interface LastAdded {
 })
 export class FoodSearch {
   private readonly api = inject(FoodsApiService);
+  private readonly document = inject(DOCUMENT);
   private readonly entriesApi = inject(EntriesApiService);
   private readonly session = inject(SessionService);
   private readonly field = viewChild<ElementRef<HTMLElement>>('field');
@@ -129,8 +131,7 @@ export class FoodSearch {
   }
 
   protected showAdded(entry: Entry): void {
-    const calories = roundNutrient('calories', entry.nutrients.calories).toLocaleString();
-    this.lastAdded.set({ entry, calories, state: 'added' });
+    this.show(entry, 'added');
   }
 
   protected async undo(entry: Entry): Promise<void> {
@@ -141,20 +142,30 @@ export class FoodSearch {
     this.undoing.set(true);
     try {
       await this.entriesApi.removeEntry(user, entry.id);
-      this.changeState(entry, 'undone');
-      // The button that had the focus is gone.
-      this.notice()?.nativeElement.focus();
+      // Another food can have been added meanwhile.
+      if (this.lastAdded()?.entry === entry) {
+        this.show(entry, 'undone');
+        this.focusNotice();
+      }
     } catch (error) {
-      this.changeState(entry, 'undoFailed');
+      this.show(entry, 'undoFailed');
       await this.session.restartIfEnded(error);
     } finally {
       this.undoing.set(false);
     }
   }
 
-  /** Does nothing when another food was added meanwhile. */
-  private changeState(entry: Entry, state: LastAdded['state']): void {
-    this.lastAdded.update((last) => (last?.entry === entry ? { ...last, state } : last));
+  private show(entry: Entry, state: LastAdded['state']): void {
+    const calories = roundNutrient('calories', entry.nutrients.calories).toLocaleString();
+    this.lastAdded.set({ entry, calories, state });
+  }
+
+  /** Keeps the focus of the button that is gone, unless the user has moved on. */
+  private focusNotice(): void {
+    const [notice, active] = [this.notice()?.nativeElement, this.document.activeElement];
+    if (active === this.document.body || notice?.contains(active)) {
+      notice?.focus();
+    }
   }
 }
 
@@ -167,6 +178,6 @@ function describe(food: Food) {
     name: food.name,
     serving: serving?.name,
     grams: grams.toLocaleString(),
-    calories: roundNutrient('calories', nutrientsForAmount(food, grams).calories).toLocaleString(),
+    calories: caloriesInFood(food, grams).toLocaleString(),
   };
 }

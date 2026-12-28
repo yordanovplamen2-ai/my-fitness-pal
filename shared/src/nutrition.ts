@@ -41,6 +41,17 @@ export function nutrientsForAmount(per100g: Nutrients, grams: number): Nutrients
 }
 
 /**
+ * Calculates the calories to show for an amount of food.
+ *
+ * @param per100g - The nutrients per 100 g.
+ * @param grams - The amount of food in grams.
+ * @returns The calories, rounded.
+ */
+export function caloriesInFood(per100g: Nutrients, grams: number): number {
+  return roundNutrient('calories', nutrientsForAmount(per100g, grams).calories);
+}
+
+/**
  * Rounds a nutrient to what is shown.
  *
  * This is the only rounding of what was eaten. Totals add up rounded amounts, so that they agree
@@ -83,7 +94,13 @@ function mapNutrients(read: (name: keyof Nutrients) => number | null): Nutrients
   return Object.fromEntries(NAMES.map((name) => [name, read(name)])) as unknown as Nutrients;
 }
 
-/** Rounds the decimal number that is meant, because 1.005 is slightly less in floating point. */
+/**
+ * Rounds a number, half up. It rounds what is meant, because 1.005 is slightly less in floating point.
+ *
+ * @param value - The number.
+ * @param decimals - How many decimals to keep.
+ * @returns The rounded number.
+ */
 export function roundTo(value: number, decimals: number): number {
   const factor = 10 ** decimals;
   return Math.round(Number((value * factor).toPrecision(12))) / factor;

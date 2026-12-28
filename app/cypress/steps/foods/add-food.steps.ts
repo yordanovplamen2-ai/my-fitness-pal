@@ -1,4 +1,4 @@
-type Meal = 'breakfast' | 'lunch' | 'dinner' | 'snacks';
+import type { Meal } from '@calorie-tracker/shared';
 
 export class AddFoodSteps {
   static getForm() {

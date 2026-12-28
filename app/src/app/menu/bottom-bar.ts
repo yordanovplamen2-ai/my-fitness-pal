@@ -1,9 +1,7 @@
-import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   type ElementRef,
-  inject,
   signal,
   viewChild,
 } from '@angular/core';
@@ -22,15 +20,18 @@ import { Drawer } from 'primeng/drawer';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BottomBar {
-  private readonly document = inject(DOCUMENT);
   private readonly opener = viewChild<ElementRef<HTMLElement>>('opener');
 
   protected readonly open = signal(false);
 
-  /** Returns the focus to "+", because PrimeNG does not. An opened page can have taken it. */
+  /** Closes the drawer after a choice. The page that opens can take the focus. */
+  protected close(): void {
+    this.open.set(false);
+    this.focusOpener();
+  }
+
+  /** Returns the focus to "+", because PrimeNG does not. */
   protected focusOpener(): void {
-    if (this.document.activeElement === this.document.body) {
-      this.opener()?.nativeElement.focus();
-    }
+    this.opener()?.nativeElement.focus();
   }
 }

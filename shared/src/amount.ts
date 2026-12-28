@@ -2,10 +2,9 @@ import type { Serving } from './food';
 import { roundTo } from './nutrition';
 
 /** Bounds that catch typing mistakes. */
-export const AMOUNT_RANGES = { minGrams: 0.1, maxGrams: 5000, maxServings: 100 } as const;
+const AMOUNT_RANGES = { minGrams: 0.1, maxGrams: 5000, maxServings: 100 } as const;
 
-/** How many decimals an amount can have. */
-export const AMOUNT_DECIMALS = { grams: 1, servings: 2 } as const;
+const AMOUNT_DECIMALS = { grams: 1, servings: 2 } as const;
 
 /**
  * Checks an amount of a food and converts it to grams.
@@ -21,24 +20,65 @@ export function gramsInAmount(
   serving: unknown,
   servings: readonly Serving[],
 ): number | null {
-  const [decimals, max, weight] =
-    serving === null
-      ? [AMOUNT_DECIMALS.grams, AMOUNT_RANGES.maxGrams, 1]
-      : [
-          AMOUNT_DECIMALS.servings,
-          AMOUNT_RANGES.maxServings,
-          servings.find(({ name }) => name === serving)?.grams,
-        ];
+  const weight = findWeight(serving, servings);
   if (
     weight === undefined ||
     typeof amount !== 'number' ||
-    !(amount > 0 && amount <= max) ||
-    roundTo(amount, decimals) !== amount
+    !(amount > 0 && amount <= maxCount(serving)) ||
+    roundTo(amount, amountDecimals(serving)) !== amount
   ) {
     return null;
   }
   const grams = roundTo(amount * weight, AMOUNT_DECIMALS.grams);
   return grams >= AMOUNT_RANGES.minGrams && grams <= AMOUNT_RANGES.maxGrams ? grams : null;
+}
+
+/**
+ * Converts grams to an amount in another unit.
+ *
+ * @param grams - The grams.
+ * @param serving - The name of one of the servings, or `null` for grams.
+ * @param servings - The food's servings.
+ * @returns The amount, rounded to the decimals it can have. It can be 0.
+ */
+export function amountFromGrams(
+  grams: number,
+  serving: string | null,
+  servings: readonly Serving[],
+): number {
+  return roundTo(grams / (findWeight(serving, servings) ?? 1), amountDecimals(serving));
+}
+
+/**
+ * Finds the largest amount that can be logged at once.
+ *
+ * @param serving - The name of one of the servings, or `null` for grams.
+ * @param servings - The food's servings.
+ * @returns The amount.
+ */
+export function maxAmount(serving: string | null, servings: readonly Serving[]): number {
+  const factor = 10 ** amountDecimals(serving);
+  const inGrams = AMOUNT_RANGES.maxGrams / (findWeight(serving, servings) ?? 1);
+  return Math.min(maxCount(serving), Math.floor(inGrams * factor) / factor);
+}
+
+/**
+ * Tells how many decimals an amount can have.
+ *
+ * @param serving - The name of a serving, or `null` for grams.
+ * @returns The number of decimals.
+ */
+export function amountDecimals(serving: unknown): number {
+  return serving === null ? AMOUNT_DECIMALS.grams : AMOUNT_DECIMALS.servings;
+}
+
+function maxCount(serving: unknown): number {
+  return serving === null ? AMOUNT_RANGES.maxGrams : AMOUNT_RANGES.maxServings;
+}
+
+/** Finds the grams in one serving, or in one gram. */
+function findWeight(serving: unknown, servings: readonly Serving[]): number | undefined {
+  return serving === null ? 1 : servings.find(({ name }) => name === serving)?.grams;
 }
 
 /**

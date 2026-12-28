@@ -43,7 +43,7 @@
           (ngModelChange)="setServing($event)"
           data-testid="serving"
         >
-          @for (serving of food()?.servings; track serving.name) {
+          @for (serving of servings(); track serving.name) {
             <option [ngValue]="serving.name">
               {{
                 t('foods.serving', { name: serving.name, grams: serving.grams.toLocaleString() })

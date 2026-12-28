@@ -44,8 +44,6 @@ export function canBeToday(day: string, now: Date): boolean {
 /**
  * Checks that food can be logged to a date: at most a year before or after today.
  *
- * The bounds catch mistakes. They leave room to add what was forgotten and to plan ahead.
- *
  * @param day - The date, as `YYYY-MM-DD`.
  * @param now - The current time.
  * @returns Whether it is within a year of a date that a user can have today.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { gramsInAmount, parseDecimal } from './index';
+import { amountFromGrams, gramsInAmount, maxAmount, parseDecimal } from './index';
 
 const SERVINGS = [
   { name: 'medium', grams: 118 },
@@ -43,6 +43,29 @@ describe('gramsInAmount', () => {
     [1, ''],
   ])('should refuse %j of serving %j', (amount, serving) => {
     expect(gramsInAmount(amount, serving, SERVINGS)).toBeNull();
+  });
+});
+
+describe('amountFromGrams', () => {
+  it.each([
+    [177, null, 177],
+    [177, 'medium', 1.5],
+    [200.5, 'medium', 1.7],
+    [1, 'pizza', 0],
+  ])('should convert %s g to serving %s as %s', (grams, serving, amount) => {
+    expect(amountFromGrams(grams, serving, SERVINGS)).toBe(amount);
+  });
+});
+
+describe('maxAmount', () => {
+  it.each([
+    [null, 5000],
+    ['medium', 42.37],
+    ['pizza', 5.85],
+    ['leaf', 100],
+  ])('should be for serving %s %s, which can be logged', (serving, max) => {
+    expect(maxAmount(serving, SERVINGS)).toBe(max);
+    expect(gramsInAmount(max, serving, SERVINGS)).not.toBeNull();
   });
 });
 

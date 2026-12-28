@@ -195,6 +195,22 @@ describe('AddFood', () => {
     http.verify();
   });
 
+  it('should stay with the food being saved when Escape closed it meanwhile', async () => {
+    await open('/log?meal=lunch');
+    submit().click();
+    const request = await expectSave();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await vi.waitFor(() => expect(find('add-food')).toBeNull());
+
+    await openFood();
+    expect(submit().disabled).toBe(true);
+    answer(request);
+
+    await vi.waitFor(() => expect(find('add-food')).toBeNull());
+    expect(text('added')).toContain('Added to Lunch: Banana');
+    http.verify();
+  });
+
   it('should keep the ID after a lost answer, and use a new one after a success', async () => {
     await open('/log?meal=lunch');
     submit().click();
@@ -227,7 +243,11 @@ describe('AddFood', () => {
 
   describe('Undo', () => {
     let entryUrl: string;
-    const undo = () => find('undo')?.querySelector('button')?.click();
+    const undo = () => {
+      const button = find('undo')?.querySelector('button');
+      button?.focus();
+      button?.click();
+    };
     const expectRemoval = () => expectRequest('DELETE', `${entryUrl}?userId=ana-id`);
 
     beforeEach(async () => {
@@ -246,6 +266,32 @@ describe('AddFood', () => {
       await vi.waitFor(() => expect(text('added')).toBe('Removed from Lunch: Banana'));
       expect(find('undo')).toBeNull();
       expect(document.activeElement).toBe(find('added')?.parentElement);
+    });
+
+    it('should say when it failed after another food was added', async () => {
+      undo();
+      const removal = await expectRemoval();
+      await openFood();
+      await chooseMeal('dinner');
+      submit().click();
+      answer(await expectSave());
+      await vi.waitFor(() => expect(text('added')).toContain('Added to Dinner'));
+
+      removal.flush(...refuse(500));
+
+      await vi.waitFor(() =>
+        expect(text('added')).toContain('Could not remove Banana from Lunch.'),
+      );
+    });
+
+    it('should leave the focus where the user went meanwhile', async () => {
+      undo();
+      const removal = await expectRemoval();
+      find('food-query')?.focus();
+      removal.flush(null);
+
+      await vi.waitFor(() => expect(text('added')).toBe('Removed from Lunch: Banana'));
+      expect(document.activeElement).toBe(find('food-query'));
     });
 
     it('should say when it failed, and try again', async () => {

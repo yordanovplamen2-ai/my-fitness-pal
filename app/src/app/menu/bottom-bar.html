@@ -44,11 +44,12 @@
     [ariaCloseLabel]="t('menu.close')"
     [style]="{ height: 'auto' }"
     [(visible)]="open"
+    (onShow)="option.focus()"
     (onHide)="focusOpener()"
   >
     <ul>
       <li>
-        <a class="option" routerLink="/log" (click)="open.set(false)" data-testid="search-foods">{{
+        <a #option class="option" routerLink="/log" (click)="close()" data-testid="search-foods">{{
           t('foods.title')
         }}</a>
       </li>
