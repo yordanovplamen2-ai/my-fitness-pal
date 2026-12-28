@@ -1,4 +1,5 @@
 type ColorScheme = 'light' | 'dark';
+type MenuItem = 'goals-link' | 'settings-link' | 'sign-out';
 
 export class ApplicationSteps {
   /**
@@ -24,11 +25,11 @@ export class ApplicationSteps {
     cy.get('[data-testid="menu"]').click();
   }
 
-  static getMenuItem(name: 'goals-link' | 'settings-link' | 'sign-out') {
+  static getMenuItem(name: MenuItem) {
     return cy.get(`[data-automationid="${name}"]`);
   }
 
-  static chooseInMenu(name: 'goals-link' | 'settings-link' | 'sign-out') {
+  static chooseInMenu(name: MenuItem) {
     this.openMenu();
     this.getMenuItem(name).click();
   }

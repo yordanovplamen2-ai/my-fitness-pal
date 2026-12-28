@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable, resource } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
@@ -12,6 +13,7 @@ import { RestClient } from '../core/rest-client';
 @Injectable({ providedIn: 'root' })
 export class SessionService {
   private readonly client = inject(RestClient);
+  private readonly document = inject(DOCUMENT);
   private readonly router = inject(Router);
 
   /** The signed-in user, or `null` when nobody is. */
@@ -38,7 +40,7 @@ export class SessionService {
   }
 
   /**
-   * Checks again who is signed in, and opens their first page.
+   * Checks again who is signed in, opens their first page and moves the focus to it.
    *
    * @throws HttpErrorResponse when the request fails.
    */
@@ -46,6 +48,7 @@ export class SessionService {
     this.user.set(await this.loadUser());
     // Reloads, because every kind of user has another page at the same address.
     await this.router.navigateByUrl('/', { onSameUrlNavigation: 'reload' });
+    this.document.querySelector('main')?.focus();
   }
 
   /**

@@ -7,6 +7,7 @@
     [rounded]="true"
     aria-haspopup="menu"
     [attr.aria-expanded]="open()"
+    [attr.aria-busy]="busy()"
     [attr.aria-label]="t('menu.open')"
     (click)="menu.toggle($event)"
     data-testid="menu"

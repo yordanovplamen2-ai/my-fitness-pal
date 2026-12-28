@@ -144,11 +144,44 @@ describe('Today', () => {
     expect(document.activeElement).toBe(find('today-title'));
   });
 
+  it('should not take the focus at midnight after trying again failed', async () => {
+    await refuseGoals(500);
+    await tryAgain();
+    await refuseGoals(500);
+    await vi.waitFor(() => expect(text('today-error')).toContain('Could not load this page.'));
+
+    vi.advanceTimersByTime(10_000);
+    await answerGoals('2026-12-29', GOALS);
+
+    await vi.waitFor(() => expect(text('calories')).toContain('2,000 kcal left'));
+    expect(document.activeElement).not.toBe(find('today-title'));
+  });
+
+  it('should load again when the user has signed in again in another tab', async () => {
+    await refuseGoals(401);
+    await tryAgain();
+    await vi.waitFor(() => expect(text('today-error')).toContain('Loading'));
+    await tryAgain();
+    (await expectRequest('/api/session')).flush({ email: 'ana@example.com', consented: true });
+    await answerGoals('2026-12-28', GOALS);
+
+    await vi.waitFor(() => expect(text('calories')).toContain('2,000 kcal left'));
+  });
+
+  it('should keep the error when it cannot be checked who is signed in', async () => {
+    await refuseGoals(401);
+    await tryAgain();
+    (await expectRequest('/api/session')).flush(null, { status: 500, statusText: 'Refused' });
+
+    await vi.waitFor(() => expect(text('today-error')).toContain('Could not load this page.'));
+  });
+
   it('should lead to the sign-in when the session has ended', async () => {
     await refuseGoals(401);
     await tryAgain();
     (await expectRequest('/api/session')).flush(null, { status: 401, statusText: 'Refused' });
 
     await vi.waitFor(() => expect(find('sign-in')).not.toBeNull());
+    http.expectNone('/api/goals?day=2026-12-28');
   });
 });

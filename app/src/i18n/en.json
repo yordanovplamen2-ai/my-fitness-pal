@@ -54,7 +54,8 @@
   "menu": {
     "open": "Menu",
     "pages": "Pages",
-    "log": "Log food"
+    "log": "Log food",
+    "progress": "Progress"
   },
   "notFound": {
     "title": "Page not found",

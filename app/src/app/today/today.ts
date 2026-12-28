@@ -6,10 +6,11 @@ import {
   ElementRef,
   inject,
   resource,
+  signal,
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { type Goals, MACROS, MEALS } from '@calorie-tracker/shared';
+import { MACROS, MEALS } from '@calorie-tracker/shared';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { ButtonDirective } from 'primeng/button';
 import { Card } from 'primeng/card';
@@ -21,7 +22,7 @@ import { SessionService } from '../session/session.service';
 import { GoalProgress } from './goal-progress';
 
 /** Food can't be logged yet. */
-const NOTHING_EATEN: Goals = { calories: 0, protein: 0, carbs: 0, fat: 0 };
+const NOTHING_EATEN = { calories: 0, protein: 0, carbs: 0, fat: 0 };
 
 /**
  * The first page of a signed-in user: today's goals and meals.
@@ -57,10 +58,16 @@ export class Today {
     loader: ({ params: day }) => this.api.getGoals(day),
   });
 
+  /** Whether it is being checked again who is signed in. */
+  protected readonly restarting = signal(false);
+
   constructor() {
     effect(() => {
-      if (this.goals.hasValue() && this.retried) {
-        this.retried = false;
+      if (this.goals.isLoading() || !this.retried) {
+        return;
+      }
+      this.retried = false;
+      if (this.goals.hasValue()) {
         // The button that had the focus is gone.
         this.title()?.nativeElement.focus();
       }
@@ -71,9 +78,17 @@ export class Today {
     const error = this.goals.error();
     if (error instanceof HttpErrorResponse && [401, 403].includes(error.status)) {
       // The session or the account has ended meanwhile, so this page can't load again.
-      await this.session.restart().catch(() => undefined);
-      return;
+      this.restarting.set(true);
+      try {
+        await this.session.restart();
+      } catch {
+        // The error stays on the page.
+        return;
+      } finally {
+        this.restarting.set(false);
+      }
     }
+    // Also after a restart, because this page stays when a user is signed in again.
     this.retried = true;
     this.goals.reload();
   }
