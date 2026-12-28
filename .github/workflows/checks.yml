@@ -81,7 +81,7 @@ jobs:
       - name: Deploy
         run: |
           jq -n '{ DATABASE_URL: env.DATABASE_URL }' > "$RUNNER_TEMP/secrets.json"
-          echo "$GITHUB_SHA" > ../app/dist/app/browser/commit.txt
+          echo "broken-$GITHUB_SHA" > ../app/dist/app/browser/commit.txt
           npx wrangler deploy --secrets-file "$RUNNER_TEMP/secrets.json"
         working-directory: api
         env:
