@@ -26,6 +26,10 @@ describe('provideI18n', () => {
     },
   );
 
+  it('should never call a saved meal a recipe', () => {
+    expect(JSON.stringify(texts.getTranslation('en'))).not.toMatch(/recipe/i);
+  });
+
   it('should still return lists', () => {
     expect(texts.translateObject('settings.deleteAccount.removed')).toContain(
       'Your goals, with all earlier ones',

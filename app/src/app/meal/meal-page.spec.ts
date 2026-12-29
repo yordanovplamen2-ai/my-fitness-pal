@@ -29,6 +29,8 @@ function createEntry(id: string, changes: Partial<Entry> = {}): Entry {
     meal: 'breakfast',
     // Deleted since it was logged.
     foodId: null,
+    savedMealId: null,
+    isSavedMeal: false,
     name: 'Banana',
     amount: 1,
     serving: 'medium',
@@ -328,5 +330,40 @@ describe('MealPage', () => {
 
     await vi.waitFor(() => expect(entries()).toHaveLength(1));
     expect(document.activeElement).toBe(find('meal-title'));
+  });
+
+  it('should show a saved meal in portions, and change only these', async () => {
+    await open([
+      createEntry('usual', {
+        ...{ name: 'Usual', isSavedMeal: true, savedMealId: 'usual-id' },
+        ...{ amount: 1, serving: 'portion', grams: 350 },
+        servings: [{ name: 'portion', grams: 350 }],
+      }),
+    ]);
+    expect(entries()[0]).toContain('1 × portion');
+    expect(entries()[0]).not.toContain('350');
+
+    await openDialog(0);
+    const units = [...(find('serving')?.querySelectorAll('option') ?? [])].map(read);
+    expect(units).toEqual(['portion']);
+    await type('0.5');
+    save();
+
+    const { request } = await expectRequest('PATCH', '/api/entries/usual');
+    expect(request.body).toMatchObject({ amount: 0.5, serving: 'portion', meal: 'breakfast' });
+  });
+
+  it('should start a saved meal with the foods of the meal, when there are some', async () => {
+    await open();
+
+    expect(find('save-meal')?.getAttribute('href')).toBe(
+      '/saved-meals/new?from=breakfast&day=2026-12-28',
+    );
+  });
+
+  it('should not offer to save an empty meal', async () => {
+    await open([AT_LUNCH]);
+
+    expect(find('save-meal')).toBeNull();
   });
 });

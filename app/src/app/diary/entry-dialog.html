@@ -46,11 +46,18 @@
           @for (serving of servings(); track serving.name) {
             <option [ngValue]="serving.name">
               {{
-                t('foods.serving', { name: serving.name, grams: serving.grams.toLocaleString() })
+                food()?.isSavedMeal
+                  ? t('savedMeals.portion')
+                  : t('foods.serving', {
+                      name: serving.name,
+                      grams: serving.grams.toLocaleString(),
+                    })
               }}
             </option>
           }
-          <option [ngValue]="null">{{ t('entryDialog.grams') }}</option>
+          @if (!food()?.isSavedMeal) {
+            <option [ngValue]="null">{{ t('entryDialog.grams') }}</option>
+          }
         </select>
       </div>
     </div>

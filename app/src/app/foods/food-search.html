@@ -82,6 +82,11 @@
         @if (withoutOriginal(); as name) {
           <p data-testid="without-original">{{ t('foods.withoutOriginal', { name }) }}</p>
         }
+        @if (query() && shownMeals().length > 0) {
+          <p class="p-hidden-accessible">
+            {{ t('savedMeals.found', { count: shownMeals().length }) }}
+          </p>
+        }
         @if (found && !answer.isLoading()) {
           @if (found.foods.length > 0) {
             <p class="p-hidden-accessible">
@@ -92,6 +97,33 @@
           }
         }
       </div>
+      @if (savedMeals.error()) {
+        <div class="error" data-testid="saved-meals-error">
+          <app-load-error
+            [text]="t('savedMeals.loadError')"
+            [retrying]="restarting() || savedMeals.isLoading()"
+            (retry)="retrySavedMeals()"
+          />
+        </div>
+      } @else if (shownMeals().length > 0) {
+        <section data-testid="saved-meals">
+          <h2>{{ t('savedMeals.title') }}</h2>
+          <app-frequent-foods
+            [foods]="shownMeals()"
+            [meal]="chosenMeal()"
+            (tapped)="addOnce($event)"
+          />
+          @if (hiddenMeals() > 0) {
+            <p-button
+              severity="secondary"
+              [text]="true"
+              [label]="t('savedMeals.showAll', { count: hiddenMeals() })"
+              (onClick)="showAllMeals()"
+              data-testid="show-all-saved-meals"
+            />
+          }
+        </section>
+      }
       @if (!query()) {
         <h2>{{ t('frequentFoods.title') }}</h2>
         @if (frequent.error()) {
@@ -108,7 +140,7 @@
             <app-frequent-foods
               [foods]="frequent.value()"
               [meal]="chosenMeal()"
-              (tapped)="addUsual($event)"
+              (tapped)="addOnce($event)"
             />
           } @else {
             <p data-testid="no-frequent-foods">{{ t('frequentFoods.empty') }}</p>

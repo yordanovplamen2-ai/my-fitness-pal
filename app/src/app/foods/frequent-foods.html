@@ -5,6 +5,7 @@
       <button
         type="button"
         class="food"
+        [id]="'add-' + food.id"
         [attr.aria-disabled]="meal() === null"
         [attr.aria-describedby]="'added-' + food.id + ' problem-' + food.id"
         (click)="tapped.emit(food.source)"
@@ -12,13 +13,15 @@
       >
         <span class="name" data-testid="food-name">{{ food.name }}</span>
         <span class="serving" data-testid="food-serving">{{
-          food.serving === null
-            ? t('foods.grams', { grams: food.grams })
-            : t('frequentFoods.usual', {
-                amount: food.amount,
-                name: food.serving,
-                grams: food.grams,
-              })
+          food.foods !== null
+            ? food.foods
+            : food.serving === null
+              ? t('foods.grams', { grams: food.grams })
+              : t('frequentFoods.usual', {
+                  amount: food.amount,
+                  name: food.serving,
+                  grams: food.grams,
+                })
         }}</span>
         @if (food.note) {
           <span class="note" data-testid="food-note">{{ t(food.note) }}</span>

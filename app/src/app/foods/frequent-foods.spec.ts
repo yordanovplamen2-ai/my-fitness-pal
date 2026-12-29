@@ -3,7 +3,13 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import type { Entry, FrequentFood, SaveEntryRequest } from '@calorie-tracker/shared';
+import type {
+  Entry,
+  FrequentFood,
+  SavedMeal,
+  SavedMealFood,
+  SaveEntryRequest,
+} from '@calorie-tracker/shared';
 import { routes } from '../app.routes';
 import { CurrentDay } from '../core/current-day';
 import { provideI18n } from '../core/i18n';
@@ -39,10 +45,27 @@ const MILK: FrequentFood = {
   servings: [],
   usual: { amount: 200, serving: null, grams: 200 },
 };
+const TOAST: SavedMealFood = {
+  ...NUTRIENTS,
+  foodId: 'toast-id',
+  name: 'Toast',
+  servings: [],
+  amount: 100,
+  serving: null,
+  grams: 100,
+};
+const createMeal = (name: string): SavedMeal => ({
+  id: `${name}-id`,
+  name,
+  revision: 'first',
+  foods: [TOAST, { ...TOAST, foodId: null, name: 'Jam', calories: 50, fibre: null }],
+});
 const BREAKFAST: Entry = {
   id: 'earlier-id',
   meal: 'breakfast',
   foodId: null,
+  savedMealId: null,
+  isSavedMeal: false,
   name: 'Porridge',
   amount: 100,
   serving: null,
@@ -85,7 +108,8 @@ describe('Frequent foods', () => {
     const food = [BANANA, MILK].find(({ id }) => id === foodId) as FrequentFood;
     const { name, servings, usual, calories } = food;
     return {
-      ...{ id: idOf(save), meal, foodId: food.id, name, amount, serving, servings },
+      ...{ id: idOf(save), meal, foodId: food.id, savedMealId: null, isSavedMeal: false },
+      ...{ name, amount, serving, servings },
       grams: usual.grams,
       nutrients: { ...NUTRIENTS, calories: (calories * usual.grams) / 100 },
     };
@@ -108,8 +132,13 @@ describe('Frequent foods', () => {
     await opened;
   }
 
-  async function open(url = '/log?meal=lunch', settings = {}): Promise<void> {
+  async function open(
+    url = '/log?meal=lunch',
+    settings = {},
+    savedMeals: readonly SavedMeal[] = [],
+  ): Promise<void> {
     await openPage(url, settings);
+    (await expectRequest('GET', '/api/saved-meals')).flush({ savedMeals });
     (await expectDiary()).flush({ entries: [BREAKFAST, LUNCH] });
     (await expectRequest('GET', '/api/foods/frequent')).flush({ foods: [BANANA, MILK] });
     await vi.waitFor(() => expect(find('frequent-foods')).not.toBeNull());
@@ -606,5 +635,97 @@ describe('Frequent foods', () => {
     answer(save);
 
     await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/'));
+  });
+
+  describe('Saved meals', () => {
+    const rowsIn = (testId: string) =>
+      [...(find(testId)?.querySelectorAll('[data-testid="food-name"]') ?? [])].map((name) =>
+        name.textContent.trim(),
+      );
+    const answerPortion = (save: (typeof saves)[number]) =>
+      save.flush({
+        ...{ id: idOf(save), meal: 'lunch', foodId: null, savedMealId: 'Usual-id' },
+        ...{ isSavedMeal: true, name: 'Usual', amount: 1, serving: 'portion', grams: 200 },
+        servings: [{ name: 'portion', grams: 200 }],
+        nutrients: { ...NUTRIENTS, calories: 139, incomplete: ['fibre'] },
+      } satisfies Entry);
+    const search = (query: string) => {
+      const field = find('food-query') as HTMLInputElement;
+      field.value = query;
+      field.dispatchEvent(new Event('input'));
+    };
+
+    it('should be shown before typing, and add one portion with each tap', async () => {
+      await open(undefined, {}, [createMeal('Usual')]);
+      expect(text('food-serving', row('Usual'))).toBe('Toast, Jam');
+      expect(text('food-calories', row('Usual'))).toBe('139 kcal');
+
+      tap('Usual');
+      const [first] = await expectSaves(1);
+      expect(first.request.body).toEqual({
+        ...{ userId: 'ana-id', day: DAY, meal: 'lunch' },
+        ...{ savedMealId: 'Usual-id', amount: 1, serving: 'portion' },
+      });
+      answerPortion(first);
+      await expectText('notice', 'Added to Lunch: Usual, 139 kcal');
+      tap('Usual');
+      answerPortion((await expectSaves(1))[0]);
+
+      await expectText('food-added', 'Added: 2', row('Usual'));
+      expect(text('notice')).toBe('Added to Lunch: Usual, 139 kcal. That makes 2 portions.');
+      expect(text('log-bar-calories')).toBe('478 kcal');
+
+      press('undo');
+      (await vi.waitFor(() => http.expectOne(({ method }) => method === 'DELETE'))).flush(null);
+      await expectText('food-added', 'Added: 1', row('Usual'));
+    });
+
+    it('should show the first five, and the others when the user wants them', async () => {
+      const names = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven'];
+      await open(undefined, {}, names.map(createMeal));
+      expect(rowsIn('saved-meals')).toEqual(names.slice(0, 5));
+
+      press('show-all-saved-meals');
+
+      await vi.waitFor(() => expect(rowsIn('saved-meals')).toEqual(names));
+      expect(find('show-all-saved-meals')).toBeNull();
+    });
+
+    it('should be found by every word of the name, also with accents and in plural', async () => {
+      await open(undefined, {}, ['Crème omelette', 'Omelette', 'Закуска'].map(createMeal));
+
+      search('omelettes creme');
+      await vi.waitFor(() => expect(rowsIn('saved-meals')).toEqual(['Crème omelette']));
+      search('заку');
+      await vi.waitFor(() => expect(rowsIn('saved-meals')).toEqual(['Закуска']));
+      search('soup');
+      await vi.waitFor(() => expect(find('saved-meals')).toBeNull());
+    });
+
+    it('should say when one was deleted meanwhile', async () => {
+      await open(undefined, {}, [createMeal('Usual')]);
+
+      tap('Usual');
+      (await expectSaves(1))[0].flush(...refuse(404));
+      (await expectDiary()).flush({ entries: [] });
+
+      await expectText(
+        'food-problem',
+        'Usual is no longer available. Search for another food.',
+        row('Usual'),
+      );
+    });
+
+    it('should not stop the search when they could not be loaded, and try again', async () => {
+      await openPage('/log?meal=lunch');
+      (await expectRequest('GET', '/api/saved-meals')).flush(...refuse(500));
+      await vi.waitFor(() => expect(find('saved-meals-error')).not.toBeNull());
+      expect(find('food-query')).not.toBeNull();
+
+      press('try-again');
+      (await expectRequest('GET', '/api/saved-meals')).flush({ savedMeals: [createMeal('Usual')] });
+
+      await vi.waitFor(() => expect(rowsIn('saved-meals')).toEqual(['Usual']));
+    });
   });
 });

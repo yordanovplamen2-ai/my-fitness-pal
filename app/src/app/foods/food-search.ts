@@ -17,13 +17,15 @@ import {
 import {
   type Entry,
   type FoundFood,
-  type FrequentFood,
+  hasEveryWord,
   isFromVolunteers,
   isMeal,
   MAX_FOOD_QUERY_LENGTH,
   type Meal,
   MEALS,
   type MyFood,
+  readQueryWords,
+  removeAccents,
 } from '@calorie-tracker/shared';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -33,13 +35,15 @@ import { Card } from 'primeng/card';
 import { InputText } from 'primeng/inputtext';
 import { Message } from 'primeng/message';
 import { Skeleton } from 'primeng/skeleton';
+import { injectFocusIfLost } from '../core/inject-focus-if-lost';
 import { LoadError } from '../core/load-error';
 import { SelectedDay } from '../core/selected-day';
 import { DayNote } from '../diary/day-note';
 import { PreselectedMeal } from '../diary/preselected-meal';
+import { SavedMealsApiService } from '../saved-meals/saved-meals-api.service';
 import { SessionService } from '../session/session.service';
 import { AddFood } from './add-food';
-import { Additions } from './additions';
+import { Additions, type Tappable } from './additions';
 import { FoodForm } from './food-form';
 import { FoodList } from './food-list';
 import { FoodsApiService } from './foods-api.service';
@@ -52,14 +56,17 @@ import { reloadAfterSave } from './reload-after-save';
 /** How long the user has to stop typing before the search starts. */
 const DEBOUNCE_MS = 250;
 
+/** How many saved meals are shown at first, so that the frequent foods stay near the top. */
+const FIRST_SAVED_MEALS = 5;
+
 interface Results {
   readonly query: string;
   readonly foods: readonly FoundFood[];
 }
 
 /**
- * The page to search for foods and log them. It shows the frequent foods until the user types, and
- * then searches while they do.
+ * The page to search for foods and saved meals and log them. It shows the saved meals and the frequent
+ * foods until the user types, and then searches while they do.
  */
 @Component({
   selector: 'app-food-search',
@@ -90,6 +97,8 @@ export class FoodSearch {
   private readonly additions = inject(Additions);
   private readonly api = inject(FoodsApiService);
   private readonly document = inject(DOCUMENT);
+  private readonly focusIfLost = injectFocusIfLost();
+  private readonly savedMealsApi = inject(SavedMealsApiService);
   private readonly session = inject(SessionService);
   private readonly preselected = inject(PreselectedMeal);
   private readonly router = inject(Router);
@@ -139,6 +148,28 @@ export class FoodSearch {
     params: () => (this.loggable() ? this.session.userId() : undefined),
     loader: () => this.api.getFrequent(),
   });
+
+  /** The user's saved meals. They keep their order while the user adds some. */
+  protected readonly savedMeals = resource({
+    params: () => (this.loggable() ? this.session.userId() : undefined),
+    loader: () => this.savedMealsApi.getSavedMeals(),
+  });
+  /** The ones that match what the user typed, or all. */
+  private readonly matchingMeals = computed(() => {
+    const words = readQueryWords(this.query());
+    const all = this.savedMeals.hasValue() ? this.savedMeals.value() : [];
+    return all.filter(({ name }) => hasEveryWord(removeAccents(name.toLowerCase()), words));
+  });
+  /** Whether the user wants to see more than the first ones. */
+  protected readonly allMealsWanted = signal(false);
+  protected readonly shownMeals = computed(() =>
+    this.query() || this.allMealsWanted()
+      ? this.matchingMeals()
+      : this.matchingMeals().slice(0, FIRST_SAVED_MEALS),
+  );
+  protected readonly hiddenMeals = computed(
+    () => this.matchingMeals().length - this.shownMeals().length,
+  );
 
   protected readonly maxLength = MAX_FOOD_QUERY_LENGTH;
 
@@ -190,6 +221,8 @@ export class FoodSearch {
     });
     reloadAfterSave(this.answer, () => this.adding());
     reloadAfterSave(this.frequent, () => this.adding());
+    // A corrected copy can take the place of a food in them.
+    reloadAfterSave(this.savedMeals, () => this.adding());
     // Stays after the effect that moves the focus to the field, where the dialog returns it to.
     effect(() => {
       const [food, dialog] = [this.newFood(), this.addFood()];
@@ -206,8 +239,8 @@ export class FoodSearch {
     this.timer = setTimeout(() => this.query.set(query), query ? DEBOUNCE_MS : 0);
   }
 
-  /** Adds the usual amount of a frequent food. */
-  protected async addUsual(food: FrequentFood): Promise<void> {
+  /** Adds the usual amount of a frequent food, or a saved meal. */
+  protected async addOnce(source: Tappable): Promise<void> {
     const meal = this.chosenMeal();
     if (!meal) {
       this.mealMissing.set(true);
@@ -216,9 +249,9 @@ export class FoodSearch {
     }
     // It stays while the user adds several foods, also after midnight.
     this.pickedMeal.set(meal);
-    const addition = await this.additions.add(food, meal);
+    const addition = await this.additions.add(source, meal);
     if (addition?.state === 'changed') {
-      this.frequent.reload();
+      ('foods' in source ? this.savedMeals : this.frequent).reload();
     }
   }
 
@@ -238,6 +271,19 @@ export class FoodSearch {
     if (await this.session.restartIfEnded(this.frequent.error())) {
       this.frequent.reload();
     }
+  }
+
+  protected async retrySavedMeals(): Promise<void> {
+    if (await this.session.restartIfEnded(this.savedMeals.error())) {
+      this.savedMeals.reload();
+    }
+  }
+
+  protected showAllMeals(): void {
+    const [next] = this.matchingMeals().slice(FIRST_SAVED_MEALS);
+    this.allMealsWanted.set(true);
+    // The button is gone.
+    this.focusIfLost(() => this.document.getElementById(`add-${next.id}`) ?? undefined);
   }
 
   /**

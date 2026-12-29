@@ -107,5 +107,8 @@
         <p-skeleton height="12rem" />
       </div>
     }
+    @if (!food()) {
+      <app-saved-meal-list />
+    }
   </p-card>
 </ng-container>

@@ -30,6 +30,8 @@ function createEntry(
     id: `${meal}-${calories}`,
     meal,
     foodId: 'egg-id',
+    savedMealId: null,
+    isSavedMeal: false,
     name: 'Egg',
     amount: 50,
     serving: null,

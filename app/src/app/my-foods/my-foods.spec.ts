@@ -1,4 +1,4 @@
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
@@ -6,6 +6,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import type { MyFood, SaveMyFoodRequest } from '@calorie-tracker/shared';
 import { routes } from '../app.routes';
 import { provideI18n } from '../core/i18n';
+import { answerEmptyDiary } from '../foods/answer-empty-diary';
 
 const LIST = '/api/my-foods';
 const BANITSA: MyFood = {
@@ -90,7 +91,7 @@ describe('MyFoods', () => {
   beforeEach(async () => {
     TestBed.configureTestingModule({
       providers: [
-        provideHttpClient(),
+        provideHttpClient(withInterceptors([answerEmptyDiary])),
         provideHttpClientTesting(),
         provideI18n(),
         provideRouter(routes, withComponentInputBinding()),

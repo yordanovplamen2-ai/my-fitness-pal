@@ -37,6 +37,11 @@ export const routes: Routes = [
     loadComponent: () => import('./my-foods/my-foods').then((m) => m.MyFoods),
   },
   {
+    path: 'saved-meals/:id',
+    canActivate: [signedInGuard],
+    loadComponent: () => import('./saved-meals/saved-meal-page').then((m) => m.SavedMealPage),
+  },
+  {
     path: 'settings',
     canActivate: [signedInGuard],
     loadComponent: () => import('./settings/settings').then((m) => m.Settings),

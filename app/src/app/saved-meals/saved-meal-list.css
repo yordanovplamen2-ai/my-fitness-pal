@@ -1,0 +1,23 @@
+section {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--p-content-border-color);
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+h2:focus {
+  outline: none;
+}
+
+a.food {
+  box-sizing: border-box;
+  text-decoration: none;
+}
+
+.serving {
+  overflow-wrap: anywhere;
+}

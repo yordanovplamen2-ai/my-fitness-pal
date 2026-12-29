@@ -12,6 +12,8 @@ const EGG: Entry = {
   id: 'egg',
   meal: 'breakfast',
   foodId: null,
+  savedMealId: null,
+  isSavedMeal: false,
   name: 'Egg',
   amount: 50,
   serving: null,

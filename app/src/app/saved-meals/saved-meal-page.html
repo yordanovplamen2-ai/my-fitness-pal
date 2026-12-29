@@ -1,0 +1,208 @@
+<ng-container *transloco="let t">
+  <p-card data-testid="saved-meal-page">
+    <h1 #heading tabindex="-1" data-testid="saved-meal-title">
+      {{ isNew() ? t('savedMealForm.addTitle') : t('savedMealForm.editTitle') }}
+    </h1>
+    @if (start.error()) {
+      <div data-testid="saved-meal-load-error">
+        <app-load-error
+          [text]="t('savedMealForm.loadError')"
+          [retrying]="restarting() || start.isLoading()"
+          (retry)="retry()"
+        />
+      </div>
+    } @else if (!started()) {
+      <div role="status" [attr.aria-label]="t('app.loading')">
+        <p-skeleton height="12rem" />
+      </div>
+    } @else if (!isNew() && !savedMeal()) {
+      <p data-testid="saved-meal-missing">{{ t('savedMealForm.missing') }}</p>
+      <a routerLink="/my-foods">{{ t('myFoods.back') }}</a>
+    } @else {
+      @if (!isNew()) {
+        <p>{{ t('savedMealForm.editHint') }}</p>
+      }
+      <form novalidate (ngSubmit)="save()" data-testid="saved-meal-form">
+        @let nameProblem = shownNameProblem();
+        <app-food-form-field
+          fieldId="saved-meal-name"
+          [label]="t('savedMealForm.name')"
+          [maxLength]="limits.name"
+          [problem]="
+            nameProblem === 'missing'
+              ? t('foodForm.nameMissing')
+              : nameProblem
+                ? t('foodForm.nameInvalid', { max: limits.name })
+                : null
+          "
+          [(text)]="name"
+          required
+          (left)="nameVisited.set(true)"
+        />
+        <h2>{{ t('savedMealForm.foods') }}</h2>
+        <p>{{ t('savedMealForm.foodsHint') }}</p>
+        @if (shownRows().length > 0) {
+          <ul>
+            @for (row of shownRows(); track row.key) {
+              @let problemId = 'amount-' + row.key + '-problem';
+              <li
+                class="row"
+                role="group"
+                [attr.aria-label]="row.name"
+                data-testid="saved-meal-food"
+              >
+                <span class="name">{{ row.name }}</span>
+                <button
+                  type="button"
+                  class="remove"
+                  [attr.aria-label]="t('savedMealForm.removeFood', { name: row.name })"
+                  (click)="remove(row.key)"
+                  data-testid="remove-food"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18" />
+                  </svg>
+                </button>
+                @if (row.isGone) {
+                  <small class="note" data-testid="food-gone">{{
+                    t('savedMealForm.foodGone')
+                  }}</small>
+                }
+                <!-- Not a number field, because browsers disagree about the decimal comma. -->
+                <input
+                  pInputText
+                  type="text"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  maxlength="20"
+                  [id]="'amount-' + row.key"
+                  [name]="'amount-' + row.key"
+                  [fluid]="true"
+                  [attr.aria-label]="t('entryDialog.amount')"
+                  [attr.aria-invalid]="row.stored === null"
+                  [attr.aria-describedby]="row.stored === null ? problemId : null"
+                  [ngModel]="row.text"
+                  (ngModelChange)="setText(row.key, $event)"
+                  data-testid="food-amount"
+                />
+                <select
+                  pInputText
+                  [name]="'serving-' + row.key"
+                  [fluid]="true"
+                  [attr.aria-label]="t('entryDialog.unit')"
+                  [ngModel]="row.serving"
+                  (ngModelChange)="setServing(row.key, $event)"
+                  data-testid="food-unit"
+                >
+                  @for (serving of row.servings; track serving.name) {
+                    <option [ngValue]="serving.name">{{ t('foods.serving', serving) }}</option>
+                  }
+                  <option [ngValue]="null">{{ t('entryDialog.grams') }}</option>
+                </select>
+                <div class="result" aria-live="polite">
+                  @if (row.calories === null) {
+                    <small [id]="problemId" data-testid="food-amount-problem">{{
+                      t('entryDialog.limits', row.limits)
+                    }}</small>
+                  } @else {
+                    {{ t('foods.calories', { calories: row.calories }) }}
+                  }
+                </div>
+              </li>
+            }
+          </ul>
+        }
+        <div aria-live="polite">
+          @if (foodsProblem(); as foodsProblem) {
+            <p-message severity="error" data-testid="saved-meal-foods-problem">{{
+              t('savedMealForm.' + foodsProblem, { max: limits.foods })
+            }}</p-message>
+          }
+          @if (shownRows().length > 0) {
+            <p class="total" data-testid="saved-meal-total">
+              {{ t('mealPage.total', { calories: calories() }) }}
+            </p>
+          }
+        </div>
+        <app-food-picker (chosen)="add($event)" />
+        <div class="problem" aria-live="polite">
+          @if (problem(); as problem) {
+            <p-message severity="error" data-testid="saved-meal-error">{{
+              t('savedMealForm.' + problem, { max: limits.savedMeals })
+            }}</p-message>
+            @if (problem === 'changedElsewhere') {
+              <p-button
+                severity="secondary"
+                [label]="t('foodForm.loadChanged')"
+                (onClick)="reload()"
+                data-testid="load-changed-saved-meal"
+              />
+            }
+          }
+        </div>
+        <div class="actions">
+          <p-button
+            type="submit"
+            [label]="t('foodForm.save')"
+            [loading]="saving()"
+            data-testid="saved-meal-save"
+          />
+          <p-button
+            severity="secondary"
+            [label]="t('foodForm.cancel')"
+            [disabled]="saving()"
+            (onClick)="cancel()"
+            data-testid="saved-meal-cancel"
+          />
+        </div>
+      </form>
+      <app-open-food-facts-credit />
+      @if (savedMeal(); as savedMeal) {
+        <div class="delete">
+          <p-button
+            severity="danger"
+            [outlined]="true"
+            [label]="t('savedMealForm.delete.open')"
+            (onClick)="askToDelete()"
+            data-testid="delete-saved-meal"
+          />
+        </div>
+        <p-dialog
+          [role]="'alertdialog'"
+          [modal]="true"
+          [draggable]="false"
+          [resizable]="false"
+          [closable]="!deleting()"
+          [closeAriaLabel]="t('myFoods.delete.cancel')"
+          [header]="t('myFoods.delete.title', { name: savedMeal.name })"
+          [style]="{ width: '30rem', maxWidth: 'calc(100vw - 2rem)' }"
+          [(visible)]="confirming"
+          (onHide)="focusDeleteOpener()"
+        >
+          <p data-testid="delete-saved-meal-text">{{ t('savedMealForm.delete.text') }}</p>
+          @if (deleteFailed()) {
+            <p-message severity="error" data-testid="delete-saved-meal-error">{{
+              t('savedMealForm.delete.failed')
+            }}</p-message>
+          }
+          <ng-template #footer>
+            <p-button
+              severity="secondary"
+              [label]="t('myFoods.delete.cancel')"
+              [disabled]="deleting()"
+              (onClick)="confirming.set(false)"
+              data-testid="delete-saved-meal-cancel"
+            />
+            <p-button
+              severity="danger"
+              [label]="t('myFoods.delete.confirm')"
+              [loading]="deleting()"
+              (onClick)="delete(savedMeal)"
+              data-testid="delete-saved-meal-confirm"
+            />
+          </ng-template>
+        </p-dialog>
+      }
+    }
+  </p-card>
+</ng-container>
