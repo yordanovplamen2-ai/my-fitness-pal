@@ -43,7 +43,10 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-afterAll(() => db.$client.end());
+afterAll(async () => {
+  await db.delete(users);
+  await db.$client.end();
+});
 
 describe('day totals', () => {
   it('should have every day in order, and only those', async () => {
