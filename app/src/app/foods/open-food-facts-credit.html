@@ -1,13 +1,22 @@
 <p *transloco="let t" data-testid="open-food-facts">
-  {{ t(barcode() ? 'openFoodFacts.from' : 'openFoodFacts.some') }}
-  <!-- Without the referrer, so that they don't learn which page it was. -->
-  <a [href]="address()" target="_blank" rel="noopener noreferrer">Open Food Facts</a
-  >{{ t(barcode() ? 'openFoodFacts.licence' : 'openFoodFacts.someLicence') }}
-  <a
-    href="https://opendatacommons.org/licenses/odbl/1-0/"
-    target="_blank"
-    rel="noopener noreferrer"
-    >{{ t('openFoodFacts.licenceName') }}</a>.
+  @for (
+    part of split(t(barcode() ? 'openFoodFacts.from' : 'openFoodFacts.some', links));
+    track $index
+  ) {
+    @if (part === links.source) {
+      <!-- Without the referrer, so that they don't learn which page it was. -->
+      <a [href]="address()" target="_blank" rel="noopener noreferrer">{{ source }}</a>
+    } @else if (part === links.licence) {
+      <a
+        href="https://opendatacommons.org/licenses/odbl/1-0/"
+        target="_blank"
+        rel="noopener noreferrer"
+        >{{ t('openFoodFacts.licenceName') }}</a
+      >
+    } @else {
+      <span>{{ part }}</span>
+    }
+  }
   @if (withList()) {
     <app-product-list-download />
   }

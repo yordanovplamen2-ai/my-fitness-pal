@@ -34,6 +34,7 @@ import { Skeleton } from 'primeng/skeleton';
 import { injectFocusLater } from '../core/inject-focus-later';
 import { injectRetry } from '../core/inject-retry';
 import { LoadError } from '../core/load-error';
+import { Numbers } from '../core/numbers';
 import { SelectedDay } from '../core/selected-day';
 import { DayNote } from '../diary/day-note';
 import { EntriesApiService } from '../diary/entries-api.service';
@@ -70,6 +71,7 @@ export class LoggedSavedMealPage {
   private readonly api = inject(EntriesApiService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly focusLater = injectFocusLater();
+  private readonly numbers = inject(Numbers);
   private readonly router = inject(Router);
   private readonly session = inject(SessionService);
   protected readonly selected = inject(SelectedDay);
@@ -110,7 +112,7 @@ export class LoggedSavedMealPage {
 
   /** The rows have the place of their food as key. */
   protected readonly rows = linkedSignal<readonly Row[]>(() =>
-    (this.started()?.foods ?? []).map(toRow),
+    (this.started()?.foods ?? []).map((food, key) => toRow(food, key, this.numbers)),
   );
   /** The foods with a valid amount, by their place. */
   private readonly foods = computed(
@@ -143,7 +145,7 @@ export class LoggedSavedMealPage {
       entry && !this.isChanged()
         ? entry.nutrients
         : addUpFoods([...this.foods().values()]).nutrients;
-    return roundNutrient('calories', nutrients.calories).toLocaleString();
+    return roundNutrient('calories', nutrients.calories);
   });
 
   /** What was sent before without success. It can be stored already. */

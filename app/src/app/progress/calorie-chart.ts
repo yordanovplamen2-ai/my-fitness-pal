@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { type CalorieBar, daysBetween, type PeriodAverages } from '@calorie-tracker/shared';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { DayNames } from '../core/day-names';
+import { Numbers } from '../core/numbers';
 import { createCalorieAxis } from './calorie-axis';
 import { findChartDates } from './chart-dates';
 
@@ -28,6 +29,7 @@ export class CalorieChart {
   readonly averages = input.required<PeriodAverages>();
 
   protected readonly names = inject(DayNames);
+  private readonly numbers = inject(Numbers);
 
   private readonly days = computed(() => this.averages().days);
   protected readonly axis = computed(() =>
@@ -38,7 +40,7 @@ export class CalorieChart {
   );
   protected readonly ticks = computed(() =>
     this.axis().ticks.map((calories) => ({
-      label: calories.toLocaleString(),
+      label: this.numbers.write(calories),
       y: this.findY(calories),
     })),
   );
@@ -98,15 +100,19 @@ export class CalorieChart {
       .bars.map((bar) => ({
         ...bar,
         name: this.nameOf(bar),
-        calories: bar.calories?.toLocaleString(),
-        goal: bar.goal?.toLocaleString(),
+        calories: this.write(bar.calories),
+        goal: this.write(bar.goal),
       }))
       .reverse(),
   );
 
+  private write(calories: number | null): string | null {
+    return calories === null ? null : this.numbers.write(calories);
+  }
+
   private nameOf({ firstDay, lastDay }: CalorieBar): string {
     if (!this.averages().isWeekly) {
-      return this.names.long(firstDay);
+      return this.names.title(firstDay);
     }
     const [first, last] = [this.names.short(firstDay), this.names.short(lastDay)];
     return first === last ? first : `${first} – ${last}`;

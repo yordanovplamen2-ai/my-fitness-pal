@@ -2,8 +2,8 @@
   <p data-testid="amount">
     {{
       t((goal() === null ? 'today.amount.' : 'today.amountOfGoal.') + unit(), {
-        eaten: roundedEaten().toLocaleString(),
-        goal: goal()?.toLocaleString(),
+        eaten: roundedEaten(),
+        goal: goal(),
       })
     }}
   </p>
@@ -17,7 +17,7 @@
     />
     @if (unit() === 'kcal') {
       <p data-testid="left">
-        {{ t(left.over ? 'today.over' : 'today.left', { amount: left.amount.toLocaleString() }) }}
+        {{ t(left.over ? 'today.over' : 'today.left', { amount: left.amount }) }}
       </p>
     }
   }

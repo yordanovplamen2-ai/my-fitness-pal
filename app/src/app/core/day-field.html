@@ -1,0 +1,33 @@
+<fieldset *transloco="let t" [attr.aria-describedby]="describedBy()" [attr.data-testid]="fieldId()">
+  <legend>{{ label() }}</legend>
+  <div class="lists">
+    <select
+      pInputText
+      [name]="fieldId() + '-month'"
+      [fluid]="true"
+      [disabled]="disabled()"
+      [attr.aria-label]="t('dayField.month')"
+      [ngModel]="month()"
+      (ngModelChange)="setMonth($event)"
+      [attr.data-testid]="fieldId() + '-month'"
+    >
+      @for (option of months(); track option.value) {
+        <option [value]="option.value">{{ option.name }}</option>
+      }
+    </select>
+    <select
+      pInputText
+      [name]="fieldId() + '-day'"
+      [fluid]="true"
+      [disabled]="disabled()"
+      [attr.aria-label]="t('dayField.day')"
+      [ngModel]="day()"
+      (ngModelChange)="day.set($event)"
+      [attr.data-testid]="fieldId() + '-day'"
+    >
+      @for (option of days(); track option.value) {
+        <option [value]="option.value">{{ t('dayField.option', option) }}</option>
+      }
+    </select>
+  </div>
+</fieldset>

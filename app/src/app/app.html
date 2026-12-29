@@ -1,26 +1,40 @@
-<ng-container *transloco="let t">
-  <header class="header" data-testid="app-header">
-    <a routerLink="/" data-testid="app-name">{{ name() }}</a>
-    @if (user.hasValue() && user.value(); as user) {
-      <!-- Deferred, so that PrimeNG's menu does not slow down the first load. -->
+@if (language.ready()) {
+  <ng-container *transloco="let t">
+    <header class="header" data-testid="app-header">
+      <a routerLink="/" data-testid="app-name">{{ t('app.name') }}</a>
+      @if (user.hasValue() && user.value(); as user) {
+        <!-- Deferred, so that PrimeNG's menu does not slow down the first load. -->
+        @defer (on immediate) {
+          <app-user-menu [pages]="user.consented" [busy]="signingOut()" (signOut)="signOut()" />
+        }
+      }
+    </header>
+    <main class="main" tabindex="-1">
+      @if (signOutFailed()) {
+        @defer (on immediate) {
+          <p-message severity="error" data-testid="sign-out-error">{{
+            t('session.signOutFailed')
+          }}</p-message>
+        }
+      }
+      <router-outlet />
+    </main>
+    @if (user.hasValue() && user.value()?.consented) {
       @defer (on immediate) {
-        <app-user-menu [pages]="user.consented" [busy]="signingOut()" (signOut)="signOut()" />
+        <app-bottom-bar />
       }
     }
-  </header>
-  <main class="main" tabindex="-1">
-    @if (signOutFailed()) {
-      @defer (on immediate) {
-        <p-message severity="error" data-testid="sign-out-error">{{
-          t('session.signOutFailed')
-        }}</p-message>
-      }
-    }
-    <router-outlet />
-  </main>
-  @if (user.hasValue() && user.value()?.consented) {
-    @defer (on immediate) {
-      <app-bottom-bar />
-    }
+  </ng-container>
+} @else {
+  <div class="header" [attr.aria-busy]="!language.failed()"></div>
+  @if (language.failed()) {
+    <!-- In both languages and not in their files, which could not be loaded. -->
+    <main class="main" role="alert" data-testid="texts-error">
+      <p lang="en">The app could not be loaded.</p>
+      <p lang="bg">Приложението не се зареди.</p>
+      <button type="button" (click)="reload()">
+        <span lang="en">Try again</span> / <span lang="bg">Опитай отново</span>
+      </button>
+    </main>
   }
-</ng-container>
+}

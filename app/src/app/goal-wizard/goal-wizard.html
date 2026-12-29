@@ -86,7 +86,7 @@
                 @if (loaded.value().weight; as weight) {
                   <small data-testid="weight-from">{{
                     t('goalWizard.body.weightFrom', {
-                      kilograms: weight.kilograms.toLocaleString(),
+                      kilograms: weight.kilograms,
                       day: names.long(weight.day),
                     })
                   }}</small>
@@ -151,7 +151,7 @@
           <p>
             {{
               t('goalWizard.result.' + (isTeen() ? 'teenMaintenance' : 'maintenance'), {
-                calories: kcal(result.maintenance),
+                calories: result.maintenance,
               })
             }}
           </p>
@@ -160,8 +160,8 @@
               {{
                 t('goalWizard.result.' + (result.raisedFor ?? form().aim), {
                   pace: form().pace,
-                  wanted: kcal(result.wanted),
-                  calories: kcal(result.goals.calories),
+                  wanted: result.wanted,
+                  calories: result.goals.calories,
                 })
               }}
               @if (effect(); as effect) {
@@ -172,7 +172,7 @@
           <p>
             {{
               t('goalWizard.result.basis', {
-                protein: result.proteinPerKilogram.toLocaleString(),
+                protein: result.proteinPerKilogram,
                 fat: fatPercentage,
               })
             }}

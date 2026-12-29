@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
-import { Title } from '@angular/platform-browser';
+import { DOCUMENT } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
-import { TranslocoDirective, translateSignal } from '@jsverse/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { Message } from 'primeng/message';
+import { AppLanguage } from './core/app-language';
 import { BottomBar } from './menu/bottom-bar';
 import { UserMenu } from './menu/user-menu';
 import { SessionService } from './session/session.service';
@@ -18,17 +19,18 @@ import { SessionService } from './session/session.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
+  private readonly document = inject(DOCUMENT);
   private readonly router = inject(Router);
   private readonly session = inject(SessionService);
 
-  protected readonly name = translateSignal('app.name');
+  /** The page stays empty until its language is ready. */
+  protected readonly language = inject(AppLanguage);
   protected readonly user = this.session.user;
   protected readonly signingOut = signal(false);
   protected readonly signOutFailed = signal(false);
 
-  constructor() {
-    const title = inject(Title);
-    effect(() => title.setTitle(this.name()));
+  protected reload(): void {
+    this.document.location.reload();
   }
 
   protected async signOut(): Promise<void> {

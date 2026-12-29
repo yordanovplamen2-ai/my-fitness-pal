@@ -9,41 +9,30 @@
           [text]="text()"
           (textChange)="setText($event)"
         />
-        <div class="field">
-          <label for="weight-day">{{ t('progress.log.date') }}</label>
-          <!-- The browser's own date picker, which works with every keyboard, phone and screen reader. -->
-          <input
-            pInputText
-            id="weight-day"
-            name="weight-day"
-            type="date"
-            required
-            aria-describedby="weight-day-name"
-            [fluid]="true"
-            [min]="firstDay()"
-            [max]="today()"
-            [disabled]="busy() === 'saving'"
-            [attr.aria-invalid]="!possible()"
-            [ngModel]="day()"
-            (ngModelChange)="setDay($event)"
-            data-testid="weight-day"
-          />
-        </div>
+        <app-day-field
+          fieldId="weight-date"
+          describedBy="weight-day-name"
+          [label]="t('progress.log.date')"
+          [first]="firstDay()"
+          [last]="today()"
+          [disabled]="busy() === 'saving'"
+          [day]="day()"
+          (dayChange)="setDay($event)"
+        />
       </div>
       <div class="about" aria-live="polite">
-        <!-- In words, because browsers write dates in their own language. -->
         <p id="weight-day-name" data-testid="weight-day-name">
           {{
             !possible()
               ? t('progress.log.dateProblem')
               : day() === today()
                 ? t('progress.log.today', { day: names.long(day()) })
-                : names.long(day())
+                : names.title(day())
           }}
         </p>
         @if (stored(); as weight) {
           <p data-testid="weight-replaces">
-            {{ t('progress.log.replaces', { kilograms: weight.kilograms.toLocaleString() }) }}
+            {{ t('progress.log.replaces', { kilograms: weight.kilograms }) }}
           </p>
         }
       </div>
@@ -81,7 +70,7 @@
     [text]="
       last &&
       t('progress.log.' + last.state, {
-        kilograms: last.weight.kilograms.toLocaleString(),
+        kilograms: last.weight.kilograms,
         day: names.long(last.weight.day),
       })
     "

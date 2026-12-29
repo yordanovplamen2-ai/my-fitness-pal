@@ -25,7 +25,7 @@ describe('Set goals', () => {
     // Then I find them in grams when I open the app again
     WelcomeSteps.visit();
     GoalsSteps.open();
-    GoalsSteps.expectGoals('2,000', '150', '200', '66.7');
+    GoalsSteps.expectGoals('2000', '150', '200', '66.7');
     // When I change them in grams
     GoalsSteps.enter('calories', '1800');
     GoalsSteps.enterMacros('112.5', '225', '50');
@@ -34,10 +34,10 @@ describe('Set goals', () => {
     // Then the last change is kept, and switching converts it
     WelcomeSteps.visit();
     GoalsSteps.open();
-    GoalsSteps.expectGoals('1,800', '112.5', '225', '50');
+    GoalsSteps.expectGoals('1800', '112.5', '225', '50');
     GoalsSteps.switchTo('percentages');
-    GoalsSteps.expectGoals('1,800', '25', '50', '25');
+    GoalsSteps.expectGoals('1800', '25', '50', '25');
     GoalsSteps.switchTo('grams');
-    GoalsSteps.expectGoals('1,800', '112.5', '225', '50');
+    GoalsSteps.expectGoals('1800', '112.5', '225', '50');
   });
 });

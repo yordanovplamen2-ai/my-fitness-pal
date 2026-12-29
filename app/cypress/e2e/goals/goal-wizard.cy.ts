@@ -45,7 +45,7 @@ describe('Goal wizard', { viewportWidth: 360 }, () => {
     // Then I see the goals and how they came about
     GoalWizardSteps.getExplanation().should('contain.text', '2,759').and('contain.text', '20%');
     GoalWizardSteps.getDisclaimer().should('contain.text', 'not medical advice');
-    GoalsSteps.expectGoals('2,207', '144', '242.2', '73.6');
+    GoalsSteps.expectGoals('2207', '144', '242.2', '73.6');
     ApplicationSteps.expectNoSidewaysScrolling();
     // When I change them and save
     GoalsSteps.enter('calories', '2300');

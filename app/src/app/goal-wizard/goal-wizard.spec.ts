@@ -547,21 +547,20 @@ describe('GoalWizard', () => {
   it('should keep changes to the goals when going back, until an answer changes', async () => {
     const calories = () => find('goal-calories')?.querySelector('input') as HTMLInputElement;
     await openResult();
-    calories().focus();
     calories().value = '2300';
-    calories().dispatchEvent(new Event('blur'));
+    calories().dispatchEvent(new Event('input'));
     await press('wizard-back');
     await expectStep('Step 3 of 3');
     await press('wizard-next');
     await expectStep('Your goals to start with');
-    expect(calories().value).toBe('2,300');
+    expect(calories().value).toBe('2300');
 
     await press('wizard-back');
     await expectStep('Step 3 of 3');
     await choose('pace-10');
     await press('wizard-next');
     await expectStep('Your goals to start with');
-    await vi.waitFor(() => expect(calories().value).toBe('2,483'));
+    await vi.waitFor(() => expect(calories().value).toBe('2483'));
   });
 
   it('should go on right after going back', async () => {
@@ -704,10 +703,9 @@ describe('GoalWizard', () => {
     await openResult();
     http.verify();
     const calories = find('goal-calories')?.querySelector('input') as HTMLInputElement;
-    expect(calories.value).toBe('2,207');
-    calories.focus();
+    expect(calories.value).toBe('2207');
     calories.value = '2300';
-    calories.dispatchEvent(new Event('blur'));
+    calories.dispatchEvent(new Event('input'));
     await harness.fixture.whenStable();
 
     await press('goals-save');

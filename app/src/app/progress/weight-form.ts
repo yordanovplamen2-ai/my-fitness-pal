@@ -11,15 +11,16 @@ import {
   viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { firstWeightDay, isDay, parseWeight, type Weight } from '@calorie-tracker/shared';
+import { firstWeightDay, parseWeight, type Weight } from '@calorie-tracker/shared';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Button } from 'primeng/button';
 import { Card } from 'primeng/card';
-import { InputText } from 'primeng/inputtext';
 import { Message } from 'primeng/message';
 import { CurrentDay } from '../core/current-day';
+import { DayField } from '../core/day-field';
 import { DayNames } from '../core/day-names';
 import { injectFocusIfLost } from '../core/inject-focus-if-lost';
+import { Numbers } from '../core/numbers';
 import { signalPerUser } from '../core/signal-per-user';
 import { UndoNotice } from '../diary/undo-notice';
 import { SessionService } from '../session/session.service';
@@ -40,8 +41,8 @@ interface Removal {
   imports: [
     Button,
     Card,
+    DayField,
     FormsModule,
-    InputText,
     Message,
     TranslocoDirective,
     UndoNotice,
@@ -55,6 +56,7 @@ export class WeightForm {
   private readonly api = inject(WeightsApiService);
   private readonly session = inject(SessionService);
   private readonly currentDay = inject(CurrentDay);
+  private readonly numbers = inject(Numbers);
   private readonly focusIfLost = injectFocusIfLost();
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
   private readonly notice = viewChild(UndoNotice);
@@ -73,17 +75,17 @@ export class WeightForm {
 
   /** The day that the user chose, or `null` for today, which moves on at midnight. */
   private readonly chosenDay = signalPerUser<string | null>(null);
-  /** It is empty while the date is incomplete. */
   protected readonly day = computed(() => this.chosenDay() ?? this.today());
+  /** Whether the day can be chosen, also after midnight. */
   protected readonly possible = computed(
-    () => isDay(this.day()) && this.day() >= this.firstDay() && this.day() <= this.today(),
+    () => this.day() >= this.firstDay() && this.day() <= this.today(),
   );
   /** The weight that is stored for the day. */
   protected readonly stored = computed(() => this.weights().find(({ day }) => day === this.day()));
   /** What the user typed, or `null` when the field shows what is stored. */
   private readonly typed = signalPerUser<string | null>(null);
   protected readonly text = computed(
-    () => this.typed() ?? this.stored()?.kilograms.toString() ?? '',
+    () => this.typed() ?? this.numbers.writeField(this.stored()?.kilograms),
   );
   protected readonly complete = computed(
     () => this.possible() && parseWeight(this.text()) !== null,

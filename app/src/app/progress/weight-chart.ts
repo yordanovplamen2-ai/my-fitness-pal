@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { daysBetween, type PeriodTrend, roundWeight } from '@calorie-tracker/shared';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { DayNames } from '../core/day-names';
+import { Numbers } from '../core/numbers';
 import { findChartDates } from './chart-dates';
 import { createWeightAxis } from './weight-axis';
 
@@ -25,6 +26,7 @@ export class WeightChart {
   readonly target = input.required<number | null>();
 
   protected readonly names = inject(DayNames);
+  private readonly numbers = inject(Numbers);
 
   protected readonly axis = computed(() => {
     const { weights, line } = this.trend();
@@ -64,8 +66,8 @@ export class WeightChart {
     this.trend()
       .weights.map(({ day, kilograms, trend }) => ({
         day,
-        kilograms: kilograms.toLocaleString(),
-        trend: roundWeight(trend).toLocaleString(),
+        kilograms: this.numbers.write(kilograms),
+        trend: this.numbers.write(roundWeight(trend)),
       }))
       .reverse(),
   );

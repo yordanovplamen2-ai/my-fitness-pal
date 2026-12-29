@@ -23,6 +23,7 @@ import {
   takeAmount,
   type WeighedAmount,
 } from '@calorie-tracker/shared';
+import type { Numbers } from '../core/numbers';
 import type { EntryProblem } from '../diary/entry-problem';
 
 /** What the draft assumed about an amount, with the serving that it is about. */
@@ -67,9 +68,10 @@ interface ReadyAmount extends WeighedAmount {
  * Starts the row of a part.
  *
  * @param part - The part, as the API matched it.
+ * @param numbers - Writes the amount.
  * @returns The row.
  */
-export function toRow(part: MatchedPart): DraftRow {
+export function toRow(part: MatchedPart, numbers: Numbers): DraftRow {
   const { text, name, amount, state, food, savedMeal, lastAmount } = part;
   const row: DraftRow = {
     id: crypto.randomUUID(),
@@ -83,11 +85,11 @@ export function toRow(part: MatchedPart): DraftRow {
     return {
       ...row,
       match: { kind: 'savedMeal', savedMeal },
-      ...describeAmount(count, serving),
+      ...describeAmount(count, serving, numbers),
       note: !amount ? { kind: 'onePortion' } : count === null ? { kind: 'unclear' } : null,
     };
   }
-  return food ? matchFood(row, food, lastAmount) : row;
+  return food ? matchFood(row, food, numbers, lastAmount) : row;
 }
 
 /**
@@ -95,12 +97,14 @@ export function toRow(part: MatchedPart): DraftRow {
  *
  * @param row - The row.
  * @param food - The food.
+ * @param numbers - Writes the amount.
  * @param last - The amount of it that the user logged last, if known.
  * @returns The changed row.
  */
 export function matchFood(
   row: DraftRow,
   food: FoundFood,
+  numbers: Numbers,
   last: WeighedAmount | null = null,
 ): DraftRow {
   const fitted = fitAmount(row.described, food.servings, last);
@@ -109,7 +113,7 @@ export function matchFood(
   return {
     ...row,
     match: { kind: 'food', food },
-    ...describeAmount(amount, serving),
+    ...describeAmount(amount, serving, numbers),
     note: assumption && { kind: assumption, serving: basis ?? own },
     problem: null,
   };
@@ -164,9 +168,10 @@ export function readAmount({ match, amountText, serving }: DraftRow): ReadyAmoun
  *
  * @param row - The row.
  * @param serving - The name of a serving, or `null` for grams.
+ * @param numbers - Writes the amount.
  * @returns The changed row.
  */
-export function changeUnit(row: DraftRow, serving: string | null): DraftRow {
+export function changeUnit(row: DraftRow, serving: string | null, numbers: Numbers): DraftRow {
   const amount = readAmount(row);
   const servings = row.match ? unitsOf(row.match).servings : [];
   return {
@@ -174,7 +179,7 @@ export function changeUnit(row: DraftRow, serving: string | null): DraftRow {
     serving,
     note: null,
     ...(amount && {
-      amountText: String(amountFromGrams(amount.grams, serving, servings) || ''),
+      amountText: numbers.writeField(amountFromGrams(amount.grams, serving, servings) || null),
     }),
   };
 }
@@ -191,7 +196,7 @@ export function limitsOf(match: Match, serving: string | null) {
     match.kind === 'food'
       ? maxAmount(serving, match.food.servings)
       : maxSavedMealAmount(addUpFoods(match.savedMeal.foods, match.savedMeal), serving);
-  return { max: max.toLocaleString(), decimals: amountDecimals(serving) };
+  return { max, decimals: amountDecimals(serving) };
 }
 
 /**
@@ -213,6 +218,6 @@ export function toEntry(
     : { savedMealId: row.match.savedMeal.id, amount, serving };
 }
 
-function describeAmount(amount: number | null, serving: string | null) {
-  return { amountText: amount === null ? '' : String(amount), serving };
+function describeAmount(amount: number | null, serving: string | null, numbers: Numbers) {
+  return { amountText: numbers.writeField(amount), serving };
 }

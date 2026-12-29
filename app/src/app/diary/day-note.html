@@ -1,7 +1,7 @@
 @if (!selected.isToday()) {
   <p>
     <a routerLink="/" [queryParams]="selected.query()" data-testid="day-link">{{
-      names.long(selected.day())
+      names.title(selected.day())
     }}</a>
   </p>
 }

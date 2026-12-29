@@ -1,3 +1,6 @@
+import type { Language } from '@calorie-tracker/shared';
+import { setLanguage } from '../support/device-language';
+
 type ColorScheme = 'light' | 'dark';
 type MenuItem = 'my-foods-link' | 'goals-link' | 'settings-link' | 'sign-out';
 
@@ -14,6 +17,19 @@ export class ApplicationSteps {
         params: { features: [{ name: 'prefers-color-scheme', value }] },
       }),
     );
+  }
+
+  /**
+   * Makes the browser report another language, for the rest of the test.
+   *
+   * @param value - The language, such as "bg-BG".
+   */
+  static setDeviceLanguage(value: string) {
+    cy.on('window:before:load', (win) => setLanguage(win, value));
+  }
+
+  static expectLanguage(language: Language) {
+    cy.get('html').should('have.attr', 'lang', language);
   }
 
   /**

@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import type { Language } from '@calorie-tracker/shared';
 import { and, eq, gt, lt, or } from 'drizzle-orm';
 import type { Database } from '../db/database';
 import { sessions, users } from '../db/schema';
@@ -13,6 +14,7 @@ export interface User {
   readonly email: string;
   readonly consentedAt: Date | null;
   readonly preselectMeal: boolean;
+  readonly language: Language | null;
 }
 
 /**
@@ -64,6 +66,7 @@ export async function findUser(db: Database, token: string): Promise<User | unde
       email: users.email,
       consentedAt: users.consentedAt,
       preselectMeal: users.preselectMeal,
+      language: users.language,
     })
     .from(sessions)
     .innerJoin(users, eq(users.id, sessions.userId))

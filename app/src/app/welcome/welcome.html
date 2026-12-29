@@ -1,12 +1,4 @@
 <p-card *transloco="let t" data-testid="welcome">
-  @if (text.hasValue()) {
-    <h1 data-testid="welcome-text">{{ text.value() }}</h1>
-  } @else if (text.error()) {
-    <p-message severity="error" data-testid="welcome-error">{{ t('welcome.loadError') }}</p-message>
-  } @else {
-    <div role="status" [attr.aria-label]="t('app.loading')">
-      <p-skeleton height="2rem" />
-    </div>
-  }
+  <h1 data-testid="welcome-text">{{ t('welcome.title') }}</h1>
 </p-card>
-<app-session-card [problem]="signInProblem()" (retry)="text.reload()" />
+<app-session-card [problem]="signInProblem()" />

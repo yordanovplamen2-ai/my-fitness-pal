@@ -21,16 +21,18 @@ import {
   type Macro,
   type MacroFields,
   MACROS,
+  parseDecimal,
   percentagesToGrams,
   totalPercentage,
   type WizardAnswers,
 } from '@calorie-tracker/shared';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Button } from 'primeng/button';
-import { InputNumber } from 'primeng/inputnumber';
 import { Message } from 'primeng/message';
 import { RadioButton } from 'primeng/radiobutton';
 import { injectFocusIfLost } from '../core/inject-focus-if-lost';
+import { Numbers } from '../core/numbers';
+import { FoodFormField } from '../foods/food-form-field';
 import { SessionService } from '../session/session.service';
 import { GoalsApiService } from './goals-api.service';
 
@@ -38,26 +40,30 @@ const UNITS = ['grams', 'percentages'] as const;
 
 type Unit = (typeof UNITS)[number];
 
+type MacroTexts = Readonly<Record<Macro, string>>;
+
 /** What the macros were before they were converted. */
 interface Original {
-  readonly macros: MacroFields;
+  readonly texts: MacroTexts;
   readonly calories: number | null;
 }
 
-const EMPTY: MacroFields = { protein: null, carbs: null, fat: null };
+/** How many decimals a macro can have. */
+const DECIMALS = { grams: 1, percentages: 0 } as const;
 
 /**
  * The form for the user's daily calories and macros. It saves them from today on.
  */
 @Component({
   selector: 'app-goals-form',
-  imports: [Button, FormsModule, InputNumber, Message, RadioButton, TranslocoDirective],
+  imports: [Button, FoodFormField, FormsModule, Message, RadioButton, TranslocoDirective],
   templateUrl: './goals-form.html',
   styleUrl: './goals-form.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GoalsForm {
   private readonly api = inject(GoalsApiService);
+  private readonly numbers = inject(Numbers);
   private readonly session = inject(SessionService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -73,32 +79,38 @@ export class GoalsForm {
   protected readonly units = UNITS;
   protected readonly macroNames = MACROS;
   protected readonly calorieRange = {
-    min: GOAL_RANGES.minCalories.toLocaleString(),
-    max: GOAL_RANGES.maxCalories.toLocaleString(),
+    min: GOAL_RANGES.minCalories,
+    max: GOAL_RANGES.maxCalories,
   };
-  protected readonly maxCalories = GOAL_RANGES.maxCalories;
+  protected readonly maxGrams = GOAL_RANGES.maxGrams;
 
-  protected readonly calories = linkedSignal(() => this.start()?.calories ?? null);
-  protected readonly macros = linkedSignal<MacroFields>(() => this.start() ?? EMPTY);
+  /** What was typed. */
+  protected readonly caloriesText = linkedSignal(() =>
+    this.numbers.writeField(this.start()?.calories),
+  );
+  protected readonly macroTexts = linkedSignal(() => this.write(this.start()));
   protected readonly unit = linkedSignal<Goals | null, Unit>({
     source: this.start,
     computation: () => 'grams',
   });
+  /** What was typed as numbers, or `null` where it is empty or not one. */
+  protected readonly calories = computed(() => parseDecimal(this.caloriesText(), 0));
+  protected readonly caloriesWrong = computed(
+    () => this.caloriesText().trim() !== '' && !isCalorieGoal(this.calories()),
+  );
+  private readonly macros = computed(() => this.read(this.macroTexts(), this.unit()));
   private readonly original = linkedSignal<Goals | null, Original | null>({
     source: this.start,
     computation: () => null,
   });
 
-  /** Percentages have none, because grams can convert to more than 100, and the field would cut them. */
-  protected readonly maxMacro = computed(() =>
-    this.unit() === 'grams' ? GOAL_RANGES.maxGrams : undefined,
-  );
   protected readonly total = computed(() =>
     this.unit() === 'grams' ? caloriesInMacros(this.macros()) : totalPercentage(this.macros()),
   );
   /** Converting needs calories, unless there is nothing to convert. */
   protected readonly canSwitchUnit = computed(
-    () => isCalorieGoal(this.calories()) || MACROS.every((macro) => this.macros()[macro] === null),
+    () =>
+      isCalorieGoal(this.calories()) || MACROS.every((macro) => !this.macroTexts()[macro].trim()),
   );
   /** The goals to save, or `null` while the form is not complete. */
   private readonly goals = computed(() => this.readGoals(), {
@@ -112,13 +124,22 @@ export class GoalsForm {
     computation: () => null,
   });
 
-  protected setCalories(calories: number | null): void {
-    this.calories.set(calories);
+  /** Finds the name of the text about a problem, if any. A total other than 100% has its own one. */
+  protected macroProblem(macro: Macro): 'wholeNumber' | 'gramsRange' | null {
+    const amount = this.macros()[macro];
+    if (this.unit() === 'percentages') {
+      return this.macroTexts()[macro].trim() && amount === null ? 'wholeNumber' : null;
+    }
+    return this.macroTexts()[macro].trim() && !isMacroGoal(amount) ? 'gramsRange' : null;
+  }
+
+  protected setCalories(text: string): void {
+    this.caloriesText.set(text);
     this.result.set(null);
   }
 
-  protected setMacro(macro: Macro, amount: number | null): void {
-    this.macros.update((macros) => ({ ...macros, [macro]: amount }));
+  protected setMacro(macro: Macro, text: string): void {
+    this.macroTexts.update((texts) => ({ ...texts, [macro]: text }));
     this.original.set(null);
     this.result.set(null);
   }
@@ -128,16 +149,16 @@ export class GoalsForm {
     if (unit === this.unit()) {
       return;
     }
-    const [macros, calories, original] = [this.macros(), this.calories(), this.original()];
+    const [texts, calories, original] = [this.macroTexts(), this.calories(), this.original()];
     if (original && original.calories === calories) {
-      this.macros.set(original.macros);
+      this.macroTexts.set(original.texts);
       this.original.set(null);
     } else {
       if (calories !== null) {
         const convert = unit === 'grams' ? percentagesToGrams : gramsToPercentages;
-        this.macros.set(convert(macros, calories));
+        this.macroTexts.set(this.write(convert(this.macros(), calories)));
       }
-      this.original.set({ macros, calories });
+      this.original.set({ texts, calories });
     }
     this.unit.set(unit);
   }
@@ -171,6 +192,16 @@ export class GoalsForm {
     }
   }
 
+  private read(texts: MacroTexts, unit: Unit): MacroFields {
+    const read = (macro: Macro) => parseDecimal(texts[macro], DECIMALS[unit]);
+    return { protein: read('protein'), carbs: read('carbs'), fat: read('fat') };
+  }
+
+  private write(macros: MacroFields | null): MacroTexts {
+    const write = (macro: Macro) => this.numbers.writeField(macros?.[macro]);
+    return { protein: write('protein'), carbs: write('carbs'), fat: write('fat') };
+  }
+
   private readGoals(): Goals | null {
     const calories = this.calories();
     if (!isCalorieGoal(calories)) {
@@ -192,7 +223,7 @@ export class GoalsForm {
   private readOriginalGrams(calories: number): MacroFields {
     const original = this.original();
     return original?.calories === calories
-      ? original.macros
+      ? this.read(original.texts, 'grams')
       : percentagesToGrams(this.macros(), calories);
   }
 }

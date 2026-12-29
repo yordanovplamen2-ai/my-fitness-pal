@@ -30,7 +30,8 @@ export class ProgressSteps {
   }
 
   static chooseDay(day: string) {
-    cy.get('[data-testid="weight-day"]').type(day);
+    cy.get('[data-testid="weight-date-month"]').select(day.slice(0, 7));
+    cy.get('[data-testid="weight-date-day"]').select(day);
   }
 
   static logWeight(kilograms: string) {

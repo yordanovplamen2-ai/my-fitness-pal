@@ -128,6 +128,20 @@ describe('App', () => {
     expect(find('bottom-bar')).toBeNull();
   });
 
+  it('should not stay empty when the session takes long', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    expect(find('app-name')).toBeNull();
+    vi.advanceTimersByTime(5000);
+    vi.useRealTimers();
+
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(find('app-name')).not.toBeNull();
+    });
+  });
+
   it('should have no menu and no bottom bar for a visitor', async () => {
     await open(null);
 

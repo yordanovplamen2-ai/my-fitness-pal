@@ -94,7 +94,7 @@ export class MealPage {
     }
     const entries = this.day.value().filter(({ meal }) => meal === this.meal());
     const total = totalNutrients(entries.map(({ nutrients }) => nutrients));
-    return { entries: entries.map(describe), calories: total.calories.toLocaleString() };
+    return { entries: entries.map(describe), calories: total.calories };
   });
   protected readonly retry = injectRetry(this.day, this.heading);
   /** Whether it is being checked again who is signed in. */
@@ -233,11 +233,11 @@ function describe(entry: Entry) {
     source: entry,
     id: entry.id,
     name: entry.name,
-    amount: entry.amount.toLocaleString(),
+    amount: entry.amount,
     serving: entry.serving,
     isSavedMeal: entry.isSavedMeal,
-    grams: entry.grams.toLocaleString(),
-    calories: roundNutrient('calories', entry.nutrients.calories).toLocaleString(),
+    grams: entry.grams,
+    calories: roundNutrient('calories', entry.nutrients.calories),
   };
 }
 

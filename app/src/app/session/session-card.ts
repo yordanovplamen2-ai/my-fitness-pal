@@ -1,12 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-  output,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { SIGN_IN_PROBLEMS } from '@calorie-tracker/shared';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Button } from 'primeng/button';
@@ -33,9 +25,6 @@ export class SessionCard {
   /** Why the last sign-in did not work. It comes from the address, so it can be anything. */
   readonly problem = input<string>();
 
-  /** The user tries again after an error. */
-  readonly retry = output();
-
   protected readonly user = this.session.user;
   protected readonly retrying = signal(false);
   protected readonly shownProblem = computed(() =>
@@ -47,7 +36,6 @@ export class SessionCard {
   }
 
   protected async tryAgain(): Promise<void> {
-    this.retry.emit();
     this.retrying.set(true);
     try {
       await this.session.restart();

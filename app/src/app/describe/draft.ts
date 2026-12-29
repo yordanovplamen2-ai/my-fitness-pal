@@ -6,6 +6,7 @@ import {
   type SessionResponse,
 } from '@calorie-tracker/shared';
 import { CurrentDay } from '../core/current-day';
+import { Numbers } from '../core/numbers';
 import { SelectedDay } from '../core/selected-day';
 import { EntriesApiService } from '../diary/entries-api.service';
 import { describeProblem } from '../diary/entry-problem';
@@ -33,6 +34,7 @@ export class Draft {
   private readonly currentDay = inject(CurrentDay);
   private readonly entriesApi = inject(EntriesApiService);
   private readonly foodsApi = inject(FoodsApiService);
+  private readonly numbers = inject(Numbers);
   private readonly selected = inject(SelectedDay);
   private readonly session = inject(SessionService);
 
@@ -75,7 +77,7 @@ export class Draft {
         if (parts.length === 0) {
           this.problem.set('empty');
         } else {
-          this.list.set(parts.map(toRow));
+          this.list.set(parts.map((part) => toRow(part, this.numbers)));
         }
       } catch (error) {
         this.problem.set('readFailed');
@@ -119,7 +121,7 @@ export class Draft {
    * @param food - The food that the user chose.
    */
   async choose(id: string, food: FoundFood): Promise<void> {
-    this.change(id, (row) => matchFood(row, food));
+    this.change(id, (row) => matchFood(row, food, this.numbers));
     const chosen = this.find(id);
     if (!chosen || chosen.described) {
       return;
@@ -128,7 +130,7 @@ export class Draft {
     const last = await this.foodsApi.getLastAmount(food.id).catch(() => null);
     // The user can have changed the row meanwhile.
     if (last && this.find(id) === chosen && this.busy() !== 'adding') {
-      this.change(id, (row) => matchFood(row, food, last));
+      this.change(id, (row) => matchFood(row, food, this.numbers, last));
     }
   }
 
@@ -149,7 +151,7 @@ export class Draft {
    * @param serving - The name of a serving, or `null` for grams.
    */
   setUnit(id: string, serving: string | null): void {
-    this.change(id, (row) => changeUnit(row, serving));
+    this.change(id, (row) => changeUnit(row, serving, this.numbers));
   }
 
   /**

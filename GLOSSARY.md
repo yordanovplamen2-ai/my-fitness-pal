@@ -162,3 +162,28 @@ _Avoid_: Range
 **Average**:
 What a user ate per day over the days with entries in a period, without today. Its goal is the one of the same days.
 _Avoid_: Mean, score
+
+## Bulgarian texts
+
+The app says "ти" and uses the imperative, such as "Запази". It avoids forms that show the user's gender.
+
+| Term                                   | Bulgarian                                         |
+| -------------------------------------- | ------------------------------------------------- |
+| Food, product                          | храна, продукт                                    |
+| Serving                                | мярка                                             |
+| Portion                                | порция                                            |
+| Meal: breakfast, lunch, dinner, snacks | хранене: закуска, обяд, вечеря, междинни хранения |
+| Saved meal                             | запазено ястие                                    |
+| Frequent foods                         | често записвани храни                             |
+| Corrected copy                         | поправено копие                                   |
+| Diary, entry                           | дневник, запис                                    |
+| To log                                 | записвам                                          |
+| Goals                                  | цели                                              |
+| Macros: protein, carbs, fat            | макроси: белтъци, въглехидрати, мазнини           |
+| Fibre, sugar, saturated fat, salt      | влакнини, захари, наситени мазнини, сол           |
+| Target weight                          | желано тегло                                      |
+| Weight trend                           | тенденция на теглото                              |
+| Pace                                   | темпо                                             |
+| Account                                | акаунт                                            |
+| Dietitian                              | диетолог                                          |
+| kcal, g, kg, cm                        | ккал, г, кг, см                                   |

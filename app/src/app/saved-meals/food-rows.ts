@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  inject,
   input,
   model,
   output,
@@ -19,6 +20,7 @@ import {
 } from '@calorie-tracker/shared';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { InputText } from 'primeng/inputtext';
+import { Numbers } from '../core/numbers';
 
 /** A food in a form, with its amount as it was typed. */
 export interface Row {
@@ -34,10 +36,11 @@ export interface Row {
  *
  * @param food - The food.
  * @param key - A number that no other row of the form has.
+ * @param numbers - Writes the amount.
  * @returns The row.
  */
-export function toRow(food: SavedMealFood, key: number): Row {
-  return { key, food, text: String(food.amount), serving: food.serving };
+export function toRow(food: SavedMealFood, key: number, numbers: Numbers): Row {
+  return { key, food, text: numbers.writeField(food.amount), serving: food.serving };
 }
 
 /**
@@ -70,6 +73,8 @@ export function readRow({ food, text, serving }: Row, portions = 1): SavedMealFo
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FoodRows {
+  private readonly numbers = inject(Numbers);
+
   readonly rows = model.required<readonly Row[]>();
   /** How many portions the foods are for. */
   readonly portions = input(1);
@@ -98,7 +103,9 @@ export class FoodRows {
       return {
         serving,
         ...(stored && {
-          text: String(amountFromGrams(stored.grams, serving, row.food.servings) || ''),
+          text: this.numbers.writeField(
+            amountFromGrams(stored.grams, serving, row.food.servings) || null,
+          ),
         }),
       };
     });
@@ -120,11 +127,11 @@ function describe(row: Row, portions: number) {
     isGone: food.foodId === null,
     text,
     serving,
-    servings: food.servings.map(({ name, grams }) => ({ name, grams: grams.toLocaleString() })),
+    servings: food.servings.map(({ name, grams }) => ({ name, grams })),
     /** `null` when the amount is not valid. */
-    calories: stored && caloriesInFood(food, stored.grams).toLocaleString(),
+    calories: stored && caloriesInFood(food, stored.grams),
     limits: {
-      max: maxAmount(serving, food.servings, portions).toLocaleString(),
+      max: maxAmount(serving, food.servings, portions),
       decimals: amountDecimals(serving),
     },
   };

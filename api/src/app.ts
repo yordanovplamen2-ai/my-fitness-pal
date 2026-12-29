@@ -103,6 +103,7 @@ export function createApp(
       email: c.var.user.email,
       consented: c.var.user.consentedAt !== null,
       preselectMeal: c.var.user.preselectMeal,
+      language: c.var.user.language,
     }),
   );
 
