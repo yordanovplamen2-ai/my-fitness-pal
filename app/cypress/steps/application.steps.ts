@@ -42,6 +42,8 @@ export class ApplicationSteps {
   static chooseInMenu(name: MenuItem) {
     this.openMenu();
     this.getMenuItem(name).click();
+    // PrimeNG does not open the menu again while it is still closing.
+    this.getMenuItem(name).should('not.exist');
   }
 
   static getBottomBar() {
