@@ -1,21 +1,26 @@
 import {
   canBeToday,
   type GoalsResponse,
+  type GoalWizardResponse,
+  isAdultAnswers,
   isCalorieGoal,
   isDay,
   isMacroGoal,
   type SaveGoalsRequest,
+  type Weight,
 } from '@calorie-tracker/shared';
-import { and, desc, eq, gt, lte } from 'drizzle-orm';
+import { and, desc, eq, gt, isNotNull, lte } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { requireSameUser, type UserEnv } from '../auth/auth';
 import type { Database } from '../db/database';
-import { goals } from '../db/schema';
+import { goals, profiles, weights } from '../db/schema';
 import { readDay } from '../read-request';
 
 /**
- * Builds the endpoints for the user's goals. They need a session and consent.
+ * Builds the endpoints for the user's goals and the goal wizard. They need a session and consent.
+ *
+ * The answers in the wizard are only in bodies, because addresses can end up in logs.
  *
  * @param db - The database.
  * @returns The endpoints, relative to `/api`.
@@ -41,7 +46,7 @@ export function createGoalsRoutes(db: Database) {
 
   app.put('/goals', async (c) => {
     const body = await c.req.json<Partial<SaveGoalsRequest> | null>().catch(() => null);
-    const { userId: shownUserId, day, calories, protein, carbs, fat } = body ?? {};
+    const { userId: shownUserId, day, calories, protein, carbs, fat, answers } = body ?? {};
     if (!isDay(day) || !canBeToday(day, new Date())) {
       throw new HTTPException(400, { message: 'The day must be today' });
     }
@@ -53,9 +58,13 @@ export function createGoalsRoutes(db: Database) {
     ) {
       throw new HTTPException(400, { message: 'Calories or macros are out of range' });
     }
+    if (answers !== undefined && !isAdultAnswers(answers)) {
+      throw new HTTPException(400, { message: 'The answers are out of range, or not of an adult' });
+    }
     requireSameUser(c, shownUserId);
     const userId = c.var.user.id;
-    const values = { calories, protein, carbs, fat };
+    const calculationWeight = answers?.weight ?? null;
+    const values = { calories, protein, carbs, fat, calculationWeight };
     await db.transaction(async (transaction) => {
       await transaction
         .insert(goals)
@@ -63,9 +72,60 @@ export function createGoalsRoutes(db: Database) {
         .onConflictDoUpdate({ target: [goals.userId, goals.startsOn], set: values });
       // After flying west, today can be before the last change, which must not replace this one tomorrow.
       await transaction.delete(goals).where(and(eq(goals.userId, userId), gt(goals.startsOn, day)));
+      if (answers) {
+        const { sex, age, height, activity, aim, pace } = answers;
+        const profile = { answeredOn: day, sex, age, height, activity, aim, pace };
+        await transaction
+          .insert(profiles)
+          .values({ userId, ...profile })
+          .onConflictDoUpdate({ target: profiles.userId, set: profile });
+      }
     });
     return c.body(null, 204);
   });
 
+  app.get('/goal-wizard', async (c) => {
+    const userId = c.var.user.id;
+    const [profile] = await db
+      .select({
+        sex: profiles.sex,
+        age: profiles.age,
+        height: profiles.height,
+        activity: profiles.activity,
+        aim: profiles.aim,
+        pace: profiles.pace,
+      })
+      .from(profiles)
+      .where(eq(profiles.userId, userId));
+    const [logged] = await db
+      .select({ kilograms: weights.kilograms, day: weights.day })
+      .from(weights)
+      .where(eq(weights.userId, userId))
+      .orderBy(desc(weights.day))
+      .limit(1);
+    const [calculated] = await db
+      .select({ kilograms: goals.calculationWeight, day: goals.startsOn })
+      .from(goals)
+      .where(and(eq(goals.userId, userId), isNotNull(goals.calculationWeight)))
+      .orderBy(desc(goals.startsOn))
+      .limit(1);
+    return c.json<GoalWizardResponse>({
+      userId,
+      profile: profile ?? null,
+      weight: findLatest(logged, calculated),
+    });
+  });
+
   return app;
+}
+
+/** Finds the weight of the latest day. On the same day, the logged one counts. */
+function findLatest(
+  logged: Weight | undefined,
+  calculated: { readonly kilograms: number | null; readonly day: string } | undefined,
+): Weight | null {
+  if (!calculated || calculated.kilograms === null || (logged && logged.day >= calculated.day)) {
+    return logged ?? null;
+  }
+  return { kilograms: calculated.kilograms, day: calculated.day };
 }

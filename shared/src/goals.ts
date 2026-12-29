@@ -1,3 +1,5 @@
+import type { WizardAnswers } from './goal-wizard';
+
 /** The macros, in the order they are shown. */
 export const MACROS = ['protein', 'carbs', 'fat'] as const;
 
@@ -26,6 +28,8 @@ export interface SaveGoalsRequest extends Goals {
   readonly userId: string;
   /** The user's date, as `YYYY-MM-DD`. The goals apply from this day. */
   readonly day: string;
+  /** The answers in the goal wizard, when the goals come from there. */
+  readonly answers?: WizardAnswers;
 }
 
 /** Bounds that catch typing mistakes. The most grams are the most calories in carbs. */

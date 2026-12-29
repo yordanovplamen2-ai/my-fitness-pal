@@ -81,6 +81,25 @@ export {
   type UsdaFood,
 } from './food';
 export {
+  type Activity,
+  ACTIVITIES,
+  ADULT_AGE,
+  type Aim,
+  AIMS,
+  type CalculatedGoals,
+  calculateGoals,
+  type GoalWizardResponse,
+  isAdultAnswers,
+  PACES,
+  parseWizardNumber,
+  type Profile,
+  type Sex,
+  SEXES,
+  WIZARD_LIMITS,
+  type WizardAnswers,
+  type WizardNumber,
+} from './goal-wizard';
+export {
   CALORIES_AND_MACROS,
   caloriesInMacros,
   GOAL_RANGES,
