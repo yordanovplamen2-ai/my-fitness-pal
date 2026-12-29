@@ -1,3 +1,4 @@
+import type { Amount } from './entry';
 import type { Macros } from './goals';
 
 /** The nutrients that a food can leave unknown, in the order they are shown. */
@@ -64,6 +65,17 @@ export interface FoundFood extends Food {
  */
 export function isFromVolunteers({ addedBy, fromOpenFoodFacts }: FoundFood): boolean {
   return addedBy === 'other' || (addedBy === null && fromOpenFoodFacts);
+}
+
+/** A food that the user logs often. */
+export interface FrequentFood extends FoundFood {
+  /** The amount that the user usually logs, which the food can be logged with now. */
+  readonly usual: Amount & { readonly grams: number };
+}
+
+/** The body of `GET /api/foods/frequent`: the most frequent first. It is empty for a new user. */
+export interface FrequentFoodsResponse {
+  readonly foods: readonly FrequentFood[];
 }
 
 /** What Open Food Facts knows of a product that can't be saved without the user, per 100 g. */

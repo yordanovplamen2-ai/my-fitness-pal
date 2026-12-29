@@ -105,12 +105,12 @@
       <app-open-food-facts-credit />
     }
   </p-card>
-  <app-added-notice #notice />
+  <app-added-notice />
   <app-add-food
     [meal]="chosenMeal()"
     [fallbackFocus]="startButton()?.nativeElement"
     (mealChange)="pickedMeal.set($event)"
-    (added)="finish($event, notice)"
+    (added)="finish($event.entry, $event.day)"
     (correct)="correct($event)"
   />
 </ng-container>

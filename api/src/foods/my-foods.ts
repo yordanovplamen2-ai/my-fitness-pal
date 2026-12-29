@@ -14,7 +14,7 @@ import { requireSameUser, type UserEnv } from '../auth/auth';
 import type { Database } from '../db/database';
 import { foods, users } from '../db/schema';
 import { readBarcode, readId } from '../read-request';
-import { shownColumns } from './foods';
+import { shownColumns } from './food-columns';
 import { removeAccents } from './query-words';
 import { isForEveryone } from './visible-foods';
 

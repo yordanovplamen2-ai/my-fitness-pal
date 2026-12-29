@@ -16,7 +16,7 @@ export class CurrentDay {
 
   constructor() {
     const document = inject(DOCUMENT);
-    const update = () => this.current.set(localDay(new Date()));
+    const update = () => this.update();
     // A timer set for midnight would be late after the device slept.
     const timer = setInterval(update, CHECK_INTERVAL_MS);
     // Timers are paused in the background.
@@ -25,5 +25,10 @@ export class CurrentDay {
       clearInterval(timer);
       document.removeEventListener('visibilitychange', update);
     });
+  }
+
+  /** Reads the date now. Without it, the date can be some seconds late after midnight. */
+  update(): void {
+    this.current.set(localDay(new Date()));
   }
 }

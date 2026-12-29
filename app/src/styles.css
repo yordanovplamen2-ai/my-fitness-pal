@@ -5,6 +5,11 @@
   font-family: system-ui, sans-serif;
 }
 
+/* The search has another bar above it, which is higher. */
+:root:has(app-log-bar) {
+  scroll-padding-bottom: 13rem;
+}
+
 body {
   margin: 0;
   background: var(--p-surface-50);
@@ -15,6 +20,12 @@ body {
   body {
     background: var(--p-surface-950);
   }
+}
+
+/* PrimeNG's are 40 px high, which is little for quick taps. */
+app-log-bar button,
+app-undo-notice button {
+  min-height: 2.75rem;
 }
 
 a.p-button {

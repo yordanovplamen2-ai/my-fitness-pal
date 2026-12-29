@@ -1,0 +1,48 @@
+<div class="bar" *transloco="let t" data-testid="log-bar">
+  @let message = additions.message();
+  <div #status class="status" role="status" tabindex="-1">
+    @if (message) {
+      <p data-testid="notice">{{ t(message.key, { ...message, meal: t(message.meal) }) }}</p>
+    } @else {
+      <p>{{ t('logBar.nothing') }}</p>
+    }
+  </div>
+  <div class="actions">
+    <p class="total">
+      @if (meal(); as meal) {
+        <span class="meal" data-testid="log-bar-meal">{{
+          t('logBar.meal', {
+            meal: t('today.meal.' + meal),
+            day: selected.isToday() ? t('logBar.today') : names.long(selected.day()),
+          })
+        }}</span>
+        <span class="calories" data-testid="log-bar-calories">
+          @if (calories(); as calories) {
+            {{ t('logBar.calories', { calories }) }}
+          } @else if (logged.error()) {
+            {{ t('logBar.loadError') }}
+          } @else {
+            {{ t('app.loading') }}
+          }
+        </span>
+      } @else {
+        <span class="meal" data-testid="log-bar-meal">{{ t('logBar.noMeal') }}</span>
+      }
+    </p>
+    @if (message?.undoable) {
+      <p-button
+        severity="secondary"
+        [label]="t('undoNotice.undo')"
+        [loading]="additions.undoing()"
+        (onClick)="undo()"
+        data-testid="undo"
+      />
+    }
+    <p-button
+      [label]="t('logBar.done')"
+      [loading]="leaving()"
+      (onClick)="finish()"
+      data-testid="log-done"
+    />
+  </div>
+</div>

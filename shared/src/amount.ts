@@ -53,6 +53,22 @@ export function servingsOfAmount(
 }
 
 /**
+ * Finds the amount to log of a food as it is now, for the amount of it that was logged before.
+ *
+ * @param logged - The amount, with its grams.
+ * @param servings - The servings that the food has now.
+ * @returns The same number of servings, whatever they weigh now. It is the grams from then when the
+ *   food has no such serving anymore, or would be out of range.
+ */
+export function sameAmountAgain(
+  { amount, serving, grams }: Amount & { readonly grams: number },
+  servings: readonly Serving[],
+): Amount & { readonly grams: number } {
+  const now = gramsInAmount(amount, serving, servings);
+  return now === null ? { amount: grams, serving: null, grams } : { amount, serving, grams: now };
+}
+
+/**
  * Converts grams to an amount in another unit.
  *
  * @param grams - The grams.

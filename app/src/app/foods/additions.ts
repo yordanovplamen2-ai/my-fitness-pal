@@ -1,0 +1,307 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { computed, inject, Injectable, signal } from '@angular/core';
+import {
+  type Entry,
+  type FrequentFood,
+  type Meal,
+  roundNutrient,
+  roundTo,
+  type SessionResponse,
+} from '@calorie-tracker/shared';
+import { CurrentDay } from '../core/current-day';
+import { SelectedDay } from '../core/selected-day';
+import { EntriesApiService } from '../diary/entries-api.service';
+import { SessionService } from '../session/session.service';
+
+/** Why a food was not added. */
+const PROBLEMS = ['failed', 'gone', 'changed'] as const;
+export type AdditionProblem = (typeof PROBLEMS)[number];
+
+/** One amount of a food that the user added since the page was opened. */
+export interface Addition {
+  /** The ID of the entry. */
+  readonly id: string;
+  readonly foodId: string | null;
+  readonly day: string;
+  readonly meal: Meal;
+  readonly state: 'saving' | 'added' | 'undone' | 'undoFailed' | AdditionProblem;
+  /** What was stored. It stays after undo, and is `null` when nothing was stored as far as we know. */
+  readonly entry: Entry | null;
+}
+
+/** How much of a food was added. */
+export interface Tally {
+  /** How many times. */
+  readonly count: number;
+  /** How many servings, or `null` when it is in grams or in different servings. */
+  readonly amount: number | null;
+  readonly serving: string | null;
+  readonly grams: number;
+}
+
+/**
+ * Adds foods to the diary and undoes the last one. Provide it in a page, which it belongs to.
+ *
+ * Each addition is an entry of its own, with an ID that a repeated request keeps. So several can be
+ * saved at once, and none is lost or stored twice.
+ */
+@Injectable()
+export class Additions {
+  private readonly api = inject(EntriesApiService);
+  private readonly currentDay = inject(CurrentDay);
+  private readonly selected = inject(SelectedDay);
+  private readonly session = inject(SessionService);
+
+  private readonly list = signal<readonly Addition[]>([]);
+  /** Everything that was added, in this order. A failed one that is tried again moves to the end. */
+  readonly all = this.list.asReadonly();
+  /** The last one that was stored, also after undo. */
+  readonly last = computed(
+    () =>
+      this.list()
+        .filter(({ entry }) => entry !== null)
+        .at(-1) ?? null,
+  );
+  readonly undoing = signal(false);
+  /** What to say about the last one, as the key of a text and its values. The meal is a key, too. */
+  readonly message = computed(() => {
+    const last = this.last();
+    if (!last?.entry) {
+      return null;
+    }
+    const { foodId, day, meal, state, entry } = last;
+    const tally = this.tally(foodId, day, meal);
+    const isRepeated = state === 'added' && tally !== null && tally.count > 1;
+    return {
+      key: isRepeated ? 'foods.addedAgain' : `foods.${state}`,
+      name: entry.name,
+      meal: `today.meal.${meal}`,
+      calories: roundNutrient('calories', entry.nutrients.calories).toLocaleString(),
+      // Makes each addition a new text, which screen readers read.
+      total: tally?.grams.toLocaleString(),
+      undoable: state !== 'undone',
+    };
+  });
+
+  /** What is being saved or undone, with whether it worked. */
+  private readonly running = new Map<string, Promise<boolean>>();
+
+  /**
+   * Adds the usual amount of a food to the selected day. When the food could not be added before, it
+   * tries that again, because the food can have been stored without an answer.
+   *
+   * @param food - The food.
+   * @param meal - The meal.
+   * @returns The addition once it is stored or has failed, or `undefined` when nobody is signed in.
+   */
+  async add(food: FrequentFood, meal: Meal): Promise<Addition | undefined> {
+    const user = this.readUser();
+    if (!user) {
+      return undefined;
+    }
+    // Midnight can have passed some seconds ago, and the page has to show the new day then.
+    this.currentDay.update();
+    const failed = this.list().find((other) => other.foodId === food.id && hasFailed(other));
+    const id = failed?.id ?? crypto.randomUUID();
+    const day = this.selected.readForLogging();
+    this.moveToEnd({ id, foodId: food.id, day, meal, state: 'saving', entry: null });
+    await this.track(id, this.save(user, id, food, day, meal));
+    return this.list().find((addition) => addition.id === id);
+  }
+
+  /**
+   * Notes a food that was logged in another way, so that it can be undone.
+   *
+   * @param entry - What was stored.
+   * @param day - Its day.
+   */
+  record(entry: Entry, day: string): void {
+    const { id, foodId, meal } = entry;
+    this.moveToEnd({ id, foodId, day, meal, state: 'added', entry });
+  }
+
+  /** Removes what was added last. When it is still being saved, it waits for that. */
+  async undo(): Promise<void> {
+    const user = this.readUser();
+    const target = this.list()
+      .filter((addition) => !hasFailed(addition))
+      .at(-1);
+    if (!user || !target || target.state === 'undone' || this.undoing()) {
+      return;
+    }
+    this.undoing.set(true);
+    await this.track('undo', this.remove(user, target.id));
+    this.undoing.set(false);
+  }
+
+  /**
+   * Waits until nothing is being saved or undone.
+   *
+   * @returns Whether all of it worked.
+   */
+  async settle(): Promise<boolean> {
+    let worked = true;
+    while (this.running.size > 0) {
+      const results = await Promise.all(this.running.values());
+      worked &&= results.every(Boolean);
+    }
+    return worked;
+  }
+
+  /**
+   * Adds up what was added of a food, without what was undone.
+   *
+   * @param foodId - The food.
+   * @param day - The day.
+   * @param meal - The meal.
+   * @returns The amount, or `null` when there is none.
+   */
+  tally(foodId: string | null, day: string, meal: Meal | null): Tally | null {
+    const entries = this.list().flatMap((addition) =>
+      addition.foodId === foodId &&
+      addition.day === day &&
+      addition.meal === meal &&
+      isStored(addition)
+        ? (addition.entry ?? [])
+        : [],
+    );
+    if (entries.length === 0) {
+      return null;
+    }
+    const sum = (name: 'amount' | 'grams') =>
+      roundTo(
+        entries.reduce((total, entry) => total + entry[name], 0),
+        2,
+      );
+    const [{ serving }] = entries;
+    const inServings = serving !== null && entries.every((entry) => entry.serving === serving);
+    return {
+      count: entries.length,
+      amount: inServings ? sum('amount') : null,
+      serving: inServings ? serving : null,
+      grams: sum('grams'),
+    };
+  }
+
+  private async save(
+    user: SessionResponse,
+    id: string,
+    food: FrequentFood,
+    day: string,
+    meal: Meal,
+  ): Promise<boolean> {
+    const { amount, serving } = food.usual;
+    try {
+      const values = { day, meal, foodId: food.id, amount, serving };
+      this.change(id, { state: 'added', entry: await this.api.saveEntry(user, id, values) });
+    } catch (error) {
+      // The answer can be lost after the food was stored.
+      if (!(await this.findStored(id, day))) {
+        this.change(id, { state: describeProblem(error) });
+        await this.restartIfEnded(error);
+        return false;
+      }
+    }
+    // Now that the API answers again, it can say what became of the ones without an answer.
+    for (const other of this.list().filter(({ state }) => state === 'failed')) {
+      void this.findStored(other.id, other.day);
+    }
+    return true;
+  }
+
+  private async remove(user: SessionResponse, id: string): Promise<boolean> {
+    await this.running.get(id);
+    try {
+      await this.api.removeEntry(user, id);
+      this.list.update((all) =>
+        all.flatMap((addition) => {
+          if (addition.id !== id) {
+            return addition;
+          }
+          return addition.entry ? { ...addition, state: 'undone' as const } : [];
+        }),
+      );
+      return true;
+    } catch (error) {
+      const target = this.list().find((addition) => addition.id === id);
+      if (target?.entry) {
+        this.moveToEnd({ ...target, state: 'undoFailed' });
+      }
+      await this.restartIfEnded(error);
+      return false;
+    }
+  }
+
+  /** Notes an addition as stored when the diary has it. Returns whether it does. */
+  private async findStored(id: string, day: string): Promise<boolean> {
+    const before = this.list().find((addition) => addition.id === id);
+    const entries = await this.api.getEntries(day).catch(() => []);
+    const entry = entries.find((stored) => stored.id === id);
+    // The user can have tried again meanwhile.
+    if (entry && before && this.list().includes(before)) {
+      this.change(id, { state: 'added', entry, meal: entry.meal });
+    }
+    return !!entry;
+  }
+
+  private async track(key: string, work: Promise<boolean>): Promise<void> {
+    this.running.set(key, work);
+    await work;
+    this.running.delete(key);
+  }
+
+  private async restartIfEnded(error: unknown): Promise<void> {
+    // Several can fail at once.
+    if (!this.session.restarting()) {
+      await this.session.restartIfEnded(error);
+    }
+  }
+
+  private readUser(): SessionResponse | null {
+    return this.session.user.hasValue() ? this.session.user.value() : null;
+  }
+
+  private moveToEnd(addition: Addition): void {
+    this.list.update((all) => [...all.filter(({ id }) => id !== addition.id), addition]);
+  }
+
+  private change(id: string, changes: Partial<Addition>): void {
+    this.list.update((all) =>
+      all.map((addition) => (addition.id === id ? { ...addition, ...changes } : addition)),
+    );
+  }
+}
+
+/**
+ * Tells whether an addition is in the diary.
+ *
+ * @param addition - The addition.
+ * @returns Whether it was stored and not undone, as far as we know.
+ */
+export function isStored({ state }: Addition): boolean {
+  return state === 'added' || state === 'undoFailed';
+}
+
+/**
+ * Tells whether a food could not be added.
+ *
+ * @param addition - The addition.
+ * @returns Whether its state is a problem.
+ */
+export function hasFailed(
+  addition: Addition,
+): addition is Addition & { readonly state: AdditionProblem } {
+  return (PROBLEMS as readonly string[]).includes(addition.state);
+}
+
+function describeProblem(error: unknown): AdditionProblem {
+  switch (error instanceof HttpErrorResponse && error.status) {
+    case 404:
+      return 'gone';
+    // Its owner removed or changed the serving.
+    case 400:
+      return 'changed';
+    default:
+      return 'failed';
+  }
+}

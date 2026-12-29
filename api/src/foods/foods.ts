@@ -2,6 +2,7 @@ import {
   type FindBarcodeRequest,
   type FindBarcodeResponse,
   type FoundFood,
+  type FrequentFoodsResponse,
   isFromVolunteers,
   MAX_FOOD_QUERY_LENGTH,
   type SearchFoodsRequest,
@@ -16,17 +17,20 @@ import type { UserEnv } from '../auth/auth';
 import type { Database } from '../db/database';
 import { foods, foodWords } from '../db/schema';
 import { readBarcode } from '../read-request';
+import { foundColumns, shownColumns } from './food-columns';
 import { hasEveryWord, type QueryWord, readQueryWords } from './query-words';
 import { searchUsda, type Usda } from './usda';
 import type { UsdaFoodDetails } from './read-usda-food';
 import { lookUpProduct } from './look-up-product';
 import type { OpenFoodFacts } from './open-food-facts';
+import { findFrequentFoods, isLoggedBy } from './logged-foods';
 import { exportOpenFoodFactsProducts } from './open-food-facts-list';
 import { countUsdaLookup } from './save-usda-food';
 import { isCorrectedBy, isForEveryone, isFromOthers, isVisibleTo } from './visible-foods';
 
 /**
- * How many foods a search shows of our own with the user's, and as many products from Open Food Facts.
+ * How many foods a search shows of our own with the user's, as many products from Open Food Facts, and
+ * as many that the user logged before, wherever they are from.
  * Each source has its own limit, so that the thousands of products push out nothing else.
  */
 const MAX_RESULTS = 25;
@@ -35,32 +39,10 @@ const MAX_PRODUCTS_FIRST = 10;
 /** The same for the foods that other users shared. */
 const MAX_RESULTS_FROM_USERS = 10;
 
-/** What the app shows of a food. */
-export const shownColumns = {
-  name: foods.name,
-  calories: foods.calories,
-  protein: foods.protein,
-  carbs: foods.carbs,
-  fat: foods.fat,
-  fibre: foods.fibre,
-  sugar: foods.sugar,
-  saturatedFat: foods.saturatedFat,
-  salt: foods.salt,
-  servings: foods.servings,
-};
-
-/** What the app gets of a food that a user found. */
-function foundColumns(userId: string) {
-  return {
-    id: foods.id,
-    ...shownColumns,
-    barcode: foods.barcode,
-    fromOpenFoodFacts: foods.isFromOpenFoodFacts,
-    addedBy: sql<FoundFood['addedBy']>`CASE
-      WHEN ${foods.ownerId} = ${userId} THEN 'me'
-      WHEN ${foods.isShared} THEN 'other'
-    END`,
-  };
+interface RankedFood {
+  readonly food: FoundFood;
+  /** Whether the user logged it before. */
+  readonly isLogged: boolean;
 }
 
 /**
@@ -82,6 +64,10 @@ export function createFoodsRoutes(
     return c.json<SearchFoodsResponse>({
       foods: await searchFoods(db, c.var.user.id, await readWords(c)),
     });
+  });
+
+  app.get('/foods/frequent', async (c) => {
+    return c.json<FrequentFoodsResponse>({ foods: await findFrequentFoods(db, c.var.user.id) });
   });
 
   app.post('/foods/find-barcode', async (c) => {
@@ -203,19 +189,23 @@ async function searchFoods(
   }
   const visible = isSearchedBy(userId);
   const found = await findFoods(db, userId, words, { allowTypos: false, among: visible });
-  if (found.some((food) => !isFromVolunteers(food))) {
-    return limitFirstProducts(found);
+  if (found.some(({ food }) => !isFromVolunteers(food))) {
+    return arrange(found);
   }
   const among = found.length > 0 ? (and(visible, not(isFromOthers(userId))) as SQL) : visible;
   const withTypos = await findFoods(db, userId, words, { allowTypos: true, among });
-  return limitFirstProducts([...found, ...withTypos]);
+  return arrange([...found, ...withTypos]);
 }
 
-/** Moves the products after the first few to the end, so that our own foods stay near the top. */
-function limitFirstProducts(found: readonly FoundFood[]): FoundFood[] {
-  const isProduct = (food: FoundFood) => food.fromOpenFoodFacts && food.addedBy === null;
-  const last = new Set(found.filter(isProduct).slice(MAX_PRODUCTS_FIRST));
-  return [...found.filter((food) => !last.has(food)), ...last];
+/**
+ * Moves the products after the first few to the end, so that our own foods stay near the top. The
+ * ones that the user logged before stay where they are.
+ */
+function arrange(found: readonly RankedFood[]): FoundFood[] {
+  const isNewProduct = ({ food, isLogged }: RankedFood) =>
+    !isLogged && food.fromOpenFoodFacts && food.addedBy === null;
+  const last = new Set(found.filter(isNewProduct).slice(MAX_PRODUCTS_FIRST));
+  return [...found.filter((ranked) => !last.has(ranked)), ...last].map(({ food }) => food);
 }
 
 /** The foods that a search looks through: those that the user can see, without the ones they corrected. */
@@ -253,9 +243,10 @@ export async function measureSearch(
 /**
  * Finds the foods for one of the two steps of a search.
  *
- * The order is by how exact the worst match is, then foods from other users and Open Food Facts come
- * last, then by how exact all matches are, then foods with every word in the name, then foods that
- * are what was typed ("White rice" for "rice", not "Rice pudding"), then shorter names.
+ * The order is by how exact the worst match is, then foods that the user logged before come first,
+ * then foods from other users and Open Food Facts come last, then by how exact all matches are, then
+ * foods with every word in the name, then foods that are what was typed ("White rice" for "rice", not
+ * "Rice pudding"), then shorter names.
  *
  * @param db - The database.
  * @param userId - The user who searches.
@@ -306,6 +297,7 @@ function findFoods(
     ) AS starts
     WHERE length(text) > 4 AND distance <= typos`;
   const source = sql`CASE
+    WHEN ${isLoggedBy(userId)} THEN 'logged'
     WHEN NOT ${isFromOthers(userId)} THEN 'own'
     WHEN ${foods.isShared} THEN 'user'
     ELSE 'open food facts'
@@ -351,7 +343,11 @@ function findFoods(
         ${foods.id} AS food_id,
         ${foods.name} AS food_name,
         ${source} AS source,
-        ARRAY[worst_cost, ${isFromOthers(userId)}::int] || details AS rank
+        ARRAY[
+          worst_cost,
+          (NOT ${isLoggedBy(userId)})::int,
+          ${isFromOthers(userId)}::int
+        ] || details AS rank
       FROM complete
       INNER JOIN ${foods} ON ${foods.id} = food_id
       WHERE ${among}
@@ -362,7 +358,7 @@ function findFoods(
     FROM ranked
   ) AS matches`;
   return db
-    .select(foundColumns(userId))
+    .select({ food: foundColumns(userId), isLogged: sql<boolean>`matches.source = 'logged'` })
     .from(foods)
     .innerJoin(matches, eq(foods.id, sql`matches.food_id`))
     .where(

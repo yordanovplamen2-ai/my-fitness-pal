@@ -6,8 +6,8 @@
       }}
     </h1>
     <app-day-note />
-    <!-- The next "+" can change it while this page stays open. -->
-    <div aria-live="polite">
+    <!-- The next "+" can change it while this page stays open. The choice below shows it, too. -->
+    <div aria-live="polite" [class.p-hidden-accessible]="!adding()">
       @if (loggable() && chosenMeal(); as meal) {
         @let name = t('today.meal.' + meal);
         <p id="chosen-meal" data-testid="chosen-meal">{{ t('foods.addingTo', { meal: name }) }}</p>
@@ -34,6 +34,34 @@
         <p-message severity="error">{{ t('foods.formError') }}</p-message>
       }
     } @else if (loggable()) {
+      <div class="meal">
+        <label for="log-meal">{{ t('foods.mealLabel') }}</label>
+        <select
+          #mealSelect
+          pInputText
+          id="log-meal"
+          [fluid]="true"
+          [attr.aria-invalid]="mealMissing()"
+          [attr.aria-describedby]="mealMissing() ? 'meal-missing' : null"
+          [ngModel]="chosenMeal()"
+          (ngModelChange)="pickedMeal.set($event)"
+          data-testid="log-meal-choice"
+        >
+          @if (!chosenMeal()) {
+            <option [ngValue]="null">{{ t('foods.chooseMeal') }}</option>
+          }
+          @for (name of meals; track name) {
+            <option [ngValue]="name">{{ t('today.meal.' + name) }}</option>
+          }
+        </select>
+        <div aria-live="polite">
+          @if (mealMissing()) {
+            <small id="meal-missing" data-testid="meal-missing">{{
+              t('foods.chooseMealFirst')
+            }}</small>
+          }
+        </div>
+      </div>
       <label for="food-query">{{ t('foods.label') }}</label>
       <input
         #field
@@ -64,7 +92,33 @@
           }
         }
       </div>
-      @if (answer.error()) {
+      @if (!query()) {
+        <h2>{{ t('frequentFoods.title') }}</h2>
+        @if (frequent.error()) {
+          <div data-testid="frequent-foods-error">
+            <app-load-error
+              [text]="t('frequentFoods.loadError')"
+              [retrying]="restarting() || frequent.isLoading()"
+              (retry)="retryFrequent()"
+            />
+          </div>
+        } @else if (frequent.hasValue()) {
+          @if (frequent.value().length > 0) {
+            <p>{{ t(chosenMeal() ? 'frequentFoods.hint' : 'foods.chooseMealFirst') }}</p>
+            <app-frequent-foods
+              [foods]="frequent.value()"
+              [meal]="chosenMeal()"
+              (tapped)="addUsual($event)"
+            />
+          } @else {
+            <p data-testid="no-frequent-foods">{{ t('frequentFoods.empty') }}</p>
+          }
+        } @else {
+          <div role="status" [attr.aria-label]="t('app.loading')">
+            <p-skeleton height="12rem" />
+          </div>
+        }
+      } @else if (answer.error()) {
         <div class="error" data-testid="food-search-error">
           <app-load-error
             [text]="t('foods.loadError')"
@@ -108,13 +162,15 @@
       <app-open-food-facts-credit withList />
     }
   </p-card>
-  <app-added-notice #notice />
+  @if (loggable() && !adding()) {
+    <app-log-bar [meal]="chosenMeal()" />
+  }
   <app-add-food
     #addFood
     [meal]="chosenMeal()"
     [fallbackFocus]="field()?.nativeElement"
     (mealChange)="pickedMeal.set($event)"
-    (added)="notice.show($event)"
+    (added)="noteAdded($event)"
     (correct)="openForm($event)"
     (outdated)="refresh()"
   />

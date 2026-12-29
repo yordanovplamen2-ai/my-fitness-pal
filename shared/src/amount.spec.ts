@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { amountFromGrams, gramsInAmount, maxAmount, parseDecimal, servingsOfAmount } from './index';
+import {
+  amountFromGrams,
+  gramsInAmount,
+  maxAmount,
+  parseDecimal,
+  sameAmountAgain,
+  servingsOfAmount,
+} from './index';
 
 const SERVINGS = [
   { name: 'medium', grams: 118 },
@@ -70,6 +77,29 @@ describe('servingsOfAmount', () => {
 
   it('should be none for grams when they are unknown', () => {
     expect(servingsOfAmount({ amount: 50, serving: null, grams: 50 }, null)).toEqual([]);
+  });
+});
+
+describe('sameAmountAgain', () => {
+  const twoSlices = { amount: 2, serving: 'slice', grams: 60 };
+
+  it.each([
+    ['the same servings', [{ name: 'slice', grams: 30 }], twoSlices],
+    ['a heavier serving', [{ name: 'slice', grams: 35 }], { ...twoSlices, grams: 70 }],
+    ['no such serving', [{ name: 'loaf', grams: 500 }], { amount: 60, serving: null, grams: 60 }],
+    [
+      'a serving that is too heavy',
+      [{ name: 'slice', grams: 3000 }],
+      { amount: 60, serving: null, grams: 60 },
+    ],
+  ])('should be right for a food that now has %s', (_, servings, again) => {
+    expect(sameAmountAgain(twoSlices, servings)).toEqual(again);
+  });
+
+  it('should keep grams', () => {
+    const logged = { amount: 150.5, serving: null, grams: 150.5 };
+
+    expect(sameAmountAgain(logged, [{ name: 'slice', grams: 30 }])).toEqual(logged);
   });
 });
 

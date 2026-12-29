@@ -127,7 +127,11 @@
     "calories": "{{ calories }} kcal",
     "source": "Source of the nutrients:",
     "addingTo": "Adding to {{ meal }}",
+    "mealLabel": "Add to",
+    "chooseMeal": "Choose a meal",
+    "chooseMealFirst": "Choose a meal first. Then each tap adds a food to it.",
     "added": "Added to {{ meal }}: {{ name }}, {{ calories }} kcal",
+    "addedAgain": "Added to {{ meal }}: {{ name }}, {{ calories }} kcal. That makes {{ total }} g.",
     "undone": "Removed from {{ meal }}: {{ name }}",
     "undoFailed": "Could not remove {{ name }} from {{ meal }}. Try again.",
     "missing": "Is it missing? You can add it with the values on its label. Only you can see it, unless you share it.",
@@ -142,6 +146,28 @@
     "correctHint": "This saves a corrected copy that only you can see. Your search then shows it instead of the original, which stays the same for others.",
     "withoutOriginal": "The original of {{ name }} is no longer available. What you entered was saved as a food of your own.",
     "formError": "Could not open the form. Reload the page and try again."
+  },
+  "frequentFoods": {
+    "title": "Frequent foods",
+    "hint": "Each tap adds the amount once.",
+    "empty": "Foods that you log appear here, so that you can add your usual ones with one tap. Search for the first one above.",
+    "loadError": "Could not load your frequent foods. You can still search.",
+    "usual": "{{ amount }} × {{ name }} ({{ grams }} g)",
+    "saving": "Adding…",
+    "added": "Added: {{ grams }} g",
+    "addedServings": "Added: {{ amount }}",
+    "failed": "Could not add {{ name }}. Tap it to try again.",
+    "gone": "{{ name }} is no longer available. Search for another food.",
+    "changed": "{{ name }} was changed meanwhile, so it was not added. Check the amount and tap it again."
+  },
+  "logBar": {
+    "meal": "{{ meal }}, {{ day }}",
+    "today": "today",
+    "calories": "{{ calories }} kcal",
+    "noMeal": "No meal chosen",
+    "nothing": "Nothing added yet.",
+    "loadError": "Calories could not be loaded",
+    "done": "Done"
   },
   "goals": {
     "title": "Goals",

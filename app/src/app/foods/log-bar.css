@@ -1,0 +1,53 @@
+:host {
+  display: block;
+  position: sticky;
+  /* Above the bottom bar. */
+  bottom: calc(5rem + env(safe-area-inset-bottom));
+  z-index: 1;
+}
+
+.bar {
+  margin-top: 1rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: var(--p-content-border-radius);
+  background: var(--p-content-background);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 20%);
+}
+
+p {
+  margin: 0;
+}
+
+.status {
+  /* Room for two lines, so that the bar covers no more foods after the first tap. */
+  min-height: 2.5rem;
+  margin-bottom: 0.25rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.status:focus {
+  outline: none;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.total {
+  flex: 1;
+}
+
+.meal {
+  display: block;
+  color: var(--p-text-muted-color);
+  font-size: 0.875rem;
+}
+
+.calories {
+  font-weight: 600;
+}

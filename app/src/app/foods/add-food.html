@@ -5,7 +5,7 @@
   [fallbackFocus]="fallbackFocus()"
   [save]="save"
   [(meal)]="meal"
-  (saved)="added.emit($event)"
+  (saved)="finish($event)"
   (closed)="correctChosen()"
 >
   @if (correctable(); as food) {

@@ -3,6 +3,8 @@ import type {
   FindBarcodeRequest,
   FindBarcodeResponse,
   FoundFood,
+  FrequentFood,
+  FrequentFoodsResponse,
   ProductListResponse,
   SearchFoodsRequest,
   SearchFoodsResponse,
@@ -28,6 +30,16 @@ export class FoodsApiService {
   async search(query: string): Promise<readonly FoundFood[]> {
     const body: SearchFoodsRequest = { query };
     return (await this.client.post<SearchFoodsResponse>('foods/search', body)).foods;
+  }
+
+  /**
+   * Loads the foods that the user logs often, with the usual amount of each.
+   *
+   * @returns The most frequent foods first, or none for a new user.
+   * @throws HttpErrorResponse when the request fails.
+   */
+  async getFrequent(): Promise<readonly FrequentFood[]> {
+    return (await this.client.get<FrequentFoodsResponse>('foods/frequent')).foods;
   }
 
   /**
