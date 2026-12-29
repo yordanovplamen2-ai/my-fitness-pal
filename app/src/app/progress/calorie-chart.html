@@ -1,0 +1,109 @@
+<ng-container *transloco="let t">
+  @let kind = weekly() ? 'progress.averages.weekly.' : 'progress.averages.daily.';
+  <h3>{{ t(kind + 'title') }}</h3>
+  <div class="chart">
+    <span class="unit" aria-hidden="true">{{ t('progress.averages.unit') }}</span>
+    <div class="ticks" [style.width.ch]="tickWidth()" aria-hidden="true">
+      @for (tick of ticks(); track tick.label) {
+        <span [style.top.%]="tick.y" data-testid="calorie-tick">{{ tick.label }}</span>
+      }
+    </div>
+    <svg role="img" [attr.aria-label]="t(kind + 'chart', range())" data-testid="calorie-chart">
+      @for (tick of ticks(); track tick.label) {
+        <line class="grid" x1="0" x2="100%" [attr.y1]="tick.y + '%'" [attr.y2]="tick.y + '%'" />
+      }
+      @for (bar of bars(); track bar.firstDay) {
+        <rect
+          class="bar"
+          [class.today]="bar.isToday"
+          [attr.x]="bar.x + '%'"
+          [attr.y]="bar.y + '%'"
+          [attr.width]="bar.width + '%'"
+          [attr.height]="bar.height + '%'"
+          [attr.data-testid]="bar.isToday ? 'today-bar' : 'calorie-bar'"
+        />
+        @if (bar.height === 0) {
+          <!-- Otherwise 0 kcal would look like a day without entries. -->
+          <line
+            class="zero"
+            y1="100%"
+            y2="100%"
+            [attr.x1]="bar.x + '%'"
+            [attr.x2]="bar.x + bar.width + '%'"
+            data-testid="zero-bar"
+          />
+        }
+      }
+      <!-- The edge keeps the line apart from the bars. -->
+      @for (part of ['goal-edge', 'goal']; track part) {
+        @for (line of goalLines(); track $index) {
+          <line
+            [class]="part"
+            [attr.x1]="line.x1 + '%'"
+            [attr.x2]="line.x2 + '%'"
+            [attr.y1]="line.y1 + '%'"
+            [attr.y2]="line.y2 + '%'"
+            [attr.data-testid]="part + '-line'"
+          />
+        }
+      }
+    </svg>
+    <div class="dates" aria-hidden="true">
+      @for (date of dates(); track $index) {
+        <span>{{ names.short(date) }}</span>
+      }
+    </div>
+  </div>
+  <ul class="legend">
+    <li>
+      <svg class="key" aria-hidden="true">
+        <rect class="bar" x="25%" width="50%" height="100%" />
+      </svg>
+      {{ t(kind + 'bar') }}
+    </li>
+    @if (hasToday()) {
+      <li data-testid="today-key">
+        <svg class="key" aria-hidden="true">
+          <rect class="bar today" x="25%" width="50%" height="100%" />
+        </svg>
+        {{ t('progress.averages.today') }}
+      </li>
+    }
+    @if (goalLines().length > 0) {
+      <li data-testid="goal-key">
+        <svg class="key" aria-hidden="true">
+          <line class="goal" x1="0" x2="100%" y1="50%" y2="50%" />
+        </svg>
+        {{ t('progress.averages.goal') }}
+      </li>
+    }
+  </ul>
+  @if (weekly()) {
+    <p>{{ t('progress.averages.weekly.hint') }}</p>
+  }
+  <details data-testid="calorie-table">
+    <summary>{{ t('progress.trend.table') }}</summary>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ t(kind + 'column') }}</th>
+          <th scope="col">{{ t(kind + 'calories') }}</th>
+          @if (goalLines().length > 0) {
+            <th scope="col">{{ t('progress.averages.goalColumn') }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.firstDay) {
+          <tr>
+            <th scope="row">{{ row.isToday ? t('progress.averages.today') : row.name }}</th>
+            <td>{{ row.calories ?? t('progress.averages.noEntries') }}</td>
+            @if (goalLines().length > 0) {
+              <td>{{ row.goal ?? t('progress.averages.noGoal') }}</td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </details>
+</ng-container>

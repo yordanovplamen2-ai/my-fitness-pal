@@ -53,6 +53,7 @@
       [target]="loaded.value().targetWeight"
       (changed)="showTarget($event)"
     />
+    <app-averages [period]="period()" />
   } @else {
     <div role="status" [attr.aria-label]="t('app.loading')">
       <p-skeleton height="24rem" />

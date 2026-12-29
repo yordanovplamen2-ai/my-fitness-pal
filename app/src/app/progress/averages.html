@@ -1,0 +1,68 @@
+<p-card *transloco="let t" data-testid="averages">
+  <h2 #heading tabindex="-1">{{ t('progress.averages.title') }}</h2>
+  @if (loaded.error()) {
+    <app-load-error
+      [text]="t('progress.averages.loadError')"
+      [retrying]="restarting() || loaded.isLoading()"
+      (retry)="retry()"
+      data-testid="averages-error"
+    />
+  } @else if (averages(); as averages) {
+    <!-- Live, because the focus stays on the period. -->
+    <div aria-live="polite">
+      <p data-testid="averages-basis">
+        {{
+          t(
+            'progress.averages.basis.' +
+              (averages.loggedDays === 0 ? 'none' : averages.loggedDays === 1 ? 'one' : 'several'),
+            { days: averages.loggedDays }
+          )
+        }}
+      </p>
+      @if (averages.eaten; as eaten) {
+        <table data-testid="averages-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ t('progress.averages.perDay') }}</th>
+              <th scope="col">{{ t('progress.averages.average') }}</th>
+              @if (averages.goals) {
+                <th scope="col">{{ t('progress.averages.goal') }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (nutrient of nutrients; track nutrient) {
+              @let unit = 'progress.averages.' + (nutrient === 'calories' ? 'kcal' : 'grams');
+              <tr>
+                <th scope="row">{{ t('today.' + nutrient) }}</th>
+                <td class="average">{{ t(unit, { amount: eaten[nutrient].toLocaleString() }) }}</td>
+                @if (averages.goals; as goals) {
+                  <td>{{ t(unit, { amount: goals[nutrient].toLocaleString() }) }}</td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+        @if (!averages.goals) {
+          <p data-testid="averages-goals-note">{{ t('progress.averages.noGoalsThen') }}</p>
+        } @else {
+          @if (averages.goalsChanged) {
+            <p data-testid="averages-goals-note">{{ t('progress.averages.goalsChanged') }}</p>
+          }
+          @if (averages.daysWithoutGoals > 0) {
+            <p data-testid="averages-goals-missing">
+              {{ t('progress.averages.goalsMissing', { days: averages.daysWithoutGoals }) }}
+            </p>
+          }
+        }
+      }
+    </div>
+    @if (hasBars()) {
+      <app-calorie-chart [averages]="averages" [weekly]="period() === 'threeMonths'" />
+    }
+  } @else {
+    <div role="status" [attr.aria-label]="t('app.loading')">
+      <p-skeleton height="24rem" />
+    </div>
+  }
+</p-card>

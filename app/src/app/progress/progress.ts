@@ -28,17 +28,19 @@ import { DayNames } from '../core/day-names';
 import { injectRetry } from '../core/inject-retry';
 import { LoadError } from '../core/load-error';
 import { SessionService } from '../session/session.service';
+import { Averages } from './averages';
 import { TargetForm } from './target-form';
 import { WeightChart } from './weight-chart';
 import { WeightForm } from './weight-form';
 import { type Store, WeightsApiService } from './weights-api.service';
 
 /**
- * Shows the user's weight trend in a period, and logs weights.
+ * Shows the user's weight trend and averages in a period, and logs weights.
  */
 @Component({
   selector: 'app-progress',
   imports: [
+    Averages,
     Card,
     FormsModule,
     LoadError,

@@ -66,4 +66,32 @@ export class ProgressSteps {
   static getRows() {
     return cy.get('[data-testid="weight-table"] tbody tr');
   }
+
+  static getAveragesBasis() {
+    return cy.get('[data-testid="averages-basis"]');
+  }
+
+  static getAverages() {
+    return cy.get('[data-testid="averages-table"]');
+  }
+
+  static getCalorieBars() {
+    return cy.get('[data-testid="calorie-bar"]');
+  }
+
+  static getTodayBar() {
+    return cy.get('[data-testid="today-bar"]');
+  }
+
+  static getGoalLine() {
+    return cy.get('[data-testid="goal-line"]');
+  }
+
+  static openCalorieTable() {
+    cy.get('[data-testid="calorie-table"] summary').click();
+  }
+
+  static getCalorieRows() {
+    return cy.get('[data-testid="calorie-table"] tbody tr');
+  }
 }

@@ -17,7 +17,7 @@ const DATE_SHARES = [0, 1 / 3, 2 / 3, 1];
   selector: 'app-weight-chart',
   imports: [TranslocoDirective],
   templateUrl: './weight-chart.html',
-  styleUrl: './weight-chart.css',
+  styleUrls: ['./chart.css', './weight-chart.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WeightChart {

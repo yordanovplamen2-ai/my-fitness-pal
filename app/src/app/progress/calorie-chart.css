@@ -1,0 +1,30 @@
+h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.bar {
+  fill: var(--p-primary-color);
+}
+
+.today {
+  fill: none;
+  stroke: var(--p-primary-color);
+  stroke-width: 1.5;
+}
+
+.zero {
+  stroke: var(--p-primary-color);
+  stroke-width: 3;
+}
+
+.goal {
+  stroke: var(--p-text-color);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+
+.goal-edge {
+  stroke: var(--p-content-background);
+  stroke-width: 4.5;
+}

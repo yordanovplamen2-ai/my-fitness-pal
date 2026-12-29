@@ -10,6 +10,7 @@ import { HTTPException } from 'hono/http-exception';
 import { createAccountRoutes, requireConsent } from './account/account';
 import { createAuthRoutes, requireSameOrigin, requireUser, type UserEnv } from './auth/auth';
 import type { Google } from './auth/google';
+import { createDayTotalsRoutes } from './day-totals/day-totals';
 import type { Database } from './db/database';
 import { messages } from './db/schema';
 import { createCopiesRoutes } from './entries/copies';
@@ -117,6 +118,7 @@ export function createApp(
   app.route('/api', createSavedMealsRoutes(db));
   app.route('/api', createEntriesRoutes(db, usda));
   app.route('/api', createCopiesRoutes(db));
+  app.route('/api', createDayTotalsRoutes(db));
   app.route('/api', createWeightsRoutes(db));
 
   return app;

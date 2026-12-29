@@ -7,6 +7,15 @@ export {
   sameAmountAgain,
   servingsOfAmount,
 } from './amount';
+export {
+  averagesInPeriod,
+  type CalorieBar,
+  type DayTotals,
+  type DayTotalsResponse,
+  type EatenAmounts,
+  MAX_TOTAL_DAYS,
+  type PeriodAverages,
+} from './averages';
 export { type BarcodeProblem, isShopBarcode, parseBarcode, type ParsedBarcode } from './barcode';
 export type { ConsentRequest } from './consent';
 export { type CopyRequest, type DiaryPart, MAX_COPIED_ENTRIES } from './copy';
