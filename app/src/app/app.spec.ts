@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { App } from './app';
+import { Connection } from './core/connection';
 import { provideI18n } from './core/i18n';
 
 describe('App', () => {
@@ -143,6 +144,30 @@ describe('App', () => {
       expect(find('app-name')).not.toBeNull();
     });
   });
+
+  it.each(['/', '/log'])(
+    'should find out who is signed in once the connection is back, and stay at %s',
+    async (url) => {
+      const connection = TestBed.inject(Connection);
+      const router = TestBed.inject(Router);
+      connection.note(false);
+      await router.navigateByUrl(url);
+      fixture = TestBed.createComponent(App);
+      fixture.detectChanges();
+      http.expectOne('/api/session').error(new ProgressEvent('error'));
+      await vi.waitFor(() => expect(find('offline')).not.toBeNull());
+
+      connection.note(true);
+      (await vi.waitFor(() => http.expectOne('/api/session'))).flush({
+        email: 'ana@example.com',
+        consented: true,
+      });
+
+      await vi.waitFor(() => expect(find('bottom-bar')).not.toBeNull());
+      expect(find('offline')).toBeNull();
+      expect(router.url).toBe(url);
+    },
+  );
 
   it('should have no menu and no bottom bar for a visitor', async () => {
     await open(null);

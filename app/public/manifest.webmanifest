@@ -1,0 +1,31 @@
+{
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "lang": "en",
+  "name": "Calorie tracker",
+  "name_localized": { "bg": "Калориен дневник" },
+  "short_name": "Calories",
+  "short_name_localized": { "bg": "Калории" },
+  "description": "Track your calories and macros for free",
+  "description_localized": { "bg": "Следи калориите и макросите си безплатно" },
+  "theme_color": "#2563eb",
+  "background_color": "#f8fafc",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    {
+      "src": "icons/maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

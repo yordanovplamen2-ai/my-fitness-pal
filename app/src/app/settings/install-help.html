@@ -1,0 +1,22 @@
+@if (!installation.installed()) {
+  <section *transloco="let t" data-testid="install-help">
+    <h2>{{ t('settings.install.title') }}</h2>
+    <p>{{ t('settings.install.about') }}</p>
+    @if (installation.canPrompt()) {
+      <p-button
+        [outlined]="true"
+        [label]="t('settings.install.start')"
+        (onClick)="installation.ask()"
+        data-testid="install"
+      />
+    }
+    @for (phone of phones; track phone) {
+      <h3>{{ t('settings.install.' + phone + '.title') }}</h3>
+      <ol [attr.data-testid]="'install-' + phone">
+        @for (step of t('settings.install.' + phone + '.steps'); track step) {
+          <li>{{ step }}</li>
+        }
+      </ol>
+    }
+  </section>
+}

@@ -37,6 +37,24 @@ Merging to `main` deploys to https://calorie-tracker-test.pyordanov.workers.dev 
 
 It runs on the free plans of Cloudflare Workers and Neon, configured in `api/wrangler.jsonc`. The pipeline reads the repo secrets `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` and `TEST_DATABASE_URL`.
 
+## Install and updates
+
+The app is installable. Its name, colours and icons are in `app/public/manifest.webmanifest`, `app/src/index.html` and `app/public`. `app/public/favicon.svg` is the drawing of all icons.
+
+A [service worker](https://angular.dev/ecosystem/service-workers) keeps the files of the app on the device, as listed in `app/ngsw-config.json`. It never keeps anything from `/api`. It only runs in the production build, and not while the site is closed. `/ngsw/state` shows its state.
+
+- The app looks for another version when it opens, when the user returns to it, when the connection returns, and every hour. It compares its own commit with the one in `/api/site`, so an earlier version that is put back counts, too.
+- An installed app opens the version it has, however old it is, and then offers the new one. So the API may only drop or change something once no released app uses it anymore, and at least one release after the app stopped using it. What is older sees errors next to the offer to refresh.
+- `ngsw-worker.js`, `ngsw.json`, `index.html` and the manifest have to be checked with the server each time. That is Cloudflare's default, and a browser test checks it. Don't add a longer `Cache-Control` for them in `_headers`.
+
+### Switch off a bad service worker
+
+Removing its files is not enough, because the site answers with `index.html` for a missing one, and installed apps would stay on their version forever. Instead:
+
+1. Change `build` in `app/package.json` to `ng build && cp dist/app/browser/safety-worker.js dist/app/browser/ngsw-worker.js`.
+2. Merge and release it as an [urgent fix](#urgent-fix). Each device takes it the next time it opens the app: it deletes the files and answers nothing anymore.
+3. To switch it on again, undo the change.
+
 ## Sign-in
 
 Each site has its own Google OAuth client of the type "Web application", with the scopes `openid` and `email`. Its consent screen has the audience "External" and is published, because otherwise only listed test users can sign in.

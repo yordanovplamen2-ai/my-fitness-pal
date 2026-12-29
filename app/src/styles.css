@@ -10,6 +10,11 @@
   scroll-padding-bottom: calc(14rem + env(safe-area-inset-bottom));
 }
 
+/* The same for the notices at the top. */
+:root:has(app-notices .notice) {
+  scroll-padding-top: 8rem;
+}
+
 body {
   margin: 0;
   background: var(--p-surface-50);

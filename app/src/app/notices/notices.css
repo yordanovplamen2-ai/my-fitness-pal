@@ -1,0 +1,46 @@
+:host {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.5rem;
+  box-sizing: border-box;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 0.5rem max(1rem, env(safe-area-inset-right)) 0.5rem max(1rem, env(safe-area-inset-left));
+  border-bottom: 1px solid var(--p-content-border-color);
+  background: var(--p-content-background);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 20%);
+}
+
+p {
+  flex: 1 1 15rem;
+  margin: 0.25rem 0;
+}
+
+button {
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: var(--p-content-border-radius);
+  background: none;
+  color: var(--p-primary-color);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--p-content-hover-background);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--p-primary-color);
+  outline-offset: -2px;
+}

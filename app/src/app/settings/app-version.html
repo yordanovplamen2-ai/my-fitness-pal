@@ -1,0 +1,13 @@
+<section *transloco="let t">
+  <h2>{{ t('settings.version.title') }}</h2>
+  <p data-testid="version">{{ text() }}</p>
+  @if (updates.ready()) {
+    <p>{{ t('notices.newVersion') }}</p>
+    <p-button
+      [outlined]="true"
+      [label]="t('notices.refresh')"
+      (onClick)="updates.refresh()"
+      data-testid="version-refresh"
+    />
+  }
+</section>

@@ -5,6 +5,7 @@ import { Button } from 'primeng/button';
 import { Card } from 'primeng/card';
 import { Message } from 'primeng/message';
 import { Skeleton } from 'primeng/skeleton';
+import { Connection } from '../core/connection';
 import { LoadError } from '../core/load-error';
 import { SessionService } from './session.service';
 import { SignInProvider } from './sign-in-provider';
@@ -19,6 +20,7 @@ import { SignInProvider } from './sign-in-provider';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SessionCard {
+  private readonly connection = inject(Connection);
   private readonly session = inject(SessionService);
   private readonly signInProvider = inject(SignInProvider);
 
@@ -31,8 +33,11 @@ export class SessionCard {
     SIGN_IN_PROBLEMS.find((problem) => problem === this.problem()),
   );
 
-  protected signIn(): void {
-    this.signInProvider.start();
+  /** Stays here without a connection, because an installed app can't go back from the browser's error. */
+  protected async signIn(): Promise<void> {
+    if (await this.connection.check()) {
+      this.signInProvider.start();
+    }
   }
 
   protected async tryAgain(): Promise<void> {

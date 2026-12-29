@@ -1,0 +1,24 @@
+<div role="status" *transloco="let t">
+  @if (offline()) {
+    <div class="notice" data-testid="offline">
+      <p>{{ t('notices.offline') }}</p>
+    </div>
+  } @else if (updates.broken()) {
+    <div class="notice" data-testid="part-missing">
+      <p>{{ t('notices.partMissing') }}</p>
+      <button type="button" (click)="updates.refresh()" data-testid="refresh">
+        {{ t('notices.refresh') }}
+      </button>
+    </div>
+  } @else if (updates.offered()) {
+    <div class="notice" data-testid="new-version">
+      <p>{{ t('notices.newVersion') }}</p>
+      <button type="button" (click)="updates.refresh()" data-testid="refresh">
+        {{ t('notices.refresh') }}
+      </button>
+      <button type="button" (click)="decline()" data-testid="later">
+        {{ t('notices.later') }}
+      </button>
+    </div>
+  }
+</div>

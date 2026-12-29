@@ -23,4 +23,16 @@ export class SiteApiService {
     });
     return this.site;
   }
+
+  /**
+   * Loads the site's description again, because the site can have changed while the app is open.
+   *
+   * @returns The description.
+   * @throws HttpErrorResponse when the request fails.
+   */
+  async reloadSite(): Promise<SiteResponse> {
+    const site = await this.client.get<SiteResponse>('site');
+    this.site = Promise.resolve(site);
+    return site;
+  }
 }
