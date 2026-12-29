@@ -21,6 +21,7 @@ const NOT_SHARED = ['AbortError', 'InvalidStateError', 'NotAllowedError'];
   selector: 'app-data-export',
   imports: [Button, Message, TranslocoDirective],
   templateUrl: './data-export.html',
+  styleUrl: './data-export.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DataExport {

@@ -23,6 +23,11 @@ From ticket 20:
 - Open Food Facts asks for a contact in the `User-Agent`. Add the chosen address in `fetchProduct` in `api/src/foods/open-food-facts.ts`.
 - The requests to USDA and Google are made with `fetch`, so Cloudflare adds the site's address, which contains the developer's name.
 
+From ticket 34:
+
+- Settings > "Export my data" gives a JSON file with everything stored, except the tokens that keep the user signed in and technical values.
+- The page has to mention when each sign-in ends, the lookups counted per hour, the last removed entry and the copies, because they are stored, too.
+
 Left for the user:
 
 - [ ] Choose the contact address to publish.
