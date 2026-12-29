@@ -32,17 +32,17 @@ const db = openDatabase(requireEnv('DATABASE_URL'));
 const google = createFakeGoogle();
 const start = createStart(createApp(db, readSite({ SITE_OPEN: 'true' }), google.google), google);
 
-/** 3 slices of banitsa and 1,000 g of ayran. */
+/** 3 slices of mekitsa and 1,000 g of ayran. */
 const DISH_CALORIES = 1046 + 350;
 const DISH_GRAMS = 1360;
 
 /** A user with a dish for 4 portions, which weighs 1,200 g once it is cooked. */
 async function startWithDish(makes: object = { portions: 4, cookedGrams: 1200 }) {
   const user = await start('ana');
-  const [banitsa, ayran] = [await add(user), await add(user, AYRAN)];
-  const foods = [pick(banitsa, 3), pick(ayran, 1000, null)];
+  const [mekitsa, ayran] = [await add(user), await add(user, AYRAN)];
+  const foods = [pick(mekitsa, 3), pick(ayran, 1000, null)];
   const dish = await create(user, foods, { name: 'Dish', ...makes });
-  return { user, banitsa, ayran, foods, dish };
+  return { user, mekitsa, ayran, foods, dish };
 }
 
 function update(user: User, { id, revision, ...dish }: SavedMeal, changes: object) {
@@ -163,11 +163,11 @@ describe('what a saved meal makes', () => {
 
   it('should limit a food by its amount in one portion', async () => {
     const ana = await start('ana');
-    const banitsa = await add(ana);
-    const dish = await create(ana, [pick(banitsa, 40)], { portions: 10 });
+    const mekitsa = await add(ana);
+    const dish = await create(ana, [pick(mekitsa, 40)], { portions: 10 });
 
     // Together they weigh more than one portion can.
-    await edit(ana, banitsa, { servings: [{ name: 'slice', grams: 130 }] });
+    await edit(ana, mekitsa, { servings: [{ name: 'slice', grams: 130 }] });
     const [now] = await list(ana);
     expect(now.foods).toMatchObject([{ amount: 40, serving: 'slice', grams: 5200 }]);
     const entry = await logged(ana, dish.id);
@@ -182,8 +182,8 @@ describe('what a saved meal makes', () => {
   });
 
   it('should follow a changed food in the whole, and keep a deleted one', async () => {
-    const { user, banitsa, ayran, dish } = await startWithDish({ portions: 7 });
-    await edit(user, banitsa, { servings: [{ name: 'slice', grams: 100 }] });
+    const { user, mekitsa, ayran, dish } = await startWithDish({ portions: 7 });
+    await edit(user, mekitsa, { servings: [{ name: 'slice', grams: 100 }] });
     await remove(user, ayran.id);
 
     expect((await list(user))[0].foods).toEqual([
@@ -320,10 +320,10 @@ describe('logging a part of a saved meal', () => {
   });
 
   it('should keep nothing of it when a food replaces the entry', async () => {
-    const { user, banitsa, dish } = await startWithDish();
+    const { user, mekitsa, dish } = await startWithDish();
     const id = randomUUID();
     await logMeal(user, dish.id, {}, id);
-    await log(user, banitsa.id, {}, id);
+    await log(user, mekitsa.id, {}, id);
 
     const [row] = await db.select().from(entries).where(eq(entries.id, id));
 
@@ -430,9 +430,9 @@ describe('changing the foods of a logged saved meal', () => {
   });
 
   it('should work after the saved meal and its foods were changed or deleted', async () => {
-    const { user, banitsa, ayran, dish } = await startWithDish();
+    const { user, mekitsa, ayran, dish } = await startWithDish();
     const { id } = await logged(user, dish.id, { amount: 4 });
-    await edit(user, banitsa, { calories: 1, servings: [] });
+    await edit(user, mekitsa, { calories: 1, servings: [] });
     await remove(user, ayran.id);
     await removeMeal(user, dish.id);
 
@@ -538,7 +538,7 @@ describe('changing the foods of a logged saved meal', () => {
     const ana = await start('ana');
     const id = randomUUID();
     await log(ana, (await add(ana)).id, {}, id);
-    const food = [{ name: 'Banitsa', amount: 2, serving: 'slice' }];
+    const food = [{ name: 'Mekitsa', amount: 2, serving: 'slice' }];
 
     for (const other of [id, randomUUID()]) {
       expect((await ana.send('GET', `/api/entries/${other}/foods`)).status).toBe(404);

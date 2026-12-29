@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { caloriesInFood, type Meal, type SavedMeal } from '@calorie-tracker/shared';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { FoodTexts } from '../core/food-texts';
 import { SelectedDay } from '../core/selected-day';
 import { describeSavedMeal, usesExtra } from '../saved-meals/describe-saved-meal';
+import { SavedMealFoods } from '../saved-meals/saved-meal-foods';
 import { Additions, type Tappable } from './additions';
 import { describeOrigin } from './food-list';
 
@@ -12,7 +14,7 @@ import { describeOrigin } from './food-list';
  */
 @Component({
   selector: 'app-tap-list',
-  imports: [TranslocoDirective],
+  imports: [SavedMealFoods, TranslocoDirective],
   templateUrl: './tap-list.html',
   styleUrls: ['../diary/food-row.css', './tap-list.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -20,6 +22,7 @@ import { describeOrigin } from './food-list';
 export class TapList {
   private readonly additions = inject(Additions);
   private readonly day = inject(SelectedDay).day;
+  private readonly texts = inject(FoodTexts);
 
   readonly foods = input.required<readonly Tappable[]>();
   /** The meal to add to, or `null` until the user chooses one. */
@@ -30,7 +33,10 @@ export class TapList {
   readonly amountWanted = output<SavedMeal>();
 
   protected readonly rows = computed(() =>
-    this.foods().map((food) => ({ ...describe(food), ...this.describeAdditions(food.id) })),
+    this.foods().map((food) => ({
+      ...describe(food, this.texts),
+      ...this.describeAdditions(food.id),
+    })),
   );
 
   private describeAdditions(sourceId: string) {
@@ -49,12 +55,12 @@ export class TapList {
   }
 }
 
-function describe(food: Tappable) {
+function describe(food: Tappable, texts: FoodTexts) {
   if ('foods' in food) {
     // The amount of a simple one can be changed in the diary.
     return {
       source: food,
-      ...describeSavedMeal(food),
+      ...describeSavedMeal(food, texts),
       note: null,
       savedMeal: usesExtra(food) ? food : null,
     };
@@ -63,15 +69,12 @@ function describe(food: Tappable) {
   return {
     source: food,
     id: food.id,
-    /** The key of the text about the foods in a saved meal. */
-    text: null,
     /** The saved meal, when it can be added in other amounts. */
     savedMeal: null,
-    name: food.name,
+    name: texts.name(food),
     note: describeOrigin(food),
-    amount,
-    serving,
     grams,
+    servings: serving === null ? null : texts.count(amount, serving, grams, food.servings),
     calories: caloriesInFood(food, grams),
   };
 }

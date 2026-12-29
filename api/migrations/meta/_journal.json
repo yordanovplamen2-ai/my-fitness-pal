@@ -162,6 +162,13 @@
       "when": 1798555303578,
       "tag": "0022_language",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1798560702856,
+      "tag": "0023_bulgarian-names",
+      "breakpoints": true
     }
   ]
 }

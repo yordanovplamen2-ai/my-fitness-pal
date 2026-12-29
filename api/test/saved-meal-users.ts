@@ -23,7 +23,7 @@ export function pick(
   const { calories, protein, carbs, fat, fibre, sugar, saturatedFat, salt } = food;
   const nutrients = { calories, protein, carbs, fat, fibre, sugar, saturatedFat, salt };
   const grams = amount * (servings.find((other) => other.name === serving)?.grams ?? 1);
-  return { foodId: id, name, servings, ...nutrients, amount, serving, grams };
+  return { foodId: id, name, nameBg: null, servings, ...nutrients, amount, serving, grams };
 }
 
 export function save(

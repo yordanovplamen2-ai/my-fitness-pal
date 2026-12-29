@@ -129,7 +129,8 @@ export function listFoods(entry: typeof entries.$inferSelect): readonly SavedMea
   if (logged) {
     return multiplyFoods(logged.foods, logged.share);
   }
-  const { foodId, name, amount, serving, grams } = entry;
+  const { foodId, name, nameBg, amount, serving, grams } = entry;
   const servings = servingsOfAmount(entry, entry.servings);
-  return [{ foodId, name, servings, amount, serving, grams, ...nutrientsPer100g(entry, grams) }];
+  const nutrients = nutrientsPer100g(entry, grams);
+  return [{ foodId, name, nameBg, servings, amount, serving, grams, ...nutrients }];
 }

@@ -13,7 +13,7 @@ import {
   resource,
   viewChild,
 } from '@angular/core';
-import type { UsdaFood } from '@calorie-tracker/shared';
+import { isCyrillicWord, type UsdaFood } from '@calorie-tracker/shared';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Button } from 'primeng/button';
 import { Skeleton } from 'primeng/skeleton';
@@ -42,6 +42,9 @@ export class MoreFoods {
   readonly query = input.required<string>();
   /** The user chose a food. */
   readonly chosen = output<LoggableFood>();
+
+  /** Whether the query can't match, because the names there are in English. */
+  protected readonly isCyrillic = computed(() => isCyrillicWord(this.query()));
 
   /** What to look for. It is empty until the user asks, and again when the query changes. */
   private readonly wanted = linkedSignal<string, string | undefined>({

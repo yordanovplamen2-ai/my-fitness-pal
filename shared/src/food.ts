@@ -1,6 +1,7 @@
 import type { DescribedPart } from './description';
 import type { DescriptionLanguage } from './description-words';
 import type { WeighedAmount } from './entry';
+import type { FoodNames } from './food-names';
 import type { Macros } from './goals';
 import type { SavedMeal } from './saved-meal';
 
@@ -19,14 +20,16 @@ export interface Nutrients extends Macros {
 
 /** A named amount of a food, such as a slice. */
 export interface Serving {
+  /** In English for our foods. Amounts refer to it, whatever the app's language. */
   readonly name: string;
   readonly grams: number;
+  /** The name in Bulgarian, after one and after more. Only our foods have it. */
+  readonly bg?: { readonly one: string; readonly many: string };
 }
 
 /** A food, with its nutrients per 100 g. */
-export interface Food extends Nutrients {
+export interface Food extends FoodNames, Nutrients {
   readonly id: string;
-  readonly name: string;
   /** The most common one is first. There can be none. */
   readonly servings: readonly Serving[];
 }

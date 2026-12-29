@@ -35,7 +35,7 @@ describe('readProduct', () => {
 
     expect(result).toEqual({
       food: {
-        name: 'Лютеница, Olineza',
+        name: 'Lyutenitsa, Olineza',
         calories: 80,
         protein: 2,
         carbs: 12,
@@ -46,7 +46,8 @@ describe('readProduct', () => {
         salt: 1.1,
         servings: [{ name: 'spoon', grams: 15 }],
       },
-      otherNames: 'Lyutenitsa; Ljutenica; Other',
+      nameBg: 'Лютеница, Olineza',
+      otherNames: 'Ljutenica; Other',
     });
   });
 
@@ -63,6 +64,26 @@ describe('readProduct', () => {
     [{ product_name: 'Milk', brands: 42 }, 'Milk'],
   ])('should name %j', (names, expected) => {
     expect(readFood(names)?.name).toBe(expected);
+  });
+
+  it.each([
+    // The product's own name is Bulgarian, too.
+    [{ product_name_en: 'Milk', product_name: 'Мляко' }, 'Milk', 'Мляко'],
+    [{ product_name_bg: 'Мляко', product_name: 'Lait' }, 'Мляко', null],
+    [{ product_name_bg: 'Мляко', product_name_en: 'Мляко' }, 'Мляко', null],
+    [{ product_name_bg: 'Nutella', product_name_en: 'Nutella' }, 'Nutella', null],
+    [{ product_name_en: 'Milk', product_name: 'Молоко с ягодами ы' }, 'Milk', null],
+  ])('should name %j in both languages', (names, name, nameBg) => {
+    const result = read(names);
+
+    expect(result?.food?.name).toBe(name);
+    expect(result?.food && result.nameBg).toBe(nameBg);
+  });
+
+  it('should name an incomplete product in Bulgarian', () => {
+    const names = { product_name_bg: 'Мляко', product_name_en: 'Milk' };
+
+    expect(readIncomplete({ ...names, nutrients: { fat: 3 } })?.name).toBe('Мляко');
   });
 
   it('should find words with accents without them, too', () => {

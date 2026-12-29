@@ -16,7 +16,7 @@ import { requireEnv } from '../src/env';
 import { readSite } from '../src/site';
 import {
   add,
-  BANITSA,
+  MEKITSA,
   createBarcodes,
   createStart,
   DAY,
@@ -65,7 +65,7 @@ async function addProducts(names: readonly string[]): Promise<void> {
   const barcodes = createBarcodes(names.length);
   await db.insert(foods).values(
     names.map((name, index) => ({
-      ...BANITSA,
+      ...MEKITSA,
       name,
       barcode: barcodes[index],
       isFromOpenFoodFacts: true,
@@ -155,17 +155,17 @@ describe('describing foods', () => {
 
   it('should only find foods that the user can see', async () => {
     const [ana, boris] = [await start('ana'), await start('boris')];
-    const own = await add(ana, { name: 'Zelnik and lutenitsa' });
+    const own = await add(ana, { name: 'Kapama and pindjur' });
     const shared = await add(ana, { name: 'Tutmanik', shared: true });
 
-    expect(await read(ana, 'zelnik and lutenitsa')).toEqual(['100 g Zelnik and lutenitsa']);
-    expect(await read(boris, 'zelnik and lutenitsa')).toEqual([null, null]);
+    expect(await read(ana, 'kapama and pindjur')).toEqual(['100 g Kapama and pindjur']);
+    expect(await read(boris, 'kapama and pindjur')).toEqual([null, null]);
     expect(await read(boris, 'tutmanik')).toEqual(['100 g Tutmanik']);
 
     const copy = await add(boris, { name: 'Tutmanik', copyOf: shared.id, calories: 300 });
     expect((await describeFoods(boris, 'tutmanik'))[0].food?.id).toBe(copy.id);
     expect((await describeFoods(ana, 'tutmanik'))[0].food?.id).toBe(shared.id);
-    expect((await describeFoods(ana, 'zelnik and lutenitsa'))[0].food?.id).toBe(own.id);
+    expect((await describeFoods(ana, 'kapama and pindjur'))[0].food?.id).toBe(own.id);
   });
 
   it('should not let foods of others change how a description is read', async () => {

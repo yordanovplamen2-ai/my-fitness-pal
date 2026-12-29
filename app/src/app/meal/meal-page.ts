@@ -25,6 +25,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { ButtonDirective } from 'primeng/button';
 import { Card } from 'primeng/card';
 import { Skeleton } from 'primeng/skeleton';
+import { FoodTexts } from '../core/food-texts';
 import { injectRetry } from '../core/inject-retry';
 import { LoadError } from '../core/load-error';
 import { SelectedDay } from '../core/selected-day';
@@ -67,6 +68,7 @@ type EditedEntry = DialogFood & { readonly entry: Entry };
 export class MealPage {
   private readonly api = inject(EntriesApiService);
   private readonly session = inject(SessionService);
+  protected readonly texts = inject(FoodTexts);
   // PrimeNG's card reads "#title" as a template.
   private readonly heading = viewChild<string, ElementRef<HTMLElement>>('heading', {
     read: ElementRef,
@@ -94,7 +96,10 @@ export class MealPage {
     }
     const entries = this.day.value().filter(({ meal }) => meal === this.meal());
     const total = totalNutrients(entries.map(({ nutrients }) => nutrients));
-    return { entries: entries.map(describe), calories: total.calories };
+    return {
+      entries: entries.map((entry) => describe(entry, this.texts)),
+      calories: total.calories,
+    };
   });
   protected readonly retry = injectRetry(this.day, this.heading);
   /** Whether it is being checked again who is signed in. */
@@ -132,9 +137,9 @@ export class MealPage {
   }
 
   protected edit(entry: Entry): void {
-    const { name, servings, whole, amount, serving, meal, nutrients, grams } = entry;
+    const { name, nameBg, servings, whole, amount, serving, meal, nutrients, grams } = entry;
     const food = whole ? { whole } : nutrientsPer100g(nutrients, grams);
-    this.dialog()?.open({ entry, name, servings, ...food }, { amount, serving, meal });
+    this.dialog()?.open({ entry, name, nameBg, servings, ...food }, { amount, serving, meal });
   }
 
   protected readonly change = async (
@@ -228,15 +233,16 @@ export class MealPage {
   }
 }
 
-function describe(entry: Entry) {
+function describe(entry: Entry, texts: FoodTexts) {
+  const { amount, serving, grams, servings } = entry;
   return {
     source: entry,
     id: entry.id,
-    name: entry.name,
-    amount: entry.amount,
-    serving: entry.serving,
+    name: texts.name(entry),
+    amount,
     isSavedMeal: entry.isSavedMeal,
-    grams: entry.grams,
+    servings: serving === null ? null : texts.count(amount, serving, grams, servings),
+    grams,
     calories: roundNutrient('calories', entry.nutrients.calories),
   };
 }

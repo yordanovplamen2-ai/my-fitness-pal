@@ -1,0 +1,154 @@
+[
+  {
+    "localId": "tarator",
+    "name": "Tarator, homemade",
+    "otherNames": "cold yogurt and cucumber soup",
+    "nameBg": "Таратор, домашен",
+    "otherNamesBg": "супа, студена, кисело мляко, краставици",
+    "servings": "300 bowl",
+    "servingsBg": "купа/купи",
+    "recipe": "https://en.wikibooks.org/wiki/Cookbook:Tarator_(Bulgarian_Cucumber_Soup)",
+    "ingredients": [
+      { "usdaId": 171284, "grams": 500, "amount": "500 g yogurt" },
+      { "usdaId": 174158, "grams": 240, "amount": "1 cup (240 ml) water" },
+      { "usdaId": 168409, "grams": 451.5, "amount": "1-2 cucumbers, taken as 1.5 of 301 g" },
+      { "usdaId": 172233, "grams": 2, "amount": "a couple of spoonfuls of dill, taken as 2 g" },
+      { "usdaId": 171017, "grams": 13.6, "amount": "oil to taste, taken as 1 tbsp" },
+      {
+        "usdaId": 170187,
+        "grams": 14.6,
+        "amount": "a couple of spoonfuls of walnuts, taken as 2 tbsp"
+      }
+    ],
+    "yield": 1221.7,
+    "yieldNote": "Nothing is cooked: the sum of the ingredients",
+    "isSaltKnown": false
+  },
+  {
+    "localId": "shopska-salad",
+    "name": "Shopska salad, homemade",
+    "otherNames": "tomato, cucumber, pepper, white cheese",
+    "nameBg": "Шопска салата, домашна",
+    "otherNamesBg": "домати, краставици, чушки, сирене",
+    "servings": "300 bowl",
+    "servingsBg": "купа/купи",
+    "recipe": "https://en.wikibooks.org/wiki/Cookbook:Shopska_Salata_(Tomato,_Cucumber,_and_Bell_Pepper_Salad)",
+    "ingredients": [
+      { "usdaId": 170457, "grams": 492, "amount": "4 tomatoes of 123 g" },
+      { "usdaId": 168409, "grams": 602, "amount": "2 cucumbers of 301 g" },
+      {
+        "usdaId": 170427,
+        "grams": 238,
+        "amount": "2 roasted or green peppers, taken as raw green ones of 119 g"
+      },
+      { "usdaId": 170416, "grams": 7.6, "amount": "2 spoonfuls of parsley" },
+      { "usdaId": 170000, "grams": 20, "amount": "2 spoonfuls of onion" },
+      { "usdaId": 173420, "grams": 225, "amount": "225 g feta" },
+      { "usdaId": 171017, "grams": 27.2, "amount": "oil without an amount, taken as 2 tbsp" }
+    ],
+    "yield": 1611.8,
+    "yieldNote": "Nothing is cooked: the sum of the ingredients",
+    "isSaltKnown": false
+  },
+  {
+    "localId": "ayran",
+    "name": "Ayran, homemade",
+    "otherNames": "yogurt drink, doogh",
+    "nameBg": "Айран, домашен",
+    "otherNamesBg": "напитка, кисело мляко с вода, айрян",
+    "servings": "250 glass",
+    "servingsBg": "чаша/чаши",
+    "recipe": "https://en.wikibooks.org/wiki/Cookbook:Ayran_(Turkish_Yogurt_Drink)",
+    "ingredients": [
+      { "usdaId": 171284, "grams": 326.7, "amount": "1 1/3 cups of yogurt of 245 g" },
+      { "usdaId": 174158, "grams": 395, "amount": "1 2/3 cups of water of 237 g" }
+    ],
+    "yield": 721.7,
+    "yieldNote": "Nothing is cooked: the sum of the ingredients",
+    "isSaltKnown": false
+  },
+  {
+    "localId": "lyutenitsa",
+    "name": "Lyutenitsa, homemade",
+    "otherNames": "pepper relish, spread, ajvar",
+    "nameBg": "Лютеница, домашна",
+    "otherNamesBg": "лютика, айвар, чушки, разядка",
+    "servings": "16 tbsp",
+    "servingsBg": "супена лъжица/супени лъжици",
+    "recipe": "https://undertheandalusiansun.blogspot.com/2016/12/lyutenitsa-bulgarian-pepper-eggplant.html",
+    "ingredients": [
+      {
+        "usdaId": 170108,
+        "grams": 820,
+        "amount": "1 kg peppers, 82% left without stems and seeds"
+      },
+      { "usdaId": 169228, "grams": 364, "amount": "450 g eggplant, 81% left when peeled" },
+      { "usdaId": 170457, "grams": 500, "amount": "500 g tomatoes" },
+      { "usdaId": 170000, "grams": 110, "amount": "1 onion" },
+      { "usdaId": 169230, "grams": 6, "amount": "2 cloves of garlic" },
+      { "usdaId": 170106, "grams": 34, "amount": "1/2-1 red chilli, taken as 3/4 of 45 g" },
+      { "usdaId": 171017, "grams": 46, "amount": "50 ml oil" },
+      { "usdaId": 173468, "grams": 6, "amount": "1 tsp salt" }
+    ],
+    "yield": 634,
+    "yieldNote": "The recipe gives 600 ml, taken as heavy as USDA's tomato puree, 250 g in 236.6 ml",
+    "isSaltKnown": true
+  },
+  {
+    "localId": "mixed-mince-raw",
+    "name": "Pork and beef mince, 60% pork, raw",
+    "otherNames": "ground meat, minced meat, mixed",
+    "nameBg": "Кайма смес, 60% свинско и 40% говеждо, сурова",
+    "otherNamesBg": "мляно месо, телешко",
+    "servings": "",
+    "servingsBg": "",
+    "recipe": "https://en.wikibooks.org/wiki/Cookbook:Bulgarian_Fresh_Sausage_(Kebapcheta)",
+    "ingredients": [
+      { "usdaId": 167902, "grams": 600, "amount": "60% pork" },
+      { "usdaId": 174036, "grams": 400, "amount": "40% beef" }
+    ],
+    "yield": 1000,
+    "yieldNote": "Raw: the sum of the ingredients",
+    "isSaltKnown": true
+  },
+  {
+    "localId": "kebapche",
+    "name": "Kebapche, homemade, grilled",
+    "otherNames": "cevapi, pork and beef mince, sausage",
+    "nameBg": "Кебапче, домашно, на скара",
+    "otherNamesBg": "кебапчета, кайма смес, свинско, говеждо, телешко",
+    "servings": "50 piece",
+    "servingsBg": "кебапче/кебапчета",
+    "recipe": "https://en.wikibooks.org/wiki/Cookbook:Bulgarian_Fresh_Sausage_(Kebapcheta)",
+    "ingredients": [
+      { "usdaId": 167903, "grams": 600, "amount": "60% pork, cooked" },
+      { "usdaId": 171797, "grams": 400, "amount": "40% beef, cooked" }
+    ],
+    "yield": 1000,
+    "yieldNote": "From the cooked meats, as if both lose the same weight on the grill; the spices are left out",
+    "isSaltKnown": false
+  },
+  {
+    "localId": "russian-salad",
+    "name": "Russian salad with ham, homemade",
+    "otherNames": "olivier, potato salad, mayonnaise",
+    "nameBg": "Руска салата с шунка, домашна",
+    "otherNamesBg": "оливие, картофи, грах, майонеза",
+    "servings": "200 serving",
+    "servingsBg": "порция/порции",
+    "recipe": "https://www.novosti.rs/c/recepti/salate-i-corbe/1449913/ruska-salata-omiljeni-zimski-recept-savrsen-praznicne-ali-svakodnevne-trpeze",
+    "ingredients": [
+      { "usdaId": 170440, "grams": 200, "amount": "200 g potatoes" },
+      { "usdaId": 170394, "grams": 200, "amount": "200 g carrots" },
+      { "usdaId": 170420, "grams": 200, "amount": "200 g peas" },
+      { "usdaId": 168558, "grams": 200, "amount": "200 g pickled cucumbers" },
+      { "usdaId": 173864, "grams": 200, "amount": "200 g ham" },
+      { "usdaId": 171009, "grams": 300, "amount": "300 g mayonnaise" },
+      { "usdaId": 171257, "grams": 100, "amount": "100 g sour cream" },
+      { "usdaId": 173424, "grams": 100, "amount": "2 boiled eggs of 50 g" }
+    ],
+    "yield": 1500,
+    "yieldNote": "The sum of the ingredients: boiling hardly changes the weight of the vegetables",
+    "isSaltKnown": false
+  }
+]

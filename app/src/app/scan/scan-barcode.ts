@@ -32,6 +32,7 @@ import { Card } from 'primeng/card';
 import { InputText } from 'primeng/inputtext';
 import { Message } from 'primeng/message';
 import { Skeleton } from 'primeng/skeleton';
+import { FoodTexts } from '../core/food-texts';
 import { LoadError } from '../core/load-error';
 import { SelectedDay } from '../core/selected-day';
 import { DayNote } from '../diary/day-note';
@@ -98,6 +99,7 @@ export class ScanBarcode {
   private readonly preselected = inject(PreselectedMeal);
   private readonly router = inject(Router);
   private readonly session = inject(SessionService);
+  private readonly texts = inject(FoodTexts);
   private readonly addFood = viewChild(AddFood);
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
   protected readonly startButton = viewChild<ElementRef<HTMLElement>>('startButton');
@@ -206,7 +208,7 @@ export class ScanBarcode {
         return;
       }
       if (food) {
-        this.lookup.set({ barcode, state: 'known', name: food.name });
+        this.lookup.set({ barcode, state: 'known', name: this.texts.name(food).text });
         this.toLog.set(food);
       } else {
         this.lookup.set(

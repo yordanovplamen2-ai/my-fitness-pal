@@ -170,8 +170,8 @@ export class FoodSearch {
     }
     // As for foods, similar names only count when nothing has the words themselves.
     const foods = this.results()?.foods ?? [];
-    const isFound = foods.some(({ name }) =>
-      hasEveryWord(removeAccents(name.toLowerCase()), words),
+    const isFound = foods.some(({ name, nameBg }) =>
+      [name, nameBg ?? ''].some((own) => hasEveryWord(removeAccents(own.toLowerCase()), words)),
     );
     return isFound ? [] : find(true);
   });

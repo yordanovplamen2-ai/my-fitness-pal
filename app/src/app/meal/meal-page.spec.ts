@@ -10,6 +10,7 @@ import {
   type WholeSavedMeal,
 } from '@calorie-tracker/shared';
 import { routes } from '../app.routes';
+import { AppLanguage } from '../core/app-language';
 import { provideI18n } from '../core/i18n';
 
 const BANANA: Food = {
@@ -134,6 +135,26 @@ describe('MealPage', () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.unstubAllEnvs();
+  });
+
+  it('should show and change foods in Bulgarian, and in English when they have no other name', async () => {
+    const servings = [{ name: 'medium', grams: 118, bg: { one: 'среден', many: 'средни' } }];
+    const banana = { nameBg: 'Банан', servings, amount: 2, grams: 236 };
+    await open([createEntry('first', banana), APPLE]);
+    await TestBed.inject(AppLanguage).use('bg');
+    await harness.fixture.whenStable();
+
+    expect(entries()).toEqual(['Банан 2 средни (236 г) 210 ккал', 'Apple 50 г 45 ккал']);
+    const names = [...document.querySelectorAll('[data-testid="entry"] .name')];
+    expect(names.map((name) => name.getAttribute('lang'))).toEqual([null, 'en']);
+
+    await openDialog(0);
+
+    expect(document.querySelector('.p-dialog-title')?.textContent).toBe('Банан');
+    expect(document.querySelector('[role="dialog"]')?.getAttribute('aria-labelledby')).toBe(
+      document.querySelector('.p-dialog-title')?.id,
+    );
+    expect(text('serving')).toContain('среден (118 г)');
   });
 
   it("should show the meal's entries and their total", async () => {

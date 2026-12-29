@@ -27,18 +27,18 @@
                   (click)="edit(entry.source)"
                   data-testid="change-entry"
                 >
-                  <span class="name">{{ entry.name }}</span>
-                  <span class="serving">{{
-                    entry.isSavedMeal && entry.serving !== null
-                      ? t('savedMeals.portions', { amount: entry.amount })
-                      : entry.serving === null
+                  <span class="name" [attr.lang]="entry.name.lang">{{ entry.name.text }}</span>
+                  <span
+                    class="serving"
+                    [attr.lang]="entry.isSavedMeal ? null : entry.servings?.lang"
+                    >{{
+                      !entry.servings
                         ? t('foods.grams', { grams: entry.grams })
-                        : t('mealPage.servings', {
-                            amount: entry.amount,
-                            name: entry.serving,
-                            grams: entry.grams,
-                          })
-                  }}</span>
+                        : entry.isSavedMeal
+                          ? t('savedMeals.portions', { amount: entry.amount })
+                          : t(entry.servings.key, entry.servings)
+                    }}</span
+                  >
                   <span class="calories">{{
                     t('foods.calories', { calories: entry.calories })
                   }}</span>
@@ -46,7 +46,7 @@
                 <button
                   type="button"
                   class="remove"
-                  [attr.aria-label]="t('mealPage.remove', { name: entry.name })"
+                  [attr.aria-label]="t('mealPage.remove', { name: entry.name.text })"
                   [attr.aria-disabled]="busy() !== null"
                   (click)="remove(entry.source)"
                   data-testid="remove-entry"
@@ -108,7 +108,7 @@
       [text]="
         last &&
         t('mealPage.' + last.state, {
-          name: last.entry.name,
+          name: texts.name(last.entry).text,
           meal: t('today.meal.' + last.entry.meal),
         })
       "

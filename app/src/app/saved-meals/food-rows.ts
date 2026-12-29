@@ -20,6 +20,7 @@ import {
 } from '@calorie-tracker/shared';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { InputText } from 'primeng/inputtext';
+import { FoodTexts } from '../core/food-texts';
 import { Numbers } from '../core/numbers';
 
 /** A food in a form, with its amount as it was typed. */
@@ -56,10 +57,10 @@ export function readRow({ food, text, serving }: Row, portions = 1): SavedMealFo
   if (amount === null || grams === null) {
     return null;
   }
-  const { foodId, name, servings } = food;
+  const { foodId, name, nameBg, servings } = food;
   const { calories, protein, carbs, fat, fibre, sugar, saturatedFat, salt } = food;
   const nutrients = { calories, protein, carbs, fat, fibre, sugar, saturatedFat, salt };
-  return { foodId, name, servings, ...nutrients, amount, serving, grams };
+  return { foodId, name, nameBg, servings, ...nutrients, amount, serving, grams };
 }
 
 /**
@@ -74,6 +75,7 @@ export function readRow({ food, text, serving }: Row, portions = 1): SavedMealFo
 })
 export class FoodRows {
   private readonly numbers = inject(Numbers);
+  private readonly texts = inject(FoodTexts);
 
   readonly rows = model.required<readonly Row[]>();
   /** How many portions the foods are for. */
@@ -84,7 +86,7 @@ export class FoodRows {
   readonly removed = output();
 
   protected readonly shown = computed(() =>
-    this.rows().map((row) => describe(row, this.portions())),
+    this.rows().map((row) => describe(row, this.portions(), this.texts)),
   );
 
   protected remove(key: number): void {
@@ -118,16 +120,16 @@ export class FoodRows {
   }
 }
 
-function describe(row: Row, portions: number) {
+function describe(row: Row, portions: number, texts: FoodTexts) {
   const { key, food, text, serving } = row;
   const stored = readRow(row, portions);
   return {
     key,
-    name: food.name,
+    name: texts.name(food),
     isGone: food.foodId === null,
     text,
     serving,
-    servings: food.servings.map(({ name, grams }) => ({ name, grams })),
+    servings: texts.options(food.servings),
     /** `null` when the amount is not valid. */
     calories: stored && caloriesInFood(food, stored.grams),
     limits: {

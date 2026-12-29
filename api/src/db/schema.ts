@@ -154,6 +154,8 @@ export const foods = pgTable(
     revision: text().notNull().default(''),
     /** The food's ID in USDA FoodData Central. */
     usdaId: integer('usda_id').unique(),
+    /** Our own ID of a calculated food. */
+    localId: text('local_id').unique(),
     /** Whether it is in our list of generic foods. The ones removed from the list stay here. */
     isGeneric: boolean('is_generic').notNull().default(false),
     /** Whether a user logged it from USDA. It stays true when the food is added to our list. */
@@ -163,8 +165,11 @@ export const foods = pgTable(
      * owner and not shared, we saved it. Otherwise a user completed or corrected it.
      */
     isFromOpenFoodFacts: boolean('is_from_open_food_facts').notNull().default(false),
+    /** In English for our own foods, or the only name. */
     name: text().notNull(),
-    /** More words to find it by, which are not shown. */
+    /** The name in Bulgarian. Null for a food with one name, whatever its language. */
+    nameBg: text('name_bg'),
+    /** More words to find it by in any language, which are not shown. */
     otherNames: text('other_names').notNull().default(''),
     calories: per100Grams().notNull(),
     protein: per100Grams().notNull(),
@@ -214,8 +219,9 @@ export const foods = pgTable(
  * The words that a food is found by, so that a search does not have to read every food. A trigger on
  * `foods` writes them, so nothing else may.
  *
- * They are in lower case. Two neighbouring words of the name are also here as one, so that "icecream"
- * finds "ice cream".
+ * They are in lower case. Two neighbouring words of a name are also here as one, so that "icecream"
+ * finds "ice cream". A corrected copy also has the words of its original when that has two names,
+ * because the copy only has one.
  */
 export const foodWords = pgTable(
   'food_words',
@@ -223,11 +229,14 @@ export const foodWords = pgTable(
     foodId: uuid('food_id')
       .notNull()
       .references(() => foods.id, { onDelete: 'cascade' }),
-    /** Smaller for shorter names. The part before the first comma counts most. */
+    /**
+     * Smaller for shorter names. The part before the first comma counts most. With two names, it is
+     * that of the word's language.
+     */
     nameLength: smallint('name_length').notNull(),
     /** Whether the word is in the name, and not only in the other names. */
     inName: boolean('in_name').notNull(),
-    /** Whether it says what the food is, such as "rice" in "White rice, cooked". */
+    /** Whether it says what the food is, such as "rice" in "White rice, cooked" or "сок" in "Сок от лайм". */
     isMain: boolean('is_main').notNull(),
     word: byteOrderedText().notNull(),
   },
@@ -362,6 +371,8 @@ function entryColumns() {
     /** The copy that added it. */
     copyId: uuid('copy_id').references(() => copies.id, { onDelete: 'set null' }),
     name: text().notNull(),
+    /** Null for a saved meal, a food with one name, and entries from before there were two. */
+    nameBg: text('name_bg'),
     /** How many servings, or grams without a serving. */
     amount: numeric({ precision: 6, scale: 2, mode: 'number' }).notNull(),
     serving: text(),

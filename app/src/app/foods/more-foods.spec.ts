@@ -78,6 +78,18 @@ describe('MoreFoods', () => {
 
   afterEach(() => http.expectNone(SEARCH_MORE));
 
+  it('should say that it has only English names instead of searching for Bulgarian ones', async () => {
+    const field = find('food-query') as HTMLInputElement;
+    field.value = 'гуава';
+    field.dispatchEvent(new Event('input'));
+    (await expectRequest('POST', SEARCH)).flush({ foods: [] });
+
+    await vi.waitFor(() =>
+      expect(text('more-foods-english')).toContain('foods have only English names'),
+    );
+    expect(find('search-more')).toBeNull();
+  });
+
   it('should search only when asked, and once for a double tap', async () => {
     http.expectNone(SEARCH_MORE);
 

@@ -185,9 +185,10 @@ async function preferOwn(
 /**
  * Finds foods that have every word in their name or other names.
  *
- * A word matches in singular and plural, as the start of a longer one, or as two words without the
- * space. Typos are only considered when nothing matches without them. A match from another user or
- * from Open Food Facts does not count for this, because its name can have a typo itself.
+ * A word matches in singular and plural, in Bulgarian also with an article and in other genders, as
+ * the start of a longer one, or as two words without the space. Typos and Bulgarian words in Latin
+ * letters are only considered when nothing matches without them. A match from another user or from
+ * Open Food Facts does not count for this, because its name can have a typo itself.
  *
  * @param db - The database.
  * @param userId - The user who searches, and finds their own foods as well as everyone's.
@@ -343,7 +344,8 @@ function findFoods(
     })),
   );
   // What each word of the search can stand for, and how far it is from what was typed: 0 is the word
-  // itself, 1 the start of a longer word, and the rest are typos. The first two can use the index.
+  // itself, 1 the start of a longer word, 2 a Bulgarian word in Latin letters, and the rest are typos
+  // and other forms of such a Bulgarian word. The first two can use the index.
   const exactCosts = sql`
     SELECT text, form AS word, 0 AS cost FROM query CROSS JOIN unnest(forms) AS form
     UNION ALL
@@ -355,12 +357,16 @@ function findFoods(
   // Compares with every word once, however many foods have it. The length rules out most of them.
   const typoCosts = sql`
     UNION ALL
+    SELECT text, word, 2 FROM query CROSS JOIN unnest("inCyrillic") AS word
+    UNION ALL
+    SELECT text, word, 4 FROM query CROSS JOIN unnest("cyrillicForms") AS word
+    UNION ALL
     SELECT text, word, 3 FROM query CROSS JOIN unnest(swapped) AS word
     UNION ALL
     SELECT text, word, 2 + levenshtein_less_equal(word, form, typos)
     FROM (
       SELECT text, typos, form, length(form) - typos AS shortest, length(form) + typos AS longest
-      FROM query CROSS JOIN unnest(forms) AS form
+      FROM query CROSS JOIN unnest("closeForms") AS form
       WHERE typos > 0
       OFFSET 0
     ) AS all_forms
@@ -387,7 +393,10 @@ function findFoods(
     WITH query AS (
       SELECT *
       FROM jsonb_to_recordset(${JSON.stringify(words)}::jsonb)
-        AS query (text text, forms text[], swapped text[], typos int)
+        AS query (
+          text text, forms text[], "closeForms" text[], "inCyrillic" text[], "cyrillicForms" text[],
+          swapped text[], typos int
+        )
       -- PostgreSQL would expect 100 words and compile the query first, which takes much longer.
       LIMIT ${words.length}
     ),

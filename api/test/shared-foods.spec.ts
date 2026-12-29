@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import {
   checkFood,
   fitFood,
+  LANGUAGES,
   type FoundFood,
   type MyFood,
   type SearchMoreFoodsResponse,
@@ -18,7 +19,7 @@ import { loadGenericFoods, readGenericFoods } from '../src/foods/load-generic-fo
 import { readSite } from '../src/site';
 import {
   add,
-  BANITSA,
+  MEKITSA,
   createStart,
   DAY,
   edit,
@@ -54,7 +55,7 @@ async function readRow(id: string) {
 
 /** Adds foods to the database as if a user, or nobody anymore, had shared them. */
 async function share(count: number, name: string, ownerId: string | null): Promise<void> {
-  const food = { ...BANITSA, name, ownerId, isShared: true };
+  const food = { ...MEKITSA, name, ownerId, isShared: true };
   await db.insert(foods).values(Array<typeof food>(count).fill(food));
 }
 
@@ -81,12 +82,15 @@ describe('a shared food', () => {
     const food = await add(ana, { shared: true });
 
     expect(food.shared).toBe(true);
-    for (const query of ['banitsa', 'banits', 'banitza']) {
+    for (const query of ['mekitsa', 'mekits', 'mekitza']) {
       expect(await search(boris, query)).toEqual([
-        { id: food.id, addedBy: 'other', barcode: null, fromOpenFoodFacts: false, ...BANITSA },
+        {
+          ...{ id: food.id, addedBy: 'other', barcode: null, fromOpenFoodFacts: false },
+          ...{ nameBg: null, ...MEKITSA },
+        },
       ]);
     }
-    expect((await search(ana, 'banitsa'))[0].addedBy).toBe('me');
+    expect((await search(ana, 'mekitsa'))[0].addedBy).toBe('me');
     expect((await log(boris, food.id)).status).toBe(200);
     expect(await list(boris)).toEqual([]);
   });
@@ -97,7 +101,7 @@ describe('a shared food', () => {
     expect((await add(ana)).shared).toBe(false);
     expect((await add(ana, { shared: false })).shared).toBe(false);
 
-    expect(await search(boris, 'banitsa')).toEqual([]);
+    expect(await search(boris, 'mekitsa')).toEqual([]);
   });
 
   it.each([null, 'true', 1])('should be refused when shared is %j', async (shared) => {
@@ -108,8 +112,8 @@ describe('a shared food', () => {
     const [ana, boris] = [await start('ana'), await start('boris')];
     const food = await add(ana, { shared: true });
     const answers = [
-      await boris.send('POST', '/api/foods/search', { query: 'banitsa' }),
-      await boris.send('POST', '/api/foods/search-more', { query: 'banitsa' }),
+      await boris.send('POST', '/api/foods/search', { query: 'mekitsa' }),
+      await boris.send('POST', '/api/foods/search-more', { query: 'mekitsa' }),
       await log(boris, food.id),
       await boris.send('GET', `/api/entries?day=${DAY}`),
       await save(boris, { copyOf: food.id }),
@@ -138,7 +142,7 @@ describe('a shared food', () => {
     expect(await remove(boris, food.id)).toBe(204);
 
     expect(await list(ana)).toEqual([food]);
-    expect(await searchNames(boris, 'banitsa')).toEqual(['Banitsa']);
+    expect(await searchNames(boris, 'mekitsa')).toEqual(['Mekitsa']);
   });
 
   it('should show its changes to others, and leave their search once it is unshared', async () => {
@@ -146,12 +150,12 @@ describe('a shared food', () => {
     const food = await add(ana, { shared: true });
 
     const changed = (await (await edit(ana, food, { calories: 300 })).json()) as MyFood;
-    expect((await search(boris, 'banitsa'))[0].calories).toBe(300);
+    expect((await search(boris, 'mekitsa'))[0].calories).toBe(300);
 
     expect((await edit(ana, changed, { shared: false })).status).toBe(200);
-    expect(await search(boris, 'banitsa')).toEqual([]);
+    expect(await search(boris, 'mekitsa')).toEqual([]);
     expect((await log(boris, food.id)).status).toBe(404);
-    expect(await searchNames(ana, 'banitsa')).toEqual(['Banitsa']);
+    expect(await searchNames(ana, 'mekitsa')).toEqual(['Mekitsa']);
   });
 
   it('should leave the search of others once it is deleted', async () => {
@@ -160,7 +164,7 @@ describe('a shared food', () => {
 
     await remove(ana, food.id);
 
-    expect(await search(boris, 'banitsa')).toEqual([]);
+    expect(await search(boris, 'mekitsa')).toEqual([]);
     expect((await log(boris, food.id)).status).toBe(404);
   });
 
@@ -176,7 +180,7 @@ describe('a shared food', () => {
   it.each([{ isGeneric: true }, { isFromUsda: true }, { usdaId: 900_202 }])(
     'should not get %j, because the database refuses it, also without an owner',
     async (mark) => {
-      await share(1, 'Banitsa', null);
+      await share(1, 'Mekitsa', null);
 
       await expect(db.update(foods).set(mark).where(eq(foods.isShared, true))).rejects.toThrow();
     },
@@ -233,7 +237,7 @@ describe('the diary of others', () => {
       serving: 'slice',
     });
     expect(await response.json()).toMatchObject({
-      name: 'Banitsa',
+      name: 'Mekitsa',
       grams: 120,
       nutrients: { calories: 348.6 },
     });
@@ -248,7 +252,7 @@ describe('a corrected copy', () => {
     const copy = await add(boris, { calories: 300, copyOf: original.id });
 
     expect(copy).toMatchObject({ shared: false, copyOf: original.id });
-    for (const query of ['banitsa', 'banitza']) {
+    for (const query of ['mekitsa', 'mekitza']) {
       expect(await search(boris, query)).toMatchObject([
         { id: copy.id, calories: 300, addedBy: 'me' },
       ]);
@@ -265,7 +269,7 @@ describe('a corrected copy', () => {
 
     await add(boris, { name: 'Cheese pie', copyOf: original.id });
 
-    expect(await search(boris, 'banitsa')).toEqual([]);
+    expect(await search(boris, 'mekitsa')).toEqual([]);
   });
 
   it('should stay as it is when the original is edited or unshared, and still replace it', async () => {
@@ -279,7 +283,7 @@ describe('a corrected copy', () => {
     expect(await list(boris)).toEqual([copy]);
     await edit(ana, unshared, { shared: true });
 
-    expect((await search(boris, 'banitsa')).map(({ id }) => id)).toEqual([copy.id]);
+    expect((await search(boris, 'mekitsa')).map(({ id }) => id)).toEqual([copy.id]);
   });
 
   it('should become a food like any other when the original is deleted', async () => {
@@ -301,7 +305,7 @@ describe('a corrected copy', () => {
 
     await remove(boris, copy.id);
 
-    expect(await search(boris, 'banitsa')).toMatchObject([{ id: original.id, addedBy: 'other' }]);
+    expect(await search(boris, 'mekitsa')).toMatchObject([{ id: original.id, addedBy: 'other' }]);
   });
 
   it('should not be shared, and keep its original when it is edited', async () => {
@@ -326,7 +330,7 @@ describe('a corrected copy', () => {
 
     const second = await add(boris, { copyOf: original.id });
     await remove(boris, id);
-    expect((await search(boris, 'banitsa')).map(({ id }) => id)).toEqual([second.id]);
+    expect((await search(boris, 'mekitsa')).map(({ id }) => id)).toEqual([second.id]);
   });
 
   it('should be saved without a link when the original is not there for the user', async () => {
@@ -340,7 +344,7 @@ describe('a corrected copy', () => {
       expect(await response.json()).toMatchObject({ copyOf: null });
     }
 
-    expect(await searchNames(boris, 'banitsa')).toHaveLength(4);
+    expect(await searchNames(boris, 'mekitsa')).toHaveLength(4);
     expect((await save(boris, { copyOf: 'first' })).status).toBe(400);
   });
 
@@ -349,14 +353,27 @@ describe('a corrected copy', () => {
     const [banana] = await search(boris, 'banana');
     expect(banana.addedBy).toBeNull();
 
-    const copy = await add(boris, { ...fitFood(banana), calories: 90, copyOf: banana.id });
+    const copy = await add(boris, { ...fitFood(banana, 'en'), calories: 90, copyOf: banana.id });
 
     const found = await search(boris, 'banana');
     expect(found.map(({ id }) => id)).toContain(copy.id);
     expect(found.map(({ id }) => id)).not.toContain(banana.id);
     const generic = await readGenericFoods();
-    const refused = generic.filter((food) => !checkFood(fitFood({ ...food, id: '' })).food);
+    const refused = LANGUAGES.flatMap((language) =>
+      generic.filter((food) => !checkFood(fitFood({ ...food, id: '' }, language)).food),
+    );
     expect(refused).toEqual([]);
+  });
+
+  it('should still be found by both names of our food, whichever it has', async () => {
+    const boris = await start('boris');
+    const [banana] = await search(boris, 'banana');
+
+    const copy = await add(boris, { ...fitFood(banana, 'bg'), copyOf: banana.id });
+
+    expect(copy).toMatchObject({ name: 'Банан', nameBg: null });
+    expect((await search(boris, 'банан'))[0].id).toBe(copy.id);
+    expect((await search(boris, 'bananas')).map(({ id }) => id)).toContain(copy.id);
   });
 
   it('should replace a food from USDA, also in the larger database', async () => {
@@ -368,7 +385,7 @@ describe('a corrected copy', () => {
       return ((await response.json()) as SearchMoreFoodsResponse).foods;
     };
 
-    await add(boris, { ...fitFood(guava), name: 'Feijoa', copyOf: guava.id });
+    await add(boris, { ...fitFood(guava, 'en'), name: 'Feijoa', copyOf: guava.id });
 
     expect(await search(boris, 'guava')).toEqual([]);
     expect(await searchMore(boris)).toEqual([]);
@@ -403,12 +420,19 @@ describe('deleting an account', () => {
     expect(JSON.stringify(await readRow(shared.id))).not.toContain(ana.userId);
     expect(await readRow(hidden.id)).toBeUndefined();
     expect(await readRow(copy.id)).toBeUndefined();
-    expect(await list(boris)).toEqual([copyOfShared, theirs]);
+    expect(await list(boris)).toEqual([theirs, copyOfShared]);
     expect(await db.$count(entries)).toBe(0);
     const again = await start('ana');
     expect(await list(again)).toEqual([]);
-    expect(await search(again, 'banitsa')).toEqual([
-      { id: shared.id, addedBy: 'other', barcode: null, fromOpenFoodFacts: false, ...BANITSA },
+    expect(await search(again, 'mekitsa')).toEqual([
+      {
+        id: shared.id,
+        addedBy: 'other',
+        barcode: null,
+        fromOpenFoodFacts: false,
+        nameBg: null,
+        ...MEKITSA,
+      },
     ]);
   });
 
@@ -431,14 +455,14 @@ describe('deleting an account', () => {
   it('should still rank a name with accents like one without', async () => {
     const ana = await start('ana');
     await add(ana, { name: 'Purée', shared: true });
-    await add(ana, { name: 'Banitsa with puree', shared: true });
+    await add(ana, { name: 'Mekitsa with puree', shared: true });
     await deleteAccount(ana);
 
     const found = await search(await start('boris'), 'puree');
 
     expect(found.filter(({ addedBy }) => addedBy).map(({ name }) => name)).toEqual([
       'Purée',
-      'Banitsa with puree',
+      'Mekitsa with puree',
     ]);
   });
 

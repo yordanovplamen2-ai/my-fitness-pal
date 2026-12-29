@@ -5,6 +5,7 @@ import { foods } from '../db/schema';
 /** What the app shows of a food. */
 export const shownColumns = {
   name: foods.name,
+  nameBg: foods.nameBg,
   calories: foods.calories,
   protein: foods.protein,
   carbs: foods.carbs,

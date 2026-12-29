@@ -5,14 +5,19 @@
     @for (row of shown(); track row.id) {
       @let amountId = 'amount-' + row.id;
       @let isInvalid = !!row.title && row.calories === null;
-      <li class="row" role="group" [attr.aria-label]="row.title ?? row.text" data-testid="part">
-        <span class="name" data-testid="part-food">{{
-          row.title ?? t('describe.' + row.state, { max: maxFoods })
+      <li
+        class="row"
+        role="group"
+        [attr.aria-label]="row.title?.text ?? row.text"
+        data-testid="part"
+      >
+        <span class="name" [attr.lang]="row.title?.lang" data-testid="part-food">{{
+          row.title?.text ?? t('describe.' + row.state, { max: maxFoods })
         }}</span>
         <button
           type="button"
           class="remove"
-          [attr.aria-label]="t('describe.remove', { name: row.title ?? row.text })"
+          [attr.aria-label]="t('describe.remove', { name: row.title?.text ?? row.text })"
           (click)="remove(row.id)"
           data-testid="remove-part"
         >
@@ -56,10 +61,13 @@
             data-testid="part-unit"
           >
             @for (serving of row.servings; track serving.name) {
-              <option [ngValue]="serving.name">
+              <option
+                [ngValue]="serving.name"
+                [attr.lang]="row.isSavedMeal ? null : serving.shown.lang"
+              >
                 {{
                   t('foods.serving', {
-                    name: row.isSavedMeal ? t('savedMeals.portion') : serving.name,
+                    name: row.isSavedMeal ? t('savedMeals.portion') : serving.shown.text,
                     grams: serving.grams,
                   })
                 }}

@@ -1,716 +1,747 @@
-usda_id	name	other_names	servings
-171287	Egg, raw		88374 large; 88378 medium; 88379 small; 88375 extra large
-173424	Egg, boiled	hard-boiled	92500 large; 92498 cup, chopped
-173423	Egg, fried		92497 large
-172186	Egg, poached		90049 large
-172187	Egg, scrambled		90050 large egg; 90052 cup
-172185	Omelette	omelet, egg	90048 one-egg omelette
-172183	Egg white, raw		90043 large; 90044 cup
-172184	Egg yolk, raw		90045 large; 90046 cup
-172191	Quail egg, raw		90057 egg
-171265	Milk, whole	full-fat	88314 cup; 88316 tbsp
-171267	Milk, 2% fat	reduced fat, semi-skimmed	88320 cup
-170872	Milk, 1% fat	low-fat	87459 cup
-171269	Milk, skimmed	fat-free, nonfat, skim	88325 cup
-171278	Goat milk	goat's	88350 cup
-170882	Sheep milk	sheep's	87486 cup
-170874	Buttermilk		87464 cup
-170904	Kefir, low-fat		87527 cup
-170879	Chocolate milk		87478 cup
-171277	Hot chocolate	cocoa drink	88347 cup
-174832	Almond milk, unsweetened		94967 cup
-168751	Almond milk, sweetened		83697 cup
-172446	Soy milk	soya, soymilk	90635 cup
-171942	Rice milk, unsweetened		89598* cup
-171275	Condensed milk, sweetened		88342 cup
-171276	Evaporated milk		88344 cup
-170876	Milk powder, whole	dried, dry	87470 cup
-171272	Milk powder, skimmed	dried, dry, nonfat, instant	88333 cup
-171284	Yogurt, plain, whole milk	natural yoghurt	88362 container; 88365 cup
-170886	Yogurt, plain, low-fat	natural yoghurt	87494 container; 87497 cup
-170887	Yogurt, plain, fat-free	natural yoghurt, nonfat, skimmed	87498 container; 87500 cup
-171304	Greek yogurt, plain, whole milk	natural yoghurt	
-170903	Greek yogurt, plain, low-fat	natural yoghurt	87526 container
-170894	Greek yogurt, plain, fat-free	natural yoghurt, nonfat	87513 container
-171286	Fruit yogurt, low-fat	yoghurt	88371 container
-170888	Vanilla yogurt, low-fat	yoghurt	87501 container; 87503 cup
-173410	Butter, salted		92457 tbsp; 92456 pat; 92459 stick; 92458 cup
-173430	Butter, unsalted		92512 tbsp; 92511 pat; 92514 stick; 92513 cup
-171314	Ghee	clarified butter	
-171255	Half and half	cream, milk	88291 tbsp; 88292 cup
-170857	Cream, light	coffee, table, single	87426 tbsp; 87427 cup
-170859	Cream, heavy	whipping, double	87434 tbsp; 87432 cup, whipped
-170860	Whipped cream, pressurized		87437 tbsp; 87436 cup
-171257	Sour cream		88296 tbsp; 88297 cup
-171256	Sour cream, reduced fat		88294 tbsp; 88295 cup
-173414	Cheddar cheese		92472 slice; 92467 cup, diced; 92469 cup, shredded
-171241	Gouda cheese		
-173419	Edam cheese		
-171251	Swiss cheese	emmental	88276 slice; 88271 cup, diced; 88273 cup, shredded
-171242	Gruyere cheese		88238 slice; 88240 cup, diced; 88241 cup, shredded
-173420	Feta cheese	white brine	92492 wedge; 92489 cup, crumbled
-170845	Mozzarella cheese, whole milk		87383 slice; 87381 cup, shredded
-170847	Mozzarella cheese, part-skim	low-fat	
-170848	Parmesan cheese		
-171247	Parmesan cheese, grated		88262 tbsp; 88261 cup
-171249	Romano cheese	pecorino	
-170850	Provolone cheese		87399 slice; 87396 cup, diced
-172177	Brie cheese		90026 cup, sliced
-172178	Camembert cheese		90033 wedge; 90031 cup
-172175	Blue cheese	gorgonzola, stilton	90019 cup, crumbled
-171250	Roquefort cheese		
-173435	Goat cheese, soft		
-172197	Goat cheese, hard		
-170851	Ricotta cheese, whole milk		87401 cup
-171248	Ricotta cheese, part-skim	low-fat	88264 cup
-172179	Cottage cheese		90036 cup, small curd; 90035 cup, large curd
-172182	Cottage cheese, 2% fat	low-fat	90042 cup
-173418	Cream cheese		92481 tbsp; 92482 cup; 92483 tbsp, whipped
-169079	Cream cheese, low-fat	light	84187 tbsp; 84188 cup; 84189 tbsp, whipped
-170844	Monterey cheese	jack	87379 slice; 87375 cup, diced; 87376 cup, shredded
-170853	American cheese	processed, sliced	87406 slice; 87409 cup, shredded; 87410 cup, diced
-171688	Apple	apples	89193 medium; 89192 large; 89194 small; 89190 cup, quartered or chopped
-171689	Apple, peeled		89199 medium; 89198 large; 89200 small; 89197 cup, sliced
-171697	Apricot		89211 apricot; 89209 cup, halves; 89210 cup, sliced
-173941	Apricots, dried		93508 half; 93507 cup, halves
-171705	Avocado		89226 avocado; 89223 cup, cubes; 89225 cup, sliced
-173944	Banana		93515 medium; 93516 large; 93514 small; 93511 cup, mashed
-173946	Blackberries		93521 cup
-171711	Blueberries		89238 cup; 89239 berry
-173950	Blueberries, frozen		93525 cup, frozen
-169092	Cantaloupe melon		84208 cup, cubes; 84213 medium wedge; 84211 large wedge; 84207 cup, balls
-169911	Honeydew melon		85653 cup, diced; 85657 wedge; 85654 cup, balls
-171719	Cherries, sweet		89256 cherry; 89255 cup, pitted
-173954	Cherries, sour	tart	93533 cup, pitted
-168195	Clementine		82645 fruit
-171722	Cranberries		89260 cup, chopped; 89261 cup, whole
-171723	Cranberries, dried		89262 cup
-173963	Blackcurrants		93544 cup
-173964	Redcurrants	white currants	93545 cup
-168191	Dates, medjool		82634 date
-171726	Dates	deglet noor	89265 date; 89264 cup, chopped
-173021	Figs		91821 medium; 91820 large; 91822 small
-174665	Figs, dried		94720 fig; 94719 cup
-173033	Grapefruit		91840* half medium; 91839* half large; 91841* half small; 91838 cup, sections, with juice
-174683	Grapes		94748 cup; 94749 grape
-168153	Kiwi	kiwifruit	82567 fruit; 82566 cup, sliced
-167746	Lemon		81883 fruit; 81885 slice
-168155	Lime		82570 fruit
-169086	Lychee	litchi	84201 fruit; 84200 cup
-169910	Mango		85652 fruit; 85651 cup, pieces
-169914	Nectarine		85666 medium; 85667 large; 85665 small; 85664 cup, sliced
-169097	Orange		84230 medium; 84228 large; 84229 small; 84227 cup, sections
-169926	Papaya		85692 cup, pieces; 85694 small fruit; 85695 large fruit
-169108	Passion fruit		84256 fruit; 84255 cup
-169928	Peach		85699 medium; 85700 large; 85698 small; 85697 cup, sliced
-169930	Peaches, canned in juice		85705 cup; 85707 half with juice
-169118	Pear		84275 medium; 84276 large; 84274 small; 84272 cup, sliced
-169941	Persimmon	kaki	85724 fruit
-169124	Pineapple		84290 slice; 84287 cup, chunks; 84289 large slice; 84288 fruit
-169126	Pineapple, canned in juice		84294 cup; 84295 slice with juice
-169949	Plum		85735 fruit; 85734 cup, sliced
-168162	Prunes	dried plums	82583 prune; 82582 cup
-169134	Pomegranate		84310 pomegranate; 84309 cup of seeds
-168163	Quince		82584 fruit
-168165	Raisins		82590 small box; 82589 miniature box; 82588 cup; 82591 raisin
-167755	Raspberries		81905 cup; 81907 raspberry
-168209	Raspberries, frozen		82674 cup, frozen
-167758	Rhubarb		81912 stalk; 81911 cup, diced
-167762	Strawberries		81925 medium; 81924 large; 81927 small; 81919 cup, halves
-168173	Strawberries, frozen		82603 cup, frozen; 82602 cup, thawed; 82604 berry
-169105	Tangerine	mandarin	84249 medium; 84250 large; 84248 small; 84247 cup, sections
-167765	Watermelon		81933 cup, diced; 81935 wedge; 81932 cup, balls
-171695	Applesauce, unsweetened	apple puree	89207 cup
-169096	Olives, green		84226 olive
-169094	Olives, black	ripe	84222 large olive; 84223 small olive; 84221 tbsp
-169387	Arugula	rocket	84771 cup; 84770 leaf
-169205	Artichoke, raw		84427 medium artichoke; 84428 large artichoke
-168386	Artichoke, cooked		83005 medium artichoke; 83006 cup, hearts
-168389	Asparagus, raw		83014 medium spear; 83013 small spear; 83015 large spear; 83012 cup
-168390	Asparagus, cooked		83019 spear; 83018 cup
-169961	Green beans, raw	string	85758 cup, pieces; 85759 bean
-169141	Green beans, cooked	string	84317 cup
-169145	Beets, raw	beetroot	84326 beet; 84325 cup
-169146	Beets, cooked	beetroot	84328 beet; 84327 cup, sliced
-170480	Beets, pickled	beetroot	86736 cup, sliced
-170379	Broccoli, raw		86528 cup, chopped; 86530 spear; 86531 stalk
-169967	Broccoli, cooked		85772 cup, chopped; 85776 spear; 85774 medium stalk
-170383	Brussels sprouts, raw		86541 sprout; 86540 cup
-169971	Brussels sprouts, cooked		85783 sprout; 85784 cup
-169975	Cabbage, raw	white	85791 cup, chopped; 85792 cup, shredded; 85796 medium leaf; 85794 large leaf
-169976	Cabbage, cooked	white	85799 cup, shredded
-169977	Red cabbage, raw	purple	85801 cup, chopped; 85802 cup, shredded; 85804 leaf
-169979	Chinese cabbage, raw	napa	85809 cup, shredded
-170390	Pak choi, raw	bok choy	86550 cup, shredded; 86552 leaf
-169279	Sauerkraut	pickled cabbage	84590 cup; 84591 cup, undrained
-170392	Kimchi		86554 cup
-170393	Carrots, raw		86559 medium; 86558 large; 86560 small; 86555 cup, chopped
-170394	Carrots, cooked		86566 carrot; 86564 tbsp; 86565 cup, sliced
-168568	Baby carrots, raw		83342 medium; 83341 large
-169986	Cauliflower, raw		85818 cup, chopped; 85819 floret
-170397	Cauliflower, cooked		86573 cup; 86574 floret
-170400	Celeriac, raw	celery root	86578 cup
-169988	Celery, raw		85828 medium stalk; 85827 large stalk; 85829 small stalk; 85824 cup, chopped
-169991	Swiss chard, raw		85835 leaf; 85834 cup
-170401	Swiss chard, cooked		86579 cup, chopped
-169994	Chives		85839 tbsp, chopped; 85840 tsp, chopped
-169998	Corn, raw	sweetcorn	85848 medium ear; 85847 large ear; 85849 small ear; 85846 cup
-169999	Corn, cooked	sweetcorn	85851 medium ear; 85850 small ear; 85852 large ear; 85854 baby ear
-169214	Corn, canned	sweetcorn	84446 cup
-168409	Cucumber		83050 cucumber; 83049 cup, sliced
-169225	Cucumber, peeled		84468 medium; 84469 slice; 84467 large; 84470 small
-168558	Pickles, dill	gherkins, pickled cucumbers	83309 large; 83307 small spear; 83308 slice; 83310 cup, chopped
-169378	Pickles, sweet	gherkins, pickled cucumbers	84738 gherkin; 84737 large gherkin; 84741 small gherkin; 84740 slice
-169228	Eggplant, raw	aubergine	84474 cup, cubes; 84476 eggplant
-169229	Eggplant, cooked	aubergine	84477 cup
-168412	Endive		83054 cup, chopped
-169385	Fennel	bulb	84767 bulb; 84766 cup, sliced
-169230	Garlic		84480 clove; 84479 tsp
-169231	Ginger	root	84482 tsp; 84484 slice; 84483 cup, sliced
-168421	Kale, raw		83066 cup
-169238	Kale, cooked		84493 cup
-168424	Kohlrabi, raw		83072 slice; 83071 cup
-169246	Leeks, raw		84504 leek; 84503 cup; 84505 slice
-168426	Leeks, cooked		83074 leek; 83075 cup, chopped
-168429	Butterhead lettuce	boston, salad	83077 cup, shredded; 83080 medium leaf; 83079 large leaf
-169247	Romaine lettuce	cos, salad	84506 cup, shredded; 84508 outer leaf; 84507 inner leaf
-169249	Green leaf lettuce	salad	84520 cup, shredded; 84523 outer leaf; 84522 inner leaf
-169248	Iceberg lettuce	salad	84511 cup, shredded; 84517 medium leaf; 84516 large leaf
-169251	Mushrooms, raw	white, button	84529 medium; 84528 large; 84531 small; 84526 cup, sliced
-169253	Mushrooms, stir-fried	white, button, cooked, fried	84536 cup, sliced
-169254	Mushrooms, canned		84537 cup; 84540 medium; 84538 can
-169255	Portobello mushrooms, raw	portabella	84546 whole mushroom; 84545 cup, diced
-169242	Shiitake mushrooms, raw		84500 whole mushroom
-168580	Oyster mushrooms, raw		83363 cup, sliced; 83362 small; 83361 large
-169260	Okra, raw		84553 cup; 84554 pod
-169261	Okra, cooked		84555 cup, sliced; 84556 pod
-170000	Onion, raw		85860 medium; 85858 large; 85861 medium slice; 85859 large slice
-170001	Onion, cooked		85869 medium; 85867 large; 85870 medium slice; 85868 large slice
-170004	Onion, fried	sauteed	85877 cup, chopped
-170005	Spring onions	scallions, green	85881 medium; 85880 large; 85882 small; 85878 cup, chopped
-170499	Shallots, raw		86767 tbsp, chopped
-170416	Parsley		86608 tbsp; 86609 sprig; 86607 cup, chopped
-169997	Coriander leaves	cilantro	85844 cup; 85845 sprig
-170417	Parsnip, raw		86610 cup, sliced
-170009	Parsnip, cooked		85889 parsnip; 85888 cup, sliced
-170419	Peas, raw	green	86613 cup
-170420	Peas, cooked	green	86614 cup
-170015	Peas, canned	green	85901 cup; 85900 can
-170010	Sugar snap peas, raw	mangetout, snow	85891 cup, whole; 85890 cup, chopped; 85892 pod
-170427	Green pepper, raw	bell, sweet, capsicum	86627 medium; 86626 large; 86629 small; 86623 cup, chopped
-170108	Red pepper, raw	bell, sweet, capsicum	86066 medium; 86065 large; 86067 small; 86068 ring
-169383	Yellow pepper, raw	bell, sweet, capsicum	84762 large; 84763 strip
-170110	Red pepper, cooked	bell, sweet, capsicum	86074 cup, chopped; 86072 cup, strips; 86073 tbsp
-168576	Jalapeno	chili, chilli, hot pepper	83357 pepper; 83356 cup, sliced
-170106	Chili pepper, red	chilli, hot	86058 pepper; 86059 cup, chopped
-170026	Potatoes, raw		85919 medium; 85918 large; 85920 small; 85917 cup, diced
-170440	Potatoes, boiled	cooked	86653 medium; 86652 large; 86654 small; 86651 cup
-170093	Potato, baked	jacket, cooked	86029 medium; 86028 large; 86030 small
-168555	Mashed potatoes	puree	83300 cup
-170698	French fries	chips, potato	87096 medium serving; 87095 small serving; 87097 large serving
-170036	Hash browns	potato	85942 cup
-168554	Mashed potatoes, instant	puree	83299 cup
-169269	Potato salad		84572 cup
-170092	Potato pancakes	latkes	86026 medium pancake; 86025 small pancake
-168482	Sweet potato, raw		83167 sweet potato; 83166 cup, cubes
-168483	Sweet potato, baked	cooked	83170 medium; 83169 large; 83171 small; 83168 cup
-168484	Sweet potato, boiled	cooked	83173 medium; 83172 cup, mashed
-168448	Pumpkin, raw		83112 cup
-168449	Pumpkin, cooked		83113 cup, mashed
-169276	Radishes		84584 medium; 84583 large; 84586 small; 84582 cup, sliced
-168455	Rutabaga, cooked	swede	83123 cup, cubes; 83124 cup, mashed
-168462	Spinach, raw		83132 cup; 83134 leaf
-168463	Spinach, cooked		83136 cup
-169288	Spinach, frozen, cooked		84602 cup
-169291	Zucchini, raw	courgette	84610 medium; 84609 large; 84612 small; 84607 cup, chopped
-169292	Zucchini, cooked	courgette	84613 cup, sliced; 84614 cup, mashed
-169295	Butternut squash, raw		84617 cup, cubes
-169296	Butternut squash, baked	cooked	84618 cup, cubes
-170457	Tomato		86686 medium; 86685 large; 86689 small; 86684 cherry tomato
-170050	Tomatoes, cooked		85962 medium; 85961 cup
-170051	Tomatoes, canned	tinned	85963 cup; 85965 can; 85964 tbsp
-168567	Tomatoes, sun-dried		83340 piece; 83339 cup
-169384	Tomatoes, sun-dried, in oil		84765 piece; 84764 cup
-170459	Tomato paste	puree, concentrate	86698 tbsp; 86697 cup; 86699 can
-170054	Tomato sauce, canned	passata	85971 cup
-170465	Turnip, raw		86710 medium; 86711 slice; 86709 large; 86712 small
-170058	Turnip, cooked		85976 cup, cubes; 85977 cup, mashed
-170068	Watercress		85991 cup, chopped; 85992 sprig
-170472	Mixed vegetables, frozen, cooked		86727 cup
-169283	Edamame, cooked	green soybeans	84595 cup
-168574	Broad beans, raw	fava	83352 cup; 83353 pod
-171077	Chicken breast, raw	fillet, skinless	87920 piece
-171477	Chicken breast, cooked	roasted, baked, fillet, skinless	88819* half breast; 88817 cup, chopped
-171476	Chicken breast with skin, fried		88816* half breast
-171534	Chicken breast, grilled	cooked, fillet, skinless	88943 piece
-171075	Chicken breast with skin, cooked	roasted, baked	87915* half breast; 87913 cup, chopped
-173627	Chicken thigh, raw	skinless	92977 thigh
-172388	Chicken thigh, cooked	roasted, skinless	90512 thigh
-173625	Chicken thigh with skin, cooked	roasted	92972 thigh
-173614	Chicken drumstick, raw	skinless	92943 drumstick
-172376	Chicken drumstick, cooked	roasted, skinless	90475 drumstick
-173612	Chicken drumstick with skin, cooked	roasted	92936 drumstick
-172380	Chicken leg, cooked	roasted, skinless	90489 leg
-173617	Chicken leg with skin, cooked	roasted	92949 leg; 92950 thigh; 92951 drumstick
-172390	Chicken wings, raw		90518 wing
-173630	Chicken wings, cooked	roasted	92983 wing
-171450	Chicken with skin, cooked	roast, whole	88754 cup, chopped
-171054	Chicken, cooked	roast, whole, skinless	87863 cup, chopped
-171116	Ground chicken, raw	mince, minced meat	
-171117	Ground chicken, cooked	mince, minced meat	
-171060	Chicken liver, raw		87878 liver
-171061	Chicken liver, cooked	simmered	87880 liver
-171059	Chicken hearts, cooked	simmered	87875 cup, chopped
-171457	Chicken gizzards, cooked	simmered	88772 cup, chopped
-173321	Chicken tenders	strips, fried, breaded	92293 strip
-170718	Chicken nuggets	fried, breaded	87141 piece
-171098	Turkey breast, raw	skinless	
-171496	Turkey breast, cooked	roasted, skinless	
-171481	Turkey, cooked	roast, whole, skinless	
-171505	Ground turkey, raw	mince, minced meat	88875 patty
-171506	Ground turkey, cooked	mince, minced meat	88877 patty
-172411	Duck, cooked	roasted, skinless	90572 cup, chopped
-172409	Duck with skin, cooked	roasted	90567 cup, chopped
-172414	Goose, cooked	roasted, skinless	
-174036	Ground beef, 20% fat, raw	mince, minced meat	
-171797	Ground beef, 20% fat, cooked	mince, minced meat, burger patty	
-174030	Ground beef, 10% fat, raw	mince, minced meat, lean	
-174031	Ground beef, 10% fat, cooked	mince, minced meat, lean, burger patty	
-171790	Ground beef, 5% fat, raw	mince, minced meat, extra lean	
-171791	Ground beef, 5% fat, cooked	mince, minced meat, extra lean, burger patty	
-171203	Beef stew meat, cooked	braised	
-171206	Beef stew meat, raw		
-170611	Beef brisket, cooked	braised	
-169457	Sirloin steak, cooked	beef, grilled	
-172164	Ribeye steak, cooked	beef, rib eye, grilled	89996 steak
-168733	Flank steak, cooked	beef, grilled	
-169543	Beef tenderloin, cooked	fillet steak, filet mignon, grilled	
-168627	Beef liver, fried	cooked	83450 slice
-169451	Beef liver, raw		
-170200	Corned beef		
-170204	Beef pastrami		86238 slice
-167536	Beef jerky	dried	81587 large piece
-167902	Ground pork, raw	mince, minced meat	
-167903	Ground pork, cooked	mince, minced meat	
-168286	Pork chop, raw	loin	82821 chop
-168298	Pork chop, cooked	loin, grilled, fried	82845 chop
-168312	Pork tenderloin, raw	fillet	
-167905	Pork tenderloin, cooked	fillet, roasted	
-167821	Pork loin, cooked	roast	
-167844	Pork shoulder, cooked	roast	82077 cup, diced
-169178	Pork ribs, cooked	spareribs	
-167812	Pork belly, raw		
-168277	Bacon, raw	pork	82801 slice
-168322	Bacon, cooked	fried, pork	82891 slice
-168383	Canadian bacon, cooked	back	83000 slice
-173864	Ham, sliced	deli	93396 slice
-168349	Ham, roasted	cooked	
-174592	Turkey bacon, raw		94640 slice
-171639	Turkey bacon, cooked		89116 slice
-174370	Ground lamb, raw	mince, minced meat	
-172544	Ground lamb, cooked	mince, minced meat	
-174312	Lamb leg, cooked	roast	
-172489	Lamb loin chop, cooked	grilled	
-172497	Lamb shoulder, cooked	braised	
-173816	Veal, cooked		
-173815	Veal, raw		
-172522	Rabbit, cooked	roasted	
-175085	Venison, cooked	deer, roasted	
-174304	Tofu, fried	bean curd	94107 piece
-172475	Tofu, firm	bean curd	90683 cup; 90684* quarter block
-172449	Tofu, soft	bean curd, silken	90642 cup, cubes; 90641 piece; 90644* quarter block
-174272	Tempeh		94061 cup
-173862	Frankfurter, beef	hot dog, sausage, wiener	93392 hot dog
-172968	Frankfurter	hot dog, sausage, wiener	91762 hot dog
-171620	Bratwurst, cooked	sausage, pork	89086 link
-174578	Pork sausage, cooked	breakfast	94615 link; 94614 patty
-173871	Turkey sausage, cooked		93410 serving
-174584	Smoked sausage	pork	94627 link; 94628 small link
-173878	Kielbasa	polish sausage	93421 link
-173859	Chorizo, raw	sausage, pork	93388 link
-174603	Salami	sausage, italian	
-173856	Bologna	sausage, pork	93382 slice; 93381 large slice
-174573	Mortadella	sausage	94605 slice
-174575	Pepperoni	sausage, salami	94608 slice
-171618	Blood sausage	black pudding	89084 slice
-173870	Liver sausage	liverwurst, pate	93408 slice
-172941	Turkey breast, sliced	deli	91729 slice
-172963	Chicken breast, sliced	deli	91757 2 slices
-171638	Meatballs, frozen		89115 meatball
-169029	Spaghetti with meatballs	pasta	84108 cup; 84109 restaurant serving
-167680	Spaghetti with meat sauce	bolognese, pasta	81745 restaurant serving
-169850	Lasagna with meat	pasta	85546 restaurant serving
-175168	Salmon, cooked	atlantic, baked	95789* half fillet
-175167	Salmon, raw	atlantic	95787* half fillet
-173687	Salmon, smoked		
-175175	Salmon, canned	pink	95802 can, drained
-173709	Tuna, canned in water		93156 can, drained; 93157 cup; 93158 large can, drained
-173708	Tuna, canned in oil		93151 can, drained; 93149 cup; 93153 large can, drained
-175159	Tuna, raw	yellowfin	
-172006	Tuna, cooked	yellowfin	
-171955	Cod, raw		89621 fillet
-171956	Cod, cooked	baked	89623 fillet
-171964	Haddock, raw		89638 fillet
-174198	Haddock, cooked	baked	93914 fillet
-173725	Pollock, raw	alaska	
-173726	Pollock, cooked	alaska	
-174201	Halibut, cooked	baked	93922* half fillet
-175119	Mackerel, raw	atlantic	95677 fillet
-175120	Mackerel, cooked	atlantic, baked	95679 fillet
-175121	Mackerel, canned		95682 cup; 95684 can, drained
-175139	Sardines, canned in oil		95727 sardine; 95725 can, drained; 95722 cup, drained
-175140	Sardines, canned in tomato sauce		95730 sardine; 95728 cup; 95729 can, drained
-175116	Herring, raw		95669 fillet
-175118	Herring, pickled		95676 piece; 95673 cup
-174183	Anchovies, canned in oil		93878 anchovy; 93879 can, drained
-173717	Trout, raw	rainbow	93175 fillet
-173718	Trout, cooked	rainbow, baked	93177 fillet
-175176	Tilapia, raw		95803 fillet
-175177	Tilapia, cooked	baked	95804 fillet
-174185	Carp, cooked	baked	93884 fillet
-175166	Catfish, cooked	baked	95784 fillet
-173694	Sea bass, cooked	baked	93125 fillet
-175161	Whiting, cooked	hake, baked	95774 fillet
-175179	Shrimp, raw	prawns	
-175180	Shrimp, cooked	prawns	
-171970	Shrimp, fried	prawns, breaded	89650 large shrimp
-174217	Mussels, cooked		
-171982	Squid, fried	calamari	
-174223	Squid, raw	calamari	
-174249	Octopus, cooked		
-174205	Crab, cooked		93929 cup; 93928 cup, flaked
-174203	Crab sticks	surimi, imitation	
-174209	Lobster, cooked		93937 cup
-171979	Oysters, fried	breaded	89670 medium oyster
-171975	Clams, cooked		89662 small clam
-174188	Caviar	roe	93889 tbsp
-173728	Adzuki beans, cooked		93192 cup
-173735	Black beans, cooked		93200 cup
-173740	Kidney beans, cooked	red	93205 cup; 93206 tbsp
-174285	Kidney beans, canned	red	94082 can, drained
-175203	White beans, cooked		95838 cup; 95839 tbsp
-175204	White beans, canned		95840 cup
-173746	Navy beans, cooked	haricot, white	93213 cup
-175200	Pinto beans, cooked		95832 cup; 95833 tbsp
-175182	Baked beans, canned		95810 cup
-172438	Refried beans		90622 cup; 90623 can
-173757	Chickpeas, cooked	garbanzo beans	93226 cup
-173800	Chickpeas, canned	garbanzo beans	93273 can, drained
-174289	Hummus	houmous	94086 tbsp; 94087 cup
-172455	Falafel		90653 patty
-172421	Lentils, cooked		90596 cup; 90597 tbsp
-172420	Lentils, dry	raw	90594 cup; 90595 tbsp
-174284	Red lentils, dry	raw, pink	94081 cup
-172429	Split peas, cooked		90606 cup; 90607 tbsp
-174257	Mung beans, cooked		94032 cup
-174253	Lima beans, cooked	butter beans	94026 cup; 94027 tbsp
-174278	Soy sauce, tamari	soya	94072 tbsp; 94073 tsp
-174277	Soy sauce	soya, shoyu	94068 tbsp; 94069 tsp; 94071 packet
-172442	Miso		90629 tbsp; 90630 cup
-172470	Peanut butter, smooth, unsalted		90673 tbsp; 90674 cup
-174266	Peanut butter, smooth		94049 tbsp; 94050 cup
-174265	Peanut butter, crunchy	chunky	94047 tbsp; 94048 cup
-172430	Peanuts, raw		90609 cup
-173806	Peanuts, roasted, unsalted		93280 cup; 93282 peanut
-170567	Almonds		86868 almond; 86863 cup, whole; 86864 cup, sliced; 86866 cup, ground
-170158	Almonds, roasted, unsalted		86148 cup
-168588	Almond butter		83375 tbsp; 83376 cup
-170569	Brazil nuts		86873 nut; 86872 cup
-170162	Cashews, raw		
-170571	Cashews, roasted, unsalted		86878 cup; 86879 tbsp
-170581	Hazelnuts	filberts	86900 nut; 86898 cup, whole; 86896 cup, chopped; 86897 cup, ground
-170178	Macadamia nuts		86182 cup
-170182	Pecans		86189 cup, halves; 86188 cup, chopped
-170591	Pine nuts		86915 cup
-170184	Pistachios		86192 cup; 86194 kernel
-169426	Pistachios, roasted, salted		84843 cup; 84845 kernel
-170187	Walnuts		86204 cup, halves; 86201 cup, chopped; 86202 cup, ground
-170190	Chestnuts, roasted		86213 chestnut; 86211 cup
-170585	Mixed nuts, roasted, unsalted		86904 cup
-170169	Coconut		86165 piece; 86163 cup, shredded; 86164 whole coconut
-170170	Coconut, dried	desiccated	
-170173	Coconut milk, canned		86171 cup; 86172 tbsp
-170174	Coconut water		86173 cup
-170554	Chia seeds		
-169414	Flaxseed	linseed	84816 tbsp; 84818 tbsp, ground; 84819 tsp; 84817 cup
-170148	Hemp seeds		86132 tbsp
-170556	Pumpkin seeds		86847 cup
-170150	Sesame seeds		86136 tbsp; 86135 cup
-170562	Sunflower seeds		86856 cup
-170189	Tahini	sesame paste	86209 tbsp
-168878	White rice, cooked	long-grain	83928 cup
-168877	White rice, dry	long-grain, uncooked, raw	83927 cup
-169704	Brown rice, cooked		85378 cup
-169703	Brown rice, dry	uncooked, raw	85377 cup
-168897	Wild rice, cooked		83947 cup
-168914	Rice noodles, cooked		83974 cup
-169742	Rice noodles, dry	uncooked	
-169737	Pasta, cooked	spaghetti, macaroni, penne	85420 cup, spaghetti; 85422 cup, macaroni; 85424 cup, penne; 85427 cup, shells
-169736	Pasta, dry	spaghetti, macaroni, penne, uncooked, raw	85412 cup, spaghetti; 85414 cup, macaroni; 85415 cup, penne; 85418 cup, shells
-168910	Whole-wheat pasta, cooked	wholemeal, wholegrain, spaghetti	83963 cup, spaghetti; 83965 cup, macaroni; 83966 cup, penne; 83967 cup, shells
-169738	Whole-wheat pasta, dry	wholemeal, wholegrain, spaghetti, uncooked, raw	85429 cup, spaghetti; 85430 cup, macaroni; 85431 cup, penne; 85434 cup, shells
-169732	Egg noodles, cooked		85407 cup
-169731	Egg noodles, dry	uncooked	85405 cup
-168907	Soba noodles, cooked	buckwheat	83960 cup
-169700	Couscous, cooked		85372 cup
-169699	Couscous, dry	uncooked	85371 cup
-170287	Bulgur, cooked	bulghur	86370 cup; 86371 tbsp
-170688	Bulgur, dry	bulghur, uncooked	87084 cup
-168917	Quinoa, cooked		83990 cup
-168874	Quinoa, dry	uncooked	83924 cup
-170686	Buckwheat, cooked	kasha	87082 cup
-170685	Buckwheat, dry	kasha, uncooked	87081 cup
-168871	Millet, cooked		83921 cup
-170285	Barley, cooked	pearl	86368 cup
-170284	Barley, dry	pearl, uncooked	86367 cup
-173904	Oats, dry	oatmeal, rolled, porridge	93454 cup
-173905	Oatmeal, cooked with water	porridge, oats	93456 cup; 93457 tbsp
-168872	Oat bran		83922 cup
-169722	Wheat bran		85396 cup
-168892	Wheat germ		83942 cup
-169697	Cornmeal	polenta, corn flour	85369 cup
-169698	Cornstarch	corn flour	85370 cup
-168936	Wheat flour, white	plain, all-purpose	84024 cup
-168893	Wheat flour, whole-grain	wholemeal, whole-wheat	83943 cup
-168885	Rye flour		83935 cup
-169715	Semolina		85389 cup
-169717	Tapioca pearls, dry		85391 cup
-171646	Granola, homemade	muesli	89124 cup
-174924	White bread		95169 slice; 95173 large slice; 95176 thin slice; 95172 cup, cubes
-174925	White toast	bread, toasted	95187 slice; 95182 large slice; 95184 thin slice
-172688	Whole-wheat bread	wholemeal, brown	91108 slice
-172689	Whole-wheat toast	bread, wholemeal, brown, toasted	91111 slice
-172686	Wheat bread	brown	91105 slice
-172684	Rye bread		91098 slice; 91100 thin slice
-168013	Multigrain bread	wholegrain, seeded	82386 slice; 82387 large slice
-172675	French bread	baguette, sourdough	
-174913	Italian bread	ciabatta	95142 slice
-174915	Pita bread	pitta	95146 large pita; 95147 small pita
-174916	Whole-wheat pita bread	pitta, wholemeal	95148 large pita; 95149 small pita
-171845	Naan bread		89460 piece
-167945	Focaccia	bread	82257 piece
-174918	Pumpernickel bread	rye	95153 slice; 95155 thin slice
-172680	Raisin bread		91087 slice; 91086 large slice; 91088 thin slice
-174928	Breadcrumbs		95194 cup
-174899	Bagel		95100 medium bagel; 95099 small bagel; 95101 large bagel; 95098 mini bagel
-175063	English muffin		95557 muffin
-172793	Dinner roll	bread, bun	91407 small roll; 91408 large roll
-172796	Hamburger bun	hot dog, bread roll	91418 bun
-174987	Croissant		95347 medium croissant; 95345 mini croissant; 95346 small croissant; 95348 large croissant
-172670	Biscuit, buttermilk	scone	91060 medium biscuit; 91058 large biscuit; 91059 small biscuit
-174910	Cornbread		95135 piece
-175037	Flour tortilla	wrap	95475 small tortilla; 95479 medium tortilla; 95477 large tortilla; 95478 extra large tortilla
-175036	Corn tortilla		95472 tortilla
-172800	Taco shell		91426 shell; 91429 large shell; 91430 mini shell
-172739	Crispbread, rye	crackers	91238 crispbread; 91239 thin crispbread
-172746	Saltine crackers	soda	91262 cracker; 91263 large round cracker; 91260 cup, crushed
-174985	Wheat crackers		95339 cracker
-172740	Matzo	crackers	91245 matzo
-171856	Water biscuits	crackers	89471 cracker
-174981	Rusks		95329 rusk
-172751	Croutons		91280 cup
-174929	Breadsticks	grissini	95197 breadstick; 95196 small breadstick
-172791	Phyllo dough	filo pastry	91403 sheet
-175016	Coconut cream pie		95429 piece
-175011	Apple pie		95415 piece
-172787	Pumpkin pie		91394 slice
-172780	Cherry pie		91379 piece
-175032	Apple strudel		95462 piece
-172711	Cheesecake		91158 piece; 91159 large piece
-174934	Chocolate cake		95207 piece; 95209 small piece
-172706	Sponge cake		91148 piece
-174940	Pound cake		95221 piece
-174939	Fruitcake		95220 piece
-172713	Brownie		91163 large brownie
-172765	Blueberry muffin		91334 medium muffin; 91333 small muffin; 91335 large muffin; 91332 mini muffin
-174992	Doughnut, glazed	donut	95367 medium doughnut
-172759	Doughnut with jam	donut, jelly	91320 doughnut
-174990	Doughnut, plain	donut	95359 medium doughnut; 95361 large doughnut; 95360 mini doughnut
-174998	French toast		95380 slice
-175009	Pancakes		95409 medium pancake; 95410 large pancake
-175038	Waffles		95481 waffle
-172755	Fruit Danish pastry		91296 pastry; 91295 small pastry; 91294 large pastry
-167534	Eclair	cream puff, profiterole	
-172716	Chocolate chip cookie	biscuit	91170 cookie; 91176 medium cookie; 91175 large cookie
-172725	Oatmeal cookie	biscuit	91205 large cookie; 91204 extra large cookie
-174950	Butter cookie	biscuit	95245 cookie
-174967	Shortbread	cookie, biscuit	95286 cookie
-171867	Marie biscuit	tea biscuit, cookie	89482 cookie
-172718	Chocolate sandwich cookie	biscuit	91183 cookie
-174957	Graham crackers	biscuits	95262 cracker; 95263 cup, crushed
-174956	Gingersnaps	cookies, biscuits	95259 cookie; 95260 large cookie
-172736	Wafers with cream filling		91228 wafer
-171413	Olive oil		88667 tbsp; 88669 tsp; 88668 cup
-171017	Sunflower oil		87780 tbsp; 87782 tsp; 87781 cup
-172336	Canola oil	rapeseed	90374 tbsp; 90376 tsp; 90375 cup
-171029	Corn oil		87809 tbsp; 87811 tsp; 87810 cup
-171412	Coconut oil		88664 tbsp; 88666 tsp; 88665 cup
-171016	Sesame oil		87777 tbsp; 87779 tsp; 87778 cup
-171028	Grapeseed oil		87806 tbsp; 87808 tsp; 87807 cup
-173573	Avocado oil		92854 tbsp; 92856 tsp; 92855 cup
-167702	Flaxseed oil	linseed	81791 tbsp; 81792 cup
-171030	Walnut oil		87812 tbsp; 87814 tsp; 87813 cup
-171410	Peanut oil		88658 tbsp; 88660 tsp; 88659 cup
-171401	Lard	pork fat	88638 tbsp; 88639 cup
-172347	Margarine		90406 tbsp; 90407 cup
-171009	Mayonnaise		87758 tbsp; 87760 packet; 87759 cup
-171418	Mayonnaise, unsalted		88679 tbsp; 88680 cup
-169055	Caesar dressing	salad	84149 tbsp; 84150 cup
-171019	Italian dressing	salad	87785 tbsp; 87786 cup
-173592	Ranch dressing	salad	92892 tbsp
-171402	Thousand Island dressing	salad	88640 tbsp; 88641 cup
-171417	Vinaigrette	salad dressing, vinegar and oil	88677 tbsp; 88678 cup
-171043	Honey mustard dressing	salad	87839 tbsp
-168556	Ketchup	tomato, catsup	83301 tbsp; 83302 packet; 83303 cup
-172234	Mustard		90130 tsp; 90131 cup
-174523	Barbecue sauce	bbq	94510 tbsp; 94511 cup
-171192	Pasta sauce, tomato	marinara, spaghetti	88141 half cup
-174524	Salsa	tomato	94513 tbsp; 94514 cup
-171186	Sriracha	hot chili sauce	88133 tsp
-171167	Teriyaki sauce		88103 tbsp; 88105 cup
-171610	Worcestershire sauce		89070 tbsp; 89071 cup
-174529	Oyster sauce		94524 tbsp
-174531	Fish sauce		94526 tbsp
-172886	Hoisin sauce		91633 tbsp
-174066	Sweet and sour sauce		93727 tbsp
-171826	Tartar sauce		89429 tbsp
-173472	Horseradish		92607 tbsp; 92606 tsp
-172238	Capers		90139 tbsp
-172241	Balsamic vinegar		90145 tbsp; 90147 tsp; 90146 cup
-173469	Cider vinegar	apple	92598 tbsp; 92600 tsp; 92599 cup
-172237	White vinegar	distilled	90136 tbsp; 90138 tsp; 90137 cup
-168833	Brown sugar		83857 tsp, packed; 83854 tsp, loose; 83855 cup, packed; 83856 cup, loose
-169655	White sugar	granulated	85287 tsp; 85289 cube; 85286 packet; 85288 cup
-169656	Powdered sugar	icing	85292 tbsp; 85293 tsp; 85290 cup
-169640	Honey		85265 tbsp; 85266 packet; 85264 cup
-167717	Yeast extract spread	marmite	81817 tsp
-169661	Maple syrup		85303 tbsp; 85305 cup
-170277	Agave syrup		86359 tsp; 86360 cup
-168820	Molasses	treacle	83830 tbsp; 83829 cup
-169641	Jam	preserves	85267 tbsp; 85268 packet
-168819	Orange marmalade	jam	83825 tbsp; 83826 packet; 83828 cup
-168000	Chocolate hazelnut spread		82371 2 tbsp
-167587	Milk chocolate		81685 bar; 81684 miniature bar; 81686 cup, chips
-170273	Dark chocolate, 70-85% cocoa		86354 bar
-170271	Dark chocolate, 45-59% cocoa		86350 bar
-167571	White chocolate		81660 bar; 81661 tbsp, chips; 81662 cup, chips
-169593	Cocoa powder, unsweetened	cacao	85187 tbsp; 85186 cup
-167974	Caramels	toffee, candy	82311 piece
-167990	Hard candy	sweets, boiled	82350 piece; 82351 small piece
-167991	Jelly beans	candy, sweets	82353 large jelly bean; 82352 small jelly bean
-167995	Marshmallows		82365 marshmallow; 82364 miniature marshmallow; 82363 cup, miniature
-167996	Halva	halvah, sesame	
-168771	Chewing gum		83750 stick; 83752 block
-167575	Vanilla ice cream		81667 half cup
-168809	Chocolate ice cream		83811* half cup; 83810 small pot
-168810	Strawberry ice cream		83813* half cup; 83812 small pot
-168812	Italian ice	granita	83816* half cup
-167577	Orange sherbet	sorbet	81669* half cup; 81670 bar
-168105	Frozen yogurt	yoghurt	82472 cup
-168778	Chocolate pudding		83763 container, chilled; 83764 container, long-life
-169608	Vanilla pudding	custard	85215 container, chilled; 85216 container, long-life
-168782	Rice pudding		83770 container; 83773 cup; 83772 can
-167574	Creme caramel	flan, custard	81665* half cup
-169677	Potato chips	crisps	85332 chip; 85334 large bag
-167537	Corn chips		81591 bag
-170693	Hamburger, plain	burger	87089 hamburger
-170694	Hamburger with condiments	burger	87090 hamburger
-170691	Cheeseburger with condiments	burger	87087 cheeseburger
-173292	Pizza, cheese	margherita	92255 slice; 92256 pizza
-173295	Pizza, pepperoni		92261 slice; 92262 pizza
-172055	Pizza, meat and vegetables		89813 slice; 89814 pizza
-170709	Meatball sub sandwich		87115* 15 cm sandwich; 87116* 30 cm sandwich
-170318	Chicken sandwich, fried	burger, crispy	86426 sandwich
-170707	Ham sub sandwich		87111* 15 cm sandwich; 87112* 30 cm sandwich
-170299	Tuna sub sandwich		86384* 15 cm sandwich; 86385* 30 cm sandwich
-170706	Turkey sub sandwich		87109* 15 cm sandwich; 87110* 30 cm sandwich
-170291	Nachos with cheese		86375 serving
-170689	Taco with beef		87085 taco
-172038	Burrito with beans		89781 burrito
-173277	Burrito with beans and beef		92225 burrito
-170765	Quesadilla with chicken		87227 quesadilla
-170697	Onion rings		87094 package
-170300	Coleslaw	cabbage salad	86386 cup
-169770	Macaroni and cheese	mac and cheese	85477 cup
-175207	Chili with beans	con carne	95845 cup; 95846 tbsp
-172104	Egg roll, chicken	spring	89876 roll
-171145	Chicken soup		88063 cup
-172909	Chicken noodle soup		91672 cup
-171176	Tomato soup		88117 cup
-172915	Cream of mushroom soup		91682 cup
-172906	Beef noodle soup		91666 cup
-174564	Vegetable soup		94584 cup
-171549	Lentil soup with ham		88969 cup; 88970 can
-171550	Minestrone	vegetable soup	88971 cup; 88972 can
-172884	Chicken stock	broth	91631 cup
-172883	Beef stock	broth	91630 cup
-171583	Vegetable broth	stock	89026 cup; 89027 can
-167959	Popcorn, air-popped	plain	82278 cup
-170247	Popcorn, popped in oil, salted		86319 cup
-173141	Popcorn, butter	microwave	92006 cup; 92007 bag
-167960	Popcorn, cheese		82280 cup
-168107	Rice cakes	crackers	
-173157	Wasabi peas		92029 serving
-167949	Cheese puffs		
-168849	Banana chips		
-167542	Granola bar, hard	muesli, cereal	81602 bar
-167954	Granola bar, soft	muesli, cereal	82272 bar
-169676	Granola bar with nuts and raisins	muesli, cereal	85330 bar
-173143	Tortilla chips		
-173147	Pita chips		92014 bag
-174806	Pretzels, gluten-free		94933 serving
-167555	Pretzels		81625 twist
-169064	Soft pretzel		84166 medium; 84165 large; 84167 small
-171890	Coffee, black	filter, brewed	89520 cup
-173177	Whey protein powder	isolate, shake	92053 scoop
-171891	Espresso	coffee	
-173227	Black tea		92147 cup
-171917	Green tea		89558 cup
-173232	Herbal tea		92157 cup
-171888	Iced tea, lemon, sweetened		89514 cup
-174852	Cola	coke, soft drink, soda	95017 can; 95018 large bottle
-175099	Diet cola	coke, zero, soft drink, soda, sugar-free	95616 can; 95617 bottle
-173205	Lemon-lime soda	sprite, soft drink	92097 can
-174846	Ginger ale	soft drink, soda	94997 can; 94996 bottle
-174854	Orange soda	soft drink	95027 can; 95026 bottle
-171869	Tonic water		89487 can; 89486 bottle
-174158	Water	mineral, bottled	93846 cup
-174108	Energy drink		
-173217	Lemonade		92127 cup
-169098	Orange juice, fresh		84231 cup
-169100	Orange juice, chilled	carton	84237 cup
-173933	Apple juice		93494 cup; 93496 drink box
-173042	Grape juice		91855 cup
-169947	Pineapple juice		85731 cup
-171903	Cranberry juice cocktail		89537 cup
-167747	Lemon juice		81887 cup; 81890 wedge, juiced; 81889 lemon, juiced
-168156	Lime juice		82572 cup; 82574 lime, juiced
-167787	Pomegranate juice		81977 cup
-167753	Prune juice		81901 cup
-170545	Tomato juice		86828 cup
-170063	Vegetable juice		85983 cup
-170491	Carrot juice		86753 cup
-170775	Strawberry banana smoothie		
-168746	Beer	lager	83687 can
-168749	Beer, light	lager	83693 can
-173190	Red wine		92067 glass
-174837	White wine		94977 glass
-171908	Rose wine		
-174818	Vodka	spirits	94951* shot
-174819	Whiskey	whisky, spirits	94953 shot
-174817	Rum	spirits	94949* shot
-174815	Gin	spirits	94946 shot
-173468	Salt	table	92594 tsp; 92595 tbsp; 92597 dash
-170931	Black pepper	ground	87560 tsp; 87563 dash
-171329	Paprika		88447 tsp; 88448 tbsp
-171320	Cinnamon	ground	88429 tsp; 88430 tbsp
-170923	Cumin	seeds	87544 tsp; 87545 tbsp
-171328	Oregano, dried		88445 tsp; 88446 tsp, ground
-172232	Basil, fresh		90126 tbsp, chopped; 90125 leaf
-172233	Dill, fresh		90128 sprig; 90129 cup
-173474	Mint, fresh	peppermint	92611 tbsp; 92610 leaf
-170924	Curry powder		87546 tsp; 87547 tbsp
-171319	Chili powder	chilli	88427 tsp; 88428 tbsp
-171325	Garlic powder		88439 tsp; 88440 tbsp
-173471	Vanilla extract		92603 tsp; 92604 tbsp
-175043	Yeast, dry	baker's	95489 tsp; 95490 tbsp; 95491 packet
+usda_id	name	other_names	servings	name_bg	other_names_bg	servings_bg
+171287	Egg, raw		88374 large; 88378 medium; 88379 small; 88375 extra large	Яйце, сурово	кокоше	голямо/големи; средно/средни; малко/малки; много голямо/много големи
+173424	Egg, boiled	hard-boiled	92500 large; 92498 cup, chopped	Яйце, варено	твърдо сварено	голямо/големи; чаша, нарязано/чаши, нарязано
+173423	Egg, fried		92497 large	Яйце, пържено	на очи	голямо/големи
+172186	Egg, poached		90049 large	Яйце, поширано	забулено, по панагюрски	голямо/големи
+172187	Egg, scrambled		90050 large egg; 90052 cup	Яйца, бъркани		голямо яйце/големи яйца; чаша/чаши
+172185	Omelette	omelet, egg	90048 one-egg omelette	Омлет	яйца	омлет от едно яйце/омлета от едно яйце
+172183	Egg white, raw		90043 large; 90044 cup	Белтък, суров	яйчен, яйце	голям/големи; чаша/чаши
+172184	Egg yolk, raw		90045 large; 90046 cup	Жълтък, суров	яйчен, яйце	голям/големи; чаша/чаши
+172191	Quail egg, raw		90057 egg	Пъдпъдъче яйце, сурово		яйце/яйца
+171265	Milk, whole	full-fat	88314 cup; 88316 tbsp	Прясно мляко, пълномаслено	краве, 3,2%	чаша/чаши; супена лъжица/супени лъжици
+171267	Milk, 2% fat	reduced fat, semi-skimmed	88320 cup	Прясно мляко, 2% масленост	краве, полуобезмаслено	чаша/чаши
+170872	Milk, 1% fat	low-fat	87459 cup	Прясно мляко, 1% масленост	краве, нискомаслено	чаша/чаши
+171269	Milk, skimmed	fat-free, nonfat, skim	88325 cup	Прясно мляко, обезмаслено	краве, 0%	чаша/чаши
+171278	Goat milk	goat's	88350 cup	Прясно козе мляко		чаша/чаши
+170882	Sheep milk	sheep's	87486 cup	Прясно овче мляко		чаша/чаши
+170874	Buttermilk		87464 cup	Мътеница	бътърмилк, бито мляко	чаша/чаши
+170904	Kefir, low-fat		87527 cup	Кефир, нискомаслен		чаша/чаши
+170879	Chocolate milk		87478 cup	Мляко с какао	шоколадово, какаово	чаша/чаши
+171277	Hot chocolate	cocoa drink	88347 cup	Горещ шоколад	какао с мляко, топъл	чаша/чаши
+174832	Almond milk, unsweetened		94967 cup	Бадемова напитка (бадемово мляко), неподсладена	бадеми	чаша/чаши
+168751	Almond milk, sweetened		83697 cup	Бадемова напитка (бадемово мляко), подсладена	бадеми	чаша/чаши
+172446	Soy milk	soya, soymilk	90635 cup	Соева напитка (соево мляко)	соя	чаша/чаши
+171942	Rice milk, unsweetened		89598* cup	Оризова напитка (оризово мляко), неподсладена	ориз	чаша/чаши
+171275	Condensed milk, sweetened		88342 cup	Подсладено кондензирано мляко	сгъстено	чаша/чаши
+171276	Evaporated milk		88344 cup	Неподсладено кондензирано мляко	сгъстено, изпарено	чаша/чаши
+170876	Milk powder, whole	dried, dry	87470 cup	Мляко на прах, пълномаслено	сухо	чаша/чаши
+171272	Milk powder, skimmed	dried, dry, nonfat, instant	88333 cup	Мляко на прах, обезмаслено	сухо	чаша/чаши
+171284	Yogurt, plain, whole milk	natural yoghurt	88362 container; 88365 cup	Кисело мляко, пълномаслено	краве, йогурт	кофичка/кофички; чаша/чаши
+170886	Yogurt, plain, low-fat	natural yoghurt	87494 container; 87497 cup	Кисело мляко, нискомаслено	краве, йогурт, 1,5%	кофичка/кофички; чаша/чаши
+170887	Yogurt, plain, fat-free	natural yoghurt, nonfat, skimmed	87498 container; 87500 cup	Кисело мляко, обезмаслено	краве, йогурт, 0%	кофичка/кофички; чаша/чаши
+171304	Greek yogurt, plain, whole milk	natural yoghurt		Гръцко кисело мляко, пълномаслено	цедено, йогурт	
+170903	Greek yogurt, plain, low-fat	natural yoghurt	87526 container	Гръцко кисело мляко, нискомаслено	цедено, йогурт, 2%	кофичка/кофички
+170894	Greek yogurt, plain, fat-free	natural yoghurt, nonfat	87513 container	Гръцко кисело мляко, обезмаслено	цедено, йогурт, 0%	кофичка/кофички
+171286	Fruit yogurt, low-fat	yoghurt	88371 container	Плодово кисело мляко, нискомаслено	йогурт с плодове	кофичка/кофички
+170888	Vanilla yogurt, low-fat	yoghurt	87501 container; 87503 cup	Ванилово кисело мляко, нискомаслено	йогурт с ванилия	кофичка/кофички; чаша/чаши
+173410	Butter, salted		92457 tbsp; 92456 pat; 92459 stick; 92458 cup	Краве масло, солено		супена лъжица/супени лъжици; бучка/бучки; пакетче (113 г)/пакетчета (113 г); чаша/чаши
+173430	Butter, unsalted		92512 tbsp; 92511 pat; 92514 stick; 92513 cup	Краве масло, безсолно	без сол	супена лъжица/супени лъжици; бучка/бучки; пакетче (113 г)/пакетчета (113 г); чаша/чаши
+171314	Ghee	clarified butter		Пречистено масло (гхи)	топено, краве	
+171255	Half and half	cream, milk	88291 tbsp; 88292 cup	Сметана с мляко, 10% масленост	полусметана, за кафе	супена лъжица/супени лъжици; чаша/чаши
+170857	Cream, light	coffee, table, single	87426 tbsp; 87427 cup	Течна сметана, 20% масленост	за кафе, за готвене	супена лъжица/супени лъжици; чаша/чаши
+170859	Cream, heavy	whipping, double	87434 tbsp; 87432 cup, whipped	Течна сметана, 36% масленост	за разбиване, сладкарска	супена лъжица/супени лъжици; чаша, разбита/чаши, разбита
+170860	Whipped cream, pressurized		87437 tbsp; 87436 cup	Бита сметана, спрей	разбита	супена лъжица/супени лъжици; чаша/чаши
+171257	Sour cream		88296 tbsp; 88297 cup	Заквасена сметана	кисела	супена лъжица/супени лъжици; чаша/чаши
+171256	Sour cream, reduced fat		88294 tbsp; 88295 cup	Заквасена сметана, нискомаслена	кисела	супена лъжица/супени лъжици; чаша/чаши
+173414	Cheddar cheese		92472 slice; 92467 cup, diced; 92469 cup, shredded	Сирене чедър	кашкавал, жълто	резен/резена; чаша, на кубчета/чаши, на кубчета; чаша, настъргано/чаши, настъргано
+171241	Gouda cheese			Сирене гауда	кашкавал, жълто, холандско	
+173419	Edam cheese			Сирене едам	кашкавал, жълто, холандско	
+171251	Swiss cheese	emmental	88276 slice; 88271 cup, diced; 88273 cup, shredded	Швейцарско сирене	ементал, жълто	резен/резена; чаша, на кубчета/чаши, на кубчета; чаша, настъргано/чаши, настъргано
+171242	Gruyere cheese		88238 slice; 88240 cup, diced; 88241 cup, shredded	Сирене грюер	жълто	резен/резена; чаша, на кубчета/чаши, на кубчета; чаша, настъргано/чаши, настъргано
+173420	Feta cheese	white brine	92492 wedge; 92489 cup, crumbled	Сирене, бяло саламурено (фета)	българско, краве, овче	парче/парчета; чаша, натрошено/чаши, натрошено
+170845	Mozzarella cheese, whole milk		87383 slice; 87381 cup, shredded	Моцарела, пълномаслена	сирене	резен/резена; чаша, настъргана/чаши, настъргана
+170847	Mozzarella cheese, part-skim	low-fat		Моцарела, нискомаслена	сирене	
+170848	Parmesan cheese			Пармезан	сирене, пармиджано	
+171247	Parmesan cheese, grated		88262 tbsp; 88261 cup	Пармезан, настърган	сирене, пармиджано, стърган	супена лъжица/супени лъжици; чаша/чаши
+171249	Romano cheese	pecorino		Сирене романо	пекорино	
+170850	Provolone cheese		87399 slice; 87396 cup, diced	Сирене проволоне	жълто	резен/резена; чаша, на кубчета/чаши, на кубчета
+172177	Brie cheese		90026 cup, sliced	Сирене бри		чаша, на резени/чаши, на резени
+172178	Camembert cheese		90033 wedge; 90031 cup	Сирене камембер		парче/парчета; чаша/чаши
+172175	Blue cheese	gorgonzola, stilton	90019 cup, crumbled	Синьо сирене	горгонзола, стилтън	чаша, натрошено/чаши, натрошено
+171250	Roquefort cheese			Сирене рокфор	синьо	
+173435	Goat cheese, soft			Козе сирене, меко		
+172197	Goat cheese, hard			Козе сирене, твърдо		
+170851	Ricotta cheese, whole milk		87401 cup	Рикота, пълномаслена	сирене	чаша/чаши
+171248	Ricotta cheese, part-skim	low-fat	88264 cup	Рикота, нискомаслена	сирене, извара	чаша/чаши
+172179	Cottage cheese		90036 cup, small curd; 90035 cup, large curd	Котидж сирене	извара, зърнесто	чаша, на дребни зърна/чаши, на дребни зърна; чаша, на едри зърна/чаши, на едри зърна
+172182	Cottage cheese, 2% fat	low-fat	90042 cup	Котидж сирене, 2% масленост	извара, зърнесто, нискомаслено	чаша/чаши
+173418	Cream cheese		92481 tbsp; 92482 cup; 92483 tbsp, whipped	Крема сирене	филаделфия	супена лъжица/супени лъжици; чаша/чаши; супена лъжица, разбито/супени лъжици, разбито
+169079	Cream cheese, low-fat	light	84187 tbsp; 84188 cup; 84189 tbsp, whipped	Крема сирене, нискомаслено	лайт, филаделфия	супена лъжица/супени лъжици; чаша/чаши; супена лъжица, разбито/супени лъжици, разбито
+170844	Monterey cheese	jack	87379 slice; 87375 cup, diced; 87376 cup, shredded	Сирене монтерей джак	жълто	резен/резена; чаша, на кубчета/чаши, на кубчета; чаша, настъргано/чаши, настъргано
+170853	American cheese	processed, sliced	87406 slice; 87409 cup, shredded; 87410 cup, diced	Американско топено сирене	на резени	резен/резена; чаша, настъргано/чаши, настъргано; чаша, на кубчета/чаши, на кубчета
+171688	Apple	apples	89193 medium; 89192 large; 89194 small; 89190 cup, quartered or chopped	Ябълка, с кора		средна/средни; голяма/големи; малка/малки; чаша, нарязана/чаши, нарязана
+171689	Apple, peeled		89199 medium; 89198 large; 89200 small; 89197 cup, sliced	Ябълка, обелена	белена, без кора	средна/средни; голяма/големи; малка/малки; чаша, на резени/чаши, на резени
+171697	Apricot		89211 apricot; 89209 cup, halves; 89210 cup, sliced	Кайсия	зарзала	кайсия/кайсии; чаша, на половинки/чаши, на половинки; чаша, на резени/чаши, на резени
+173941	Apricots, dried		93508 half; 93507 cup, halves	Сушени кайсии		половинка/половинки; чаша, на половинки/чаши, на половинки
+171705	Avocado		89226 avocado; 89223 cup, cubes; 89225 cup, sliced	Авокадо		авокадо/авокада; чаша, на кубчета/чаши, на кубчета; чаша, на резени/чаши, на резени
+173944	Banana		93515 medium; 93516 large; 93514 small; 93511 cup, mashed	Банан		среден/средни; голям/големи; малък/малки; чаша, на пюре/чаши, на пюре
+173946	Blackberries		93521 cup	Къпини		чаша/чаши
+171711	Blueberries		89238 cup; 89239 berry	Боровинки	сини	чаша/чаши; плод/плода
+173950	Blueberries, frozen		93525 cup, frozen	Боровинки, замразени	сини	чаша, замразени/чаши, замразени
+169092	Cantaloupe melon		84208 cup, cubes; 84213 medium wedge; 84211 large wedge; 84207 cup, balls	Пъпеш кантарупа	оранжев	чаша, на кубчета/чаши, на кубчета; среден резен/средни резена; голям резен/големи резена; чаша, на топчета/чаши, на топчета
+169911	Honeydew melon		85653 cup, diced; 85657 wedge; 85654 cup, balls	Пъпеш медена роса	бял, зелен	чаша, на кубчета/чаши, на кубчета; резен/резена; чаша, на топчета/чаши, на топчета
+171719	Cherries, sweet		89256 cherry; 89255 cup, pitted	Череши		череша/череши; чаша, без костилки/чаши, без костилки
+173954	Cherries, sour	tart	93533 cup, pitted	Вишни	кисели череши	чаша, без костилки/чаши, без костилки
+168195	Clementine		82645 fruit	Клементина	мандарина	плод/плода
+171722	Cranberries		89260 cup, chopped; 89261 cup, whole	Червени боровинки	кисели	чаша, нарязани/чаши, нарязани; чаша, цели/чаши, цели
+171723	Cranberries, dried		89262 cup	Червени боровинки, сушени	кисели	чаша/чаши
+173963	Blackcurrants		93544 cup	Касис	черно френско грозде	чаша/чаши
+173964	Redcurrants	white currants	93545 cup	Червено френско грозде	бяло, касис	чаша/чаши
+168191	Dates, medjool		82634 date	Фурми меджул		фурма/фурми
+171726	Dates	deglet noor	89265 date; 89264 cup, chopped	Фурми, сушени		фурма/фурми; чаша, нарязани/чаши, нарязани
+173021	Figs		91821 medium; 91820 large; 91822 small	Смокиня, прясна		средна/средни; голяма/големи; малка/малки
+174665	Figs, dried		94720 fig; 94719 cup	Сушени смокини		смокиня/смокини; чаша/чаши
+173033	Grapefruit		91840* half medium; 91839* half large; 91841* half small; 91838 cup, sections, with juice	Грейпфрут		половин среден/половинки от среден; половин голям/половинки от голям; половин малък/половинки от малък; чаша, на резенчета със сок/чаши, на резенчета със сок
+174683	Grapes		94748 cup; 94749 grape	Грозде		чаша/чаши; зърно/зърна
+168153	Kiwi	kiwifruit	82567 fruit; 82566 cup, sliced	Киви		плод/плода; чаша, на резени/чаши, на резени
+167746	Lemon		81883 fruit; 81885 slice	Лимон		плод/плода; резен/резена
+168155	Lime		82570 fruit	Лайм	зелен лимон	плод/плода
+169086	Lychee	litchi	84201 fruit; 84200 cup	Личи		плод/плода; чаша/чаши
+169910	Mango		85652 fruit; 85651 cup, pieces	Манго		плод/плода; чаша, на парчета/чаши, на парчета
+169914	Nectarine		85666 medium; 85667 large; 85665 small; 85664 cup, sliced	Нектарина		средна/средни; голяма/големи; малка/малки; чаша, на резени/чаши, на резени
+169097	Orange		84230 medium; 84228 large; 84229 small; 84227 cup, sections	Портокал		среден/средни; голям/големи; малък/малки; чаша, на резенчета/чаши, на резенчета
+169926	Papaya		85692 cup, pieces; 85694 small fruit; 85695 large fruit	Папая		чаша, на парчета/чаши, на парчета; малък плод/малки плода; голям плод/големи плода
+169108	Passion fruit		84256 fruit; 84255 cup	Маракуя	пасифлора	плод/плода; чаша/чаши
+169928	Peach		85699 medium; 85700 large; 85698 small; 85697 cup, sliced	Праскова		средна/средни; голяма/големи; малка/малки; чаша, на резени/чаши, на резени
+169930	Peaches, canned in juice		85705 cup; 85707 half with juice	Компот от праскови в собствен сок	консервирани	чаша/чаши; половинка със сок/половинки със сок
+169118	Pear		84275 medium; 84276 large; 84274 small; 84272 cup, sliced	Круша		средна/средни; голяма/големи; малка/малки; чаша, на резени/чаши, на резени
+169941	Persimmon	kaki	85724 fruit	Райска ябълка	каки	плод/плода
+169124	Pineapple		84290 slice; 84287 cup, chunks; 84289 large slice; 84288 fruit	Ананас		кръгче/кръгчета; чаша, на парчета/чаши, на парчета; голямо кръгче/големи кръгчета; цял ананас/цели ананаса
+169126	Pineapple, canned in juice		84294 cup; 84295 slice with juice	Ананас, консервиран в собствен сок	компот	чаша/чаши; кръгче със сок/кръгчета със сок
+169949	Plum		85735 fruit; 85734 cup, sliced	Слива	синя	плод/плода; чаша, на резени/чаши, на резени
+168162	Prunes	dried plums	82583 prune; 82582 cup	Сушени сливи	сини	слива/сливи; чаша/чаши
+169134	Pomegranate		84310 pomegranate; 84309 cup of seeds	Нар		нар/нара; чаша зърна/чаши зърна
+168163	Quince		82584 fruit	Дюля		плод/плода
+168165	Raisins		82590 small box; 82589 miniature box; 82588 cup; 82591 raisin	Стафиди	сушено грозде	малка кутийка/малки кутийки; мини кутийка/мини кутийки; чаша/чаши; стафида/стафиди
+167755	Raspberries		81905 cup; 81907 raspberry	Малини		чаша/чаши; малина/малини
+168209	Raspberries, frozen		82674 cup, frozen	Малини, замразени		чаша, замразени/чаши, замразени
+167758	Rhubarb		81912 stalk; 81911 cup, diced	Ревен		стрък/стръка; чаша, на кубчета/чаши, на кубчета
+167762	Strawberries		81925 medium; 81924 large; 81927 small; 81919 cup, halves	Ягоди		средна/средни; голяма/големи; малка/малки; чаша, на половинки/чаши, на половинки
+168173	Strawberries, frozen		82603 cup, frozen; 82602 cup, thawed; 82604 berry	Ягоди, замразени		чаша, замразени/чаши, замразени; чаша, размразени/чаши, размразени; плод/плода
+169105	Tangerine	mandarin	84249 medium; 84250 large; 84248 small; 84247 cup, sections	Мандарина		средна/средни; голяма/големи; малка/малки; чаша, на резенчета/чаши, на резенчета
+167765	Watermelon		81933 cup, diced; 81935 wedge; 81932 cup, balls	Диня	любеница	чаша, на кубчета/чаши, на кубчета; резен/резена; чаша, на топчета/чаши, на топчета
+171695	Applesauce, unsweetened	apple puree	89207 cup	Ябълково пюре, неподсладено		чаша/чаши
+169096	Olives, green		84226 olive	Зелени маслини		маслина/маслини
+169094	Olives, black	ripe	84222 large olive; 84223 small olive; 84221 tbsp	Черни маслини		голяма маслина/големи маслини; малка маслина/малки маслини; супена лъжица/супени лъжици
+169387	Arugula	rocket	84771 cup; 84770 leaf	Рукола		чаша/чаши; листо/листа
+169205	Artichoke, raw		84427 medium artichoke; 84428 large artichoke	Артишок, суров	ангинар	среден артишок/средни артишока; голям артишок/големи артишока
+168386	Artichoke, cooked		83005 medium artichoke; 83006 cup, hearts	Артишок, сварен	ангинар	среден артишок/средни артишока; чаша сърцевини/чаши сърцевини
+168389	Asparagus, raw		83014 medium spear; 83013 small spear; 83015 large spear; 83012 cup	Аспержи, сурови		среден стрък/средни стръка; малък стрък/малки стръка; голям стрък/големи стръка; чаша/чаши
+168390	Asparagus, cooked		83019 spear; 83018 cup	Аспержи, сварени		стрък/стръка; чаша/чаши
+169961	Green beans, raw	string	85758 cup, pieces; 85759 bean	Зелен боб, суров	фасул, шушулки	чаша, на парчета/чаши, на парчета; шушулка/шушулки
+169141	Green beans, cooked	string	84317 cup	Зелен боб, сварен	фасул, шушулки	чаша/чаши
+169145	Beets, raw	beetroot	84326 beet; 84325 cup	Червено цвекло, сурово		глава/глави; чаша/чаши
+169146	Beets, cooked	beetroot	84328 beet; 84327 cup, sliced	Червено цвекло, сварено		глава/глави; чаша, на резени/чаши, на резени
+170480	Beets, pickled	beetroot	86736 cup, sliced	Червено цвекло, мариновано	туршия, буркан	чаша, на резени/чаши, на резени
+170379	Broccoli, raw		86528 cup, chopped; 86530 spear; 86531 stalk	Броколи, сурови		чаша, нарязани/чаши, нарязани; розичка с дръжка/розички с дръжки; стрък/стръка
+169967	Broccoli, cooked		85772 cup, chopped; 85776 spear; 85774 medium stalk	Броколи, сварени		чаша, нарязани/чаши, нарязани; розичка с дръжка/розички с дръжки; среден стрък/средни стръка
+170383	Brussels sprouts, raw		86541 sprout; 86540 cup	Брюкселско зеле, сурово		зелка/зелки; чаша/чаши
+169971	Brussels sprouts, cooked		85783 sprout; 85784 cup	Брюкселско зеле, сварено		зелка/зелки; чаша/чаши
+169975	Cabbage, raw	white	85791 cup, chopped; 85792 cup, shredded; 85796 medium leaf; 85794 large leaf	Бяло зеле, сурово	прясно, салата	чаша, нарязано/чаши, нарязано; чаша, на ивици/чаши, на ивици; средно листо/средни листа; голямо листо/големи листа
+169976	Cabbage, cooked	white	85799 cup, shredded	Бяло зеле, сварено	готвено, прясно	чаша, на ивици/чаши, на ивици
+169977	Red cabbage, raw	purple	85801 cup, chopped; 85802 cup, shredded; 85804 leaf	Червено зеле, сурово	лилаво	чаша, нарязано/чаши, нарязано; чаша, на ивици/чаши, на ивици; листо/листа
+169979	Chinese cabbage, raw	napa	85809 cup, shredded	Китайско зеле, сурово	пекинско	чаша, на ивици/чаши, на ивици
+170390	Pak choi, raw	bok choy	86550 cup, shredded; 86552 leaf	Пак чой, суров	бок чой, китайско зеле	чаша, на ивици/чаши, на ивици; листо/листа
+169279	Sauerkraut	pickled cabbage	84590 cup; 84591 cup, undrained	Кисело зеле	туршия	чаша/чаши; чаша, със сока/чаши, със сока
+170392	Kimchi		86554 cup	Кимчи	корейско кисело зеле	чаша/чаши
+170393	Carrots, raw		86559 medium; 86558 large; 86560 small; 86555 cup, chopped	Морков, суров		среден/средни; голям/големи; малък/малки; чаша, нарязан/чаши, нарязан
+170394	Carrots, cooked		86566 carrot; 86564 tbsp; 86565 cup, sliced	Моркови, сварени		морков/моркова; супена лъжица/супени лъжици; чаша, на резени/чаши, на резени
+168568	Baby carrots, raw		83342 medium; 83341 large	Бейби моркови, сурови	малки	среден/средни; голям/големи
+169986	Cauliflower, raw		85818 cup, chopped; 85819 floret	Карфиол, суров		чаша, нарязан/чаши, нарязан; розичка/розички
+170397	Cauliflower, cooked		86573 cup; 86574 floret	Карфиол, сварен		чаша/чаши; розичка/розички
+170400	Celeriac, raw	celery root	86578 cup	Целина, глава, сурова	корен	чаша/чаши
+169988	Celery, raw		85828 medium stalk; 85827 large stalk; 85829 small stalk; 85824 cup, chopped	Целина, стръкове, сурова	стебла, листа	среден стрък/средни стръка; голям стрък/големи стръка; малък стрък/малки стръка; чаша, нарязана/чаши, нарязана
+169991	Swiss chard, raw		85835 leaf; 85834 cup	Манголд, суров	листно цвекло	листо/листа; чаша/чаши
+170401	Swiss chard, cooked		86579 cup, chopped	Манголд, сварен	листно цвекло	чаша, нарязан/чаши, нарязан
+169994	Chives		85839 tbsp, chopped; 85840 tsp, chopped	Див лук	сибирски, резанец	супена лъжица, нарязан/супени лъжици, нарязан; чаена лъжичка, нарязан/чаени лъжички, нарязан
+169998	Corn, raw	sweetcorn	85848 medium ear; 85847 large ear; 85849 small ear; 85846 cup	Царевица, сурова	сладка	среден кочан/средни кочана; голям кочан/големи кочана; малък кочан/малки кочана; чаша/чаши
+169999	Corn, cooked	sweetcorn	85851 medium ear; 85850 small ear; 85852 large ear; 85854 baby ear	Царевица, варена	сладка, кочан	среден кочан/средни кочана; малък кочан/малки кочана; голям кочан/големи кочана; мини кочан/мини кочана
+169214	Corn, canned	sweetcorn	84446 cup	Царевица, консервирана	сладка, консерва	чаша/чаши
+168409	Cucumber		83050 cucumber; 83049 cup, sliced	Краставица		краставица/краставици; чаша, на резени/чаши, на резени
+169225	Cucumber, peeled		84468 medium; 84469 slice; 84467 large; 84470 small	Краставица, обелена	белена	средна/средни; резен/резена; голяма/големи; малка/малки
+168558	Pickles, dill	gherkins, pickled cucumbers	83309 large; 83307 small spear; 83308 slice; 83310 cup, chopped	Кисели краставички с копър	туршия, корнишони	голяма/големи; малка четвъртинка/малки четвъртинки; резен/резена; чаша, нарязани/чаши, нарязани
+169378	Pickles, sweet	gherkins, pickled cucumbers	84738 gherkin; 84737 large gherkin; 84741 small gherkin; 84740 slice	Сладки краставички	туршия, корнишони, кисели	краставичка/краставички; голяма краставичка/големи краставички; малка краставичка/малки краставички; резен/резена
+169228	Eggplant, raw	aubergine	84474 cup, cubes; 84476 eggplant	Патладжан, суров	син домат	чаша, на кубчета/чаши, на кубчета; патладжан/патладжана
+169229	Eggplant, cooked	aubergine	84477 cup	Патладжан, сварен	син домат, печен	чаша/чаши
+168412	Endive		83054 cup, chopped	Ендивия	салата, цикория	чаша, нарязана/чаши, нарязана
+169385	Fennel	bulb	84767 bulb; 84766 cup, sliced	Фенел	резене, глава	глава/глави; чаша, на резени/чаши, на резени
+169230	Garlic		84480 clove; 84479 tsp	Чесън	скилидка	скилидка/скилидки; чаена лъжичка/чаени лъжички
+169231	Ginger	root	84482 tsp; 84484 slice; 84483 cup, sliced	Джинджифил	корен, исиот	чаена лъжичка/чаени лъжички; резен/резена; чаша, на резени/чаши, на резени
+168421	Kale, raw		83066 cup	Кейл, суров	къдраво зеле	чаша/чаши
+169238	Kale, cooked		84493 cup	Кейл, сварен	къдраво зеле	чаша/чаши
+168424	Kohlrabi, raw		83072 slice; 83071 cup	Алабаш, суров		резен/резена; чаша/чаши
+169246	Leeks, raw		84504 leek; 84503 cup; 84505 slice	Праз, суров	лук	стрък/стръка; чаша/чаши; резен/резена
+168426	Leeks, cooked		83074 leek; 83075 cup, chopped	Праз, сварен	лук	стрък/стръка; чаша, нарязан/чаши, нарязан
+168429	Butterhead lettuce	boston, salad	83077 cup, shredded; 83080 medium leaf; 83079 large leaf	Маслена салата, маруля	зелена, бостънска	чаша, на ивици/чаши, на ивици; средно листо/средни листа; голямо листо/големи листа
+169247	Romaine lettuce	cos, salad	84506 cup, shredded; 84508 outer leaf; 84507 inner leaf	Маруля	зелена салата, римска	чаша, на ивици/чаши, на ивици; външно листо/външни листа; вътрешно листо/вътрешни листа
+169249	Green leaf lettuce	salad	84520 cup, shredded; 84523 outer leaf; 84522 inner leaf	Зелена салата	къдрава, листна, маруля	чаша, на ивици/чаши, на ивици; външно листо/външни листа; вътрешно листо/вътрешни листа
+169248	Iceberg lettuce	salad	84511 cup, shredded; 84517 medium leaf; 84516 large leaf	Салата айсберг	зелена	чаша, на ивици/чаши, на ивици; средно листо/средни листа; голямо листо/големи листа
+169251	Mushrooms, raw	white, button	84529 medium; 84528 large; 84531 small; 84526 cup, sliced	Гъби печурки, сурови	култивирани, шампиньони	средна/средни; голяма/големи; малка/малки; чаша, на резени/чаши, на резени
+169253	Mushrooms, stir-fried	white, button, cooked, fried	84536 cup, sliced	Гъби печурки, пържени	запържени, култивирани, шампиньони	чаша, на резени/чаши, на резени
+169254	Mushrooms, canned		84537 cup; 84540 medium; 84538 can	Гъби, консервирани	консерва, печурки	чаша/чаши; средна/средни; консерва/консерви
+169255	Portobello mushrooms, raw	portabella	84546 whole mushroom; 84545 cup, diced	Гъби портобело, сурови		цяла гъба/цели гъби; чаша, на кубчета/чаши, на кубчета
+169242	Shiitake mushrooms, raw		84500 whole mushroom	Гъби шийтаке, сурови		цяла гъба/цели гъби
+168580	Oyster mushrooms, raw		83363 cup, sliced; 83362 small; 83361 large	Гъби кладница, сурови	пачи крак	чаша, на резени/чаши, на резени; малка/малки; голяма/големи
+169260	Okra, raw		84553 cup; 84554 pod	Бамя, сурова		чаша/чаши; шушулка/шушулки
+169261	Okra, cooked		84555 cup, sliced; 84556 pod	Бамя, сварена		чаша, на резени/чаши, на резени; шушулка/шушулки
+170000	Onion, raw		85860 medium; 85858 large; 85861 medium slice; 85859 large slice	Лук, суров	кромид	среден/средни; голям/големи; среден кръг/средни кръга; голям кръг/големи кръга
+170001	Onion, cooked		85869 medium; 85867 large; 85870 medium slice; 85868 large slice	Лук, сварен	кромид	среден/средни; голям/големи; среден кръг/средни кръга; голям кръг/големи кръга
+170004	Onion, fried	sauteed	85877 cup, chopped	Лук, запържен	кромид, пържен	чаша, нарязан/чаши, нарязан
+170005	Spring onions	scallions, green	85881 medium; 85880 large; 85882 small; 85878 cup, chopped	Зелен лук	пресен	среден/средни; голям/големи; малък/малки; чаша, нарязан/чаши, нарязан
+170499	Shallots, raw		86767 tbsp, chopped	Шалот, суров	лук	супена лъжица, нарязан/супени лъжици, нарязан
+170416	Parsley		86608 tbsp; 86609 sprig; 86607 cup, chopped	Магданоз	меродия	супена лъжица/супени лъжици; стръкче/стръкчета; чаша, нарязан/чаши, нарязан
+169997	Coriander leaves	cilantro	85844 cup; 85845 sprig	Кориандър, пресен	листа	чаша/чаши; стръкче/стръкчета
+170417	Parsnip, raw		86610 cup, sliced	Пащърнак, суров		чаша, на резени/чаши, на резени
+170009	Parsnip, cooked		85889 parsnip; 85888 cup, sliced	Пащърнак, сварен		корен/корена; чаша, на резени/чаши, на резени
+170419	Peas, raw	green	86613 cup	Зелен грах, суров	пресен	чаша/чаши
+170420	Peas, cooked	green	86614 cup	Зелен грах, сварен	варен	чаша/чаши
+170015	Peas, canned	green	85901 cup; 85900 can	Зелен грах, консервиран	консерва	чаша/чаши; консерва/консерви
+170010	Sugar snap peas, raw	mangetout, snow	85891 cup, whole; 85890 cup, chopped; 85892 pod	Захарен грах, суров	шушулки	чаша, цели/чаши, цели; чаша, нарязани/чаши, нарязани; шушулка/шушулки
+170427	Green pepper, raw	bell, sweet, capsicum	86627 medium; 86626 large; 86629 small; 86623 cup, chopped	Зелена чушка, сурова	пипер, пиперка, камба	средна/средни; голяма/големи; малка/малки; чаша, нарязана/чаши, нарязана
+170108	Red pepper, raw	bell, sweet, capsicum	86066 medium; 86065 large; 86067 small; 86068 ring	Червена чушка, сурова	пипер, пиперка, капия, камба	средна/средни; голяма/големи; малка/малки; кръгче/кръгчета
+169383	Yellow pepper, raw	bell, sweet, capsicum	84762 large; 84763 strip	Жълта чушка, сурова	пипер, пиперка, камба	голяма/големи; ивица/ивици
+170110	Red pepper, cooked	bell, sweet, capsicum	86074 cup, chopped; 86072 cup, strips; 86073 tbsp	Червена чушка, сготвена	пипер, пиперка, печена, варена, капия	чаша, нарязана/чаши, нарязана; чаша, на ивици/чаши, на ивици; супена лъжица/супени лъжици
+168576	Jalapeno	chili, chilli, hot pepper	83357 pepper; 83356 cup, sliced	Халапеньо	люта чушка	чушка/чушки; чаша, на резени/чаши, на резени
+170106	Chili pepper, red	chilli, hot	86058 pepper; 86059 cup, chopped	Люта червена чушка	чили, лют пипер, чушле	чушка/чушки; чаша, нарязана/чаши, нарязана
+170026	Potatoes, raw		85919 medium; 85918 large; 85920 small; 85917 cup, diced	Картофи, сурови	пресни, компири	среден/средни; голям/големи; малък/малки; чаша, на кубчета/чаши, на кубчета
+170440	Potatoes, boiled	cooked	86653 medium; 86652 large; 86654 small; 86651 cup	Картофи, варени	сварени, компири	среден/средни; голям/големи; малък/малки; чаша/чаши
+170093	Potato, baked	jacket, cooked	86029 medium; 86028 large; 86030 small	Картоф, печен	с кора, на фурна, компири	среден/средни; голям/големи; малък/малки
+168555	Mashed potatoes	puree	83300 cup	Картофено пюре	картофи	чаша/чаши
+170698	French fries	chips, potato	87096 medium serving; 87095 small serving; 87097 large serving	Пържени картофи	картофки	средна порция/средни порции; малка порция/малки порции; голяма порция/големи порции
+170036	Hash browns	potato	85942 cup	Настъргани пържени картофи	хаш браун, рьости	чаша/чаши
+168554	Mashed potatoes, instant	puree	83299 cup	Картофено пюре, инстантно	на прах, картофи	чаша/чаши
+169269	Potato salad		84572 cup	Картофена салата с майонеза	картофи	чаша/чаши
+170092	Potato pancakes	latkes	86026 medium pancake; 86025 small pancake	Картофени кюфтета	палачинки, драники	средно кюфте/средни кюфтета; малко кюфте/малки кюфтета
+168482	Sweet potato, raw		83167 sweet potato; 83166 cup, cubes	Сладък картоф, суров	батат	картоф/картофа; чаша, на кубчета/чаши, на кубчета
+168483	Sweet potato, baked	cooked	83170 medium; 83169 large; 83171 small; 83168 cup	Сладък картоф, печен	батат	среден/средни; голям/големи; малък/малки; чаша/чаши
+168484	Sweet potato, boiled	cooked	83173 medium; 83172 cup, mashed	Сладък картоф, сварен	батат	среден/средни; чаша, на пюре/чаши, на пюре
+168448	Pumpkin, raw		83112 cup	Тиква, сурова		чаша/чаши
+168449	Pumpkin, cooked		83113 cup, mashed	Тиква, сварена		чаша, на пюре/чаши, на пюре
+169276	Radishes		84584 medium; 84583 large; 84586 small; 84582 cup, sliced	Репички	ряпа	средна/средни; голяма/големи; малка/малки; чаша, на резени/чаши, на резени
+168455	Rutabaga, cooked	swede	83123 cup, cubes; 83124 cup, mashed	Жълта ряпа, сварена	брюква	чаша, на кубчета/чаши, на кубчета; чаша, на пюре/чаши, на пюре
+168462	Spinach, raw		83132 cup; 83134 leaf	Спанак, суров	пресен	чаша/чаши; листо/листа
+168463	Spinach, cooked		83136 cup	Спанак, сварен	готвен	чаша/чаши
+169288	Spinach, frozen, cooked		84602 cup	Спанак, замразен, сварен		чаша/чаши
+169291	Zucchini, raw	courgette	84610 medium; 84609 large; 84612 small; 84607 cup, chopped	Тиквичка, сурова		средна/средни; голяма/големи; малка/малки; чаша, нарязана/чаши, нарязана
+169292	Zucchini, cooked	courgette	84613 cup, sliced; 84614 cup, mashed	Тиквички, сварени		чаша, на резени/чаши, на резени; чаша, на пюре/чаши, на пюре
+169295	Butternut squash, raw		84617 cup, cubes	Тиква цигулка, сурова	мускатна	чаша, на кубчета/чаши, на кубчета
+169296	Butternut squash, baked	cooked	84618 cup, cubes	Тиква цигулка, печена	мускатна	чаша, на кубчета/чаши, на кубчета
+170457	Tomato		86686 medium; 86685 large; 86689 small; 86684 cherry tomato	Домат	червен, пресен	среден/средни; голям/големи; малък/малки; чери домат/чери домата
+170050	Tomatoes, cooked		85962 medium; 85961 cup	Домати, сготвени	варени	среден/средни; чаша/чаши
+170051	Tomatoes, canned	tinned	85963 cup; 85965 can; 85964 tbsp	Домати, консервирани	консерва, белени	чаша/чаши; консерва/консерви; супена лъжица/супени лъжици
+168567	Tomatoes, sun-dried		83340 piece; 83339 cup	Сушени домати		парче/парчета; чаша/чаши
+169384	Tomatoes, sun-dried, in oil		84765 piece; 84764 cup	Сушени домати в олио		парче/парчета; чаша/чаши
+170459	Tomato paste	puree, concentrate	86698 tbsp; 86697 cup; 86699 can	Доматено пюре, концентрат	паста	супена лъжица/супени лъжици; чаша/чаши; консерва/консерви
+170054	Tomato sauce, canned	passata	85971 cup	Доматен сос, консервиран	пасирани домати, пасата	чаша/чаши
+170465	Turnip, raw		86710 medium; 86711 slice; 86709 large; 86712 small	Бяла ряпа, сурова		средна/средни; резен/резена; голяма/големи; малка/малки
+170058	Turnip, cooked		85976 cup, cubes; 85977 cup, mashed	Бяла ряпа, сварена		чаша, на кубчета/чаши, на кубчета; чаша, на пюре/чаши, на пюре
+170068	Watercress		85991 cup, chopped; 85992 sprig	Кресон	воден, поточарка	чаша, нарязан/чаши, нарязан; стръкче/стръкчета
+170472	Mixed vegetables, frozen, cooked		86727 cup	Смесени зеленчуци, замразени, сварени	микс	чаша/чаши
+169283	Edamame, cooked	green soybeans	84595 cup	Едамаме, сварено	зелена соя	чаша/чаши
+168574	Broad beans, raw	fava	83352 cup; 83353 pod	Бакла, сурова	боб	чаша/чаши; шушулка/шушулки
+171077	Chicken breast, raw	fillet, skinless	87920 piece	Пилешки гърди, сурови	филе, без кожа, бяло месо	парче/парчета
+171477	Chicken breast, cooked	roasted, baked, fillet, skinless	88819* half breast; 88817 cup, chopped	Пилешки гърди, печени	филе, без кожа, сготвени, варени, бяло месо	половин гърди/половинки гърди; чаша, нарязани/чаши, нарязани
+171476	Chicken breast with skin, fried		88816* half breast	Пилешки гърди с кожа, пържени		половин гърди/половинки гърди
+171534	Chicken breast, grilled	cooked, fillet, skinless	88943 piece	Пилешки гърди, на скара	филе, без кожа, грил	парче/парчета
+171075	Chicken breast with skin, cooked	roasted, baked	87915* half breast; 87913 cup, chopped	Пилешки гърди с кожа, печени	сготвени	половин гърди/половинки гърди; чаша, нарязани/чаши, нарязани
+173627	Chicken thigh, raw	skinless	92977 thigh	Горно пилешко бутче, сурово	без кожа, бедро, контрабут	горно бутче/горни бутчета
+172388	Chicken thigh, cooked	roasted, skinless	90512 thigh	Горно пилешко бутче, печено	без кожа, бедро, контрабут, сготвено	горно бутче/горни бутчета
+173625	Chicken thigh with skin, cooked	roasted	92972 thigh	Горно пилешко бутче с кожа, печено	бедро, контрабут, сготвено	горно бутче/горни бутчета
+173614	Chicken drumstick, raw	skinless	92943 drumstick	Долно пилешко бутче, сурово	без кожа, подбедрица	долно бутче/долни бутчета
+172376	Chicken drumstick, cooked	roasted, skinless	90475 drumstick	Долно пилешко бутче, печено	без кожа, подбедрица, сготвено	долно бутче/долни бутчета
+173612	Chicken drumstick with skin, cooked	roasted	92936 drumstick	Долно пилешко бутче с кожа, печено	подбедрица, сготвено	долно бутче/долни бутчета
+172380	Chicken leg, cooked	roasted, skinless	90489 leg	Цяло пилешко бутче, печено	без кожа, кълка, сготвено	бутче/бутчета
+173617	Chicken leg with skin, cooked	roasted	92949 leg; 92950 thigh; 92951 drumstick	Цяло пилешко бутче с кожа, печено	кълка, сготвено	бутче/бутчета; горно бутче/горни бутчета; долно бутче/долни бутчета
+172390	Chicken wings, raw		90518 wing	Пилешки крилца, сурови	крила	крилце/крилца
+173630	Chicken wings, cooked	roasted	92983 wing	Пилешки крилца, печени	крила, сготвени	крилце/крилца
+171450	Chicken with skin, cooked	roast, whole	88754 cup, chopped	Печено пиле с кожа	цяло, пилешко месо	чаша, нарязано/чаши, нарязано
+171054	Chicken, cooked	roast, whole, skinless	87863 cup, chopped	Печено пиле без кожа	цяло, пилешко месо	чаша, нарязано/чаши, нарязано
+171116	Ground chicken, raw	mince, minced meat		Пилешка кайма, сурова	мляно месо	
+171117	Ground chicken, cooked	mince, minced meat		Пилешка кайма, сготвена	мляно месо, пържена	
+171060	Chicken liver, raw		87878 liver	Пилешки дроб, суров	дробчета	дробче/дробчета
+171061	Chicken liver, cooked	simmered	87880 liver	Пилешки дроб, сварен	дробчета, готвен	дробче/дробчета
+171059	Chicken hearts, cooked	simmered	87875 cup, chopped	Пилешки сърца, сварени	сърчица	чаша, нарязани/чаши, нарязани
+171457	Chicken gizzards, cooked	simmered	88772 cup, chopped	Пилешки воденички, сварени	стомахчета	чаша, нарязани/чаши, нарязани
+173321	Chicken tenders	strips, fried, breaded	92293 strip	Панирани пилешки филенца, пържени	хапки, стрипс	ивица/ивици
+170718	Chicken nuggets	fried, breaded	87141 piece	Пилешки хапки, пържени	нъгетс, панирани	парче/парчета
+171098	Turkey breast, raw	skinless		Пуешки гърди, сурови	филе, без кожа	
+171496	Turkey breast, cooked	roasted, skinless		Пуешки гърди, печени	филе, без кожа, сготвени	
+171481	Turkey, cooked	roast, whole, skinless		Печена пуйка без кожа	цяла, пуешко месо	
+171505	Ground turkey, raw	mince, minced meat	88875 patty	Пуешка кайма, сурова	мляно месо	кюфте/кюфтета
+171506	Ground turkey, cooked	mince, minced meat	88877 patty	Пуешка кайма, сготвена	мляно месо	кюфте/кюфтета
+172411	Duck, cooked	roasted, skinless	90572 cup, chopped	Патешко месо без кожа, печено	патица	чаша, нарязано/чаши, нарязано
+172409	Duck with skin, cooked	roasted	90567 cup, chopped	Патешко месо с кожа, печено	патица	чаша, нарязано/чаши, нарязано
+172414	Goose, cooked	roasted, skinless		Гъше месо без кожа, печено	гъска	
+174036	Ground beef, 20% fat, raw	mince, minced meat		Говежда кайма, 20% мазнини, сурова	телешка, мляно месо	
+171797	Ground beef, 20% fat, cooked	mince, minced meat, burger patty		Говежда кайма, 20% мазнини, сготвена	телешка, мляно месо, кюфте	
+174030	Ground beef, 10% fat, raw	mince, minced meat, lean		Говежда кайма, 10% мазнини, сурова	телешка, мляно месо, постна	
+174031	Ground beef, 10% fat, cooked	mince, minced meat, lean, burger patty		Говежда кайма, 10% мазнини, сготвена	телешка, мляно месо, постна, кюфте	
+171790	Ground beef, 5% fat, raw	mince, minced meat, extra lean		Говежда кайма, 5% мазнини, сурова	телешка, мляно месо, постна	
+171791	Ground beef, 5% fat, cooked	mince, minced meat, extra lean, burger patty		Говежда кайма, 5% мазнини, сготвена	телешка, мляно месо, постна, кюфте	
+171203	Beef stew meat, cooked	braised		Говеждо за готвене, задушено	телешко, месо, яхния, варено	
+171206	Beef stew meat, raw			Говеждо за готвене, сурово	телешко, месо, яхния	
+170611	Beef brisket, cooked	braised		Говежди гърди, задушени	телешки, месо	
+169457	Sirloin steak, cooked	beef, grilled		Стек от говежди кръст, на скара	телешки, месо, сирлойн	
+172164	Ribeye steak, cooked	beef, rib eye, grilled	89996 steak	Рибай стек, на скара	говежди, телешки, месо, антрекот	стек/стека
+168733	Flank steak, cooked	beef, grilled		Стек от говежда пола, на скара	телешки, месо, фланк	
+169543	Beef tenderloin, cooked	fillet steak, filet mignon, grilled		Говеждо бон филе, на скара	телешко, месо, миньон	
+168627	Beef liver, fried	cooked	83450 slice	Говежди дроб, пържен	телешки, черен	резен/резена
+169451	Beef liver, raw			Говежди дроб, суров	телешки, черен	
+170200	Corned beef			Солено говеждо, варено	телешко, месо, корнд биф	
+170204	Beef pastrami		86238 slice	Говежда пастърма, пастрами	телешка	резен/резена
+167536	Beef jerky	dried	81587 large piece	Сушено говеждо, джърки	телешко, месо	голямо парче/големи парчета
+167902	Ground pork, raw	mince, minced meat		Свинска кайма, сурова	мляно месо	
+167903	Ground pork, cooked	mince, minced meat		Свинска кайма, сготвена	мляно месо	
+168286	Pork chop, raw	loin	82821 chop	Свинска пържола, сурова	каре, котлет, месо	пържола/пържоли
+168298	Pork chop, cooked	loin, grilled, fried	82845 chop	Свинска пържола, сготвена	каре, котлет, месо, скара, пържена	пържола/пържоли
+168312	Pork tenderloin, raw	fillet		Свинско бон филе, сурово	рибица, месо	
+167905	Pork tenderloin, cooked	fillet, roasted		Свинско бон филе, печено	рибица, месо, сготвено	
+167821	Pork loin, cooked	roast		Свинско каре, печено	месо, сготвено	
+167844	Pork shoulder, cooked	roast	82077 cup, diced	Свинска плешка, печена	месо, сготвена	чаша, на кубчета/чаши, на кубчета
+169178	Pork ribs, cooked	spareribs		Свински ребра, сготвени	ребърца, месо, печени	
+167812	Pork belly, raw			Свински гърди, сурови	сланина, панчета, корема, месо	
+168277	Bacon, raw	pork	82801 slice	Бекон, суров	свински, сланина	резен/резена
+168322	Bacon, cooked	fried, pork	82891 slice	Бекон, пържен	свински, сланина	резен/резена
+168383	Canadian bacon, cooked	back	83000 slice	Канадски бекон, сготвен	свински, филе	резен/резена
+173864	Ham, sliced	deli	93396 slice	Шунка, на резени	свинска, колбас	резен/резена
+168349	Ham, roasted	cooked		Шунка, печена	свинска, бут	
+174592	Turkey bacon, raw		94640 slice	Пуешки бекон, суров		резен/резена
+171639	Turkey bacon, cooked		89116 slice	Пуешки бекон, пържен	сготвен	резен/резена
+174370	Ground lamb, raw	mince, minced meat		Агнешка кайма, сурова	мляно месо	
+172544	Ground lamb, cooked	mince, minced meat		Агнешка кайма, сготвена	мляно месо	
+174312	Lamb leg, cooked	roast		Агнешки бут, печен	месо	
+172489	Lamb loin chop, cooked	grilled		Агнешки котлет, на скара	пържола, месо	
+172497	Lamb shoulder, cooked	braised		Агнешка плешка, задушена	месо	
+173816	Veal, cooked			Телешко месо от младо теле, сготвено	бяло, печено	
+173815	Veal, raw			Телешко месо от младо теле, сурово	бяло	
+172522	Rabbit, cooked	roasted		Заешко месо, печено	заек	
+175085	Venison, cooked	deer, roasted		Еленско месо, печено	дивеч, сърнешко, елен	
+174304	Tofu, fried	bean curd	94107 piece	Тофу, пържено	соево сирене	парче/парчета
+172475	Tofu, firm	bean curd	90683 cup; 90684* quarter block	Тофу, твърдо	соево сирене	чаша/чаши; четвърт пакет/четвърт пакета
+172449	Tofu, soft	bean curd, silken	90642 cup, cubes; 90641 piece; 90644* quarter block	Тофу, меко	соево сирене, копринено	чаша, на кубчета/чаши, на кубчета; парче/парчета; четвърт пакет/четвърт пакета
+174272	Tempeh		94061 cup	Темпе	соя	чаша/чаши
+173862	Frankfurter, beef	hot dog, sausage, wiener	93392 hot dog	Говежди кренвирш	телешки, хотдог, наденица	кренвирш/кренвирша
+172968	Frankfurter	hot dog, sausage, wiener	91762 hot dog	Кренвирш	хотдог, наденица	кренвирш/кренвирша
+171620	Bratwurst, cooked	sausage, pork	89086 link	Братвурст, приготвен	свинска наденица, немска	наденичка/наденички
+174578	Pork sausage, cooked	breakfast	94615 link; 94614 patty	Свинска наденица, сготвена	наденичка	наденичка/наденички; кюфте/кюфтета
+173871	Turkey sausage, cooked		93410 serving	Пуешка наденица, сготвена		порция/порции
+174584	Smoked sausage	pork	94627 link; 94628 small link	Пушена наденица	свинска, колбас	наденичка/наденички; малка наденичка/малки наденички
+173878	Kielbasa	polish sausage	93421 link	Полска наденица	келбаса	наденичка/наденички
+173859	Chorizo, raw	sausage, pork	93388 link	Чоризо, сурово	наденица, свинска	наденичка/наденички
+174603	Salami	sausage, italian		Сух италиански салам	салами, шпек, колбас	
+173856	Bologna	sausage, pork	93382 slice; 93381 large slice	Варен салам, болоня	свински, колбас, камчия	резен/резена; голям резен/големи резена
+174573	Mortadella	sausage	94605 slice	Мортадела	салам, колбас	резен/резена
+174575	Pepperoni	sausage, salami	94608 slice	Пеперони	салам, колбас, пикантен	резен/резена
+171618	Blood sausage	black pudding	89084 slice	Кървавица	наденица	резен/резена
+173870	Liver sausage	liverwurst, pate	93408 slice	Лебервурст	пастет, черен дроб, колбас	резен/резена
+172941	Turkey breast, sliced	deli	91729 slice	Пуешко филе, на резени	шунка, гърди, колбас	резен/резена
+172963	Chicken breast, sliced	deli	91757 2 slices	Пилешко филе, на резени	шунка, гърди, колбас	2 резена/2 резена
+171638	Meatballs, frozen		89115 meatball	Кюфтенца, замразени	месни топчета, кюфтета	кюфтенце/кюфтенца
+169029	Spaghetti with meatballs	pasta	84108 cup; 84109 restaurant serving	Спагети с кюфтенца	паста, макарони	чаша/чаши; порция в ресторант/порции в ресторант
+167680	Spaghetti with meat sauce	bolognese, pasta	81745 restaurant serving	Спагети болонезе	паста, макарони, кайма, месен сос	порция в ресторант/порции в ресторант
+169850	Lasagna with meat	pasta	85546 restaurant serving	Лазаня с месо	паста, кайма	порция в ресторант/порции в ресторант
+175168	Salmon, cooked	atlantic, baked	95789* half fillet	Сьомга, печена	риба, атлантическа, сготвена	половин филе/половин филета
+175167	Salmon, raw	atlantic	95787* half fillet	Сьомга, сурова	риба, атлантическа	половин филе/половин филета
+173687	Salmon, smoked			Пушена сьомга	риба	
+175175	Salmon, canned	pink	95802 can, drained	Сьомга, консервирана	риба, консерва, розова	консерва, отцедена/консерви, отцедени
+173709	Tuna, canned in water		93156 can, drained; 93157 cup; 93158 large can, drained	Риба тон в собствен сок	консерва	консерва, отцедена/консерви, отцедени; чаша/чаши; голяма консерва, отцедена/големи консерви, отцедени
+173708	Tuna, canned in oil		93151 can, drained; 93149 cup; 93153 large can, drained	Риба тон в олио	консерва, растително масло	консерва, отцедена/консерви, отцедени; чаша/чаши; голяма консерва, отцедена/големи консерви, отцедени
+175159	Tuna, raw	yellowfin		Риба тон, сурова	прясна	
+172006	Tuna, cooked	yellowfin		Риба тон, сготвена	прясна	
+171955	Cod, raw		89621 fillet	Треска, сурова	риба	филе/филета
+171956	Cod, cooked	baked	89623 fillet	Треска, печена	риба, сготвена	филе/филета
+171964	Haddock, raw		89638 fillet	Пикша, сурова	риба, хадок	филе/филета
+174198	Haddock, cooked	baked	93914 fillet	Пикша, печена	риба, хадок	филе/филета
+173725	Pollock, raw	alaska		Минтай, суров	риба, полок, аляска	
+173726	Pollock, cooked	alaska		Минтай, сготвен	риба, полок, аляска	
+174201	Halibut, cooked	baked	93922* half fillet	Палтус, печен	риба, халибут	половин филе/половин филета
+175119	Mackerel, raw	atlantic	95677 fillet	Скумрия, сурова	риба, атлантическа	филе/филета
+175120	Mackerel, cooked	atlantic, baked	95679 fillet	Скумрия, печена	риба, атлантическа, сготвена	филе/филета
+175121	Mackerel, canned		95682 cup; 95684 can, drained	Скумрия, консервирана	риба, консерва	чаша/чаши; консерва, отцедена/консерви, отцедени
+175139	Sardines, canned in oil		95727 sardine; 95725 can, drained; 95722 cup, drained	Сардини в олио	риба, консерва	сардина/сардини; консерва, отцедена/консерви, отцедени; чаша, отцедени/чаши, отцедени
+175140	Sardines, canned in tomato sauce		95730 sardine; 95728 cup; 95729 can, drained	Сардини в доматен сос	риба, консерва	сардина/сардини; чаша/чаши; консерва, отцедена/консерви, отцедени
+175116	Herring, raw		95669 fillet	Херинга, сурова	риба	филе/филета
+175118	Herring, pickled		95676 piece; 95673 cup	Херинга, маринована	риба	парче/парчета; чаша/чаши
+174183	Anchovies, canned in oil		93878 anchovy; 93879 can, drained	Аншоа в олио	хамсия, риба, консерва, филета	филенце/филенца; консерва, отцедена/консерви, отцедени
+173717	Trout, raw	rainbow	93175 fillet	Пъстърва, сурова	риба, дъгова	филе/филета
+173718	Trout, cooked	rainbow, baked	93177 fillet	Пъстърва, печена	риба, дъгова, сготвена	филе/филета
+175176	Tilapia, raw		95803 fillet	Тилапия, сурова	риба	филе/филета
+175177	Tilapia, cooked	baked	95804 fillet	Тилапия, печена	риба, сготвена	филе/филета
+174185	Carp, cooked	baked	93884 fillet	Шаран, печен	риба, сготвен	филе/филета
+175166	Catfish, cooked	baked	95784 fillet	Сом, печен	риба, сготвен	филе/филета
+173694	Sea bass, cooked	baked	93125 fillet	Лаврак, печен	риба, сготвен	филе/филета
+175161	Whiting, cooked	hake, baked	95774 fillet	Меджид, печен	риба, сготвен	филе/филета
+175179	Shrimp, raw	prawns		Скариди, сурови		
+175180	Shrimp, cooked	prawns		Скариди, сварени		
+171970	Shrimp, fried	prawns, breaded	89650 large shrimp	Панирани скариди, пържени		голяма скарида/големи скариди
+174217	Mussels, cooked			Миди, сварени	черни	
+171982	Squid, fried	calamari		Калмари, пържени	панирани	
+174223	Squid, raw	calamari		Калмари, сурови		
+174249	Octopus, cooked			Октопод, сварен		
+174205	Crab, cooked		93929 cup; 93928 cup, flaked	Раци, сварени	крабово месо, краб	чаша/чаши; чаша, на парченца/чаши, на парченца
+174203	Crab sticks	surimi, imitation		Рулца от раци	сурими, крабови, имитация	
+174209	Lobster, cooked		93937 cup	Омар, сварен		чаша/чаши
+171979	Oysters, fried	breaded	89670 medium oyster	Панирани стриди, пържени		средна стрида/средни стриди
+171975	Clams, cooked		89662 small clam	Миди вонголе, сварени	бели, пясъчни	малка мида/малки миди
+174188	Caviar	roe	93889 tbsp	Хайвер	черен, червен, рибен	супена лъжица/супени лъжици
+173728	Adzuki beans, cooked		93192 cup	Боб адзуки, сварен		чаша/чаши
+173735	Black beans, cooked		93200 cup	Черен боб, сварен	фасул	чаша/чаши
+173740	Kidney beans, cooked	red	93205 cup; 93206 tbsp	Червен боб, сварен	фасул, кидни	чаша/чаши; супена лъжица/супени лъжици
+174285	Kidney beans, canned	red	94082 can, drained	Червен боб, консервиран	фасул, кидни, консерва	консерва, отцедена/консерви, отцедени
+175203	White beans, cooked		95838 cup; 95839 tbsp	Бял боб, сварен	фасул, зрял	чаша/чаши; супена лъжица/супени лъжици
+175204	White beans, canned		95840 cup	Бял боб, консервиран	фасул, консерва	чаша/чаши
+173746	Navy beans, cooked	haricot, white	93213 cup	Дребен бял боб, сварен	фасул	чаша/чаши
+175200	Pinto beans, cooked		95832 cup; 95833 tbsp	Шарен боб, сварен	фасул, пинто	чаша/чаши; супена лъжица/супени лъжици
+175182	Baked beans, canned		95810 cup	Боб в доматен сос, консервиран	фасул, консерва, печен	чаша/чаши
+172438	Refried beans		90622 cup; 90623 can	Пюре от боб по мексикански	фасул, рефрайд	чаша/чаши; консерва/консерви
+173757	Chickpeas, cooked	garbanzo beans	93226 cup	Нахут, сварен		чаша/чаши
+173800	Chickpeas, canned	garbanzo beans	93273 can, drained	Нахут, консервиран	консерва	консерва, отцедена/консерви, отцедени
+174289	Hummus	houmous	94086 tbsp; 94087 cup	Хумус	нахут, пюре	супена лъжица/супени лъжици; чаша/чаши
+172455	Falafel		90653 patty	Фалафел	нахут, кюфтенца	кюфте/кюфтета
+172421	Lentils, cooked		90596 cup; 90597 tbsp	Леща, сварена	варена	чаша/чаши; супена лъжица/супени лъжици
+172420	Lentils, dry	raw	90594 cup; 90595 tbsp	Леща, суха	сурова	чаша/чаши; супена лъжица/супени лъжици
+174284	Red lentils, dry	raw, pink	94081 cup	Червена леща, суха	сурова	чаша/чаши
+172429	Split peas, cooked		90606 cup; 90607 tbsp	Белен грах, сварен	сух	чаша/чаши; супена лъжица/супени лъжици
+174257	Mung beans, cooked		94032 cup	Боб мунг, сварен	мунг	чаша/чаши
+174253	Lima beans, cooked	butter beans	94026 cup; 94027 tbsp	Боб лима, сварен	маслен	чаша/чаши; супена лъжица/супени лъжици
+174278	Soy sauce, tamari	soya	94072 tbsp; 94073 tsp	Соев сос тамари	соя	супена лъжица/супени лъжици; чаена лъжичка/чаени лъжички
+174277	Soy sauce	soya, shoyu	94068 tbsp; 94069 tsp; 94071 packet	Соев сос	соя	супена лъжица/супени лъжици; чаена лъжичка/чаени лъжички; пакетче/пакетчета
+172442	Miso		90629 tbsp; 90630 cup	Мисо	соева паста	супена лъжица/супени лъжици; чаша/чаши
+172470	Peanut butter, smooth, unsalted		90673 tbsp; 90674 cup	Фъстъчено масло, гладко, безсолно	без сол	супена лъжица/супени лъжици; чаша/чаши
+174266	Peanut butter, smooth		94049 tbsp; 94050 cup	Фъстъчено масло, гладко		супена лъжица/супени лъжици; чаша/чаши
+174265	Peanut butter, crunchy	chunky	94047 tbsp; 94048 cup	Фъстъчено масло, с парченца	хрупкаво	супена лъжица/супени лъжици; чаша/чаши
+172430	Peanuts, raw		90609 cup	Фъстъци, сурови	ядки	чаша/чаши
+173806	Peanuts, roasted, unsalted		93280 cup; 93282 peanut	Фъстъци, печени, безсолни	ядки	чаша/чаши; фъстък/фъстъка
+170567	Almonds		86868 almond; 86863 cup, whole; 86864 cup, sliced; 86866 cup, ground	Бадеми, сурови	ядки	бадем/бадема; чаша, цели/чаши, цели; чаша, на резени/чаши, на резени; чаша, смлени/чаши, смлени
+170158	Almonds, roasted, unsalted		86148 cup	Бадеми, печени, безсолни	ядки	чаша/чаши
+168588	Almond butter		83375 tbsp; 83376 cup	Бадемово масло	тахан, бадеми	супена лъжица/супени лъжици; чаша/чаши
+170569	Brazil nuts		86873 nut; 86872 cup	Бразилски орехи	ядки	орех/ореха; чаша/чаши
+170162	Cashews, raw			Кашу, сурово	ядки	
+170571	Cashews, roasted, unsalted		86878 cup; 86879 tbsp	Кашу, печено, безсолно	ядки	чаша/чаши; супена лъжица/супени лъжици
+170581	Hazelnuts	filberts	86900 nut; 86898 cup, whole; 86896 cup, chopped; 86897 cup, ground	Лешници	ядки	лешник/лешника; чаша, цели/чаши, цели; чаша, нарязани/чаши, нарязани; чаша, смлени/чаши, смлени
+170178	Macadamia nuts		86182 cup	Макадамия	ядки, орехи	чаша/чаши
+170182	Pecans		86189 cup, halves; 86188 cup, chopped	Пекан	ядки, орехи	чаша, на половинки/чаши, на половинки; чаша, нарязани/чаши, нарязани
+170591	Pine nuts		86915 cup	Кедрови ядки	пиниоли	чаша/чаши
+170184	Pistachios		86192 cup; 86194 kernel	Шамфъстък, суров	ядки, шам фъстък	чаша/чаши; ядка/ядки
+169426	Pistachios, roasted, salted		84843 cup; 84845 kernel	Шамфъстък, печен, солен	ядки, шам фъстък	чаша/чаши; ядка/ядки
+170187	Walnuts		86204 cup, halves; 86201 cup, chopped; 86202 cup, ground	Орехи	ядки	чаша, на половинки/чаши, на половинки; чаша, нарязани/чаши, нарязани; чаша, смлени/чаши, смлени
+170190	Chestnuts, roasted		86213 chestnut; 86211 cup	Кестени, печени		кестен/кестена; чаша/чаши
+170585	Mixed nuts, roasted, unsalted		86904 cup	Смесени ядки, печени, безсолни	микс	чаша/чаши
+170169	Coconut		86165 piece; 86163 cup, shredded; 86164 whole coconut	Кокос, пресен	кокосов орех	парче/парчета; чаша, настърган/чаши, настърган; цял кокосов орех/цели кокосови ореха
+170170	Coconut, dried	desiccated		Кокос, сушен	кокосови стърготини	
+170173	Coconut milk, canned		86171 cup; 86172 tbsp	Кокосово мляко от консерва	консерва	чаша/чаши; супена лъжица/супени лъжици
+170174	Coconut water		86173 cup	Кокосова вода	напитка	чаша/чаши
+170554	Chia seeds			Чия	семена	
+169414	Flaxseed	linseed	84816 tbsp; 84818 tbsp, ground; 84819 tsp; 84817 cup	Ленено семе	лен	супена лъжица/супени лъжици; супена лъжица, смляно/супени лъжици, смляно; чаена лъжичка/чаени лъжички; чаша/чаши
+170148	Hemp seeds		86132 tbsp	Конопени семки, белени	семена, коноп	супена лъжица/супени лъжици
+170556	Pumpkin seeds		86847 cup	Тиквени семки, белени	ядки, семена, тиква	чаша/чаши
+170150	Sesame seeds		86136 tbsp; 86135 cup	Сусам	сусамови семена	супена лъжица/супени лъжици; чаша/чаши
+170562	Sunflower seeds		86856 cup	Слънчогледови семки, белени, сурови	ядки, семена, слънчоглед	чаша/чаши
+170189	Tahini	sesame paste	86209 tbsp	Сусамов тахан	паста	супена лъжица/супени лъжици
+168878	White rice, cooked	long-grain	83928 cup	Бял ориз, сварен	дългозърнест, варен	чаша/чаши
+168877	White rice, dry	long-grain, uncooked, raw	83927 cup	Бял ориз, сух	дългозърнест, суров	чаша/чаши
+169704	Brown rice, cooked		85378 cup	Кафяв ориз, сварен	пълнозърнест, варен	чаша/чаши
+169703	Brown rice, dry	uncooked, raw	85377 cup	Кафяв ориз, сух	пълнозърнест, суров	чаша/чаши
+168897	Wild rice, cooked		83947 cup	Див ориз, сварен	варен, черен	чаша/чаши
+168914	Rice noodles, cooked		83974 cup	Оризови нудли, сварени	оризови спагети, варени, фиде	чаша/чаши
+169742	Rice noodles, dry	uncooked		Оризови нудли, сухи	оризови спагети, сурови, фиде	
+169737	Pasta, cooked	spaghetti, macaroni, penne	85420 cup, spaghetti; 85422 cup, macaroni; 85424 cup, penne; 85427 cup, shells	Макарони, сварени	паста, спагети, варени, пене, талиатели	чаша спагети/чаши спагети; чаша макарони/чаши макарони; чаша пене/чаши пене; чаша мидички/чаши мидички
+169736	Pasta, dry	spaghetti, macaroni, penne, uncooked, raw	85412 cup, spaghetti; 85414 cup, macaroni; 85415 cup, penne; 85418 cup, shells	Макарони, сухи	паста, спагети, сурови, пене, талиатели	чаша спагети/чаши спагети; чаша макарони/чаши макарони; чаша пене/чаши пене; чаша мидички/чаши мидички
+168910	Whole-wheat pasta, cooked	wholemeal, wholegrain, spaghetti	83963 cup, spaghetti; 83965 cup, macaroni; 83966 cup, penne; 83967 cup, shells	Пълнозърнести макарони, сварени	паста, спагети, варени, пене	чаша спагети/чаши спагети; чаша макарони/чаши макарони; чаша пене/чаши пене; чаша мидички/чаши мидички
+169738	Whole-wheat pasta, dry	wholemeal, wholegrain, spaghetti, uncooked, raw	85429 cup, spaghetti; 85430 cup, macaroni; 85431 cup, penne; 85434 cup, shells	Пълнозърнести макарони, сухи	паста, спагети, сурови, пене	чаша спагети/чаши спагети; чаша макарони/чаши макарони; чаша пене/чаши пене; чаша мидички/чаши мидички
+169732	Egg noodles, cooked		85407 cup	Яйчени нудли, сварени	юфка, фиде, варени	чаша/чаши
+169731	Egg noodles, dry	uncooked	85405 cup	Яйчени нудли, сухи	юфка, фиде, сурови	чаша/чаши
+168907	Soba noodles, cooked	buckwheat	83960 cup	Нудли соба, сварени	елда, японски, варени	чаша/чаши
+169700	Couscous, cooked		85372 cup	Кускус, сварен	варен	чаша/чаши
+169699	Couscous, dry	uncooked	85371 cup	Кускус, сух	суров	чаша/чаши
+170287	Bulgur, cooked	bulghur	86370 cup; 86371 tbsp	Булгур, сварен	варен, пшеница	чаша/чаши; супена лъжица/супени лъжици
+170688	Bulgur, dry	bulghur, uncooked	87084 cup	Булгур, сух	суров, пшеница	чаша/чаши
+168917	Quinoa, cooked		83990 cup	Киноа, сварена	варена	чаша/чаши
+168874	Quinoa, dry	uncooked	83924 cup	Киноа, суха	сурова	чаша/чаши
+170686	Buckwheat, cooked	kasha	87082 cup	Елда, сварена	варена, каша	чаша/чаши
+170685	Buckwheat, dry	kasha, uncooked	87081 cup	Елда, суха	сурова, каша	чаша/чаши
+168871	Millet, cooked		83921 cup	Просо, сварено	варено	чаша/чаши
+170285	Barley, cooked	pearl	86368 cup	Ечемик, сварен	варен, перлен	чаша/чаши
+170284	Barley, dry	pearl, uncooked	86367 cup	Ечемик, сух	суров, перлен	чаша/чаши
+173904	Oats, dry	oatmeal, rolled, porridge	93454 cup	Овесени ядки, сухи	овес, сурови	чаша/чаши
+173905	Oatmeal, cooked with water	porridge, oats	93456 cup; 93457 tbsp	Овесена каша с вода	овес, ядки, сварени, порридж	чаша/чаши; супена лъжица/супени лъжици
+168872	Oat bran		83922 cup	Овесени трици	овес	чаша/чаши
+169722	Wheat bran		85396 cup	Пшенични трици		чаша/чаши
+168892	Wheat germ		83942 cup	Пшеничен зародиш		чаша/чаши
+169697	Cornmeal	corn flour	85369 cup	Царевично брашно	за качамак	чаша/чаши
+169698	Cornstarch	corn flour	85370 cup	Царевично нишесте	скорбяла	чаша/чаши
+168936	Wheat flour, white	plain, all-purpose	84024 cup	Бяло пшенично брашно	тип 500	чаша/чаши
+168893	Wheat flour, whole-grain	wholemeal, whole-wheat	83943 cup	Пълнозърнесто пшенично брашно	типово, грахам	чаша/чаши
+168885	Rye flour		83935 cup	Ръжено брашно		чаша/чаши
+169715	Semolina		85389 cup	Грис	пшеничен	чаша/чаши
+169717	Tapioca pearls, dry		85391 cup	Тапиока на перли, суха	саго	чаша/чаши
+171646	Granola, homemade	muesli	89124 cup	Гранола, домашна	мюсли	чаша/чаши
+174924	White bread		95169 slice; 95173 large slice; 95176 thin slice; 95172 cup, cubes	Бял хляб	питка	филия/филии; голяма филия/големи филии; тънка филия/тънки филии; чаша, на кубчета/чаши, на кубчета
+174925	White toast	bread, toasted	95187 slice; 95182 large slice; 95184 thin slice	Бял хляб, препечен	тост, препечена филия	филия/филии; голяма филия/големи филии; тънка филия/тънки филии
+172688	Whole-wheat bread	wholemeal, brown	91108 slice	Пълнозърнест хляб	черен, типов, грахам	филия/филии
+172689	Whole-wheat toast	bread, wholemeal, brown, toasted	91111 slice	Пълнозърнест хляб, препечен	черен, тост, препечена филия	филия/филии
+172686	Wheat bread	brown	91105 slice	Пшеничен хляб	типов, кафяв	филия/филии
+172684	Rye bread		91098 slice; 91100 thin slice	Ръжен хляб	черен	филия/филии; тънка филия/тънки филии
+168013	Multigrain bread	wholegrain, seeded	82386 slice; 82387 large slice	Многозърнест хляб	със семена	филия/филии; голяма филия/големи филии
+172675	French bread	baguette, sourdough		Френски хляб	багета, франзела, с квас	
+174913	Italian bread	ciabatta	95142 slice	Италиански хляб	чабата	филия/филии
+174915	Pita bread	pitta	95146 large pita; 95147 small pita	Арабска питка	пита, хляб, питка, дюнер	голяма питка/големи питки; малка питка/малки питки
+174916	Whole-wheat pita bread	pitta, wholemeal	95148 large pita; 95149 small pita	Пълнозърнеста арабска питка	пита, хляб, питка	голяма питка/големи питки; малка питка/малки питки
+171845	Naan bread		89460 piece	Хляб наан	индийски, питка	парче/парчета
+167945	Focaccia	bread	82257 piece	Фокача	италиански хляб, питка	парче/парчета
+174918	Pumpernickel bread	rye	95153 slice; 95155 thin slice	Пумперникел	ръжен хляб, черен	филия/филии; тънка филия/тънки филии
+172680	Raisin bread		91087 slice; 91086 large slice; 91088 thin slice	Хляб със стафиди	сладък	филия/филии; голяма филия/големи филии; тънка филия/тънки филии
+174928	Breadcrumbs		95194 cup	Галета	трохи от хляб	чаша/чаши
+174899	Bagel		95100 medium bagel; 95099 small bagel; 95101 large bagel; 95098 mini bagel	Бейгъл	геврек	среден бейгъл/средни бейгъла; малък бейгъл/малки бейгъла; голям бейгъл/големи бейгъла; мини бейгъл/мини бейгъла
+175063	English muffin		95557 muffin	Английски мъфин	хлебче	мъфин/мъфина
+172793	Dinner roll	bread, bun	91407 small roll; 91408 large roll	Малко хлебче	питка, земел	малко хлебче/малки хлебчета; голямо хлебче/големи хлебчета
+172796	Hamburger bun	hot dog, bread roll	91418 bun	Питка за хамбургер	хлебче за хотдог, хляб	питка/питки
+174987	Croissant		95347 medium croissant; 95345 mini croissant; 95346 small croissant; 95348 large croissant	Кроасан		среден кроасан/средни кроасана; мини кроасан/мини кроасана; малък кроасан/малки кроасана; голям кроасан/големи кроасана
+172670	Biscuit, buttermilk	scone	91060 medium biscuit; 91058 large biscuit; 91059 small biscuit	Американска содена питка	бисквит, скон	средна питка/средни питки; голяма питка/големи питки; малка питка/малки питки
+174910	Cornbread		95135 piece	Царевичен хляб	проя	парче/парчета
+175037	Flour tortilla	wrap	95475 small tortilla; 95479 medium tortilla; 95477 large tortilla; 95478 extra large tortilla	Пшенична тортиля	врап, питка, дюнер	малка тортиля/малки тортили; средна тортиля/средни тортили; голяма тортиля/големи тортили; много голяма тортиля/много големи тортили
+175036	Corn tortilla		95472 tortilla	Царевична тортиля	питка	тортиля/тортили
+172800	Taco shell		91426 shell; 91429 large shell; 91430 mini shell	Кора за тако	черупка, царевична	кора/кори; голяма кора/големи кори; мини кора/мини кори
+172739	Crispbread, rye	crackers	91238 crispbread; 91239 thin crispbread	Ръжени хрупкави хлебчета	крекери, сухар	хлебче/хлебчета; тънко хлебче/тънки хлебчета
+172746	Saltine crackers	soda	91262 cracker; 91263 large round cracker; 91260 cup, crushed	Солени крекери	бисквити, соленки	крекер/крекера; голям кръгъл крекер/големи кръгли крекера; чаша, натрошени/чаши, натрошени
+174985	Wheat crackers		95339 cracker	Пшенични крекери	солени бисквити	крекер/крекера
+172740	Matzo	crackers	91245 matzo	Маца	крекери, безквасен хляб	маца/маци
+171856	Water biscuits	crackers	89471 cracker	Крекери без мазнина	солени бисквити	крекер/крекера
+174981	Rusks		95329 rusk	Сухари	хляб	сухар/сухара
+172751	Croutons		91280 cup	Крутони	сухарчета	чаша/чаши
+174929	Breadsticks	grissini	95197 breadstick; 95196 small breadstick	Гризини	солети, хлебни пръчици	гризина/гризини; малка гризина/малки гризини
+172791	Phyllo dough	filo pastry	91403 sheet	Кори за баница	фини точени кори, фило, тесто, листа	кора/кори
+175016	Coconut cream pie		95429 piece	Пай с кокосов крем	торта, сладкиш	парче/парчета
+175011	Apple pie		95415 piece	Ябълков пай	сладкиш, ябълки	парче/парчета
+172787	Pumpkin pie		91394 slice	Тиквен пай	сладкиш, тиква	парче/парчета
+172780	Cherry pie		91379 piece	Пай с вишни	сладкиш, вишнев, череши	парче/парчета
+175032	Apple strudel		95462 piece	Ябълков щрудел	сладкиш, ябълки, баница	парче/парчета
+172711	Cheesecake		91158 piece; 91159 large piece	Чийзкейк	торта, сладкиш, сирене	парче/парчета; голямо парче/големи парчета
+174934	Chocolate cake		95207 piece; 95209 small piece	Шоколадова торта	сладкиш, кейк	парче/парчета; малко парче/малки парчета
+172706	Sponge cake		91148 piece	Пандишпан	блат, кекс, сладкиш	парче/парчета
+174940	Pound cake		95221 piece	Маслен кекс	сладкиш, кейк	парче/парчета
+174939	Fruitcake		95220 piece	Плодов кекс	сладкиш, кейк	парче/парчета
+172713	Brownie		91163 large brownie	Брауни	сладкиш, шоколадов	голямо брауни/големи браунита
+172765	Blueberry muffin		91334 medium muffin; 91333 small muffin; 91335 large muffin; 91332 mini muffin	Мъфин с боровинки	кексче	среден мъфин/средни мъфина; малък мъфин/малки мъфина; голям мъфин/големи мъфина; мини мъфин/мини мъфина
+174992	Doughnut, glazed	donut	95367 medium doughnut	Поничка с глазура	донат, пончик	средна поничка/средни понички
+172759	Doughnut with jam	donut, jelly	91320 doughnut	Поничка с мармалад	донат, конфитюр, берлинер	поничка/понички
+174990	Doughnut, plain	donut	95359 medium doughnut; 95361 large doughnut; 95360 mini doughnut	Поничка, обикновена	донат	средна поничка/средни понички; голяма поничка/големи понички; мини поничка/мини понички
+174998	French toast		95380 slice	Пържена филия	пържени филии, хляб с яйца	филия/филии
+175009	Pancakes		95409 medium pancake; 95410 large pancake	Американски палачинки	катми, панкейк	средна палачинка/средни палачинки; голяма палачинка/големи палачинки
+175038	Waffles		95481 waffle	Гофрети		гофрета/гофрети
+172755	Fruit Danish pastry		91296 pastry; 91295 small pastry; 91294 large pastry	Датска кифла с плодове	сладкиш	кифла/кифли; малка кифла/малки кифли; голяма кифла/големи кифли
+167534	Eclair	cream puff, profiterole		Еклер	профитерол, пълнен с крем	
+172716	Chocolate chip cookie	biscuit	91170 cookie; 91176 medium cookie; 91175 large cookie	Бисквита с парченца шоколад	курабийка, сладка	бисквита/бисквити; средна бисквита/средни бисквити; голяма бисквита/големи бисквити
+172725	Oatmeal cookie	biscuit	91205 large cookie; 91204 extra large cookie	Овесена бисквита	курабийка, сладка	голяма бисквита/големи бисквити; много голяма бисквита/много големи бисквити
+174950	Butter cookie	biscuit	95245 cookie	Маслена бисквита	курабийка, сладка	бисквита/бисквити
+174967	Shortbread	cookie, biscuit	95286 cookie	Маслени курабии	шотландски бисквити, шортбред, сладки	курабия/курабии
+171867	Marie biscuit	tea biscuit, cookie	89482 cookie	Обикновени бисквити	чаени, мария, закуска	бисквита/бисквити
+172718	Chocolate sandwich cookie	biscuit	91183 cookie	Шоколадови бисквити с крем	сандвич, орео	бисквита/бисквити
+174957	Graham crackers	biscuits	95262 cracker; 95263 cup, crushed	Бисквити грахам	пълнозърнести	бисквита/бисквити; чаша, натрошени/чаши, натрошени
+174956	Gingersnaps	cookies, biscuits	95259 cookie; 95260 large cookie	Джинджифилови бисквити	меденки, курабийки	бисквита/бисквити; голяма бисквита/големи бисквити
+172736	Wafers with cream filling		91228 wafer	Вафли с крем	вафла	вафла/вафли
+171413	Olive oil		88667 tbsp; 88669 tsp; 88668 cup	Зехтин	маслиново масло	супена лъжица/супени лъжици; чаена лъжичка/чаени лъжички; чаша/чаши
+171017	Sunflower oil		87780 tbsp; 87782 tsp; 87781 cup	Слънчогледово олио	масло	супена лъжица/супени лъжици; чаена лъжичка/чаени лъжички; чаша/чаши
+172336	Canola oil	rapeseed	90374 tbsp; 90376 tsp; 90375 cup	Рапично олио	масло	супена лъжица/супени лъжици; чаена лъжичка/чаени лъжички; чаша/чаши
+171029	Corn oil		87809 tbsp; 87811 tsp; 87810 cup	Царевично олио	масло	супена лъжица/супени лъжици; чаена лъжичка/чаени лъжички; чаша/чаши
+171412	Coconut oil		88664 tbsp; 88666 tsp; 88665 cup	Кокосово масло	олио	супена лъжица/супени лъжици; чаена лъжичка/чаени лъжички; чаша/чаши
+171016	Sesame oil		87777 tbsp; 87779 tsp; 87778 cup	Сусамово олио	масло	супена лъжица/супени лъжици; чаена лъжичка/чаени лъжички; чаша/чаши
+171028	Grapeseed oil		87806 tbsp; 87808 tsp; 87807 cup	Олио от гроздови семки	масло	супена лъжица/супени лъжици; чаена лъжичка/чаени лъжички; чаша/чаши
+173573	Avocado oil		92854 tbsp; 92856 tsp; 92855 cup	Масло от авокадо	олио	супена лъжица/супени лъжици; чаена лъжичка/чаени лъжички; чаша/чаши
+167702	Flaxseed oil	linseed	81791 tbsp; 81792 cup	Ленено масло	олио	супена лъжица/супени лъжици; чаша/чаши
+171030	Walnut oil		87812 tbsp; 87814 tsp; 87813 cup	Орехово масло	олио	супена лъжица/супени лъжици; чаена лъжичка/чаени лъжички; чаша/чаши
+171410	Peanut oil		88658 tbsp; 88660 tsp; 88659 cup	Фъстъчено олио	масло	супена лъжица/супени лъжици; чаена лъжичка/чаени лъжички; чаша/чаши
+171401	Lard	pork fat	88638 tbsp; 88639 cup	Свинска мас		супена лъжица/супени лъжици; чаша/чаши
+172347	Margarine		90406 tbsp; 90407 cup	Маргарин		супена лъжица/супени лъжици; чаша/чаши
+171009	Mayonnaise		87758 tbsp; 87760 packet; 87759 cup	Майонеза		супена лъжица/супени лъжици; пакетче/пакетчета; чаша/чаши
+171418	Mayonnaise, unsalted		88679 tbsp; 88680 cup	Майонеза, безсолна	без сол	супена лъжица/супени лъжици; чаша/чаши
+169055	Caesar dressing	salad	84149 tbsp; 84150 cup	Дресинг Цезар	сос за салата	супена лъжица/супени лъжици; чаша/чаши
+171019	Italian dressing	salad	87785 tbsp; 87786 cup	Италиански дресинг	сос за салата	супена лъжица/супени лъжици; чаша/чаши
+173592	Ranch dressing	salad	92892 tbsp	Дресинг Ранч	сос за салата	супена лъжица/супени лъжици
+171402	Thousand Island dressing	salad	88640 tbsp; 88641 cup	Дресинг Хиляда острова	сос за салата	супена лъжица/супени лъжици; чаша/чаши
+171417	Vinaigrette	salad dressing, vinegar and oil	88677 tbsp; 88678 cup	Винегрет	дресинг, сос за салата, оцет, олио	супена лъжица/супени лъжици; чаша/чаши
+171043	Honey mustard dressing	salad	87839 tbsp	Дресинг с мед и горчица	сос за салата	супена лъжица/супени лъжици
+168556	Ketchup	tomato, catsup	83301 tbsp; 83302 packet; 83303 cup	Кетчуп	доматен	супена лъжица/супени лъжици; пакетче/пакетчета; чаша/чаши
+172234	Mustard		90130 tsp; 90131 cup	Горчица		чаена лъжичка/чаени лъжички; чаша/чаши
+174523	Barbecue sauce	bbq	94510 tbsp; 94511 cup	Сос барбекю		супена лъжица/супени лъжици; чаша/чаши
+171192	Pasta sauce, tomato	marinara, spaghetti	88141 half cup	Доматен сос за паста	спагети, маринара	половин чаша/половин чаши
+174524	Salsa	tomato	94513 tbsp; 94514 cup	Салса	доматен сос, мексикански	супена лъжица/супени лъжици; чаша/чаши
+171186	Sriracha	hot chili sauce	88133 tsp	Сос Шрирача	лют	чаена лъжичка/чаени лъжички
+171167	Teriyaki sauce		88103 tbsp; 88105 cup	Сос Терияки		супена лъжица/супени лъжици; чаша/чаши
+171610	Worcestershire sauce		89070 tbsp; 89071 cup	Сос Уорчестър	уорчестършър	супена лъжица/супени лъжици; чаша/чаши
+174529	Oyster sauce		94524 tbsp	Сос от стриди		супена лъжица/супени лъжици
+174531	Fish sauce		94526 tbsp	Рибен сос		супена лъжица/супени лъжици
+172886	Hoisin sauce		91633 tbsp	Сос Хойсин		супена лъжица/супени лъжици
+174066	Sweet and sour sauce		93727 tbsp	Сладко-кисел сос		супена лъжица/супени лъжици
+171826	Tartar sauce		89429 tbsp	Сос Тартар		супена лъжица/супени лъжици
+173472	Horseradish		92607 tbsp; 92606 tsp	Хрян, настърган	буркан	супена лъжица/супени лъжици; чаена лъжичка/чаени лъжички
+172238	Capers		90139 tbsp	Каперси		супена лъжица/супени лъжици
+172241	Balsamic vinegar		90145 tbsp; 90147 tsp; 90146 cup	Балсамов оцет		супена лъжица/супени лъжици; чаена лъжичка/чаени лъжички; чаша/чаши
+173469	Cider vinegar	apple	92598 tbsp; 92600 tsp; 92599 cup	Ябълков оцет		супена лъжица/супени лъжици; чаена лъжичка/чаени лъжички; чаша/чаши
+172237	White vinegar	distilled	90136 tbsp; 90138 tsp; 90137 cup	Бял оцет	спиртен, винен	супена лъжица/супени лъжици; чаена лъжичка/чаени лъжички; чаша/чаши
+168833	Brown sugar		83857 tsp, packed; 83854 tsp, loose; 83855 cup, packed; 83856 cup, loose	Кафява захар		чаена лъжичка, пълна/чаени лъжички, пълни; чаена лъжичка, насипана/чаени лъжички, насипани; чаша, натъпкана/чаши, натъпкани; чаша, насипана/чаши, насипани
+169655	White sugar	granulated	85287 tsp; 85289 cube; 85286 packet; 85288 cup	Бяла захар	кристална, рафинирана	чаена лъжичка/чаени лъжички; бучка/бучки; пакетче/пакетчета; чаша/чаши
+169656	Powdered sugar	icing	85292 tbsp; 85293 tsp; 85290 cup	Пудра захар		супена лъжица/супени лъжици; чаена лъжичка/чаени лъжички; чаша/чаши
+169640	Honey		85265 tbsp; 85266 packet; 85264 cup	Мед	пчелен	супена лъжица/супени лъжици; пакетче/пакетчета; чаша/чаши
+167717	Yeast extract spread	marmite	81817 tsp	Екстракт от мая, намазка	мармайт	чаена лъжичка/чаени лъжички
+169661	Maple syrup		85303 tbsp; 85305 cup	Кленов сироп		супена лъжица/супени лъжици; чаша/чаши
+170277	Agave syrup		86359 tsp; 86360 cup	Сироп от агаве		чаена лъжичка/чаени лъжички; чаша/чаши
+168820	Molasses	treacle	83830 tbsp; 83829 cup	Меласа	петмез	супена лъжица/супени лъжици; чаша/чаши
+169641	Jam	preserves	85267 tbsp; 85268 packet	Сладко	конфитюр, мармалад, джем	супена лъжица/супени лъжици; пакетче/пакетчета
+168819	Orange marmalade	jam	83825 tbsp; 83826 packet; 83828 cup	Портокалов мармалад	конфитюр, сладко	супена лъжица/супени лъжици; пакетче/пакетчета; чаша/чаши
+168000	Chocolate hazelnut spread		82371 2 tbsp	Течен шоколад с лешници	шоколадов крем, нутела	2 супени лъжици/2 супени лъжици
+167587	Milk chocolate		81685 bar; 81684 miniature bar; 81686 cup, chips	Млечен шоколад		блокче/блокчета; мини блокче/мини блокчета; чаша, на капки/чаши, на капки
+170273	Dark chocolate, 70-85% cocoa		86354 bar	Черен шоколад, 70-85% какао	тъмен, натурален	блокче/блокчета
+170271	Dark chocolate, 45-59% cocoa		86350 bar	Черен шоколад, 45-59% какао	тъмен, натурален	блокче/блокчета
+167571	White chocolate		81660 bar; 81661 tbsp, chips; 81662 cup, chips	Бял шоколад		блокче/блокчета; супена лъжица, на капки/супени лъжици, на капки; чаша, на капки/чаши, на капки
+169593	Cocoa powder, unsweetened	cacao	85187 tbsp; 85186 cup	Какао на прах, неподсладено		супена лъжица/супени лъжици; чаша/чаши
+167974	Caramels	toffee, candy	82311 piece	Карамелени бонбони	тофи, карамел	бонбон/бонбона
+167990	Hard candy	sweets, boiled	82350 piece; 82351 small piece	Твърди бонбони	дропс, близалка	бонбон/бонбона; малък бонбон/малки бонбона
+167991	Jelly beans	candy, sweets	82353 large jelly bean; 82352 small jelly bean	Желирани бонбони	желе	голям бонбон/големи бонбона; малък бонбон/малки бонбона
+167995	Marshmallows		82365 marshmallow; 82364 miniature marshmallow; 82363 cup, miniature	Маршмелоу	бели бонбони	бонбон/бонбона; мини бонбон/мини бонбона; чаша мини бонбони/чаши мини бонбони
+167996	Halva	halvah, sesame		Тахан халва	сусамова	
+168771	Chewing gum		83750 stick; 83752 block	Дъвка		пластинка/пластинки; дъвка/дъвки
+167575	Vanilla ice cream		81667 half cup	Ванилов сладолед		половин чаша/половин чаши
+168809	Chocolate ice cream		83811* half cup; 83810 small pot	Шоколадов сладолед		половин чаша/половин чаши; малка кофичка/малки кофички
+168810	Strawberry ice cream		83813* half cup; 83812 small pot	Ягодов сладолед		половин чаша/половин чаши; малка кофичка/малки кофички
+168812	Italian ice	granita	83816* half cup	Плодов лед	гранита, сорбе	половин чаша/половин чаши
+167577	Orange sherbet	sorbet	81669* half cup; 81670 bar	Портокалов шербет	сорбе, сладолед	половин чаша/половин чаши; блокче/блокчета
+168105	Frozen yogurt	yoghurt	82472 cup	Замразено кисело мляко	сладолед, йогурт	чаша/чаши
+168778	Chocolate pudding		83763 container, chilled; 83764 container, long-life	Шоколадов пудинг	крем, нишесте	кофичка, охладен/кофички, охладен; кофичка, траен/кофички, траен
+169608	Vanilla pudding	custard	85215 container, chilled; 85216 container, long-life	Ванилов пудинг	крем, нишесте	кофичка, охладен/кофички, охладен; кофичка, траен/кофички, траен
+168782	Rice pudding		83770 container; 83773 cup; 83772 can	Мляко с ориз	пудинг, оризов	кофичка/кофички; чаша/чаши; консерва/консерви
+167574	Creme caramel	flan, custard	81665* half cup	Крем карамел		половин чаша/половин чаши
+169677	Potato chips	crisps	85332 chip; 85334 large bag	Картофен чипс	чипс	чипс/чипса; голям пакет/големи пакета
+167537	Corn chips		81591 bag	Царевичен чипс	чипс, зърнен	пакет/пакета
+170693	Hamburger, plain	burger	87089 hamburger	Хамбургер, обикновен	бургер	хамбургер/хамбургера
+170694	Hamburger with condiments	burger	87090 hamburger	Хамбургер с подправки	бургер, кетчуп, горчица	хамбургер/хамбургера
+170691	Cheeseburger with condiments	burger	87087 cheeseburger	Чийзбургер с подправки	бургер, кетчуп, горчица, сирене	чийзбургер/чийзбургера
+173292	Pizza, cheese	margherita	92255 slice; 92256 pizza	Пица със сирене	маргарита	парче/парчета; пица/пици
+173295	Pizza, pepperoni		92261 slice; 92262 pizza	Пица с пеперони	салам	парче/парчета; пица/пици
+172055	Pizza, meat and vegetables		89813 slice; 89814 pizza	Пица с месо и зеленчуци		парче/парчета; пица/пици
+170709	Meatball sub sandwich		87115* 15 cm sandwich; 87116* 30 cm sandwich	Дълъг сандвич с кюфтенца		сандвич от 15 см/сандвича от 15 см; сандвич от 30 см/сандвича от 30 см
+170318	Chicken sandwich, fried	burger, crispy	86426 sandwich	Сандвич с пържено пиле	бургер, пилешки	сандвич/сандвича
+170707	Ham sub sandwich		87111* 15 cm sandwich; 87112* 30 cm sandwich	Дълъг сандвич с шунка		сандвич от 15 см/сандвича от 15 см; сандвич от 30 см/сандвича от 30 см
+170299	Tuna sub sandwich		86384* 15 cm sandwich; 86385* 30 cm sandwich	Дълъг сандвич с риба тон		сандвич от 15 см/сандвича от 15 см; сандвич от 30 см/сандвича от 30 см
+170706	Turkey sub sandwich		87109* 15 cm sandwich; 87110* 30 cm sandwich	Дълъг сандвич с пуешко		сандвич от 15 см/сандвича от 15 см; сандвич от 30 см/сандвича от 30 см
+170291	Nachos with cheese		86375 serving	Начос със сирене	чипс	порция/порции
+170689	Taco with beef		87085 taco	Тако с говеждо	телешко	тако/такоса
+172038	Burrito with beans		89781 burrito	Бурито с боб		бурито/бурита
+173277	Burrito with beans and beef		92225 burrito	Бурито с боб и говеждо	телешко	бурито/бурита
+170765	Quesadilla with chicken		87227 quesadilla	Кесадия с пиле	пилешко	кесадия/кесадии
+170697	Onion rings		87094 package	Лучени кръгчета	лук, пържени, панирани	порция/порции
+170300	Coleslaw	cabbage salad	86386 cup	Салата от зеле с майонеза	колсло	чаша/чаши
+169770	Macaroni and cheese	mac and cheese	85477 cup	Макарони със сирене	паста, мак енд чийз	чаша/чаши
+175207	Chili with beans	con carne	95845 cup; 95846 tbsp	Чили кон карне	боб с кайма	чаша/чаши; супена лъжица/супени лъжици
+172104	Egg roll, chicken	spring	89876 roll	Пролетно рулце с пиле	китайско руло, рула	рулце/рулца
+171145	Chicken soup		88063 cup	Пилешка супа	пиле	чаша/чаши
+172909	Chicken noodle soup		91672 cup	Пилешка супа с фиде	пиле, нудли	чаша/чаши
+171176	Tomato soup		88117 cup	Доматена супа		чаша/чаши
+172915	Cream of mushroom soup		91682 cup	Крем супа от гъби	гъбена	чаша/чаши
+172906	Beef noodle soup		91666 cup	Говежда супа с фиде	телешка, нудли	чаша/чаши
+174564	Vegetable soup		94584 cup	Зеленчукова супа		чаша/чаши
+171549	Lentil soup with ham		88969 cup; 88970 can	Супа от леща с шунка	чорба	чаша/чаши; консерва/консерви
+171550	Minestrone	vegetable soup	88971 cup; 88972 can	Минестроне	зеленчукова супа	чаша/чаши; консерва/консерви
+172884	Chicken stock	broth	91631 cup	Пилешки бульон		чаша/чаши
+172883	Beef stock	broth	91630 cup	Говежди бульон	телешки	чаша/чаши
+171583	Vegetable broth	stock	89026 cup; 89027 can	Зеленчуков бульон		чаша/чаши; консерва/консерви
+167959	Popcorn, air-popped	plain	82278 cup	Пуканки без мазнина	пукани с въздух, царевица	чаша/чаши
+170247	Popcorn, popped in oil, salted		86319 cup	Пуканки, пукани в олио, солени	царевица	чаша/чаши
+173141	Popcorn, butter	microwave	92006 cup; 92007 bag	Пуканки с масло, за микровълнова	царевица	чаша/чаши; пакет/пакета
+167960	Popcorn, cheese		82280 cup	Пуканки със сирене	царевица	чаша/чаши
+168107	Rice cakes	crackers		Оризовки	оризови бисквити, сухари, крекери	
+173157	Wasabi peas		92029 serving	Грах с уасаби	васаби	порция/порции
+167949	Cheese puffs			Царевични пръчици със сирене	снакс, пуфчета	
+168849	Banana chips			Бананов чипс	банани, сушени	
+167542	Granola bar, hard	muesli, cereal	81602 bar	Мюсли бар, хрупкав	зърнено, блокче, гранола	блокче/блокчета
+167954	Granola bar, soft	muesli, cereal	82272 bar	Мюсли бар, мек	зърнено, блокче, гранола	блокче/блокчета
+169676	Granola bar with nuts and raisins	muesli, cereal	85330 bar	Мюсли бар с ядки и стафиди	зърнено, блокче, гранола	блокче/блокчета
+173143	Tortilla chips			Тортиля чипс	царевичен, начос	
+173147	Pita chips		92014 bag	Чипс от арабска питка	пита	пакет/пакета
+174806	Pretzels, gluten-free		94933 serving	Солети, без глутен	претцели	порция/порции
+167555	Pretzels		81625 twist	Солети	претцели, преплетени	солета/солети
+169064	Soft pretzel		84166 medium; 84165 large; 84167 small	Мек претцел	геврек	среден/средни; голям/големи; малък/малки
+171890	Coffee, black	filter, brewed	89520 cup	Черно кафе	шварц, филтър	чаша/чаши
+173177	Whey protein powder	isolate, shake	92053 scoop	Суроватъчен протеин на прах	протеинов шейк, изолат	мерителна лъжица/мерителни лъжици
+171891	Espresso	coffee		Еспресо	кафе	
+173227	Black tea		92147 cup	Черен чай		чаша/чаши
+171917	Green tea		89558 cup	Зелен чай		чаша/чаши
+173232	Herbal tea		92157 cup	Билков чай	мента, лайка, липа	чаша/чаши
+171888	Iced tea, lemon, sweetened		89514 cup	Студен чай с лимон, подсладен	айс тий	чаша/чаши
+174852	Cola	coke, soft drink, soda	95017 can; 95018 large bottle	Кола	газирана напитка, безалкохолно	кен/кена; голяма бутилка/големи бутилки
+175099	Diet cola	coke, zero, soft drink, soda, sugar-free	95616 can; 95617 bottle	Диетична кола	газирана напитка, без захар, зеро, лайт, безалкохолно	кен/кена; бутилка/бутилки
+173205	Lemon-lime soda	sprite, soft drink	92097 can	Газирана напитка с лимон и лайм	спрайт, лимонада, безалкохолно	кен/кена
+174846	Ginger ale	soft drink, soda	94997 can; 94996 bottle	Джинджифилова газирана напитка	джинджър ейл, безалкохолно	кен/кена; бутилка/бутилки
+174854	Orange soda	soft drink	95027 can; 95026 bottle	Портокалова газирана напитка	оранжада, фанта, безалкохолно	кен/кена; бутилка/бутилки
+171869	Tonic water		89487 can; 89486 bottle	Тоник	газирана напитка	кен/кена; бутилка/бутилки
+174158	Water	mineral, bottled	93846 cup	Вода	минерална, бутилирана, трапезна	чаша/чаши
+174108	Energy drink			Енергийна напитка		
+173217	Lemonade		92127 cup	Лимонада		чаша/чаши
+169098	Orange juice, fresh		84231 cup	Портокалов сок, прясно изцеден	фреш	чаша/чаши
+169100	Orange juice, chilled	carton	84237 cup	Портокалов сок, охладен	кутия	чаша/чаши
+173933	Apple juice		93494 cup; 93496 drink box	Ябълков сок		чаша/чаши; кутийка/кутийки
+173042	Grape juice		91855 cup	Гроздов сок		чаша/чаши
+169947	Pineapple juice		85731 cup	Ананасов сок	сок от ананас	чаша/чаши
+171903	Cranberry juice cocktail		89537 cup	Напитка от червени боровинки	сок, коктейл	чаша/чаши
+167747	Lemon juice		81887 cup; 81890 wedge, juiced; 81889 lemon, juiced	Лимонов сок		чаша/чаши; резен, изцеден/резена, изцедени; лимон, изцеден/лимона, изцедени
+168156	Lime juice		82572 cup; 82574 lime, juiced	Сок от лайм		чаша/чаши; лайм, изцеден/лайма, изцедени
+167787	Pomegranate juice		81977 cup	Сок от нар		чаша/чаши
+167753	Prune juice		81901 cup	Сок от сушени сливи		чаша/чаши
+170545	Tomato juice		86828 cup	Доматен сок		чаша/чаши
+170063	Vegetable juice		85983 cup	Зеленчуков сок		чаша/чаши
+170491	Carrot juice		86753 cup	Сок от моркови	морков	чаша/чаши
+170775	Strawberry banana smoothie			Смути с ягода и банан		
+168746	Beer	lager	83687 can	Бира	светла, пиво	кен/кена
+168749	Beer, light	lager	83693 can	Бира, лека	лайт, нискокалорична, пиво	кен/кена
+173190	Red wine		92067 glass	Червено вино		чаша/чаши
+174837	White wine		94977 glass	Бяло вино		чаша/чаши
+171908	Rose wine			Розе	вино, розово	
+174818	Vodka	spirits	94951* shot	Водка	алкохол, твърд	малка чашка/малки чашки
+174819	Whiskey	whisky, spirits	94953 shot	Уиски	алкохол, твърд, бърбън	малка чашка/малки чашки
+174817	Rum	spirits	94949* shot	Ром	алкохол, твърд	малка чашка/малки чашки
+174815	Gin	spirits	94946 shot	Джин	алкохол, твърд	малка чашка/малки чашки
+173468	Salt	table	92594 tsp; 92595 tbsp; 92597 dash	Сол	готварска	чаена лъжичка/чаени лъжички; супена лъжица/супени лъжици; щипка/щипки
+170931	Black pepper	ground	87560 tsp; 87563 dash	Черен пипер	млян, подправка	чаена лъжичка/чаени лъжички; щипка/щипки
+171329	Paprika		88447 tsp; 88448 tbsp	Червен пипер	сладък, млян, подправка, паприка	чаена лъжичка/чаени лъжички; супена лъжица/супени лъжици
+171320	Cinnamon	ground	88429 tsp; 88430 tbsp	Канела	млена, подправка	чаена лъжичка/чаени лъжички; супена лъжица/супени лъжици
+170923	Cumin	seeds	87544 tsp; 87545 tbsp	Кимион	семена, подправка	чаена лъжичка/чаени лъжички; супена лъжица/супени лъжици
+171328	Oregano, dried		88445 tsp; 88446 tsp, ground	Риган, сушен	подправка	чаена лъжичка/чаени лъжички; чаена лъжичка, смлян/чаени лъжички, смлян
+172232	Basil, fresh		90126 tbsp, chopped; 90125 leaf	Босилек, пресен	подправка	супена лъжица, нарязан/супени лъжици, нарязан; листо/листа
+172233	Dill, fresh		90128 sprig; 90129 cup	Копър, пресен	подправка	стръкче/стръкчета; чаша/чаши
+173474	Mint, fresh	peppermint	92611 tbsp; 92610 leaf	Мента, прясна	джоджен, подправка	супена лъжица/супени лъжици; листо/листа
+170924	Curry powder		87546 tsp; 87547 tbsp	Къри на прах	подправка	чаена лъжичка/чаени лъжички; супена лъжица/супени лъжици
+171319	Chili powder	chilli	88427 tsp; 88428 tbsp	Чили на прах	люта смес, подправка	чаена лъжичка/чаени лъжички; супена лъжица/супени лъжици
+171325	Garlic powder		88439 tsp; 88440 tbsp	Чесън на прах	подправка	чаена лъжичка/чаени лъжички; супена лъжица/супени лъжици
+173471	Vanilla extract		92603 tsp; 92604 tbsp	Екстракт от ванилия	есенция	чаена лъжичка/чаени лъжички; супена лъжица/супени лъжици
+175043	Yeast, dry	baker's	95489 tsp; 95490 tbsp; 95491 packet	Суха мая	за хляб	чаена лъжичка/чаени лъжички; супена лъжица/супени лъжици; пакетче/пакетчета
+169393	Grape leaves, canned	vine leaves	84782 leaf	Лозови листа, консервирани	лозов лист, сарми, буркан	лист/листа
+170936	Savory, dried	summer savory	87572 tsp; 87573 tbsp	Чубрица, сушена	подправка	чаена лъжичка/чаени лъжички; супена лъжица/супени лъжици
+169913	Mulberries		85662 cup; 85663 berry	Черници		чаша/чаши; плод/плода
+174769	Beef tripe, boiled	stomach		Шкембе, сварено	говеждо, телешко	
+170598	Beef tongue, boiled			Говежди език, сварен	телешки	
+170563	Sunflower seeds, roasted, unsalted	kernels	86857 cup	Слънчогледови семки, белени, печени, безсолни	ядки, семена, слънчоглед	чаша/чаши
+169819	Nettles, blanched	stinging nettle	85512 cup	Коприва, бланширана	сварена	чаша/чаши
+170076	Sorrel or dock, raw	patience dock, leaves	86007 cup, chopped	Лапад, суров	киселец	чаша, нарязан/чаши, нарязан
+168290	Pig's feet, boiled	pork, trotters		Свински крачета, сварени	пача	
+175202	White beans, dry	raw	95836 cup; 95837 tbsp	Бял боб, сух	фасул, зрял, суров	чаша/чаши; супена лъжица/супени лъжици
+175124	Mullet, baked	fish, cooked	95690 fillet	Кефал, печен	риба, сготвен, илария	филе/филета
+174229	Bluefish, baked	fish, cooked	93980 fillet	Чернокоп, печен	риба, сготвен, лефер	филе/филета
+174245	Turbot, baked	fish, cooked	94013* half fillet	Калкан, печен	риба, сготвен	половин филе/половин филета
+173030	Gooseberries		91835 cup	Цариградско грозде		чаша/чаши
+2708726	Banitsa with white cheese	cheese pastry, phyllo pie, feta	304685 small pastry	Баница със сирене	баничка, вита баница, тиропита, бюрек	малка баничка/малки банички
+2708729	Banitsa with spinach and white cheese	spanakopita, spinach pie, phyllo, feta	304692 piece; 304691 small piece	Баница със спанак и сирене	спаначник, зелник, баничка, спанакопита	парче/парчета; малко парче/малки парчета
+2706620	Cabbage rolls with beef and rice	stuffed cabbage	295832 roll; 295833 cup	Зелеви сарми с говеждо и ориз	сарма, телешко, кайма	сарма/сарми; чаша/чаши
+2706621	Stuffed grape leaves with beef and rice	dolma, vine leaves	295835 roll; 295836 cup	Лозови сарми с говеждо и ориз	сарма, телешко, кайма, долма	сарма/сарми; чаша/чаши
+2710144	Moussaka with eggplant	aubergine, minced beef casserole	309389 piece; 309390 cup	Мусака с патладжан	кайма, гръцка, син домат	парче/парчета; чаша/чаши
+2708044	Baklava	walnut pastry, syrup	301017 piece	Баклава	сладкиш, орехи, сироп	парче/парчета
+2708342	Crepe, plain	thin pancake	302629 medium	Палачинка, тънка	палачинки, катми	средна/средни
+2708374	Polenta, cooked with water	cornmeal mush	302734 cup	Качамак с вода	мамалига, полента, царевична каша	чаша/чаши
+2707453	Bean soup	beans	298169 cup	Боб чорба	супа, фасул, бобена	чаша/чаши
+2707462	Lentil soup	lentils	298199 cup	Леща чорба	супа, яхния	чаша/чаши
+2705448	Tzatziki	yogurt and cucumber dip, garlic, milk salad	290809 tbsp	Дзадзики	цацики, млечна салата, краставици, разядка	супена лъжица/супени лъжици
+2710049	Baba ganoush	eggplant dip, aubergine, tahini	309070 tbsp	Баба гануш	разядка от патладжан, тахан	супена лъжица/супени лъжици
+2710377	Turkish coffee, sweetened	sugar		Турско кафе, подсладено	захар, джезве	
+2710101	Pickled vegetables, mixed	giardiniera	309230 cup	Туршия, смесена	кисели зеленчуци, царска, карфиол, моркови	чаша/чаши
+2709726	Pickled green tomatoes	green tomato	308064 medium; 308065 cup	Зелени домати, мариновани	туршия, кисели	среден/средни; чаша/чаши
+2706779	Pork skewer with vegetables	shish kebab, shashlik	296175 large	Свинско шишче със зеленчуци	шишчета, скара, месо	голямо/големи
+2706783	Chicken skewer with vegetables	shish kebab, shashlik	296185 large	Пилешко шишче със зеленчуци	шишчета, скара, месо	голямо/големи

@@ -14,8 +14,8 @@ import type { createFakeGoogle } from '../dev/fake-google';
 import { createBrowser } from './browser';
 
 export const DAY = '2026-12-28';
-export const BANITSA = {
-  name: 'Banitsa',
+export const MEKITSA = {
+  name: 'Mekitsa',
   calories: 290.5,
   protein: 9.25,
   carbs: 27,
@@ -77,7 +77,7 @@ export function save(
     basedOn: null,
     revision: randomUUID(),
     attempts: [],
-    ...BANITSA,
+    ...MEKITSA,
     ...changes,
   });
 }

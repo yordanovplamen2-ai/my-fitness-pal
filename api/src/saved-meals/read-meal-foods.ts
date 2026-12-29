@@ -84,9 +84,11 @@ function readFood(
     throw invalid();
   }
   const foodId = value.foodId === null ? null : readId(value.foodId);
+  const nameBg = value.nameBg == null ? null : readShownText(value.nameBg);
   return {
     foodId,
     name,
+    nameBg,
     // Without an ID they are stored as sent, so only the one in use, to keep the food small.
     servings: foodId ? servings : servings.filter((one) => one.name === serving).slice(0, 1),
     // It has such an amount, because it has a weight.
@@ -102,7 +104,7 @@ function readServings(value: unknown): Serving[] {
     throw invalid();
   }
   return (value as (Partial<Record<keyof Serving, unknown>> | null)[]).map((serving) => {
-    const { name, grams } = serving ?? {};
+    const { name, grams, bg } = serving ?? {};
     if (
       typeof name !== 'string' ||
       findNameProblem(name, MAX_NAME_LENGTH) ||
@@ -111,8 +113,21 @@ function readServings(value: unknown): Serving[] {
     ) {
       throw invalid();
     }
-    return { name, grams };
+    if (bg === undefined) {
+      return { name, grams };
+    }
+    const { one, many } = (bg ?? {}) as Record<string, unknown>;
+    return { name, grams, bg: { one: readShownText(one), many: readShownText(many) } };
   });
+}
+
+/** Reads another text that is only shown, in place of a name. */
+function readShownText(value: unknown): string {
+  const text = typeof value === 'string' ? cleanName(value) : '';
+  if (findNameProblem(text, MAX_NAME_LENGTH)) {
+    throw invalid();
+  }
+  return text;
 }
 
 function readNutrients(value: Partial<Record<keyof Nutrients, unknown>>): Nutrients {

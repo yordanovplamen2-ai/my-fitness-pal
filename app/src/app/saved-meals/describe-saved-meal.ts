@@ -4,22 +4,22 @@ import {
   roundNutrient,
   type SavedMeal,
 } from '@calorie-tracker/shared';
+import type { FoodTexts } from '../core/food-texts';
 
 /**
  * Writes what a list shows of a saved meal.
  *
  * @param savedMeal - The saved meal.
+ * @param texts - Finds the names to show.
  * @returns Its name, the names of its foods, the portions it makes and the calories in one of them.
  */
-export function describeSavedMeal(savedMeal: SavedMeal) {
-  const { id, name, foods, portions } = savedMeal;
+export function describeSavedMeal(savedMeal: SavedMeal, texts: FoodTexts) {
+  const { id, foods, portions } = savedMeal;
   const { calories } = nutrientsInShare(addUpFoods(foods, savedMeal));
   return {
     id,
-    name,
-    foods: foods.map((food) => food.name).join(', '),
-    /** The key of the text about its foods. */
-    text: portions > 1 ? 'savedMeals.onePortion' : 'savedMeals.foods',
+    name: texts.name(savedMeal),
+    foods: foods.map((food) => texts.name(food)),
     portions,
     calories: roundNutrient('calories', calories),
   };

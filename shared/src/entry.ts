@@ -1,4 +1,5 @@
 import type { Nutrients, Serving } from './food';
+import type { FoodNames } from './food-names';
 import type { Meal } from './meal';
 import type { NutrientTotals } from './nutrition';
 import type { SavedMealFood, WholeSavedMeal } from './saved-meal';
@@ -16,7 +17,7 @@ export interface WeighedAmount extends Amount {
 }
 
 /** A food or saved meal logged to a meal, with the name and nutrients that it had then. */
-export interface Entry extends WeighedAmount {
+export interface Entry extends FoodNames, WeighedAmount {
   readonly id: string;
   readonly meal: Meal;
   readonly foodId: string | null;
@@ -26,7 +27,6 @@ export interface Entry extends WeighedAmount {
   readonly isSavedMeal: boolean;
   /** The whole saved meal as it was logged, or `null` for a food. */
   readonly whole: WholeSavedMeal | null;
-  readonly name: string;
   /** The servings that the food had then. */
   readonly servings: readonly Serving[];
   /** In the whole amount, not rounded. For a saved meal, with the ones that some foods don't know. */
