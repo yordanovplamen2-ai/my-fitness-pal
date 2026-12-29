@@ -10,11 +10,11 @@
   <p role="status" data-testid="export-status">
     @if (state() === 'loading') {
       {{ t('settings.export.loading') }}
-    } @else if (file()) {
+    } @else if (unsaved()) {
       {{ t('settings.export.ready') }}
     }
   </p>
-  @if (file(); as ready) {
+  @if (unsaved(); as ready) {
     <p-button
       [label]="t('settings.export.save')"
       (onClick)="share(ready)"

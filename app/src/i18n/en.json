@@ -661,7 +661,7 @@
       "loading": "Preparing the file…",
       "ready": "The file is ready.",
       "save": "Save the file",
-      "failed": "The file could not be made. Check your connection and try again."
+      "failed": "The file could not be made. Try again."
     },
     "deleteAccount": {
       "open": "Delete account",

@@ -1,3 +1,4 @@
+import type { Nutrients } from '@calorie-tracker/shared';
 import { type SQL, sql } from 'drizzle-orm';
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
 import {
@@ -27,18 +28,44 @@ export interface ExportedTable {
   readonly fields: ExportedFields;
   /** Why columns are not in the file, by their names in the schema. */
   readonly leftOut: Readonly<Record<string, string>>;
+  /** How the rows are listed. Without it, a user has at most one. */
+  readonly list?: ExportedList;
+}
+
+interface ExportedList {
+  /** Never the same for two rows of a user. */
+  readonly order: SQL;
+  /** How many rows a part of the export has, so that it fits into the 10 ms of a Worker. */
+  readonly rows: number;
+  /** The foods inside a row, which count like rows. */
+  readonly foods?: PgColumn;
 }
 
 const SAME_USER = 'The same as the ID of the account in every row';
+const ONLY_OURS = 'Only foods without an owner have it';
+const FROM_NAMES =
+  'The words are made from the names of the food, and of the food that a corrected copy corrects';
 const REVISION = 'A random value that only detects changes from another device';
 
+const NUTRIENTS = {
+  caloriesKcal: 'calories',
+  proteinG: 'protein',
+  carbsG: 'carbs',
+  fatG: 'fat',
+  fibreG: 'fibre',
+  sugarG: 'sugar',
+  saturatedFatG: 'saturatedFat',
+  saltG: 'salt',
+} as const satisfies Record<string, keyof Nutrients>;
+
 /**
- * Lists everything that is stored about users. A new column with user data belongs here.
+ * Lists everything that is stored about users, by the names in the file. A new column with user data
+ * belongs here. The fields of `users` are at the top of the file.
  *
  * Numbers are as stored, with their unit in the name.
  */
 export const USER_DATA = {
-  users: describe(
+  users: exportTable(
     users,
     users.id,
     {
@@ -60,13 +87,7 @@ export const USER_DATA = {
     },
     {},
   ),
-  sessions: describe(
-    sessions,
-    sessions.userId,
-    { expiresAt: sessions.expiresAt },
-    { tokenHash: 'Secret', userId: SAME_USER },
-  ),
-  profiles: describe(
+  profile: exportTable(
     profiles,
     profiles.userId,
     {
@@ -80,7 +101,7 @@ export const USER_DATA = {
     },
     { userId: SAME_USER },
   ),
-  goals: describe(
+  goals: exportTable(
     goals,
     goals.userId,
     {
@@ -93,14 +114,16 @@ export const USER_DATA = {
       dismissedOfferWeightKg: goals.dismissedOfferWeight,
     },
     { userId: SAME_USER },
+    { order: sql`${goals.startsOn}`, rows: 500 },
   ),
-  weights: describe(
+  weights: exportTable(
     weights,
     weights.userId,
     { day: weights.day, weightKg: weights.kilograms },
     { userId: SAME_USER },
+    { order: sql`${weights.day}`, rows: 500 },
   ),
-  foods: describe(
+  foods: exportTable(
     foods,
     foods.ownerId,
     {
@@ -119,25 +142,14 @@ export const USER_DATA = {
     {
       ownerId: SAME_USER,
       revision: REVISION,
-      usdaId: 'Only foods without an owner have it',
-      localId: 'Only foods without an owner have it',
-      isGeneric: 'Only foods without an owner have it',
-      isFromUsda: 'Only foods without an owner have it',
+      usdaId: ONLY_OURS,
+      localId: ONLY_OURS,
+      isGeneric: ONLY_OURS,
+      isFromUsda: ONLY_OURS,
     },
+    { order: sql`${foods.name}, ${foods.id}`, rows: 100 },
   ),
-  foodWords: describe(
-    foodWords,
-    undefined,
-    {},
-    {
-      foodId: 'The words are made from the names of the food',
-      nameLength: 'The words are made from the names of the food',
-      inName: 'The words are made from the names of the food',
-      isMain: 'The words are made from the names of the food',
-      word: 'The words are made from the names of the food, and can come from the food that it corrects',
-    },
-  ),
-  savedMeals: describe(
+  savedMeals: exportTable(
     savedMeals,
     savedMeals.userId,
     {
@@ -148,15 +160,20 @@ export const USER_DATA = {
       foodsInOnePortion: mealFoods(savedMeals.foods),
     },
     { userId: SAME_USER, revision: REVISION },
+    { order: sql`${savedMeals.name}, ${savedMeals.id}`, rows: 500, foods: savedMeals.foods },
   ),
-  entries: describe(entries, entries.userId, entryFields(entries), entryLeftOut()),
-  removedEntries: describe(
+  diary: exportTable(entries, entries.userId, entryFields(entries), entryLeftOut(), {
+    order: sql`${entries.day}, ${entries.position}`,
+    rows: 500,
+    foods: entries.savedMealFoods,
+  }),
+  lastRemovedEntry: exportTable(
     removedEntries,
     removedEntries.userId,
     entryFields(removedEntries),
     entryLeftOut(),
   ),
-  copies: describe(
+  copies: exportTable(
     copies,
     copies.userId,
     {
@@ -168,16 +185,37 @@ export const USER_DATA = {
       isUndone: copies.undone,
     },
     { userId: SAME_USER },
+    { order: sql`${copies.toDay}, ${copies.id}`, rows: 200 },
+  ),
+  signIns: exportTable(
+    sessions,
+    sessions.userId,
+    { expiresAt: sessions.expiresAt },
+    { tokenHash: 'Secret', userId: SAME_USER },
+    { order: sql`${sessions.expiresAt}, ${sessions.tokenHash}`, rows: 200 },
+  ),
+  foodWords: exportTable(
+    foodWords,
+    undefined,
+    {},
+    {
+      foodId: FROM_NAMES,
+      nameLength: FROM_NAMES,
+      inName: FROM_NAMES,
+      isMain: FROM_NAMES,
+      word: FROM_NAMES,
+    },
   ),
 } satisfies Record<string, ExportedTable>;
 
-function describe<T extends PgTable>(
+function exportTable<T extends PgTable>(
   table: T,
   owner: PgColumn | undefined,
   fields: ExportedFields,
   leftOut: { readonly [column in keyof T['_']['columns']]?: string },
+  list?: ExportedList,
 ): ExportedTable {
-  return { table, owner, fields, leftOut: leftOut as Record<string, string> };
+  return { table, owner, fields, leftOut: leftOut as Record<string, string>, list };
 }
 
 function entryFields(table: typeof entries | typeof removedEntries): ExportedFields {
@@ -206,28 +244,19 @@ function entryLeftOut() {
   return {
     id: 'A random value that nothing else in the file refers to',
     userId: SAME_USER,
-    position: 'Counts the entries of all users. The order of the list shows the same',
+    position: 'Counts the entries of all users. The diary is in this order',
   };
 }
 
-type NutrientColumn =
-  'calories' | 'protein' | 'carbs' | 'fat' | 'fibre' | 'sugar' | 'saturatedFat' | 'salt';
-
-function nutrientsOf(table: Record<NutrientColumn, PgColumn>): ExportedFields {
-  return {
-    caloriesKcal: table.calories,
-    proteinG: table.protein,
-    carbsG: table.carbs,
-    fatG: table.fat,
-    fibreG: table.fibre,
-    sugarG: table.sugar,
-    saturatedFatG: table.saturatedFat,
-    saltG: table.salt,
-  };
+function nutrientsOf(table: Record<keyof Nutrients, PgColumn>): ExportedFields {
+  return Object.fromEntries(Object.entries(NUTRIENTS).map(([name, key]) => [name, table[key]]));
 }
 
 /** Lists the foods in a saved meal. The ID of a food that is not the user's own is left out. */
 function mealFoods(column: PgColumn): SQL {
+  const nutrients = Object.entries(NUTRIENTS).map(([name, key]) =>
+    sql.raw(`'${name}', food -> '${key}'`),
+  );
   return sql`(
     SELECT json_agg(json_build_object(
       'name', food -> 'name',
@@ -235,16 +264,7 @@ function mealFoods(column: PgColumn): SQL {
       'amount', food -> 'amount',
       'serving', food -> 'serving',
       'weightG', food -> 'grams',
-      'per100G', json_build_object(
-        'caloriesKcal', food -> 'calories',
-        'proteinG', food -> 'protein',
-        'carbsG', food -> 'carbs',
-        'fatG', food -> 'fat',
-        'fibreG', food -> 'fibre',
-        'sugarG', food -> 'sugar',
-        'saturatedFatG', food -> 'saturatedFat',
-        'saltG', food -> 'salt'
-      ),
+      'per100G', json_build_object(${sql.join(nutrients, sql`, `)}),
       'servings', food -> 'servings',
       'myFoodId', CASE WHEN food ->> 'foodId' IN (SELECT id::text FROM my_foods)
         THEN food ->> 'foodId' END
