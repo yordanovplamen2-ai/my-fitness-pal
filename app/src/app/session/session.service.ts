@@ -153,10 +153,11 @@ export class SessionService {
    * Removes the account, and with it the session.
    *
    * @param user - The user who was asked.
-   * @throws HttpErrorResponse when the request fails, or another user has signed in.
+   * @throws HttpErrorResponse when the request fails, another user has signed in, or the user has
+   *   given consent meanwhile.
    */
   async removeAccount(user: SessionResponse): Promise<void> {
-    await this.client.delete(`account?userId=${user.userId}`);
+    await this.client.delete(`account?userId=${user.userId}&consented=${user.consented}`);
     await this.setUser(null);
   }
 

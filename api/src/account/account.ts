@@ -32,6 +32,10 @@ export function createAccountRoutes(db: Database) {
   // but the shared foods, which stay without an owner.
   app.delete('/account', async (c) => {
     requireSameUser(c, c.req.query('userId'));
+    // A tab that still shows the consent step did not say that the diary is deleted, too.
+    if (c.req.query('consented') === 'false' && c.var.user.consentedAt) {
+      throw new HTTPException(409, { message: 'Consent was given meanwhile' });
+    }
     const userId = c.var.user.id;
     await db.transaction(async (transaction) => {
       // Waits for a save of a food, which could share it after the shared ones were kept.
