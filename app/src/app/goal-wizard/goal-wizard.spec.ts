@@ -246,6 +246,22 @@ describe('GoalWizard', () => {
     await expectStep('Your goals to start with');
   });
 
+  it('should ask for the activity and the aim again when a teenager has turned 18 since', async () => {
+    await open({ ...RETURNING_TEEN, profile: { ...TEEN_PROFILE, age: 18 } });
+
+    expect(field('age').value).toBe('18');
+    expect(text('wizard-step')).toContain('of 3');
+    await press('wizard-next');
+    await expectStep('Step 2 of 3');
+    await press('wizard-next');
+    expect(text('activity-problem')).toBe('Choose one.');
+    await choose('activity-light');
+    await press('wizard-next');
+    await expectStep('Step 3 of 3');
+    await press('wizard-next');
+    expect(text('aim-problem')).toBe('Choose one.');
+  });
+
   it('should drop the activity, aim, pace and result of an adult under 18', async () => {
     await openResult();
     for (const step of ['Step 3 of 3', 'Step 2 of 3', 'Step 1 of 3']) {

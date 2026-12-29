@@ -38,6 +38,9 @@ import { WeightChart } from './weight-chart';
 import { WeightForm } from './weight-form';
 import { type Store, WeightsApiService } from './weights-api.service';
 
+/** How long the page and a saved weight wait for the offer. */
+const MAX_OFFER_MS = 3000;
+
 /** The weights, and the offer to recalculate the goals because of them. */
 interface Loaded extends WeightsResponse {
   readonly offer: GoalOffer | null;
@@ -70,6 +73,7 @@ export class Progress {
   private readonly goalsApi = inject(GoalsApiService);
   private readonly session = inject(SessionService);
   private readonly today = inject(CurrentDay).day;
+  private readonly averages = viewChild(Averages);
   private readonly title = viewChild<ElementRef<HTMLElement>>('heading');
 
   protected readonly names = inject(DayNames);
@@ -113,20 +117,16 @@ export class Progress {
   protected readonly restarting = this.session.restarting;
 
   protected readonly store: Store = async (send, isDone) => {
-    try {
-      await send();
-    } catch (error) {
-      const stored = await this.refresh();
-      if (!stored || !isDone(stored)) {
-        throw error;
-      }
-    }
+    await this.sendOrRefresh(send, isDone);
   };
 
   /** Like {@link store}, and finds out whether there is an offer now, so that both show together. */
   protected readonly storeWeight: Store = async (send, isDone) => {
-    await this.store(send, isDone);
-    await this.refreshOffer();
+    const isRefreshed = await this.sendOrRefresh(send, isDone);
+    if (!isRefreshed) {
+      await this.refreshOffer();
+    }
+    this.announcesOffer.set(true);
   };
 
   /** Tells a screen reader about an offer that appeared after a weight was saved. */
@@ -144,9 +144,26 @@ export class Progress {
     this.loaded.update((loaded) => loaded && { ...loaded, targetWeight });
   }
 
-  protected removeOffer(): void {
+  protected finishOffer(accepted: boolean): void {
     this.loaded.update((loaded) => loaded && { ...loaded, offer: null });
     this.announcesOffer.set(false);
+    if (accepted) {
+      this.averages()?.reload();
+    }
+  }
+
+  /** Sends a change as {@link Store} says. Returns whether everything was loaded again for it. */
+  private async sendOrRefresh(...[send, isDone]: Parameters<Store>): Promise<boolean> {
+    try {
+      await send();
+      return false;
+    } catch (error) {
+      const stored = await this.refresh();
+      if (!stored || !isDone(stored)) {
+        throw error;
+      }
+      return true;
+    }
   }
 
   /** Loads what is stored without hiding the page. When that fails, the page stays as it is. */
@@ -166,16 +183,24 @@ export class Progress {
   }
 
   private async load(): Promise<Loaded> {
-    const [weights, offer] = await Promise.all([
-      this.api.getWeights(firstTrendDay(localDay(new Date()))),
-      this.loadOffer(),
-    ]);
-    return { ...weights, offer };
+    const weights = this.api.getWeights(firstTrendDay(localDay(new Date())));
+    const offer = this.loadOffer(weights);
+    return { ...(await weights), offer: await offer };
   }
 
-  /** Loads the offer. When that fails, there is none, because the rest of the page works without. */
-  private async loadOffer(): Promise<GoalOffer | null> {
-    const response = await this.goalsApi.getOffer().catch(() => null);
+  /**
+   * Loads the offer. When that fails or takes long, there is none, because the rest of the page
+   * works without it.
+   *
+   * @param others - What the page waits for anyway. The time counts from then.
+   */
+  private async loadOffer(others: Promise<unknown> = Promise.resolve()): Promise<GoalOffer | null> {
+    const answer = this.goalsApi.getOffer().catch(() => null);
+    await others.catch(() => null);
+    const response = await Promise.race([
+      answer,
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), MAX_OFFER_MS)),
+    ]);
     return response?.userId === this.session.userId() ? (response?.offer ?? null) : null;
   }
 
@@ -185,7 +210,6 @@ export class Progress {
     // The user can have answered it meanwhile, or another one can have signed in.
     if (this.loaded.hasValue() && this.loaded.value().offer === shown) {
       this.loaded.set({ ...this.loaded.value(), offer });
-      this.announcesOffer.set(offer !== null);
     }
   }
 

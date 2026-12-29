@@ -102,7 +102,7 @@ export interface WizardAnswers extends Profile {
 export interface GoalWizardResponse {
   /** The user whose answers these are. Another one can have signed in since, in another tab. */
   readonly userId: string;
-  /** The answers from the last time, or `null` when no calculated goals were saved yet. */
+  /** The answers from the last time, with the age today, or `null` when no calculated goals were saved yet. */
   readonly profile: Profile | null;
   /**
    * The user's latest weight and its day, or `null` when there is none. It was logged, or goals were

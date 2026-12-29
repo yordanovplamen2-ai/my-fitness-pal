@@ -50,11 +50,19 @@
     />
     <!-- After the form, so that it does not move the form when a new weight leads to an offer. -->
     <p class="announcement" role="status" data-testid="goal-offer-announcement">
-      {{ announcesOffer() ? t('goalOffer.available') : '' }}
+      @if (announcesOffer() && loaded.value().offer; as offer) {
+        {{ t('goalOffer.available') }}
+        {{
+          t('goalOffer.weights', {
+            before: offer.calculationWeight.toLocaleString(),
+            now: offer.weight.toLocaleString(),
+          })
+        }}
+      }
     </p>
     <app-goal-offer-card
       [offer]="loaded.value().offer"
-      (answered)="removeOffer()"
+      (answered)="finishOffer($event)"
       (outdated)="refresh()"
     />
     <app-target-form

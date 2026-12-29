@@ -135,6 +135,7 @@ describe('Progress', () => {
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
     vi.useRealTimers();
     vi.unstubAllEnvs();
   });
@@ -583,6 +584,7 @@ describe('Progress', () => {
       await openWith(WEIGHTS);
       await click('goal-offer-accept');
       (await expectRequest('PUT', ANSWER)).flush(null, FAILED);
+      (await expectRequest('GET', '/api/goals?day=2026-12-28')).flush(OFFER.current);
       await vi.waitFor(() => expect(text('goal-offer-failed')).toContain('Try again'));
       expect(rows()).toHaveLength(5);
       await click('goal-offer-accept');
@@ -590,6 +592,58 @@ describe('Progress', () => {
 
       await vi.waitFor(() => expect(find('goal-offer-accepted')).not.toBeNull());
       expect(find('goal-offer-failed')).toBeNull();
+    });
+
+    it('should say that the new goals apply when only the answer was lost', async () => {
+      offerNow(OFFER);
+      await openWith(WEIGHTS);
+      await click('goal-offer-accept');
+      (await expectRequest('PUT', ANSWER)).error(new ProgressEvent('error'));
+      (await expectRequest('GET', '/api/goals?day=2026-12-28')).flush(OFFER.calculated!.goals);
+
+      await vi.waitFor(() => expect(find('goal-offer-accepted')).not.toBeNull());
+      expect(find('goal-offer-failed')).toBeNull();
+    });
+
+    it('should show the new goals next to the averages', async () => {
+      offerNow(OFFER);
+      await openWith(WEIGHTS);
+      await click('goal-offer-accept');
+      (await expectRequest('PUT', ANSWER)).flush(null);
+
+      const days = createDays({ '2026-12-28': 700 }, () => OFFER.calculated!.goals);
+      (await expectRequest('GET', LOAD_DAYS)).flush({ days });
+      await vi.waitFor(() => expect(text('calorie-table')).toContain('2,223'));
+    });
+
+    it('should show the new goals when the averages were still loading', async () => {
+      offerNow(OFFER);
+      const page = { userId: 'ana-id', weights: WEIGHTS, targetWeight: null };
+      (await expectRequest('GET', LOAD)).flush(page);
+      await click('goal-offer-accept');
+      // Its answer has the goals from before.
+      await expectRequest('GET', LOAD_DAYS);
+      (await expectRequest('PUT', ANSWER)).flush(null);
+
+      const days = createDays({ '2026-12-28': 700 }, () => OFFER.calculated!.goals);
+      (await expectRequest('GET', LOAD_DAYS)).flush({ days });
+      await vi.waitFor(() => expect(text('calorie-table')).toContain('2,223'));
+    });
+
+    it('should not hold up the page or a saved weight when it does not answer', async () => {
+      loadOffer = () => new Promise(() => {});
+      // Lets the 3 seconds pass at once.
+      const setTimer = window.setTimeout.bind(window);
+      vi.spyOn(window, 'setTimeout').mockImplementation(((run: () => void, ms?: number) =>
+        setTimer(run, ms === 3000 ? 0 : ms)) as typeof window.setTimeout);
+      await openWith(WEIGHTS);
+      expect(count('weight-dot')).toBe(3);
+      await enter('weight', '78');
+      await click('weight-save');
+      (await expectRequest('PUT', TODAY)).flush(null);
+
+      await vi.waitFor(() => expect(find('weight-saved')).not.toBeNull());
+      expect(find('goal-offer')).toBeNull();
     });
 
     it.each([
@@ -629,7 +683,9 @@ describe('Progress', () => {
 
       await vi.waitFor(() => expect(find('weight-saved')).not.toBeNull());
       expect(find('goal-offer')).not.toBeNull();
-      expect(text('goal-offer-announcement')).toBe('There is an offer to update your goals below.');
+      expect(text('goal-offer-announcement')).toContain(
+        'There is an offer to update your goals below. Your goals were calculated with 84 kg.',
+      );
     });
 
     it('should go when the weight is removed', async () => {

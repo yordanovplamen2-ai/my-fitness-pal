@@ -1,4 +1,11 @@
-import { isDay, isMeal, MAX_SAVE_ATTEMPTS, type Meal, parseBarcode } from '@calorie-tracker/shared';
+import {
+  canBeToday,
+  isDay,
+  isMeal,
+  MAX_SAVE_ATTEMPTS,
+  type Meal,
+  parseBarcode,
+} from '@calorie-tracker/shared';
 import { HTTPException } from 'hono/http-exception';
 
 const UUID = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i;
@@ -41,6 +48,20 @@ export function readAttempts(value: unknown): string[] {
 export function readDay(value: unknown): string {
   if (!isDay(value)) {
     throw new HTTPException(400, { message: 'The day must be a date as YYYY-MM-DD' });
+  }
+  return value;
+}
+
+/**
+ * Reads the user's date.
+ *
+ * @param value - The value from the request.
+ * @returns The day, as `YYYY-MM-DD`.
+ * @throws HTTPException when no user can have this date today.
+ */
+export function readToday(value: unknown): string {
+  if (!isDay(value) || !canBeToday(value, new Date())) {
+    throw new HTTPException(400, { message: 'The day must be today' });
   }
   return value;
 }
