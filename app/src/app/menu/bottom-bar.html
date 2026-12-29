@@ -59,6 +59,16 @@
           >{{ t('foods.title') }}</a
         >
       </li>
+      <li>
+        <a
+          class="option"
+          routerLink="/scan"
+          [queryParams]="selected.query()"
+          (click)="close()"
+          data-testid="scan-barcode"
+          >{{ t('scan.title') }}</a
+        >
+      </li>
     </ul>
   </p-drawer>
 </ng-container>

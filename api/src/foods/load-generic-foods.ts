@@ -10,6 +10,7 @@ const KEPT = [
   'ownerId',
   'isShared',
   'copyOf',
+  'barcode',
   'revision',
   'usdaId',
   'isFromUsda',

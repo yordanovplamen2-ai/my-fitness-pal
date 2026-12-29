@@ -1,0 +1,4 @@
+:host {
+  /* The notice sticks to the bottom of the page, not of this element. */
+  display: contents;
+}

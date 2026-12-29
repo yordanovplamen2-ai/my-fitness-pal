@@ -16,6 +16,10 @@ _Avoid_: Basic food, common food
 A packaged food identified by a barcode.
 _Avoid_: Branded food
 
+**Shop barcode**:
+A barcode that a shop gives out itself, which can mean something else in another shop. A product with one can't be shared.
+_Avoid_: Internal barcode, store code
+
 **Shared food**:
 A food added by a user and visible to everyone. Only its owner can edit it, and nobody once the owner's account is deleted.
 _Avoid_: Public food, community food

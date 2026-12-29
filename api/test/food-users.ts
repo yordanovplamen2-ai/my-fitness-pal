@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type {
   EntriesResponse,
   Entry,
+  FindBarcodeResponse,
   FoundFood,
   MyFood,
   MyFoodsResponse,
@@ -95,6 +96,12 @@ export async function list(user: User): Promise<readonly MyFood[]> {
 export async function search(user: User, query: string): Promise<readonly FoundFood[]> {
   const response = await user.send('POST', '/api/foods/search', { query });
   return ((await response.json()) as SearchFoodsResponse).foods;
+}
+
+export async function findBarcode(user: User, barcode: string): Promise<FoundFood | null> {
+  const response = await user.send('POST', '/api/foods/find-barcode', { barcode });
+  expect(response.status).toBe(200);
+  return ((await response.json()) as FindBarcodeResponse).food;
 }
 
 export async function searchNames(user: User, query: string): Promise<string[]> {

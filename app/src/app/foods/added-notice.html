@@ -1,0 +1,15 @@
+@let last = lastAdded();
+<app-undo-notice
+  *transloco="let t"
+  [text]="
+    last &&
+    t('foods.' + last.state, {
+      name: last.entry.name,
+      meal: t('today.meal.' + last.entry.meal),
+      calories: last.calories,
+    })
+  "
+  [undoable]="last?.state !== 'undone'"
+  [undoing]="undoing()"
+  (undo)="last && undo(last.entry)"
+/>

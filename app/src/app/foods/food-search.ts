@@ -14,14 +14,11 @@ import {
   viewChild,
 } from '@angular/core';
 import {
-  type Entry,
-  type Food,
   type FoundFood,
   isMeal,
   MAX_FOOD_QUERY_LENGTH,
   type Meal,
   type MyFood,
-  roundNutrient,
 } from '@calorie-tracker/shared';
 import { Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -33,11 +30,10 @@ import { Skeleton } from 'primeng/skeleton';
 import { LoadError } from '../core/load-error';
 import { SelectedDay } from '../core/selected-day';
 import { DayNote } from '../diary/day-note';
-import { EntriesApiService } from '../diary/entries-api.service';
 import { PreselectedMeal } from '../diary/preselected-meal';
-import { UndoNotice } from '../diary/undo-notice';
 import { SessionService } from '../session/session.service';
 import { AddFood } from './add-food';
+import { AddedNotice } from './added-notice';
 import { FoodForm } from './food-form';
 import { FoodList } from './food-list';
 import { FoodsApiService } from './foods-api.service';
@@ -52,19 +48,13 @@ interface Results {
   readonly foods: readonly FoundFood[];
 }
 
-/** The entry that was added last, which can be removed again. */
-interface LastAdded {
-  readonly entry: Entry;
-  readonly calories: string;
-  readonly state: 'added' | 'undone' | 'undoFailed';
-}
-
 /**
  * The page to search for foods and log them. It searches while the user types.
  */
 @Component({
   selector: 'app-food-search',
   imports: [
+    AddedNotice,
     AddFood,
     Button,
     Card,
@@ -77,7 +67,6 @@ interface LastAdded {
     MoreFoods,
     Skeleton,
     TranslocoDirective,
-    UndoNotice,
   ],
   templateUrl: './food-search.html',
   styleUrl: './food-search.css',
@@ -85,21 +74,19 @@ interface LastAdded {
 })
 export class FoodSearch {
   private readonly api = inject(FoodsApiService);
-  private readonly entriesApi = inject(EntriesApiService);
   private readonly session = inject(SessionService);
   private readonly preselected = inject(PreselectedMeal);
   private readonly router = inject(Router);
   private readonly addFood = viewChild(AddFood);
   protected readonly field = viewChild<ElementRef<HTMLElement>>('field');
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
-  private readonly notice = viewChild(UndoNotice);
   protected readonly query = signal('');
   /** What the search field starts with when it is shown again. */
   protected readonly startText = signal('');
   /** A food that the user just added, until it can be logged. */
   private readonly newFood = signal<MyFood | null>(null);
   /** The food that the form corrects, or `null` when it adds a missing one. */
-  protected readonly original = signal<Food | null>(null);
+  protected readonly original = signal<FoundFood | null>(null);
   /** The name of a corrected copy whose original was gone when it was saved. */
   protected readonly withoutOriginal = signal<string | null>(null);
   private timer?: ReturnType<typeof setTimeout>;
@@ -121,8 +108,6 @@ export class FoodSearch {
   });
   /** The meal to add to, or `null` until the user chooses one. */
   protected readonly chosenMeal = computed(() => this.pickedMeal() ?? this.preselected.meal());
-  protected readonly lastAdded = signal<LastAdded | null>(null);
-  protected readonly undoing = signal(false);
 
   protected readonly maxLength = MAX_FOOD_QUERY_LENGTH;
 
@@ -189,7 +174,7 @@ export class FoodSearch {
    *
    * @param original - The food to correct.
    */
-  protected openForm(original: Food | null = null): void {
+  protected openForm(original: FoundFood | null = null): void {
     this.original.set(original);
     this.withoutOriginal.set(null);
     this.startText.set(this.query());
@@ -233,35 +218,5 @@ export class FoodSearch {
   /** Searches again, because a food was changed or is gone. */
   protected refresh(): void {
     this.answer.reload();
-  }
-
-  protected showAdded(entry: Entry): void {
-    this.show(entry, 'added');
-  }
-
-  protected async undo(entry: Entry): Promise<void> {
-    const user = this.session.user.value();
-    if (!user || this.undoing()) {
-      return;
-    }
-    this.undoing.set(true);
-    try {
-      await this.entriesApi.removeEntry(user, entry.id);
-      // Another food can have been added meanwhile.
-      if (this.lastAdded()?.entry === entry) {
-        this.show(entry, 'undone');
-        this.notice()?.focusIfLost();
-      }
-    } catch (error) {
-      this.show(entry, 'undoFailed');
-      await this.session.restartIfEnded(error);
-    } finally {
-      this.undoing.set(false);
-    }
-  }
-
-  private show(entry: Entry, state: LastAdded['state']): void {
-    const calories = roundNutrient('calories', entry.nutrients.calories).toLocaleString();
-    this.lastAdded.set({ entry, calories, state });
   }
 }

@@ -1,18 +1,19 @@
 import {
   checkFood,
+  isShopBarcode,
   MAX_MY_FOODS,
   MAX_SAVE_ATTEMPTS,
   type MyFood,
   type MyFoodsResponse,
   type SaveMyFoodRequest,
 } from '@calorie-tracker/shared';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, DrizzleQueryError, eq, sql } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { requireSameUser, type UserEnv } from '../auth/auth';
 import type { Database } from '../db/database';
 import { foods, users } from '../db/schema';
-import { readId } from '../read-request';
+import { readBarcode, readId } from '../read-request';
 import { shownColumns } from './foods';
 import { removeAccents } from './query-words';
 import { isForEveryone } from './visible-foods';
@@ -23,6 +24,7 @@ const myFoodColumns = {
   revision: foods.revision,
   shared: foods.isShared,
   copyOf: foods.copyOf,
+  barcode: foods.barcode,
 };
 
 /**
@@ -56,10 +58,11 @@ export function createMyFoodsRoutes(db: Database) {
     const replaceable = [basedOn, revision, ...readAttempts(body?.attempts)];
     const shared = readShared(body?.shared);
     const copyOf = body?.copyOf == null ? null : readId(body.copyOf);
+    const barcode = body?.barcode == null ? null : readBarcode(body.barcode);
     requireSameUser(c, body?.userId);
     const userId = c.var.user.id;
     const values = { ...food, otherNames: listPlainWords(food.name), revision, isShared: shared };
-    const saved = await db.transaction(async (transaction) => {
+    const save = async (transaction: Pick<Database, 'select' | 'update' | 'insert' | '$count'>) => {
       // One save of a user at a time, so that several can't pass the limit or the revision together.
       await transaction
         .select({ id: users.id })
@@ -68,7 +71,7 @@ export function createMyFoodsRoutes(db: Database) {
         .for('no key update');
       const own = and(eq(foods.id, id), eq(foods.ownerId, userId));
       const [stored] = await transaction
-        .select({ revision: foods.revision, copyOf: foods.copyOf })
+        .select({ revision: foods.revision, copyOf: foods.copyOf, barcode: foods.barcode })
         .from(foods)
         .where(own)
         .for('update');
@@ -76,7 +79,7 @@ export function createMyFoodsRoutes(db: Database) {
         if (!replaceable.includes(stored.revision)) {
           throw new HTTPException(412, { message: 'The food was changed meanwhile' });
         }
-        refuseSharedCopy(shared, stored.copyOf);
+        refuseSharing(shared, stored);
         return transaction.update(foods).set(values).where(own).returning(myFoodColumns);
       }
       if (basedOn !== null) {
@@ -86,12 +89,21 @@ export function createMyFoodsRoutes(db: Database) {
         throw new HTTPException(422, { message: `A user can have ${MAX_MY_FOODS} foods` });
       }
       const original = copyOf && (await findOriginal(transaction, copyOf, userId));
-      refuseSharedCopy(shared, original);
+      const origin = original
+        ? { copyOf: original.id, barcode: original.barcode }
+        : { copyOf: null, barcode };
+      refuseSharing(shared, origin);
       return transaction
         .insert(foods)
-        .values({ id, ownerId: userId, ...values, copyOf: original })
-        .onConflictDoNothing()
+        .values({ id, ownerId: userId, ...values, ...origin })
+        .onConflictDoNothing({ target: foods.id })
         .returning(myFoodColumns);
+    };
+    const saved = await db.transaction(save).catch((error: unknown) => {
+      if (isBarcodeTaken(error)) {
+        throw new HTTPException(423, { message: 'A product with this barcode is already shared' });
+      }
+      throw error;
     });
     if (saved.length === 0) {
       throw new HTTPException(409, { message: 'The ID is taken' });
@@ -126,20 +138,36 @@ async function findOriginal(
   transaction: Pick<Database, 'select'>,
   id: string,
   userId: string,
-): Promise<string | null> {
+): Promise<{ id: string; barcode: string | null } | undefined> {
   const [original] = await transaction
-    .select({ id: foods.id })
+    .select({ id: foods.id, barcode: foods.barcode })
     .from(foods)
     .where(and(eq(foods.id, id), isForEveryone, sql`${foods.ownerId} IS DISTINCT FROM ${userId}`))
     // It can't be deleted until the copy refers to it.
     .for('key share');
-  return original?.id ?? null;
+  return original;
 }
 
-function refuseSharedCopy(shared: boolean | undefined, copyOf: string | null): void {
+function refuseSharing(
+  shared: boolean | undefined,
+  { copyOf, barcode }: Pick<MyFood, 'copyOf' | 'barcode'>,
+): void {
   if (shared && copyOf) {
     throw new HTTPException(400, { message: "A corrected copy can't be shared" });
   }
+  if (shared && barcode && isShopBarcode(barcode)) {
+    throw new HTTPException(400, { message: "A product with a shop's barcode can't be shared" });
+  }
+}
+
+/** Checks whether a save failed because everyone can find another product with the barcode. */
+function isBarcodeTaken(error: unknown): boolean {
+  const cause = error instanceof DrizzleQueryError ? error.cause : undefined;
+  return (
+    cause !== undefined &&
+    'constraint' in cause &&
+    cause.constraint === 'foods_barcode_for_everyone_index'
+  );
 }
 
 function readAttempts(attempts: unknown): string[] {

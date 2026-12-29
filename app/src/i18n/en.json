@@ -107,7 +107,12 @@
     "changedElsewhere": "This food was changed on another device, so it was not saved here.",
     "loadChanged": "Discard my changes and show it",
     "gone": "This food was deleted, so it can't be changed anymore.",
-    "tooMany": "You have {{ max }} foods, and more can't be added. Delete one under My foods first."
+    "tooMany": "You have {{ max }} foods, and more can't be added. Delete one under My foods first.",
+    "barcode": "Barcode: {{ barcode }}",
+    "shopBarcode": "Shops give out this kind of barcode themselves, and another shop can use the same one for something else. So this food can't be shared, and only you can see it.",
+    "barcodeTaken": "Not saved, because a product with this barcode is already shared, and there can only be one. You can save yours only for yourself. Scanning the barcode then opens yours.",
+    "saveForMe": "Save only for me",
+    "useShared": "Discard mine and use the shared one"
   },
   "foods": {
     "title": "Search foods",
@@ -236,6 +241,32 @@
   "notReady": {
     "title": "Progress",
     "text": "There is no progress to see yet. This part is still being built."
+  },
+  "scan": {
+    "title": "Scan barcode",
+    "addTitle": "Add a product",
+    "start": "Scan with the camera",
+    "close": "Close the camera",
+    "starting": "Opening the camera. Your browser may ask for permission.",
+    "scanning": "Hold the barcode in front of the camera. Pictures never leave your device.",
+    "read": "Barcode read: {{ barcode }}. Looking for the product.",
+    "known": "Barcode {{ barcode }}: {{ name }}",
+    "unknown": "Barcode {{ barcode }} is not known yet. Add the product with the values on its label.",
+    "failed": "Could not look for barcode {{ barcode }}.",
+    "problem": {
+      "denied": "This site may not use the camera. Allow it in the settings of your browser or device and try again, or type the barcode below.",
+      "missing": "No camera was found. Type the barcode below.",
+      "busy": "The camera can't be used right now, maybe because another app uses it. Close that app and try again, or type the barcode below.",
+      "failed": "The camera does not work here. Try again, or type the barcode below.",
+      "decoder": "The barcode reader could not be loaded. Check your connection and try again, or type the barcode below."
+    },
+    "typed": {
+      "label": "Or type the barcode",
+      "hint": "All digits below the bars, also the small ones at the sides.",
+      "find": "Find",
+      "length": "A barcode has 8, 12 or 13 digits. Enter all of them, also the small ones at the sides.",
+      "checkDigit": "This is not a barcode. Check the digits for a typing mistake."
+    }
   },
   "session": {
     "signIn": "Sign in with Google",

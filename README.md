@@ -54,6 +54,12 @@ Tests and `npm start` use the fake Google in `api/dev`, which is never deployed.
 
 After adding or changing the secret, run the site's last deploy again. A site that never had it says that the larger database is not available.
 
+## Barcodes
+
+The scanner reads EAN-13, EAN-8, UPC-A and UPC-E on the device with [zxing-wasm](https://github.com/Sec-ant/zxing-wasm) (MIT), a build of [ZXing-C++](https://github.com/zxing-cpp/zxing-cpp) (Apache 2.0). The app loads it from our own site when the scanner opens. `app/public/_headers` allows the camera.
+
+Browsers give the camera only to `localhost` and to sites with HTTPS, so try a phone on the test site.
+
 ## Live site
 
 https://calorie-tracker.pyordanov.workers.dev runs the `release` branch, with its own database in the repo secret `LIVE_DATABASE_URL`. `/api/site` returns the running version, commit and deploy date.

@@ -51,6 +51,11 @@ export const routes: Routes = [
     loadComponent: () => import('./foods/food-search').then((m) => m.FoodSearch),
   },
   {
+    path: 'scan',
+    canActivate: [signedInGuard],
+    loadComponent: () => import('./scan/scan-barcode').then((m) => m.ScanBarcode),
+  },
+  {
     path: 'progress',
     canActivate: [signedInGuard],
     loadComponent: () => import('./not-ready/not-ready').then((m) => m.NotReady),

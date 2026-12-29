@@ -6,6 +6,7 @@ export {
   parseDecimal,
   servingsOfAmount,
 } from './amount';
+export { type BarcodeProblem, isShopBarcode, parseBarcode, type ParsedBarcode } from './barcode';
 export type { ConsentRequest } from './consent';
 export { type CopyRequest, type DiaryPart, MAX_COPIED_ENTRIES } from './copy';
 export {
@@ -28,6 +29,8 @@ export type {
 } from './entry';
 export type { ErrorResponse } from './error';
 export {
+  type FindBarcodeRequest,
+  type FindBarcodeResponse,
   type Food,
   type FoundFood,
   MAX_FOOD_QUERY_LENGTH,

@@ -40,6 +40,7 @@ describe('loading the generic foods', () => {
           ownerId: null,
           isShared: false,
           copyOf: null,
+          barcode: null,
           revision: '',
           isGeneric: true,
           isFromUsda: false,

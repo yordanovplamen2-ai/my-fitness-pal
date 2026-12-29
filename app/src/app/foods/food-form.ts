@@ -19,9 +19,10 @@ import {
   checkFood,
   expectedCalories,
   fitFood,
-  type Food,
   FOOD_LIMITS,
   type FoodDetails,
+  type FoundFood,
+  isShopBarcode,
   MACROS,
   MAX_MY_FOODS,
   MAX_SAVE_ATTEMPTS,
@@ -58,7 +59,7 @@ interface Attempt {
   readonly content: string;
 }
 
-type Problem = 'failed' | 'changedElsewhere' | 'gone' | 'tooMany';
+type Problem = 'failed' | 'changedElsewhere' | 'gone' | 'tooMany' | 'barcodeTaken';
 
 /**
  * The form for a food that the user adds, changes or corrects.
@@ -92,14 +93,18 @@ export class FoodForm {
    * The food of someone else that a new one corrects, which starts with its values. It stays the same
    * while the form is open.
    */
-  readonly original = input<Food | null>(null);
+  readonly original = input<FoundFood | null>(null);
   /** The name to start a new food with. */
   readonly startName = input('');
+  /** The barcode of a new product, which is shared unless the user unticks it. */
+  readonly barcode = input<string | null>(null);
 
   readonly saved = output<MyFood>();
   readonly cancelled = output();
   /** The user wants to see the food with this ID as it was changed elsewhere. */
   readonly reload = output<string>();
+  /** The user wants the shared product with {@link barcode} in place of the new one. */
+  readonly useShared = output();
 
   protected readonly required = REQUIRED_NUTRIENTS;
   protected readonly optional = OPTIONAL_NUTRIENTS;
@@ -136,7 +141,19 @@ export class FoodForm {
 
   /** Whether it is a corrected copy, which can't be shared. */
   protected readonly isCopy = computed(() => !!(this.original() ?? this.food()?.copyOf));
-  protected readonly shared = linkedSignal(() => this.food()?.shared ?? false);
+  /** The barcode of the food in the form. It can't be changed. */
+  protected readonly foodBarcode = computed(() => {
+    const known = this.food() ?? this.original();
+    return known ? known.barcode : this.barcode();
+  });
+  /** Whether the food has a barcode of a shop, which means something else in another one. */
+  protected readonly isFromShop = computed(() => {
+    const barcode = this.foodBarcode();
+    return barcode !== null && isShopBarcode(barcode);
+  });
+  protected readonly shared = linkedSignal(
+    () => this.food()?.shared ?? (this.barcode() !== null && !this.isCopy() && !this.isFromShop()),
+  );
 
   /** The fields that the user left, whose problems are shown. */
   private readonly visited = linkedSignal<unknown, ReadonlySet<string>>({
@@ -241,7 +258,12 @@ export class FoodForm {
     this.saving.set(true);
     this.problem.set(null);
     try {
-      const values = { ...food, shared: this.shared(), copyOf: this.original()?.id ?? null };
+      const values = {
+        ...food,
+        shared: this.shared(),
+        copyOf: this.original()?.id ?? null,
+        barcode: this.foodBarcode(),
+      };
       const stored = await this.api.saveFood(
         user,
         this.foodId(),
@@ -259,11 +281,17 @@ export class FoodForm {
       }
     } finally {
       this.saving.set(false);
-      // The button loses the focus while it is disabled.
-      if (this.problem() && this.document.activeElement === this.document.body) {
+      // The button loses the focus while it is disabled, or right after a quick answer.
+      if (this.problem() && this.document.activeElement?.matches('body, :disabled')) {
         this.focusLater('[data-testid="food-save"] button');
       }
     }
+  }
+
+  /** Saves without sharing, because another product with the barcode is shared. */
+  protected saveForMe(): Promise<void> {
+    this.shared.set(false);
+    return this.save();
   }
 
   /** Names the next save. The same food keeps its revision, and a changed one gets another. */
@@ -315,6 +343,8 @@ function describeProblem(error: unknown): Problem {
       return 'changedElsewhere';
     case 422:
       return 'tooMany';
+    case 423:
+      return 'barcodeTaken';
     default:
       return 'failed';
   }

@@ -64,7 +64,7 @@
           "defaultConfiguration": "development",
           "options": {
             "proxyConfig": "proxy.conf.mjs",
-            "prebundle": { "exclude": ["@calorie-tracker/shared"] }
+            "prebundle": { "exclude": ["@calorie-tracker/shared", "zxing-wasm"] }
           }
         },
         "test": {

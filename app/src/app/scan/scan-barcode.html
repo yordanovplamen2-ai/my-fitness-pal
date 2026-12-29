@@ -1,0 +1,113 @@
+<ng-container *transloco="let t">
+  @let found = lookup();
+  <p-card>
+    <h1 #heading tabindex="-1" data-testid="scan-title">
+      {{
+        !formOpen() ? t('scan.title') : original() ? t('foods.correctTitle') : t('scan.addTitle')
+      }}
+    </h1>
+    <app-day-note />
+    <!-- The next "+" can change it while this page stays open. -->
+    <div aria-live="polite">
+      @if (loggable() && chosenMeal(); as meal) {
+        <p data-testid="chosen-meal">
+          {{ t('foods.addingTo', { meal: t('today.meal.' + meal) }) }}
+        </p>
+      }
+    </div>
+    <!-- Stays on the page, so that screen readers say it. -->
+    <div role="status">
+      @if (found && found.state !== 'failed') {
+        <p data-testid="scan-status">{{ t('scan.' + found.state, found) }}</p>
+      }
+      @if (withoutOriginal(); as name) {
+        <p data-testid="without-original">{{ t('foods.withoutOriginal', { name }) }}</p>
+      }
+    </div>
+    @if (loggable() && formOpen()) {
+      @if (original()) {
+        <p>{{ t('foods.correctHint') }}</p>
+      }
+      <!-- Deferred, because known products don't need it. -->
+      @defer (on immediate) {
+        <app-food-form
+          [original]="original()"
+          [barcode]="found && found.barcode"
+          (saved)="logNewFood($event)"
+          (cancelled)="cancel()"
+          (reload)="showChanged($event)"
+          (useShared)="found && useShared(found.barcode)"
+        />
+      } @placeholder {
+        <div class="loading" role="status" [attr.aria-label]="t('app.loading')">
+          <p-skeleton height="12rem" />
+        </div>
+      } @error {
+        <p-message severity="error">{{ t('foods.formError') }}</p-message>
+      }
+    } @else if (loggable()) {
+      @if (cameraOn()) {
+        <app-barcode-scanner (read)="find($event)" (closed)="closeCamera()" />
+      } @else {
+        <button
+          #startButton
+          pButton
+          type="button"
+          (click)="openCamera()"
+          data-testid="start-camera"
+        >
+          {{ t('scan.start') }}
+        </button>
+      }
+      @if (found && found.state === 'failed') {
+        <div class="error" data-testid="scan-error">
+          <app-load-error
+            [text]="t('scan.failed', found)"
+            [retrying]="restarting()"
+            (retry)="find(found.barcode)"
+          />
+        </div>
+      }
+      <form novalidate (ngSubmit)="findTyped()">
+        <label for="typed-barcode">{{ t('scan.typed.label') }}</label>
+        <div class="typed">
+          <input
+            pInputText
+            id="typed-barcode"
+            name="typed-barcode"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            maxlength="30"
+            [fluid]="true"
+            [invalid]="!!typedProblem()"
+            [attr.aria-invalid]="!!typedProblem()"
+            [attr.aria-describedby]="
+              typedProblem() ? 'typed-problem typed-barcode-hint' : 'typed-barcode-hint'
+            "
+            [ngModel]="typed()"
+            (ngModelChange)="type($event)"
+            data-testid="typed-barcode"
+          />
+          <p-button type="submit" [label]="t('scan.typed.find')" data-testid="find-barcode" />
+        </div>
+        <div aria-live="polite">
+          @if (typedProblem(); as problem) {
+            <small id="typed-problem" class="problem" data-testid="typed-problem">{{
+              t('scan.typed.' + problem)
+            }}</small>
+          }
+        </div>
+        <small id="typed-barcode-hint">{{ t('scan.typed.hint') }}</small>
+      </form>
+    }
+  </p-card>
+  <app-added-notice #notice />
+  <app-add-food
+    [meal]="chosenMeal()"
+    [fallbackFocus]="startButton()?.nativeElement"
+    (mealChange)="pickedMeal.set($event)"
+    (added)="finish($event, notice)"
+    (correct)="correct($event)"
+  />
+</ng-container>

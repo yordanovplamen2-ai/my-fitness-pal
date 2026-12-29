@@ -1,4 +1,4 @@
-import { isMeal, type Meal } from '@calorie-tracker/shared';
+import { isMeal, type Meal, parseBarcode } from '@calorie-tracker/shared';
 import { HTTPException } from 'hono/http-exception';
 
 const UUID = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i;
@@ -29,4 +29,19 @@ export function readMeal(value: unknown): Meal {
     throw new HTTPException(400, { message: 'The meal is unknown' });
   }
   return value;
+}
+
+/**
+ * Reads a barcode that the app sent.
+ *
+ * @param value - The value from the request.
+ * @returns The barcode in the form in which we store it.
+ * @throws HTTPException when it is not a barcode, or its check digit is wrong.
+ */
+export function readBarcode(value: unknown): string {
+  const barcode = typeof value === 'string' ? parseBarcode(value).barcode : null;
+  if (barcode === null) {
+    throw new HTTPException(400, { message: 'The barcode is not valid' });
+  }
+  return barcode;
 }
