@@ -46,13 +46,13 @@ describe('Scan a barcode', () => {
     ScanSteps.getFormBarcode().should('have.text', `Barcode: ${barcode}`);
     MyFoodsSteps.getShared().should('be.checked');
     ApplicationSteps.expectNoSidewaysScrolling();
-    MyFoodsSteps.enter('name', `Lyutenitsa ${barcode}`);
+    MyFoodsSteps.enter('name', `Scanned ${barcode}`);
     MyFoodsSteps.enterNutrients('80', '2', '12', '2.5');
     MyFoodsSteps.save();
     // And log it
     EntryDialogSteps.chooseMeal('lunch');
     EntryDialogSteps.submit();
-    UndoNoticeSteps.getNotice().should('contain.text', `Added to Lunch: Lyutenitsa ${barcode}`);
+    UndoNoticeSteps.getNotice().should('contain.text', `Added to Lunch: Scanned ${barcode}`);
     cy.get('@camera').should('have.been.calledOnce');
     // When another user may not use the camera
     SessionSteps.signOut();
@@ -68,7 +68,7 @@ describe('Scan a barcode', () => {
     ScanSteps.type(barcode.slice(0, -1) + ((Number(barcode.at(-1)) + 1) % 10));
     ScanSteps.getTypedProblem().should('contain.text', 'Check the digits');
     ScanSteps.type(barcode);
-    ScanSteps.getStatus().should('have.text', `Barcode ${barcode}: Lyutenitsa ${barcode}`);
+    ScanSteps.getStatus().should('have.text', `Barcode ${barcode}: Scanned ${barcode}`);
     EntryDialogSteps.getCalories().should('contain.text', '80 kcal');
     EntryDialogSteps.chooseMeal('dinner');
     EntryDialogSteps.submit();
