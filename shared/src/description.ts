@@ -276,8 +276,8 @@ class Reader {
     const foodStart = this.skipFillers(tokens, hasFilling ? next + 1 : next);
     const rest = tokens.slice(foodStart, half?.start);
     const inside = hasFilling && rest.length > 0 ? this.readLeading(rest) : null;
-    if (inside?.amount && isMeasure(inside.amount.unit)) {
-      // "Чаша с 200 мл мляко".
+    if (inside?.amount) {
+      // "Чаша с 200 мл мляко" and "чиния с две яйца".
       return { ...inside, amount: multiply(amount, inside.amount) };
     }
     if (!hasFilling && isOneOf(rest.at(0), this.words.fillings)) {
@@ -790,7 +790,9 @@ class Reader {
       const after = tokens.at(at + 3);
       const isPercentage =
         tokens.at(at + 2)?.text === '%' &&
-        (!isContent(after) || isOneOf(after, this.words.percentWords));
+        (after?.kind === 'number' ||
+          this.isEndOfFood(tokens, at + 3) ||
+          isOneOf(after, this.words.percentWords));
       return !this.findUnit(tokens, at) && !isPercentage;
     }
     if (text === '&') {
