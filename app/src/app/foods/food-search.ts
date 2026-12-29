@@ -214,10 +214,17 @@ export class FoodSearch {
       this.mealSelect()?.nativeElement.focus();
       return;
     }
+    // It stays while the user adds several foods, also after midnight.
+    this.pickedMeal.set(meal);
     const addition = await this.additions.add(food, meal);
     if (addition?.state === 'changed') {
       this.frequent.reload();
     }
+  }
+
+  /** Waits for what is being saved, and tells whether the page can be left without losing a food. */
+  canLeave(): boolean | Promise<boolean> {
+    return this.restarting() || this.additions.settle();
   }
 
   /** Notes a food that was logged with the dialog. */

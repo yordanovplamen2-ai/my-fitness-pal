@@ -1,4 +1,4 @@
-import type { Amount } from './entry';
+import type { WeighedAmount } from './entry';
 import type { Serving } from './food';
 import { roundTo } from './nutrition';
 
@@ -42,7 +42,7 @@ export function gramsInAmount(
  * @returns These servings, or only the amount's own one when they don't lead to its grams.
  */
 export function servingsOfAmount(
-  { amount, serving, grams }: Amount & { readonly grams: number },
+  { amount, serving, grams }: WeighedAmount,
   servings: readonly Serving[] | null,
 ): readonly Serving[] {
   if (servings && gramsInAmount(amount, serving, servings) === grams) {
@@ -61,9 +61,9 @@ export function servingsOfAmount(
  *   food has no such serving anymore, or would be out of range.
  */
 export function sameAmountAgain(
-  { amount, serving, grams }: Amount & { readonly grams: number },
+  { amount, serving, grams }: WeighedAmount,
   servings: readonly Serving[],
-): Amount & { readonly grams: number } {
+): WeighedAmount {
   const now = gramsInAmount(amount, serving, servings);
   return now === null ? { amount: grams, serving: null, grams } : { amount, serving, grams: now };
 }

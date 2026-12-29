@@ -8,13 +8,17 @@ export interface Amount {
   readonly serving: string | null;
 }
 
+/** An amount with its weight. */
+export interface WeighedAmount extends Amount {
+  readonly grams: number;
+}
+
 /** Food logged to a meal, with the name and nutrients that the food had then. */
-export interface Entry extends Amount {
+export interface Entry extends WeighedAmount {
   readonly id: string;
   readonly meal: Meal;
   readonly foodId: string | null;
   readonly name: string;
-  readonly grams: number;
   /** The servings that the food had then. */
   readonly servings: readonly Serving[];
   /** In the whole amount, not rounded. */

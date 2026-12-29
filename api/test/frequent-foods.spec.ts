@@ -292,7 +292,7 @@ describe('the usual amount', () => {
 describe('searching for logged foods', () => {
   const LAST_RICE = 'Rice cakes';
 
-  it('should put them first, also when they match less exactly in other words', async () => {
+  it('should put them first among foods that match as well', async () => {
     const [ana, boris] = [await start('ana'), await start('boris')];
     const before = await searchNames(ana, 'rice');
     expect(before[0]).not.toBe(LAST_RICE);
@@ -303,6 +303,17 @@ describe('searching for logged foods', () => {
     expect(after[0]).toBe(LAST_RICE);
     expect(after.slice(1).slice(0, 5)).toEqual(before.filter((n) => n !== LAST_RICE).slice(0, 5));
     expect(await searchNames(boris, 'rice')).toEqual(before);
+  });
+
+  it('should not put them before foods that match more words exactly', async () => {
+    const ana = await start('ana');
+    const logged = await add(ana, { name: 'Whiteish ricecake' });
+    await logAll(ana, logged.id, [1]);
+
+    const names = await searchNames(ana, 'white ric');
+
+    expect(names[0]).toBe('White rice, cooked');
+    expect(names).toContain(logged.name);
   });
 
   it('should not put the start of a word before the whole word', async () => {

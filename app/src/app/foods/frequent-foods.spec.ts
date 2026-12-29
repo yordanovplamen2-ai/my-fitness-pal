@@ -91,6 +91,8 @@ describe('Frequent foods', () => {
   };
   const answer = (save: (typeof saves)[number]) => save.flush(toEntry(save));
   const expectDiary = (day = DAY) => expectRequest('GET', `/api/entries?day=${day}`);
+  /** Gives a navigation the time that it would need. */
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 50));
   const refuse = (status: number) => [null, { status, statusText: 'Refused' }] as const;
 
   async function openPage(url: string, settings = {}): Promise<void> {
@@ -281,6 +283,19 @@ describe('Frequent foods', () => {
     expect(text('log-bar-calories')).toBe('405 kcal');
   });
 
+  it('should say above the search that a tap failed', async () => {
+    await open();
+    tap('Banana');
+    const field = find('food-query') as HTMLInputElement;
+    field.value = 'egg';
+    field.dispatchEvent(new Event('input'));
+    await vi.waitFor(() => expect(find('frequent-foods')).toBeNull());
+    (await expectSaves(1))[0].flush(...refuse(500));
+    (await expectDiary()).flush({ entries: [] });
+
+    await expectText('not-added', 'Could not add to Lunch: Banana');
+  });
+
   it('should say when the food is gone', async () => {
     await open();
     tap('Banana');
@@ -358,6 +373,28 @@ describe('Frequent foods', () => {
       expect(text('food-added', row('Milk'))).toBe('');
     });
 
+    it('should not remove a food that is added again meanwhile', async () => {
+      await open();
+      tap('Milk');
+      answer((await expectSaves(1))[0]);
+      await vi.waitFor(() => expect(find('undo')).not.toBeNull());
+      tap('Banana');
+      const [first] = await expectSaves(1);
+      press('undo');
+      first.flush(...refuse(500));
+      (await expectDiary()).flush({ entries: [] });
+      const removal = await expectRemoval(first);
+
+      tap('Banana');
+      const [second] = await expectSaves(1);
+      expect(idOf(second)).not.toBe(idOf(first));
+      removal.flush(null);
+      answer(second);
+
+      await expectText('food-added', 'Added: 1', row('Banana'));
+      await vi.waitFor(() => expect(find('food-problem')).toBeNull());
+    });
+
     it('should keep the food when it fails, and work the next time', async () => {
       await open();
       tap('Banana');
@@ -423,6 +460,43 @@ describe('Frequent foods', () => {
       expect(text('log-bar-calories')).toBe('305 kcal');
     });
 
+    it('should not move a failed tap to another meal', async () => {
+      await open();
+      tap('Banana');
+      const [lost] = await expectSaves(1);
+      lost.error(new ProgressEvent('error'));
+      (await expectDiary()).error(new ProgressEvent('error'));
+      await vi.waitFor(() => expect(find('food-problem')).not.toBeNull());
+
+      await choose('Breakfast');
+      expect(find('food-problem')).toBeNull();
+      expect(text('not-added')).toBe('Could not add to Lunch: Banana');
+      tap('Banana');
+
+      const [save] = await expectSaves(1);
+      expect(idOf(save)).not.toBe(idOf(lost));
+      answer(save);
+      (await expectDiary()).flush({ entries: [toEntry(lost), toEntry(save)] });
+      await vi.waitFor(() => expect(find('not-added')).toBeNull());
+      expect(text('food-added', row('Banana'))).toBe('Added: 1');
+    });
+
+    it('should keep the preselected meal after midnight once it was used', async () => {
+      vi.setSystemTime(new Date('2026-12-28T19:59:00Z'));
+      await open('/log', { preselectMeal: true });
+      expect(text('log-bar-meal')).toBe('Dinner, today');
+
+      vi.setSystemTime(new Date('2026-12-28T22:00:01Z'));
+      tap('Banana');
+
+      const [save] = await expectSaves(1);
+      expect(save.request.body).toMatchObject({ day: '2026-12-29', meal: 'dinner' });
+      answer(save);
+      (await expectDiary('2026-12-29')).flush({ entries: [toEntry(save)] });
+      await expectText('food-added', 'Added: 1', row('Banana'));
+      expect(text('log-bar-meal')).toBe('Dinner, today');
+    });
+
     it('should start the new day after midnight', async () => {
       await open();
       tap('Banana');
@@ -456,7 +530,7 @@ describe('Frequent foods', () => {
       const [save] = await expectSaves(1);
 
       press('log-done');
-      await harness.fixture.whenRenderingDone();
+      await settle();
       expect(TestBed.inject(Router).url).toBe('/log?meal=lunch');
       answer(save);
 
@@ -471,7 +545,7 @@ describe('Frequent foods', () => {
       (await expectDiary()).flush({ entries: [] });
 
       await vi.waitFor(() => expect(find('food-problem')).not.toBeNull());
-      await harness.fixture.whenRenderingDone();
+      await settle();
       expect(TestBed.inject(Router).url).toBe('/log?meal=lunch');
       press('log-done');
       await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/'));
@@ -492,17 +566,16 @@ describe('Frequent foods', () => {
     await expectText('log-bar-calories', '305 kcal');
   });
 
-  it('should open the diary only after a tap that is still being saved', async () => {
+  it('should leave only after a tap that is still being saved', async () => {
     await open();
     tap('Banana');
     const [save] = await expectSaves(1);
 
-    const left = harness.navigateByUrl('/');
-    await expectRequest('GET', `/api/goals?day=${DAY}`);
-    http.expectNone(`/api/entries?day=${DAY}`);
+    void harness.navigateByUrl('/');
+    await settle();
+    expect(TestBed.inject(Router).url).toBe('/log?meal=lunch');
     answer(save);
 
-    (await expectDiary()).flush({ entries: [toEntry(save)] });
-    await left;
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/'));
   });
 });

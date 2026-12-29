@@ -166,6 +166,7 @@
     "calories": "{{ calories }} kcal",
     "noMeal": "No meal chosen",
     "nothing": "Nothing added yet.",
+    "notAdded": "Could not add to {{ meal }}: {{ name }}",
     "loadError": "Calories could not be loaded",
     "done": "Done"
   },

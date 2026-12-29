@@ -1,14 +1,10 @@
-import { DOCUMENT } from '@angular/common';
 import {
-  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
-  DestroyRef,
   effect,
   type ElementRef,
   inject,
-  Injector,
   input,
   resource,
   signal,
@@ -20,9 +16,10 @@ import { type Meal, totalNutrients } from '@calorie-tracker/shared';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Button } from 'primeng/button';
 import { DayNames } from '../core/day-names';
+import { injectFocusIfLost } from '../core/inject-focus-if-lost';
 import { SelectedDay } from '../core/selected-day';
 import { EntriesApiService } from '../diary/entries-api.service';
-import { Additions, isStored } from './additions';
+import { Additions, hasFailed, isStored } from './additions';
 
 /**
  * The bar above the bottom bar while the user adds foods: what was added last, the calories of the
@@ -37,14 +34,14 @@ import { Additions, isStored } from './additions';
 })
 export class LogBar {
   private readonly api = inject(EntriesApiService);
-  private readonly destroyRef = inject(DestroyRef);
-  private readonly document = inject(DOCUMENT);
-  private readonly injector = inject(Injector);
+  private readonly focusIfLost = injectFocusIfLost();
   private readonly router = inject(Router);
   private readonly status = viewChild<ElementRef<HTMLElement>>('status');
 
   /** The meal to add to, or `null` until the user chooses one. */
   readonly meal = input.required<Meal | null>();
+  /** Whether the page shows the frequent foods, which say themselves when they were not added. */
+  readonly listShown = input.required<boolean>();
 
   protected readonly additions = inject(Additions);
   protected readonly selected = inject(SelectedDay);
@@ -72,6 +69,16 @@ export class LogBar {
     return totalNutrients(entries.map(({ nutrients }) => nutrients)).calories.toLocaleString();
   });
 
+  /** What was not added and no row says so. */
+  protected readonly notAdded = computed(() =>
+    this.additions
+      .all()
+      .filter(hasFailed)
+      .filter(
+        ({ day, meal }) => !this.listShown() || day !== this.selected.day() || meal !== this.meal(),
+      ),
+  );
+
   constructor() {
     // The API answers again when something was added.
     effect(() => {
@@ -86,30 +93,17 @@ export class LogBar {
 
   protected async undo(): Promise<void> {
     await this.additions.undo();
-    if (this.destroyRef.destroyed) {
-      return;
-    }
     // The button is gone.
-    afterNextRender(
-      () => {
-        if (this.document.activeElement === this.document.body) {
-          this.status()?.nativeElement.focus();
-        }
-      },
-      { injector: this.injector },
-    );
+    this.focusIfLost(() => this.status()?.nativeElement);
   }
 
-  /** Opens the selected day once everything is saved, or stays when something was not. */
+  /** Opens the selected day. The page first waits for what is being saved, and stays if that fails. */
   protected async finish(): Promise<void> {
     if (this.leaving()) {
       return;
     }
     this.leaving.set(true);
-    const worked = await this.additions.settle();
+    await this.router.navigate(['/'], { queryParams: this.selected.query() });
     this.leaving.set(false);
-    if (worked && !this.destroyRef.destroyed) {
-      await this.router.navigate(['/'], { queryParams: this.selected.query() });
-    }
   }
 }

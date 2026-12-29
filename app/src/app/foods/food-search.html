@@ -163,7 +163,7 @@
     }
   </p-card>
   @if (loggable() && !adding()) {
-    <app-log-bar [meal]="chosenMeal()" />
+    <app-log-bar [meal]="chosenMeal()" [listShown]="!query()" />
   }
   <app-add-food
     #addFood
