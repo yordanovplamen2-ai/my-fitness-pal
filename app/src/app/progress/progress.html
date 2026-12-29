@@ -1,0 +1,57 @@
+<ng-container *transloco="let t">
+  <h1 #heading tabindex="-1" data-testid="progress-title">{{ t('progress.title') }}</h1>
+  @if (loaded.error()) {
+    <p-card data-testid="progress-error">
+      <app-load-error
+        [text]="t('progress.loadError')"
+        [retrying]="restarting() || loaded.isLoading()"
+        (retry)="retry()"
+      />
+    </p-card>
+  } @else if (loaded.hasValue() && trend(); as trend) {
+    <fieldset>
+      <legend>{{ t('progress.period.label') }}</legend>
+      <div class="periods">
+        @for (name of periods; track name) {
+          <div class="period" [attr.data-testid]="'period-' + name">
+            <p-radiobutton
+              name="period"
+              [inputId]="'period-' + name"
+              [value]="name"
+              [ngModel]="period()"
+              (ngModelChange)="period.set($event)"
+            />
+            <label [for]="'period-' + name">{{ t('progress.period.' + name) }}</label>
+          </div>
+        }
+      </div>
+    </fieldset>
+    <p-card data-testid="weight-trend">
+      <h2>{{ t('progress.trend.title') }}</h2>
+      <!-- Live, because the focus stays on the period or the form. -->
+      <div class="summary" aria-live="polite" data-testid="trend-summary">
+        @if (summary(); as summary) {
+          <p class="value">{{ t('progress.trend.value', summary) }}</p>
+          <p>{{ t('progress.trend.' + summary.direction, summary.from) }}</p>
+        } @else {
+          <p>{{ t('progress.trend.none') }}</p>
+        }
+      </div>
+      @if (trend.weights.length > 0) {
+        <app-weight-chart [trend]="trend" [target]="loaded.value().target" />
+        <p class="hint">{{ t('progress.trend.hint') }}</p>
+      }
+    </p-card>
+    <app-weight-form
+      [weights]="loaded.value().weights"
+      (saved)="showSaved($event)"
+      (removed)="showRemoved($event)"
+      (outdated)="loaded.reload()"
+    />
+    <app-target-form [target]="loaded.value().target" (changed)="showTarget($event)" />
+  } @else {
+    <div role="status" [attr.aria-label]="t('app.loading')">
+      <p-skeleton height="24rem" />
+    </div>
+  }
+</ng-container>

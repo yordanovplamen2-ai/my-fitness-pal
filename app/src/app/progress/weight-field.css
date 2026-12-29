@@ -1,0 +1,9 @@
+:host {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+}
+
+label {
+  font-weight: 600;
+}

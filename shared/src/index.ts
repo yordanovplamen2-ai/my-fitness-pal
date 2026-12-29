@@ -14,6 +14,7 @@ export {
   addDays,
   canBeLogged,
   canBeToday,
+  daysBetween,
   isDay,
   isWithinYear,
   localDay,
@@ -153,3 +154,24 @@ export { SIGN_IN_PROBLEMS, type SessionResponse, type SignInProblem } from './se
 export type { SaveSettingsRequest, Settings } from './settings';
 export type { SiteResponse } from './site';
 export type { WelcomeResponse } from './welcome';
+export {
+  calculateTrend,
+  canHaveWeight,
+  firstTrendDay,
+  firstWeightDay,
+  isWeight,
+  parseWeight,
+  type Period,
+  PERIODS,
+  type PeriodTrend,
+  roundWeight,
+  type SaveTargetWeightRequest,
+  type SaveWeightRequest,
+  type TrendPoint,
+  type TrendWeight,
+  trendInPeriod,
+  type Weight,
+  WEIGHT_DECIMALS,
+  WEIGHT_RANGE,
+  type WeightsResponse,
+} from './weight';

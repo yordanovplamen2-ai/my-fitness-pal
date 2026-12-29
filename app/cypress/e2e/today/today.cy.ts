@@ -2,7 +2,7 @@ import { ApplicationSteps } from '../../steps/application.steps';
 import { ConsentSteps } from '../../steps/consent/consent.steps';
 import { FoodSearchSteps } from '../../steps/foods/food-search.steps';
 import { GoalsSteps } from '../../steps/goals/goals.steps';
-import { NotReadySteps } from '../../steps/not-ready/not-ready.steps';
+import { ProgressSteps } from '../../steps/progress/progress.steps';
 import { SessionSteps } from '../../steps/session/session.steps';
 import { TodaySteps } from '../../steps/today/today.steps';
 import { WelcomeSteps } from '../../steps/welcome/welcome.steps';
@@ -39,8 +39,8 @@ describe('Today', () => {
     // Then I can search for it
     FoodSearchSteps.getTitle().should('be.visible');
     FoodSearchSteps.getChosenMeal().should('have.text', 'Adding to Breakfast');
-    // But there is no progress to see yet
+    // And I can open my progress
     ApplicationSteps.followInBottomBar('progress');
-    NotReadySteps.getTitle().should('have.text', 'Progress');
+    ProgressSteps.getTitle().should('have.text', 'Progress');
   });
 });

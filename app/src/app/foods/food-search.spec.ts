@@ -230,7 +230,7 @@ describe('FoodSearch', () => {
 
   it('should not search after the page was left', async () => {
     type('ban');
-    const left = harness.navigateByUrl('/progress');
+    const left = harness.navigateByUrl('/settings');
     await left;
 
     finishTyping();

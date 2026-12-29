@@ -1,0 +1,68 @@
+:host {
+  /* Not a grid, where the notice could not stick above the bottom bar. */
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+h1,
+h2 {
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.5rem;
+}
+
+h1:focus {
+  outline: none;
+}
+
+h2 {
+  font-size: 1.125rem;
+}
+
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.periods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+
+.period {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.period label {
+  padding: 0.625rem 0;
+}
+
+.summary {
+  margin: 0.5rem 0 1rem;
+}
+
+.summary p {
+  margin: 0.25rem 0;
+}
+
+.value {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.hint {
+  margin: 0.75rem 0 0;
+  color: var(--p-text-muted-color);
+}

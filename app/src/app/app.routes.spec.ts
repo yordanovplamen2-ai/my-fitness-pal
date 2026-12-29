@@ -7,7 +7,6 @@ import { routes } from './app.routes';
 import { Consent } from './consent/consent';
 import { provideI18n } from './core/i18n';
 import { NotFound } from './not-found/not-found';
-import { NotReady } from './not-ready/not-ready';
 import { NotOpen } from './not-open/not-open';
 import { Today } from './today/today';
 import { Welcome } from './welcome/welcome';
@@ -86,18 +85,6 @@ describe('routes', () => {
         'textContent',
         expect.stringContaining('Breakfast'),
       ),
-    );
-  });
-
-  it('should say that the progress page is still being built', async () => {
-    const harness = await RouterTestingHarness.create();
-    const page = harness.navigateByUrl('/progress');
-    (await siteRequest()).flush({ open: true });
-    await answerSession({ email: 'ana@example.com', consented: true });
-
-    expect(await page).toBeInstanceOf(NotReady);
-    await vi.waitFor(() =>
-      expect(harness.routeNativeElement?.textContent).toContain('There is no progress to see yet.'),
     );
   });
 

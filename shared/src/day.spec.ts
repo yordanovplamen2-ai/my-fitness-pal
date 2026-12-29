@@ -3,6 +3,7 @@ import {
   addDays,
   canBeLogged,
   canBeToday,
+  daysBetween,
   isDay,
   isWithinYear,
   localDay,
@@ -145,6 +146,7 @@ describe.each(['Europe/Sofia', 'America/Santiago', 'Pacific/Kiritimati', 'Pacifi
       ['0050-01-01', 7, '0050-01-08'],
     ])('should count from %s by %s to %s', (day, days, expected) => {
       expect(addDays(day, days)).toBe(expected);
+      expect(daysBetween(day, expected)).toBe(days);
     });
 
     it.each([

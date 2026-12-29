@@ -34,6 +34,8 @@ export const users = pgTable('users', {
   consentedAt: timestamp('consented_at', { withTimezone: true }),
   /** Whether "+" selects the meal that fits the time of day. */
   preselectMeal: boolean('preselect_meal').notNull().default(true),
+  /** In kg, or null when the user has none. */
+  targetWeight: kilograms('target_weight'),
   /** How many searches and foods the user looked up at USDA since `usdaLookupsSince`. */
   usdaLookups: integer('usda_lookups').notNull().default(0),
   usdaLookupsSince: timestamp('usda_lookups_since', { withTimezone: true }),
@@ -70,6 +72,21 @@ export const goals = pgTable(
     fat: grams().notNull(),
   },
   (table) => [primaryKey({ columns: [table.userId, table.startsOn] })],
+);
+
+/** What users weighed, at most once a day. */
+export const weights = pgTable(
+  'weights',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    /** A date in the user's time zone. */
+    day: date().notNull(),
+    /** As the user entered it. */
+    kilograms: kilograms().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.day] })],
 );
 
 /** Foods, with their nutrients per 100 g. The unknown ones are null. */
@@ -332,6 +349,10 @@ function per100Grams(name = '') {
 
 function grams() {
   return numeric({ precision: 5, scale: 1, mode: 'number' });
+}
+
+function kilograms(name = '') {
+  return numeric(name, { precision: 4, scale: 1, mode: 'number' });
 }
 
 /** Text that is sorted by its bytes, so that an index can find the start of a word. */

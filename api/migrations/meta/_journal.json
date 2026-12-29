@@ -134,6 +134,13 @@
       "when": 1798527367184,
       "tag": "0018_portions-and-cooked-weight",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798534704731,
+      "tag": "0019_weights",
+      "breakpoints": true
     }
   ]
 }

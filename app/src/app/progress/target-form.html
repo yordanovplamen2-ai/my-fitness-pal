@@ -1,0 +1,39 @@
+<p-card *transloco="let t" data-testid="target-form">
+  <h2 #heading tabindex="-1">{{ t('progress.target.title') }}</h2>
+  <p>{{ t('progress.target.hint') }}</p>
+  <form (ngSubmit)="submit()">
+    <app-weight-field
+      fieldId="target-weight"
+      [label]="t('progress.target.weight')"
+      [text]="text()"
+      (textChange)="setText($event)"
+    />
+    <div class="result" aria-live="polite">
+      @if (result(); as result) {
+        <p-message
+          [severity]="result === 'failed' ? 'error' : 'success'"
+          [attr.data-testid]="result === 'failed' ? 'target-error' : 'target-saved'"
+          >{{ t('progress.target.' + result) }}</p-message
+        >
+      }
+    </div>
+    <div class="buttons">
+      <p-button
+        type="submit"
+        [label]="t('progress.target.save')"
+        [disabled]="!complete()"
+        [loading]="busy() === 'saving'"
+        data-testid="target-save"
+      />
+      @if (target() !== null) {
+        <p-button
+          severity="secondary"
+          [label]="t('progress.target.remove')"
+          [loading]="busy() === 'removing'"
+          (onClick)="store(null)"
+          data-testid="target-remove"
+        />
+      }
+    </div>
+  </form>
+</p-card>
