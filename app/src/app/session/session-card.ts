@@ -22,7 +22,7 @@ export class SessionCard {
   private readonly session = inject(SessionService);
   private readonly signInProvider = inject(SignInProvider);
 
-  /** Why the last sign-in did not work. It comes from the address, so it can be anything. */
+  /** Why to sign in, such as a problem last time. It comes from the address, so it can be anything. */
   readonly problem = input<string>();
 
   protected readonly user = this.session.user;
