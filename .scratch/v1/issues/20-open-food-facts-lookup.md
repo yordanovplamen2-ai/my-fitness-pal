@@ -24,7 +24,7 @@ Checked by hand on 2026-12-29, locally with the fake Google and the fake Open Fo
 - Three scans at once from two users give one product. With the database stopped, trying again works once it is back.
 - The API tests of the previous version pass on the new schema, apart from three that list the schema itself.
 - The API's log has no barcodes.
-- The real Open Food Facts, with a few reads in Cloudflare's local runtime: Nutella, Coca-Cola and an unknown barcode, each in under 0.3 s.
+- The real Open Food Facts, with a few reads in Cloudflare's local runtime: Nutella, Coca-Cola and an unknown barcode, each in under 0.3 s. A real beer was converted correctly, too.
 - No real phone, real camera or screen reader was used, and the lookup was not tried on the test site, because it needs an account.
 
 How Open Food Facts wants to be used, read on 2026-12-29:
