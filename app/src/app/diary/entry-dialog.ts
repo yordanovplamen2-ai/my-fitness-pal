@@ -70,6 +70,8 @@ export class EntryDialog<T extends DialogFood> {
   /** Gets the focus when the button that opened the dialog is gone. */
   readonly fallbackFocus = input<HTMLElement>();
   readonly saved = output<Entry>();
+  /** The dialog is gone from the page. */
+  readonly closed = output();
 
   private opener: Element | null = null;
 
@@ -139,11 +141,12 @@ export class EntryDialog<T extends DialogFood> {
   }
 
   /** Returns the focus to what opened the dialog, because PrimeNG does not. */
-  protected returnFocus(): void {
+  protected finishClosing(): void {
     const target = this.opener?.isConnected ? this.opener : this.fallbackFocus();
     if (target instanceof HTMLElement) {
       target.focus();
     }
+    this.closed.emit();
   }
 
   protected async submit(): Promise<void> {
