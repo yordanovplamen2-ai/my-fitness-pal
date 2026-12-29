@@ -108,6 +108,11 @@ describe('AddFood', () => {
     await harness.fixture.whenStable();
   }
 
+  // The first load compiles PrimeNG, which would count towards the time limit of the first test.
+  beforeAll(async () => {
+    await Promise.all([import('./food-search'), import('../diary/entry-dialog')]);
+  });
+
   beforeEach(async () => {
     vi.stubEnv('TZ', 'Europe/Sofia');
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-28T21:59:55Z') });
