@@ -5,11 +5,8 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { Button } from 'primeng/button';
 import { Message } from 'primeng/message';
 import { downloadFile } from '../core/download-file';
-import { signalPerUser } from '../core/signal-per-user';
 import { SessionService } from '../session/session.service';
-import { ExportApiService } from './export-api.service';
-
-const FILE_NAME = 'calorie-tracker-export.json';
+import { ExportService } from './export.service';
 
 /** Errors of the share sheet after which the user can open it again. */
 const NOT_SHARED = ['AbortError', 'InvalidStateError', 'NotAllowedError'];
@@ -27,15 +24,14 @@ const NOT_SHARED = ['AbortError', 'InvalidStateError', 'NotAllowedError'];
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DataExport {
-  private readonly api = inject(ExportApiService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly document = inject(DOCUMENT);
+  private readonly export = inject(ExportService);
   private readonly router = inject(Router);
   private readonly session = inject(SessionService);
 
-  protected readonly state = signalPerUser<'start' | 'loading' | 'failed'>('start');
-  /** Waits for a tap, because the share sheet only opens shortly after one. */
-  protected readonly file = signalPerUser<File | null>(null);
+  protected readonly state = this.export.state;
+  protected readonly unsaved = this.export.unsaved;
 
   protected async load(): Promise<void> {
     const userId = this.session.userId();
@@ -43,23 +39,28 @@ export class DataExport {
       return;
     }
     this.state.set('loading');
-    this.file.set(null);
+    this.unsaved.set(null);
     try {
-      const data = await this.api.load(userId);
+      const file = await this.export.load(userId);
       // The user can have signed out meanwhile.
       if (this.session.userId() !== userId) {
         return;
       }
-      const type = 'application/json';
-      const file = new File([JSON.stringify(data, null, 1)], FILE_NAME, { type });
       this.state.set('start');
-      if (this.canShare(file)) {
-        this.file.set(file);
-        await this.share(file);
-      } else {
+      if (!this.canShare(file)) {
         downloadFile(this.document, file);
+        return;
+      }
+      this.unsaved.set(file);
+      // On another page, it would come as a surprise. Settings still has the file.
+      if (!this.destroyRef.destroyed) {
+        await this.share(file);
       }
     } catch (error) {
+      if (this.session.userId() !== userId) {
+        return;
+      }
+      this.state.set('failed');
       if (this.destroyRef.destroyed) {
         return;
       }
@@ -67,7 +68,6 @@ export class DataExport {
       if (this.session.user.hasValue() && !this.session.user.value()) {
         await this.router.navigateByUrl('/?signInProblem=ended');
       }
-      this.state.set('failed');
     }
   }
 
@@ -75,10 +75,10 @@ export class DataExport {
     this.state.set('start');
     try {
       await navigator.share({ files: [file] });
-      this.file.set(null);
+      this.unsaved.set(null);
     } catch (error) {
       if (!NOT_SHARED.includes((error as Error).name)) {
-        this.file.set(null);
+        this.unsaved.set(null);
         this.state.set('failed');
       }
     }

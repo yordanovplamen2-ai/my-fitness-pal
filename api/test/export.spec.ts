@@ -389,6 +389,26 @@ describe('GET /api/export', () => {
     expect(diary.map(({ name }) => name)).toEqual(rows.map(({ name }) => name));
   });
 
+  it('should have fewer entries in a part when they have many foods', async () => {
+    const lena = await start('lena');
+    const food: SavedMealFood = {
+      ...{ foodId: null, name: 'Rice', nameBg: null, ...NUTRIENTS, servings: [] },
+      ...{ amount: 1, serving: null, grams: 1 },
+    };
+    const rows = Array.from({ length: 30 }, (_, index) => ({
+      ...{ id: randomUUID(), userId: lena.userId, day: '2026-12-02', meal: 'lunch' as const },
+      ...{ name: `Meal ${index}`, amount: 1, grams: 1, ...NUTRIENTS },
+      savedMealFoods: Array.from({ length: 49 }, () => food),
+    }));
+    await db.insert(entries).values(rows);
+    const parts = await Promise.all([0, 1, 2, 3].map((part) => readPart(lena, part)));
+    const diaries = parts.map(({ file }) => file['diary'] as { name: string }[]);
+
+    expect(diaries.map(({ length }) => length)).toEqual([10, 10, 10, 0]);
+    expect(diaries.flat().map(({ name }) => name)).toEqual(rows.map(({ name }) => name));
+    expect(parts.map(({ hasMore }) => hasMore)).toEqual([true, true, false, false]);
+  });
+
   it('should tell when the data changed between two parts', async () => {
     const olga = await start('olga');
     const day = { userId: olga.userId, day: '2026-12-01' };

@@ -12,7 +12,10 @@ export interface SessionResponse extends Settings {
   readonly consented: boolean;
 }
 
-/** Why a sign-in did not work, or is needed again. The app reads it from the address, as in `/?signInProblem=<problem>`. */
+/**
+ * Why a sign-in did not work, or is needed again. The app reads it from the address, as in
+ * `/?signInProblem=<problem>`.
+ */
 export const SIGN_IN_PROBLEMS = [
   'cancelled',
   'failed',

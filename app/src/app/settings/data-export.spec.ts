@@ -113,7 +113,7 @@ describe('DataExport', () => {
     await answer(0, { hasMore: true, file: {} });
     (await expectRequest(urlOf(1))).flush(...fail(500));
 
-    await vi.waitFor(() => expect(find('export-error')?.textContent).toContain('try again'));
+    await vi.waitFor(() => expect(find('export-error')?.textContent).toContain('Try again'));
     expect(downloaded).toEqual([]);
 
     press('export');
@@ -174,6 +174,17 @@ describe('DataExport', () => {
         expect(share).toHaveBeenCalledTimes(2);
       },
     );
+
+    it('should not open the share sheet on another page, but keep the file for Settings', async () => {
+      press('export');
+      const request = await expectRequest(urlOf(0));
+      fixture.destroy();
+      request.flush({ state: 'a', hasMore: false, file: {} });
+      fixture = TestBed.createComponent(DataExport);
+
+      await vi.waitFor(() => expect(find('export-save')).not.toBeNull());
+      expect(share).not.toHaveBeenCalled();
+    });
 
     it('should say when sharing fails', async () => {
       share.mockRejectedValue(new DOMException('', 'DataError'));

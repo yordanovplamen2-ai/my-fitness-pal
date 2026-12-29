@@ -5,7 +5,7 @@ import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { requireSameUser, type UserEnv } from '../auth/auth';
 import type { Database } from '../db/database';
-import { copies, entries, foods, goals, savedMeals, sessions, users, weights } from '../db/schema';
+import { foods, users } from '../db/schema';
 import { type ExportedFields, type ExportedTable, USER_DATA } from './user-data';
 
 const ABOUT = {
@@ -14,39 +14,12 @@ const ABOUT = {
   days: 'Days are dates in your time zone at that moment, which is not stored. Times are in UTC.',
   null: 'null is unknown, not set or not chosen.',
   names:
-    'Our own foods have an English name and a Bulgarian one in "nameBg". Other foods have one name, in any language. "bg" of a serving has its Bulgarian name after 1 and after other numbers.',
+    'Generic foods have an English name and a Bulgarian one in "nameBg". Other foods have one name, in any language. "bg" of a serving has its Bulgarian name after 1 and after other numbers.',
+  amounts: '"amount" is a number of the serving in "serving", or grams without one.',
   diary:
-    'The nutrients of an entry are for the whole amount, as they were when you logged it. "myFoodId", "savedMeal.id" and "copyId" refer to "foods", "savedMeals" and "copies".',
+    'The nutrients of an entry are for the whole amount, as they were when you logged it. "myFoodId", "savedMeal.id" and "copyId" refer to "foods", "savedMeals" and "copies". Without "savedMeal.portions" it is 1.',
   notIncluded:
-    'Tokens that keep you signed in, technical values, and which foods of others or of ours an entry or a saved meal refers to.',
-};
-
-/** A list in the file. */
-interface ExportedList {
-  readonly data: ExportedTable;
-  /** Never the same for two rows of a user. */
-  readonly order: SQL;
-  /** How many rows a part has, so that it fits into the 10 ms of a Worker. */
-  readonly rows: number;
-}
-
-const LISTS: Readonly<Record<string, ExportedList>> = {
-  goals: { data: USER_DATA.goals, order: sql`${goals.startsOn}`, rows: 500 },
-  weights: { data: USER_DATA.weights, order: sql`${weights.day}`, rows: 500 },
-  foods: { data: USER_DATA.foods, order: sql`${foods.name}, ${foods.id}`, rows: 100 },
-  // Each can have 50 foods.
-  savedMeals: {
-    data: USER_DATA.savedMeals,
-    order: sql`${savedMeals.name}, ${savedMeals.id}`,
-    rows: 10,
-  },
-  diary: { data: USER_DATA.entries, order: sql`${entries.day}, ${entries.position}`, rows: 500 },
-  copies: { data: USER_DATA.copies, order: sql`${copies.toDay}, ${copies.id}`, rows: 200 },
-  signIns: {
-    data: USER_DATA.sessions,
-    order: sql`${sessions.expiresAt}, ${sessions.tokenHash}`,
-    rows: 200,
-  },
+    'Tokens that keep you signed in, technical values, and which foods of others or of ours an entry, a saved meal or a corrected copy refers to.',
 };
 
 /**
@@ -81,28 +54,30 @@ export function createExportRoutes(db: Database) {
  * @returns An {@link ExportPart} as JSON, or `undefined` without such a user.
  */
 async function exportPart(db: Database, userId: string, part: number): Promise<string | undefined> {
-  const lists = Object.entries(LISTS).map(([name, list]) => [name, readList(list, userId, part)]);
-  const file = {
+  const { users: user, ...tables } = USER_DATA;
+  const others = Object.entries(tables)
+    .filter(([, { owner }]) => owner)
+    .map(([name, data]) => [name, readTable(data, userId, part)]);
+  const fields = {
     format: sql`'calorie-tracker-export'`,
     formatVersion: sql`1`,
     exportedAt: writeTime(sql`now()`),
     about: sql`${JSON.stringify(ABOUT)}::json`,
-    ...USER_DATA.users.fields,
-    profile: readRow(USER_DATA.profiles, userId),
-    lastRemovedEntry: readRow(USER_DATA.removedEntries, userId),
-    ...(Object.fromEntries(lists) as Record<string, SQL>),
+    ...user.fields,
+    ...(Object.fromEntries(others) as Record<string, SQL>),
   };
   const { rows } = await db.execute<Omit<ExportPart, 'file'> & { file: string }>(sql`
     WITH my_foods AS (SELECT ${foods.id} FROM ${foods} WHERE ${foods.ownerId} = ${userId})
     SELECT stored.state, stored.has_more AS "hasMore", row_to_json(file)::text AS file
     FROM
-      (SELECT ${listFields(file)} FROM ${users} WHERE ${users.id} = ${userId}) AS file,
+      (SELECT ${listFields(fields)} FROM ${users} WHERE ${users.id} = ${userId}) AS file,
       (${readState(userId, part)}) AS stored
   `);
-  const [read] = rows;
+  const [found] = rows;
   // Put together as text, because reading the file would take most of the time.
   return (
-    read && `{"state":${JSON.stringify(read.state)},"hasMore":${read.hasMore},"file":${read.file}}`
+    found &&
+    `{"state":${JSON.stringify(found.state)},"hasMore":${found.hasMore},"file":${found.file}}`
   );
 }
 
@@ -114,9 +89,11 @@ async function exportPart(db: Database, userId: string, part: number): Promise<s
 function readState(userId: string, part: number): SQL {
   const counts = Object.values(USER_DATA)
     .filter(({ owner }) => owner)
-    .map((data) => {
-      const list = Object.values(LISTS).find((other) => other.data === data);
-      const shown = list ? sql`count(*) > ${(part + 1) * list.rows}::int` : sql`false`;
+    .map((data: ExportedTable) => {
+      const { list } = data;
+      const shown = list
+        ? sql`coalesce(sum(${sizeOf(list)}), 0) > ${(part + 1) * list.rows}::int`
+        : sql`false`;
       return sql`
         SELECT count(*) AS stored, sum(hashtextextended(xmin::text, 0)) AS written,
           ${shown} AS has_more
@@ -134,27 +111,36 @@ function readState(userId: string, part: number): SQL {
     )}) AS tables`;
 }
 
-function readRow({ table, owner, fields }: ExportedTable, userId: string): SQL {
-  return sql`(
-    SELECT row_to_json(one)
-    FROM (SELECT ${listFields(fields)} FROM ${table} WHERE ${owner} = ${userId}) AS one
-  )`;
-}
-
-function readList({ data, order, rows }: ExportedList, userId: string, part: number): SQL {
-  const { table, owner, fields } = data;
-  // Finds the rows first, so that nothing is written for those of earlier parts.
+function readTable(data: ExportedTable, userId: string, part: number): SQL {
+  const { table, owner, fields, list } = data;
+  if (!list) {
+    return sql`(
+      SELECT row_to_json(one)
+      FROM (SELECT ${listFields(fields)} FROM ${table} WHERE ${owner} = ${userId}) AS one
+    )`;
+  }
+  const { order, rows } = list;
+  const size = sizeOf(list);
+  // Finds the rows first, so that nothing is written for those of other parts.
   return sql`(
     SELECT coalesce(json_agg(one), '[]')
     FROM (
       SELECT ${listFields(fields)}
       FROM (
-        SELECT * FROM ${table} WHERE ${owner} = ${userId}
-        ORDER BY ${order} LIMIT ${rows} OFFSET ${part * rows}
+        SELECT * FROM (
+          SELECT *, sum(${size}) OVER (ORDER BY ${order}) - ${size} AS size_before
+          FROM ${table} WHERE ${owner} = ${userId}
+        ) AS sized
+        WHERE size_before >= ${part * rows}::int AND size_before < ${(part + 1) * rows}::int
       ) AS ${table}
       ORDER BY ${order}
     ) AS one
   )`;
+}
+
+/** Counts a row and the foods inside it. */
+function sizeOf({ foods }: NonNullable<ExportedTable['list']>): SQL {
+  return foods ? sql`(1 + coalesce(jsonb_array_length(${foods}), 0))` : sql`1`;
 }
 
 function listFields(fields: ExportedFields): SQL {
