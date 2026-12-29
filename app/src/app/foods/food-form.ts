@@ -21,6 +21,7 @@ import {
   type FoundFood,
   type IncompleteProduct,
   isShopBarcode,
+  CALORIES_AND_MACROS,
   MACROS,
   MAX_MY_FOODS,
   type MyFood,
@@ -39,10 +40,9 @@ import { FoodFormField } from './food-form-field';
 import { OpenFoodFactsCredit } from './open-food-facts-credit';
 import { MyFoodsApiService } from './my-foods-api.service';
 
-const REQUIRED_NUTRIENTS = ['calories', ...MACROS] as const;
 /** What the calories are compared with. */
-const COMPARED = [...REQUIRED_NUTRIENTS, 'macros', 'fibre'] as const;
-const NUTRIENTS = [...REQUIRED_NUTRIENTS, ...OPTIONAL_NUTRIENTS] as const;
+const COMPARED = [...CALORIES_AND_MACROS, 'macros', 'fibre'] as const;
+const NUTRIENTS = [...CALORIES_AND_MACROS, ...OPTIONAL_NUTRIENTS] as const;
 
 /** A serving as it was typed. */
 interface ServingTexts {
@@ -104,7 +104,7 @@ export class FoodForm {
   /** The user wants the shared product with {@link barcode} in place of the new one. */
   readonly useShared = output();
 
-  protected readonly required = REQUIRED_NUTRIENTS;
+  protected readonly required = CALORIES_AND_MACROS;
   protected readonly optional = OPTIONAL_NUTRIENTS;
   protected readonly limits = FOOD_LIMITS;
   protected readonly maxFoods = MAX_MY_FOODS;
@@ -207,7 +207,7 @@ export class FoodForm {
   protected readonly mismatch = computed(() => {
     const { problems } = this.checked();
     const isReadable = !COMPARED.some((field) => problems[field]);
-    if (!isReadable || !(this.start() || this.isVisited(...REQUIRED_NUTRIENTS))) {
+    if (!isReadable || !(this.start() || this.isVisited(...CALORIES_AND_MACROS))) {
       return null;
     }
     // Calories and macros are never empty here.

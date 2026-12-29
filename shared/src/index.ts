@@ -81,6 +81,7 @@ export {
   type UsdaFood,
 } from './food';
 export {
+  CALORIES_AND_MACROS,
   caloriesInMacros,
   GOAL_RANGES,
   type Goals,

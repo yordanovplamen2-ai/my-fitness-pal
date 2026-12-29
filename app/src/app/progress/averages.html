@@ -58,7 +58,7 @@
       }
     </div>
     @if (hasBars()) {
-      <app-calorie-chart [averages]="averages" [weekly]="period() === 'threeMonths'" />
+      <app-calorie-chart [averages]="averages" />
     }
   } @else {
     <div role="status" [attr.aria-label]="t('app.loading')">

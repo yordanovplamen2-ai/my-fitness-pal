@@ -3,6 +3,9 @@ export const MACROS = ['protein', 'carbs', 'fat'] as const;
 
 export type Macro = (typeof MACROS)[number];
 
+/** What goals are set for, in the order they are shown. */
+export const CALORIES_AND_MACROS = ['calories', ...MACROS] as const;
+
 /** An amount of each macro, in grams or as a percentage of calories. */
 export type Macros = Readonly<Record<Macro, number>>;
 

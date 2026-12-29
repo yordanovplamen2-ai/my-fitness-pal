@@ -1,11 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { addDays, daysBetween, type PeriodTrend, roundWeight } from '@calorie-tracker/shared';
+import { daysBetween, type PeriodTrend, roundWeight } from '@calorie-tracker/shared';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { DayNames } from '../core/day-names';
+import { findChartDates } from './chart-dates';
 import { createWeightAxis } from './weight-axis';
-
-/** Which part of the period each date below the chart stands for. */
-const DATE_SHARES = [0, 1 / 3, 2 / 3, 1];
 
 /**
  * Draws the weight trend as a line and the logged weights as faint dots, with a table of the values.
@@ -40,11 +38,9 @@ export class WeightChart {
     const target = this.target();
     return target !== null && this.axis().hasTarget ? this.findY(target) : null;
   });
-  protected readonly dates = computed(() => {
-    const { firstDay, lastDay } = this.trend();
-    const days = daysBetween(firstDay, lastDay);
-    return DATE_SHARES.map((share) => addDays(firstDay, Math.round(share * days)));
-  });
+  protected readonly dates = computed(() =>
+    findChartDates(this.trend().firstDay, this.trend().lastDay),
+  );
   protected readonly dots = computed(() =>
     this.trend().weights.map(({ day, kilograms }) => ({
       day,

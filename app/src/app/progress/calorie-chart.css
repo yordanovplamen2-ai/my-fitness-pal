@@ -13,9 +13,13 @@ h3 {
   stroke-width: 1.5;
 }
 
-.zero {
+.low {
   stroke: var(--p-primary-color);
   stroke-width: 3;
+}
+
+.low.today {
+  stroke-width: 1.5;
 }
 
 .goal {

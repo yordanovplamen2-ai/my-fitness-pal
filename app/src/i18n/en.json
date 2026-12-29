@@ -426,7 +426,8 @@
         "chart": "Bar chart of calories per day from {{ from }} to {{ to }}. “Show as a table” below has all values.",
         "bar": "Calories",
         "column": "Day",
-        "calories": "Calories (kcal)"
+        "calories": "Calories (kcal)",
+        "goal": "Goal (kcal)"
       },
       "weekly": {
         "title": "Average calories per day, by week",
@@ -434,11 +435,11 @@
         "bar": "Weekly average",
         "hint": "Weeks start on Monday. The first and the last one can be shorter.",
         "column": "Week",
-        "calories": "Average (kcal)"
+        "calories": "Average (kcal)",
+        "goal": "Average goal (kcal)"
       },
       "unit": "kcal",
       "today": "Today, not counted",
-      "goalColumn": "Goal (kcal)",
       "noEntries": "No entries",
       "noGoal": "None"
     }

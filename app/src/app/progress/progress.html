@@ -1,5 +1,22 @@
 <ng-container *transloco="let t">
   <h1 #heading tabindex="-1" data-testid="progress-title">{{ t('progress.title') }}</h1>
+  <fieldset>
+    <legend>{{ t('progress.period.label') }}</legend>
+    <div class="periods">
+      @for (name of periods; track name) {
+        <div class="period" [attr.data-testid]="'period-' + name">
+          <p-radiobutton
+            name="period"
+            [inputId]="'period-' + name"
+            [value]="name"
+            [ngModel]="period()"
+            (ngModelChange)="period.set($event)"
+          />
+          <label [for]="'period-' + name">{{ t('progress.period.' + name) }}</label>
+        </div>
+      }
+    </div>
+  </fieldset>
   @if (loaded.error()) {
     <p-card data-testid="progress-error">
       <app-load-error
@@ -9,23 +26,6 @@
       />
     </p-card>
   } @else if (loaded.hasValue() && trend(); as trend) {
-    <fieldset>
-      <legend>{{ t('progress.period.label') }}</legend>
-      <div class="periods">
-        @for (name of periods; track name) {
-          <div class="period" [attr.data-testid]="'period-' + name">
-            <p-radiobutton
-              name="period"
-              [inputId]="'period-' + name"
-              [value]="name"
-              [ngModel]="period()"
-              (ngModelChange)="period.set($event)"
-            />
-            <label [for]="'period-' + name">{{ t('progress.period.' + name) }}</label>
-          </div>
-        }
-      </div>
-    </fieldset>
     <p-card data-testid="weight-trend">
       <h2>{{ t('progress.trend.title') }}</h2>
       <!-- Live, because the focus stays on the period or the form. -->
@@ -53,10 +53,10 @@
       [target]="loaded.value().targetWeight"
       (changed)="showTarget($event)"
     />
-    <app-averages [period]="period()" />
   } @else {
     <div role="status" [attr.aria-label]="t('app.loading')">
       <p-skeleton height="24rem" />
     </div>
   }
+  <app-averages [period]="period()" />
 </ng-container>

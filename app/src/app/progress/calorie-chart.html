@@ -1,5 +1,5 @@
 <ng-container *transloco="let t">
-  @let kind = weekly() ? 'progress.averages.weekly.' : 'progress.averages.daily.';
+  @let kind = averages().isWeekly ? 'progress.averages.weekly.' : 'progress.averages.daily.';
   <h3>{{ t(kind + 'title') }}</h3>
   <div class="chart">
     <span class="unit" aria-hidden="true">{{ t('progress.averages.unit') }}</span>
@@ -8,7 +8,7 @@
         <span [style.top.%]="tick.y" data-testid="calorie-tick">{{ tick.label }}</span>
       }
     </div>
-    <svg role="img" [attr.aria-label]="t(kind + 'chart', range())" data-testid="calorie-chart">
+    <svg role="img" [attr.aria-label]="t(kind + 'chart', ends())" data-testid="calorie-chart">
       @for (tick of ticks(); track tick.label) {
         <line class="grid" x1="0" x2="100%" [attr.y1]="tick.y + '%'" [attr.y2]="tick.y + '%'" />
       }
@@ -22,15 +22,15 @@
           [attr.height]="bar.height + '%'"
           [attr.data-testid]="bar.isToday ? 'today-bar' : 'calorie-bar'"
         />
-        @if (bar.height === 0) {
-          <!-- Otherwise 0 kcal would look like a day without entries. -->
+        @if (bar.isLow) {
           <line
-            class="zero"
+            class="low"
+            [class.today]="bar.isToday"
             y1="100%"
             y2="100%"
             [attr.x1]="bar.x + '%'"
             [attr.x2]="bar.x + bar.width + '%'"
-            data-testid="zero-bar"
+            data-testid="low-bar"
           />
         }
       }
@@ -78,7 +78,7 @@
       </li>
     }
   </ul>
-  @if (weekly()) {
+  @if (averages().isWeekly) {
     <p>{{ t('progress.averages.weekly.hint') }}</p>
   }
   <details data-testid="calorie-table">
@@ -89,7 +89,7 @@
           <th scope="col">{{ t(kind + 'column') }}</th>
           <th scope="col">{{ t(kind + 'calories') }}</th>
           @if (goalLines().length > 0) {
-            <th scope="col">{{ t('progress.averages.goalColumn') }}</th>
+            <th scope="col">{{ t(kind + 'goal') }}</th>
           }
         </tr>
       </thead>
