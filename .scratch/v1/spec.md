@@ -153,7 +153,7 @@ A free, installable web app for Android and iPhone. Anyone aged 14 or over signs
   | Step | Rule |
   |---|---|
   | Maintenance calories, 18 and over | Mifflin-St Jeor × activity level |
-  | Lose weight | 10, 15 or 20% below maintenance, by pace |
+  | Lose weight | 10, 15 or 20% below maintenance, by pace. Not offered to adults with a BMI below 18.5 (kg / m², not rounded) |
   | Gain muscle | 5 or 10% above maintenance, by pace |
   | Protein | 1.8 g per kg to lose or gain, 1.4 g to maintain |
   | Fat | 30% of calories |

@@ -54,6 +54,15 @@ export class GoalWizardSteps {
     return cy.get('[data-testid="wizard-growing"]');
   }
 
+  /** Finds the text on why losing weight is not offered at a low weight. */
+  static getNoLosingText() {
+    return cy.get('[data-testid="wizard-no-losing"]');
+  }
+
+  static getAim(aim: Aim) {
+    return cy.get(`[data-testid="aim-${aim}"]`);
+  }
+
   static getExplanation() {
     return cy.get('[data-testid="wizard-explanation"]');
   }

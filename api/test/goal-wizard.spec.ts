@@ -232,6 +232,37 @@ describe('the goal wizard', () => {
     expect([await db.$count(goals), await db.$count(profiles)]).toEqual([0, 0]);
   });
 
+  it('should refuse goals to lose weight when it is low for the height, and store nothing', async () => {
+    const user = await start('ana');
+
+    expect(await save(user, { ...ANSWERS, height: 200, weight: 73.9 })).toBe(400);
+
+    expect([await db.$count(goals), await db.$count(profiles)]).toEqual([0, 0]);
+  });
+
+  it.each([
+    [{ weight: 74 }],
+    [{ weight: 73.9, aim: 'maintain', pace: null }],
+    [{ weight: 73.9, aim: 'gain', pace: 5 }],
+  ])('should save the goals with %j at 200 cm', async (changes) => {
+    const user = await start('ana');
+
+    expect(await save(user, { ...ANSWERS, height: 200, ...changes })).toBe(204);
+
+    expect(await db.select().from(goals)).toMatchObject([{ calculationWeight: changes.weight }]);
+  });
+
+  it('should save goals by hand when the weight is low for the height', async () => {
+    const user = await start('ana');
+    await save(user, { ...ANSWERS, height: 200, weight: 73.9, aim: 'maintain', pace: null });
+
+    expect(await save(user, undefined, { calories: 1900 })).toBe(204);
+
+    expect(await db.select().from(goals)).toMatchObject([
+      { calories: 1900, calculationWeight: null },
+    ]);
+  });
+
   it.each([null, [], 'answers', {}])('should refuse %j as answers', async (answers) => {
     expect(await save(await start('ana'), answers)).toBe(400);
   });

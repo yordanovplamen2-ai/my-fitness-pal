@@ -282,6 +282,7 @@
     },
     "aim": {
       "title": "Step {{ step }} of {{ steps }}: What you want to do",
+      "noLosing": "Losing weight is not offered for the height and weight you entered, because eating less may not give your body enough energy. If you want to lose weight, ask a doctor or dietitian. You can enter goals from them by hand.",
       "question": "What do you want to do?",
       "aims": {
         "lose": "Lose weight",

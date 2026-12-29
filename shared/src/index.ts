@@ -88,6 +88,7 @@ export {
   AIMS,
   type CalculatedGoals,
   calculateGoals,
+  canLoseWeight,
   FAT_PERCENTAGE,
   type GoalWizardResponse,
   isWizardAnswers,

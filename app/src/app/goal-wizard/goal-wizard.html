@@ -104,6 +104,9 @@
             />
           }
           @case ('aim') {
+            @if (!offersLosing()) {
+              <p data-testid="wizard-no-losing">{{ t('goalWizard.aim.noLosing') }}</p>
+            }
             <app-wizard-choice
               name="aim"
               [question]="t('goalWizard.aim.question')"

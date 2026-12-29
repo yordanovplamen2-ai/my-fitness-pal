@@ -88,8 +88,8 @@ describe('GoalWizard', () => {
     await harness.fixture.whenStable();
   }
 
-  /** Goes to the result with the answers from the last time. */
-  async function openResult(changes: Partial<typeof PROFILE> | object = {}, kilograms = 80) {
+  /** Goes to the aim with the answers from the last time, which are to lose weight. */
+  async function openAim(changes: Partial<typeof PROFILE> | object = {}, kilograms = 80) {
     await open({
       ...RETURNING,
       profile: { ...PROFILE, ...changes },
@@ -99,6 +99,12 @@ describe('GoalWizard', () => {
     await expectStep('Step 2 of 3');
     await press('wizard-next');
     await expectStep('Step 3 of 3');
+    await harness.fixture.whenStable();
+  }
+
+  /** Goes to the result with the answers from the last time. */
+  async function openResult(changes: Partial<typeof PROFILE> | object = {}, kilograms = 80) {
+    await openAim(changes, kilograms);
     await press('wizard-next');
     await expectStep('Your goals to start with');
     await harness.fixture.whenStable();
@@ -334,6 +340,118 @@ describe('GoalWizard', () => {
 
     await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/goal-wizard'));
     expect(text('wizard-step')).toContain('Step 1 of 2');
+  });
+
+  it.each([
+    [200, 74],
+    [173, 55.4],
+  ])('should offer losing weight at %s cm and %s kg', async (height, kilograms) => {
+    await openAim({ height }, kilograms);
+
+    expect(find('wizard-no-losing')).toBeNull();
+    expect(isChosen('aim-lose')).toBe(true);
+    expect(isChosen('pace-20')).toBe(true);
+  });
+
+  it.each([
+    [200, 73.9],
+    [173, 55.3],
+  ])('should not offer losing weight at %s cm and %s kg', async (height, kilograms) => {
+    await openAim({ height }, kilograms);
+
+    expect(text('wizard-no-losing')).toContain('doctor or dietitian');
+    expect(text('wizard-no-losing')).toContain('by hand');
+    expect(find('aim-lose')).toBeNull();
+    expect(find('aim')?.querySelectorAll('input')).toHaveLength(2);
+    expect(find('aim')?.querySelector('input:checked')).toBeNull();
+    expect(find('pace')).toBeNull();
+    expect(find('aim-problem')).toBeNull();
+    await press('wizard-next');
+    expect(find('aim-problem')).not.toBeNull();
+
+    await choose('aim-maintain');
+    await press('wizard-next');
+    await expectStep('Your goals to start with');
+  });
+
+  it.each([
+    ['wizard-weight', '73.9'],
+    ['height', '208.1'],
+  ])('should drop losing weight and its result after %s "%s"', async (name, value) => {
+    await openResult({ height: 200 });
+    TestBed.inject(Location).historyGo(-2);
+    await expectStep('Step 2 of 3');
+    await harness.fixture.whenStable();
+    await enter(name, value);
+    expect(find('wizard-explanation')).toBeNull();
+
+    // The browser's Forward, to the result.
+    TestBed.inject(Location).historyGo(2);
+    await expectStep('Step 3 of 3');
+    await harness.fixture.whenStable();
+
+    expect(find('wizard-no-losing')).not.toBeNull();
+    expect(find('aim')?.querySelector('input:checked')).toBeNull();
+    expect(find('aim-problem')).toBeNull();
+    expect(find('pace')).toBeNull();
+  });
+
+  it('should offer losing weight again above the limit, without choosing it', async () => {
+    await openAim({ height: 200 }, 73.9);
+    await press('wizard-back');
+    await expectStep('Step 2 of 3');
+    await enter('wizard-weight', '74');
+    await press('wizard-next');
+    await expectStep('Step 3 of 3');
+    await harness.fixture.whenStable();
+
+    expect(find('wizard-no-losing')).toBeNull();
+    expect(isChosen('aim-lose')).toBe(false);
+    expect(find('pace')).toBeNull();
+  });
+
+  it('should keep a stored aim to lose weight when the user corrects a low weight', async () => {
+    await open({
+      ...RETURNING,
+      profile: { ...PROFILE, height: 200 },
+      weight: { kilograms: 73.9, day: '2026-12-20' },
+    });
+    await press('wizard-next');
+    await expectStep('Step 2 of 3');
+    await enter('wizard-weight', '74');
+    await press('wizard-next');
+    await expectStep('Step 3 of 3');
+    await harness.fixture.whenStable();
+
+    expect(isChosen('aim-lose')).toBe(true);
+    expect(isChosen('pace-20')).toBe(true);
+  });
+
+  it('should keep the aim to lose weight while a weight above the limit is typed', async () => {
+    await openAim({ height: 173 }, 80);
+    await press('wizard-back');
+    await expectStep('Step 2 of 3');
+    await enter('wizard-weight', '55');
+    await enter('wizard-weight', '55.5');
+    await press('wizard-next');
+    await expectStep('Step 3 of 3');
+    await harness.fixture.whenStable();
+
+    expect(isChosen('aim-lose')).toBe(true);
+    expect(isChosen('pace-20')).toBe(true);
+  });
+
+  it('should ignore a double tap when it drops the aim to lose weight', async () => {
+    await openAim({ height: 200 }, 80);
+    await press('wizard-back');
+    await expectStep('Step 2 of 3');
+    await enter('wizard-weight', '73.9');
+    await press('wizard-next');
+    await expectStep('Step 3 of 3');
+    find('wizard-next')?.querySelector('button')?.click();
+    await harness.fixture.whenStable();
+
+    expect(find('aim-problem')).toBeNull();
   });
 
   it('should start with the last answers and weight, and say where the weight is from', async () => {

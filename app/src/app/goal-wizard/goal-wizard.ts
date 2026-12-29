@@ -22,6 +22,7 @@ import {
   type Aim,
   AIMS,
   calculateGoals,
+  canLoseWeight,
   FAT_PERCENTAGE,
   type GoalWizardResponse,
   isWizardAnswers,
@@ -154,7 +155,10 @@ export class GoalWizard {
   protected readonly activities = computed<readonly Choice<Activity>[]>(() =>
     this.isTeen() ? this.teenActivities() : this.adultActivities(),
   );
-  protected readonly aims = this.createChoices(AIMS, 'aim.aims');
+  private readonly allAims = this.createChoices(AIMS, 'aim.aims');
+  protected readonly aims = computed(() =>
+    this.allAims().filter(({ value }) => this.isOffered(value)),
+  );
   private readonly losePaces = this.createChoices(PACES.lose, 'aim.losePaces');
   private readonly gainPaces = this.createChoices(PACES.gain, 'aim.gainPaces');
   protected readonly paces = computed(() => {
@@ -177,6 +181,11 @@ export class GoalWizard {
       height: parseWizardNumber('height', form.height, limits),
       weight: parseWizardNumber('weight', form.weight, limits),
     };
+  });
+  /** Whether losing weight is offered. It is while the height or weight can't be read. */
+  protected readonly offersLosing = computed(() => {
+    const { height, weight } = this.answers();
+    return height === null || weight === null || canLoseWeight(height, weight);
   });
   /** All answers, or `null` while some are missing. */
   protected readonly completeAnswers = computed(() => {
@@ -224,6 +233,15 @@ export class GoalWizard {
   protected readonly view = computed(() => this.steps()[this.stepIndex()].name);
 
   constructor() {
+    // Drops an aim that is not offered. It waits for the step with the aim, because the height and
+    // weight can still change before it: "55" can be on the way to "55.5".
+    effect(() => {
+      if (this.view() === 'aim' && !this.isOffered(this.form().aim)) {
+        // Not with `choose`, which would let a double tap on Continue through.
+        this.form.update((form) => ({ ...form, aim: null, pace: null }));
+        this.unvisit(['aim', 'pace']);
+      }
+    });
     let shown: string | null = null;
     effect(() => {
       if (!this.loaded.hasValue()) {
@@ -364,8 +382,15 @@ export class GoalWizard {
     return fields.every((field) => this.isValid(field));
   }
 
+  private isOffered(aim: Aim | null): boolean {
+    return aim !== 'lose' || this.offersLosing();
+  }
+
   private isValid(field: Field): boolean {
     const { [field]: value, aim } = this.answers();
+    if (field === 'aim') {
+      return aim !== null && this.isOffered(aim);
+    }
     if (field === 'pace') {
       return aim !== null && (PACES[aim].length === 0 || value !== null);
     }
