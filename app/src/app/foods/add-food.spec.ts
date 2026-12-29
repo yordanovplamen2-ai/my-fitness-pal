@@ -3,13 +3,14 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import type { Food, SaveEntryRequest } from '@calorie-tracker/shared';
+import type { FoundFood, SaveEntryRequest } from '@calorie-tracker/shared';
 import { routes } from '../app.routes';
 import { provideI18n } from '../core/i18n';
 import { PreselectedMeal } from '../diary/preselected-meal';
 
-const BANANA: Food = {
+const BANANA: FoundFood = {
   id: 'banana-id',
+  addedBy: null,
   name: 'Banana',
   calories: 89,
   protein: 1.09,
@@ -145,6 +146,76 @@ describe('AddFood', () => {
     await vi.waitFor(() => expect(find('entry-dialog')).toBeNull());
     expect(text('notice')).toBe('Added to Lunch: Banana, 105 kcal Undo');
     expect(document.activeElement).toBe(find('food'));
+  });
+
+  describe('Correcting a food', () => {
+    const OIL = {
+      ...BANANA,
+      name: 'Lard',
+      calories: 902,
+      carbs: 0,
+      sugar: null,
+      fat: 100,
+      protein: 0,
+    };
+    const expectCopy = () =>
+      vi.waitFor(() =>
+        http.expectOne(({ method, url }) => method === 'PUT' && /my-foods/.test(url)),
+      );
+
+    it.each([null, 'user'] as const)(
+      'should save a copy that starts with its values when it was added by %s',
+      async (addedBy) => {
+        await open('/log?meal=lunch', { ...OIL, addedBy });
+        find('correct-food')?.querySelector('button')?.click();
+
+        await vi.waitFor(() => expect(find('food-form')).not.toBeNull());
+        await vi.waitFor(() => expect(find('entry-dialog')).toBeNull());
+        expect(text('food-search-title')).toBe('Correct a food');
+        expect(text('correct-hint')).toContain('only you can see');
+        expect((find('food-name') as HTMLInputElement).value).toBe('Lard');
+        expect(find('food-shared')).toBeNull();
+        expect(document.activeElement).toBe(find('food-search-title'));
+
+        find('food-save')?.querySelector('button')?.click();
+        const request = await expectCopy();
+        expect(request.request.body).toMatchObject({
+          basedOn: null,
+          calories: 900,
+          shared: false,
+          copyOf: 'banana-id',
+        });
+        const copy = { ...OIL, id: 'copy-id', addedBy: 'me' };
+        request.flush({ ...copy, revision: 'first', shared: false, copyOf: 'banana-id' });
+        (await expectRequest('POST', '/api/foods/search')).flush({ foods: [copy] });
+
+        await vi.waitFor(() => expect(find('entry-dialog')).not.toBeNull());
+        expect(find('correct-food')).toBeNull();
+      },
+    );
+
+    it("should not be offered for the user's own food", async () => {
+      await open('/log?meal=lunch', { ...BANANA, addedBy: 'me' });
+
+      expect(find('correct-food')).toBeNull();
+    });
+  });
+
+  it.each([
+    [404, 'This food is no longer available. Choose another one.'],
+    [400, 'This food was changed meanwhile. Close this and choose it again.'],
+  ])('should say so and search again when the answer is %s', async (status, expected) => {
+    await open('/log?meal=lunch', { ...BANANA, addedBy: 'user' });
+
+    submit().click();
+    (await expectSave()).flush(...refuse(status));
+    (await expectRequest('POST', '/api/foods/search')).flush({ foods: [] });
+
+    await vi.waitFor(() => expect(text('entry-error')).toBe(expected));
+    await vi.waitFor(() => expect(find('food')).toBeNull());
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await vi.waitFor(() => expect(find('entry-dialog')).toBeNull());
+    expect(document.activeElement).toBe(find('food-query'));
   });
 
   it.each(['/log', '/log?meal=brunch'])('should ask for the meal at %s', async (url) => {

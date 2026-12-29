@@ -17,12 +17,16 @@ A packaged food identified by a barcode.
 _Avoid_: Branded food
 
 **Shared food**:
-A food added by a user and visible to everyone. Only its owner can edit it.
+A food added by a user and visible to everyone. Only its owner can edit it, and nobody once the owner's account is deleted.
 _Avoid_: Public food, community food
 
 **Private food**:
 A food only its owner can see.
 _Avoid_: Custom food
+
+**Corrected copy**:
+A private food made from a food of someone else, which it replaces in its owner's search.
+_Avoid_: Override, fork, copy
 
 **Serving**:
 A named amount of a food with a weight in grams, such as 1 slice = 30 g.

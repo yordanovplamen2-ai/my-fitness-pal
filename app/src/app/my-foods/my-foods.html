@@ -50,7 +50,14 @@
         [(visible)]="confirming"
         (onHide)="focusDeleteOpener()"
       >
-        <p data-testid="delete-food-text">{{ t('myFoods.delete.text') }}</p>
+        <div data-testid="delete-food-text">
+          <p>{{ t('myFoods.delete.text') }}</p>
+          @if (edited.shared) {
+            <p>{{ t('myFoods.delete.sharedText') }}</p>
+          } @else if (edited.copyOf) {
+            <p>{{ t('myFoods.delete.copyText') }}</p>
+          }
+        </div>
         @if (deleteFailed()) {
           <p-message severity="error" data-testid="delete-food-error">{{
             t('myFoods.delete.failed')

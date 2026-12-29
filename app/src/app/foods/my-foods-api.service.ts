@@ -1,6 +1,5 @@
 import { inject, Injectable, signal } from '@angular/core';
 import type {
-  FoodDetails,
   MyFood,
   MyFoodsResponse,
   SaveMyFoodRequest,
@@ -38,7 +37,7 @@ export class MyFoodsApiService {
    * @param user - The user who entered it.
    * @param id - The ID of the food, a new UUID for a new one.
    * @param revisions - What was edited and what it becomes, as in {@link SaveMyFoodRequest}.
-   * @param food - What the user entered.
+   * @param food - What the user entered, whether it is shared, and the food that a new one corrects.
    * @returns The food as it was stored.
    * @throws HttpErrorResponse when the request fails, or another user has signed in. The status is
    *   412 when the food was changed elsewhere, 404 when it is gone, and 422 when the user has too
@@ -48,7 +47,7 @@ export class MyFoodsApiService {
     user: SessionResponse,
     id: string,
     revisions: Pick<SaveMyFoodRequest, 'basedOn' | 'revision' | 'attempts'>,
-    food: FoodDetails,
+    food: Omit<SaveMyFoodRequest, 'userId' | 'basedOn' | 'revision' | 'attempts'>,
   ): Promise<MyFood> {
     const body: SaveMyFoodRequest = { userId: user.userId, ...revisions, ...food };
     try {

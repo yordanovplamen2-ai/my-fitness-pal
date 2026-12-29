@@ -2,7 +2,22 @@
   *transloco="let t"
   [submitLabel]="t('addFood.add')"
   [failedText]="t(problem())"
+  [fallbackFocus]="fallbackFocus()"
   [save]="save"
   [(meal)]="meal"
   (saved)="added.emit($event)"
-/>
+>
+  @if (correctable(); as food) {
+    <div class="correct">
+      <p>{{ t('addFood.wrong') }}</p>
+      <p-button
+        severity="secondary"
+        [text]="true"
+        [label]="t('addFood.correct')"
+        [disabled]="saving()"
+        (onClick)="startCorrecting(food)"
+        data-testid="correct-food"
+      />
+    </div>
+  }
+</app-entry-dialog>

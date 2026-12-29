@@ -4,7 +4,7 @@ import { Hono, type MiddlewareHandler } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { deleteSessionCookie, requireSameUser, type UserEnv } from '../auth/auth';
 import type { Database } from '../db/database';
-import { users } from '../db/schema';
+import { foods, users } from '../db/schema';
 
 /**
  * Builds the endpoints for giving consent and removing the account. They need a session, but no consent.
@@ -28,10 +28,24 @@ export function createAccountRoutes(db: Database) {
     return c.body(null, 204);
   });
 
-  // Tables with user data reference the user with `onDelete: 'cascade'`, so this removes everything.
+  // Tables with user data reference the user with `onDelete: 'cascade'`, so this removes everything
+  // but the shared foods, which stay without an owner.
   app.delete('/account', async (c) => {
     requireSameUser(c, c.req.query('userId'));
-    await db.delete(users).where(eq(users.id, c.var.user.id));
+    const userId = c.var.user.id;
+    await db.transaction(async (transaction) => {
+      // Waits for a save of a food, which could share it after the shared ones were kept.
+      await transaction
+        .select({ id: users.id })
+        .from(users)
+        .where(eq(users.id, userId))
+        .for('update');
+      await transaction
+        .update(foods)
+        .set({ ownerId: null })
+        .where(and(eq(foods.ownerId, userId), eq(foods.isShared, true)));
+      await transaction.delete(users).where(eq(users.id, userId));
+    });
     deleteSessionCookie(c);
     return c.body(null, 204);
   });

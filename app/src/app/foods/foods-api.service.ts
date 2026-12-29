@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import type {
-  Food,
+  FoundFood,
   SearchFoodsRequest,
   SearchFoodsResponse,
   SearchMoreFoodsResponse,
@@ -22,7 +22,7 @@ export class FoodsApiService {
    * @returns The best matches first.
    * @throws HttpErrorResponse when the request fails.
    */
-  async search(query: string): Promise<readonly Food[]> {
+  async search(query: string): Promise<readonly FoundFood[]> {
     const body: SearchFoodsRequest = { query };
     return (await this.client.post<SearchFoodsResponse>('foods/search', body)).foods;
   }

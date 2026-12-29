@@ -16,6 +16,7 @@ import {
 import {
   type Entry,
   type Food,
+  type FoundFood,
   isMeal,
   MAX_FOOD_QUERY_LENGTH,
   type Meal,
@@ -48,7 +49,7 @@ const DEBOUNCE_MS = 250;
 
 interface Results {
   readonly query: string;
-  readonly foods: readonly Food[];
+  readonly foods: readonly FoundFood[];
 }
 
 /** The entry that was added last, which can be removed again. */
@@ -89,7 +90,7 @@ export class FoodSearch {
   private readonly preselected = inject(PreselectedMeal);
   private readonly router = inject(Router);
   private readonly addFood = viewChild(AddFood);
-  private readonly field = viewChild<ElementRef<HTMLElement>>('field');
+  protected readonly field = viewChild<ElementRef<HTMLElement>>('field');
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
   private readonly notice = viewChild(UndoNotice);
   protected readonly query = signal('');
@@ -97,6 +98,8 @@ export class FoodSearch {
   protected readonly startText = signal('');
   /** A food that the user just added, until it can be logged. */
   private readonly newFood = signal<MyFood | null>(null);
+  /** The food that the form corrects, or `null` when it adds a missing one. */
+  protected readonly original = signal<Food | null>(null);
   private timer?: ReturnType<typeof setTimeout>;
 
   /** Whether food can be logged to the selected day. */
@@ -141,6 +144,14 @@ export class FoodSearch {
     computation: (source, previous) => (source === 'loading' ? previous?.value : source),
   });
 
+  /**
+   * Whether to offer more than what was found. Foods that other users shared don't count, because
+   * they can have any name.
+   */
+  protected readonly mayBeMissing = computed(
+    () => this.results()?.foods.every(({ addedBy }) => addedBy === 'user') ?? false,
+  );
+
   /** Whether it is being checked again who is signed in. */
   protected readonly restarting = this.session.restarting;
 
@@ -171,8 +182,13 @@ export class FoodSearch {
     this.timer = setTimeout(() => this.query.set(query), query ? DEBOUNCE_MS : 0);
   }
 
-  /** Lets the user add the food that was not found. The meal and the day stay. */
-  protected openForm(): void {
+  /**
+   * Lets the user add the food that was not found, or correct one. The meal and the day stay.
+   *
+   * @param original - The food to correct.
+   */
+  protected openForm(original: Food | null = null): void {
+    this.original.set(original);
     this.startText.set(this.query());
     void this.router.navigate([], {
       queryParams: { adding: true },
@@ -207,6 +223,11 @@ export class FoodSearch {
     }
     // The button is gone when the search succeeds.
     this.field()?.nativeElement.focus();
+    this.answer.reload();
+  }
+
+  /** Searches again, because a food was changed or is gone. */
+  protected refresh(): void {
     this.answer.reload();
   }
 

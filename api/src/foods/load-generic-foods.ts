@@ -4,6 +4,9 @@ import type { GenericFood } from '../../foods/generic-food';
 import type { Database } from '../db/database';
 import { foods } from '../db/schema';
 
+/** What a food keeps when it is loaded again. */
+const KEPT = ['id', 'ownerId', 'isShared', 'copyOf', 'revision', 'usdaId', 'isFromUsda'];
+
 const LIST = new URL('../../foods/generic-foods.json', import.meta.url);
 
 /**
@@ -28,7 +31,7 @@ export async function loadGenericFoods(db: Database, list?: readonly GenericFood
   const rows = (list ?? (await readGenericFoods())).map((food) => ({ ...food, isGeneric: true }));
   const fromList = Object.fromEntries(
     Object.entries(getTableColumns(foods))
-      .filter(([key]) => !['id', 'ownerId', 'revision', 'usdaId', 'isFromUsda'].includes(key))
+      .filter(([key]) => !KEPT.includes(key))
       .map(([key, column]) => [key, sql`excluded.${sql.identifier(column.name)}`]),
   );
   await db.transaction(async (transaction) => {

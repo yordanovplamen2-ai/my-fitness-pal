@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkFood, expectedCalories } from './index';
+import { checkFood, expectedCalories, fitFood } from './index';
 
 const BANITSA = {
   name: 'Banitsa',
@@ -40,6 +40,13 @@ describe('checkFood', () => {
 
     expect(food?.name).toBe('Кисело мляко 3,6%');
     expect(food?.servings).toEqual([{ name: 'small cup', grams: 200 }]);
+  });
+
+  it('should remove marks that turn the text around them', () => {
+    const { food } = checkFood({ ...BANITSA, name: '\u202EBanitsa\u2066 pie\u200F' });
+
+    expect(food?.name).toBe('Banitsa pie');
+    expect(checkFood({ ...BANITSA, name: '\u202E' }).problems).toEqual({ name: 'missing' });
   });
 
   it.each([
@@ -104,6 +111,46 @@ describe('checkFood', () => {
     ],
   ])('should refuse %j', (changes, problems) => {
     expect(checkFood({ ...BANITSA, ...changes })).toEqual({ food: null, problems });
+  });
+});
+
+describe('fitFood', () => {
+  const food = { id: 'other', ...BANITSA };
+
+  it('should keep a food that is within the limits', () => {
+    expect(fitFood(food)).toEqual(BANITSA);
+  });
+
+  it.each([
+    [
+      'pure fat',
+      { calories: 902, protein: 0.112, carbs: 0, fat: 100 },
+      { calories: 900, fat: 99.89 },
+    ],
+    ['three decimals', { protein: 1.095, fat: 0.335 }, { protein: 1.1, fat: 0.34 }],
+    ['sugar above the carbs', { carbs: 4.804, sugar: 5.05 }, { carbs: 4.8, sugar: 4.8 }],
+    ['saturated fat above the fat', { fat: 0, saturatedFat: 0.002 }, { fat: 0, saturatedFat: 0 }],
+    ['a long name', { name: 'a'.repeat(300) }, { name: 'a'.repeat(100) }],
+    [
+      'servings that it can not have',
+      {
+        servings: [
+          { name: `${'b'.repeat(49)} cup`, grams: 200.04 },
+          { name: 'Cup', grams: 200 },
+          { name: 'cup', grams: 210 },
+          { name: 'crumb', grams: 0.04 },
+          ...slices(12),
+        ],
+      },
+      {
+        servings: [{ name: 'b'.repeat(49), grams: 200 }, { name: 'Cup', grams: 200 }, ...slices(8)],
+      },
+    ],
+  ])('should fit %s', (_, changes, expected) => {
+    const fitted = fitFood({ ...food, ...changes });
+
+    expect(fitted).toMatchObject(expected);
+    expect(checkFood(fitted)).toEqual({ food: fitted, problems: {} });
   });
 });
 

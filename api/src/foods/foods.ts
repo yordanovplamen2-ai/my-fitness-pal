@@ -1,12 +1,12 @@
 import {
-  type Food,
+  type FoundFood,
   MAX_FOOD_QUERY_LENGTH,
   type SearchFoodsRequest,
   type SearchFoodsResponse,
   type SearchMoreFoodsResponse,
   type UsdaFood,
 } from '@calorie-tracker/shared';
-import { and, eq, inArray, sql } from 'drizzle-orm';
+import { and, eq, inArray, not, type SQL, sql } from 'drizzle-orm';
 import { type Context, Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import type { UserEnv } from '../auth/auth';
@@ -16,9 +16,11 @@ import { hasEveryWord, type QueryWord, readQueryWords } from './query-words';
 import { searchUsda, type Usda } from './usda';
 import type { UsdaFoodDetails } from './read-usda-food';
 import { countLookup } from './save-usda-food';
-import { isForEveryone, isVisibleTo } from './visible-foods';
+import { isCorrectedBy, isForEveryone, isSharedByOther, isVisibleTo } from './visible-foods';
 
 const MAX_RESULTS = 25;
+/** Apart from the others, so that these never push out our own foods. */
+const MAX_RESULTS_SHARED_BY_OTHERS = 10;
 
 /** What the app shows of a food. */
 export const shownColumns = {
@@ -56,7 +58,9 @@ export function createFoodsRoutes(db: Database, usda: Usda | undefined) {
       return c.json<SearchMoreFoodsResponse>({ foods: [] });
     }
     const found = await searchUsda(await countLookup(db, usda, c.var.user.id), words);
-    return c.json<SearchMoreFoodsResponse>({ foods: await preferOwn(db, words, found) });
+    return c.json<SearchMoreFoodsResponse>({
+      foods: await preferOwn(db, c.var.user.id, words, found),
+    });
   });
 
   return app;
@@ -77,35 +81,38 @@ async function readWords(c: Context): Promise<QueryWord[]> {
  * Replaces the foods from USDA that our database has, because those are logged as they are here.
  * They come first, because USDA can also have the same food under another ID.
  *
- * It leaves out new foods that our search would not find with the same words once they are saved.
+ * It leaves out foods that the user has a corrected copy of, and new foods that our search would not
+ * find with the same words once they are saved.
  */
 async function preferOwn(
   db: Database,
+  userId: string,
   words: readonly QueryWord[],
   found: readonly UsdaFoodDetails[],
 ): Promise<UsdaFood[]> {
   const usdaIds = found.map(({ usdaId }) => usdaId);
   const own = await db
-    .select({ usdaId: foods.usdaId, ...shownColumns })
+    .select({ usdaId: foods.usdaId, isCorrected: isCorrectedBy(userId), food: shownColumns })
     .from(foods)
     .where(and(inArray(foods.usdaId, usdaIds), isForEveryone));
-  const known = found.flatMap(({ usdaId }) => {
-    const food = own.find((ownFood) => ownFood.usdaId === usdaId);
-    return food ? { ...food, usdaId } : [];
+  const shown = found.flatMap(({ usdaId }) => {
+    const known = own.find((other) => other.usdaId === usdaId);
+    return known && !known.isCorrected ? { ...known.food, usdaId } : [];
   });
   const others = found
-    .filter(({ usdaId }) => !known.some((food) => food.usdaId === usdaId))
+    .filter(({ usdaId }) => !own.some((known) => known.usdaId === usdaId))
     .flatMap(({ otherNames, ...food }) =>
       hasEveryWord(`${food.name} ${otherNames}`, words) ? food : [],
     );
-  return [...known, ...others];
+  return [...shown, ...others];
 }
 
 /**
  * Finds foods that have every word in their name or other names.
  *
  * A word matches in singular and plural, as the start of a longer one, or as two words without the
- * space. Typos are only considered when nothing matches without them.
+ * space. Typos are only considered when nothing matches without them. A match that another user
+ * shared does not count for this, because its name can have a typo itself.
  *
  * @param db - The database.
  * @param userId - The user who searches, and finds their own foods as well as everyone's.
@@ -116,32 +123,39 @@ async function searchFoods(
   db: Database,
   userId: string,
   words: readonly QueryWord[],
-): Promise<Food[]> {
+): Promise<FoundFood[]> {
   if (words.length === 0) {
     return [];
   }
-  const found = await findFoods(db, userId, words, { allowTypos: false });
-  return found.length > 0 ? found : findFoods(db, userId, words, { allowTypos: true });
+  const visible = and(isVisibleTo(userId), not(isCorrectedBy(userId))) as SQL;
+  const found = await findFoods(db, userId, words, { allowTypos: false, among: visible });
+  if (found.some(({ addedBy }) => addedBy !== 'user')) {
+    return found;
+  }
+  const among = found.length > 0 ? (and(visible, not(isSharedByOther(userId))) as SQL) : visible;
+  return [...found, ...(await findFoods(db, userId, words, { allowTypos: true, among }))];
 }
 
 /**
  * Finds the foods for one of the two steps of a search.
  *
- * The order is by how exact the matches are, then foods with every word in the name, then foods
- * that are what was typed ("White rice" for "rice", not "Rice pudding"), then shorter names.
+ * The order is by how exact the worst match is, then foods that other users shared come last, then
+ * by how exact all matches are, then foods with every word in the name, then foods that are what was
+ * typed ("White rice" for "rice", not "Rice pudding"), then shorter names.
  *
  * @param db - The database.
  * @param userId - The user who searches.
  * @param words - The words of the search, at least one.
- * @param options - `allowTypos` also finds foods that only match with a typo.
+ * @param options - `allowTypos` also finds foods that only match with a typo, and `among` limits the
+ *   foods.
  * @returns The best matches first.
  */
 function findFoods(
   db: Database,
   userId: string,
   words: readonly QueryWord[],
-  { allowTypos }: { allowTypos: boolean },
-): Promise<Food[]> {
+  { allowTypos, among }: { allowTypos: boolean; among: SQL },
+): Promise<FoundFood[]> {
   // 0 is the word itself, 1 the start of a longer word, and the rest are typos.
   const typoCost = sql`
     WHEN word = ANY (swapped) THEN 3
@@ -159,7 +173,8 @@ function findFoods(
     ) AS distances`;
   // A user's food has its name without accents in the other names, and ranks as if it were the name.
   const name = sql`CASE
-    WHEN ${foods.ownerId} IS NOT NULL AND ${foods.otherNames} <> '' THEN ${foods.otherNames}
+    WHEN (${foods.ownerId} IS NOT NULL OR ${foods.isShared}) AND ${foods.otherNames} <> ''
+      THEN ${foods.otherNames}
     ELSE ${foods.name}
   END`;
   const matches = sql`(
@@ -171,10 +186,13 @@ function findFoods(
       LIMIT ${words.length}
     ),
     word_matches AS (
-      SELECT DISTINCT ON (food_id, text) food_id, text, cost, in_name, is_main, name_length
+      SELECT DISTINCT ON (food_id, text)
+        food_id, food_name, is_by_other, text, cost, in_name, is_main, name_length
       FROM (
         SELECT
           ${foods.id} AS food_id,
+          ${foods.name} AS food_name,
+          ${isSharedByOther(userId)} AS is_by_other,
           text,
           CASE
             WHEN word = ANY (forms) THEN 0
@@ -208,28 +226,49 @@ function findFoods(
         ) AS food_words
         CROSS JOIN query
         ${allowTypos ? distances : sql``}
-        WHERE ${isVisibleTo(userId)}
+        WHERE ${among}
       ) AS costs
       WHERE cost IS NOT NULL
       ORDER BY food_id, text, cost, in_name DESC, is_main DESC
+    ),
+    ranked AS (
+      SELECT
+        food_id,
+        food_name,
+        is_by_other,
+        ARRAY[
+          max(cost),
+          is_by_other::int,
+          sum(cost),
+          (NOT bool_and(in_name))::int,
+          (NOT bool_or(is_main))::int,
+          min(name_length)
+        ] AS rank
+      FROM word_matches
+      GROUP BY food_id, food_name, is_by_other
+      HAVING count(*) = ${words.length}
     )
     SELECT
-      food_id,
-      ARRAY[
-        max(cost),
-        sum(cost),
-        (NOT bool_and(in_name))::int,
-        (NOT bool_or(is_main))::int,
-        min(name_length)
-      ] AS rank
-    FROM word_matches
-    GROUP BY food_id
-    HAVING count(*) = ${words.length}
+      *,
+      row_number() OVER (PARTITION BY is_by_other ORDER BY rank, food_name, food_id) AS place
+    FROM ranked
   ) AS matches`;
   return db
-    .select({ id: foods.id, ...shownColumns })
+    .select({
+      id: foods.id,
+      ...shownColumns,
+      addedBy: sql<FoundFood['addedBy']>`CASE
+        WHEN ${foods.ownerId} = ${userId} THEN 'me'
+        WHEN ${foods.isShared} THEN 'user'
+      END`,
+    })
     .from(foods)
     .innerJoin(matches, eq(foods.id, sql`matches.food_id`))
-    .orderBy(sql`matches.rank`, foods.name, foods.id)
-    .limit(MAX_RESULTS);
+    .where(
+      sql`matches.place <= CASE
+        WHEN matches.is_by_other THEN ${MAX_RESULTS_SHARED_BY_OTHERS}::int
+        ELSE ${MAX_RESULTS}::int
+      END`,
+    )
+    .orderBy(sql`matches.rank`, foods.name, foods.id);
 }

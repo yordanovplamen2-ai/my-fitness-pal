@@ -21,6 +21,8 @@ const BANITSA: MyFood = {
   saturatedFat: 7,
   salt: 1.31,
   servings: [{ name: 'slice', grams: 120 }],
+  shared: false,
+  copyOf: null,
 };
 
 describe('MyFoods', () => {
@@ -101,6 +103,16 @@ describe('MyFoods', () => {
     expect(text('food')).toBe('Banitsaslice (120 g)349 kcal');
   });
 
+  it.each([
+    [{}, undefined],
+    [{ shared: true }, 'Shared with everyone'],
+    [{ copyOf: 'original-id' }, 'Your corrected copy'],
+  ])('should show who can see a food with %j', async (changes, note) => {
+    await open('/my-foods', [{ ...BANITSA, ...changes }]);
+
+    expect(text('food-note')).toBe(note);
+  });
+
   it('should say that there are no foods yet', async () => {
     await open('/my-foods', []);
 
@@ -172,6 +184,8 @@ describe('MyFoods', () => {
         saturatedFat: null,
         salt: 1.25,
         servings: [{ name: 'spoon', grams: 15.5 }],
+        shared: false,
+        copyOf: null,
       });
       answer(request);
       (await expectRequest('GET', LIST)).flush({ foods: [BANITSA] });
@@ -424,6 +438,70 @@ describe('MyFoods', () => {
 
       await vi.waitFor(() => expect(find('food')).not.toBeNull());
       expect(find('food-form')).toBeNull();
+    });
+  });
+
+  describe('Sharing', () => {
+    const openFood = async (changes: Partial<MyFood>) => {
+      await open('/my-foods', [{ ...BANITSA, ...changes }]);
+      await press('food');
+      await vi.waitFor(() => expect(find('food-form')).not.toBeNull());
+    };
+
+    it('should be off for a new food, and say what it means', async () => {
+      await open('/my-foods?food=new');
+      await vi.waitFor(() => expect(find('food-form')).not.toBeNull());
+
+      expect(field('food-shared').checked).toBe(false);
+      expect(field('food-shared').labels?.[0].textContent).toBe('Share with everyone');
+      const group = field('food-shared').closest('fieldset');
+      const hint = document.getElementById(group?.getAttribute('aria-describedby') ?? '');
+      expect(hint?.textContent).toContain('Everyone can then find and log this food');
+    });
+
+    it.each([true, false])(
+      'should start as stored and save a change when it is %s',
+      async (shared) => {
+        await openFood({ shared });
+        expect(field('food-shared').checked).toBe(shared);
+
+        field('food-shared').click();
+        await settle();
+        await press('food-save');
+
+        expect((await expectSave()).request.body).toMatchObject({ shared: !shared });
+      },
+    );
+
+    it('should be another revision when only this changes after a lost answer', async () => {
+      await openFood({});
+      await press('food-save');
+      const lost = await expectSave();
+      lost.error(new ProgressEvent('error'));
+      await vi.waitFor(() => expect(find('food-form-error')).not.toBeNull());
+
+      field('food-shared').click();
+      await settle();
+      await press('food-save');
+
+      const { revision } = lost.request.body as SaveMyFoodRequest;
+      expect((await expectSave()).request.body).toMatchObject({ attempts: [revision] });
+    });
+
+    it('should not be offered for a corrected copy', async () => {
+      await openFood({ copyOf: 'original-id' });
+
+      expect(find('food-shared')).toBeNull();
+    });
+
+    it.each([
+      [{ shared: true }, "Others can't find it anymore either."],
+      [{ copyOf: 'original-id' }, 'Your search then shows the original again'],
+    ])('should say what deleting a food with %j does', async (changes, expected) => {
+      await openFood(changes);
+      await press('delete-food');
+
+      await vi.waitFor(() => expect(text('delete-food-text')).toContain(expected));
     });
   });
 

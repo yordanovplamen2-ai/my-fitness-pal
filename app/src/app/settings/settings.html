@@ -51,6 +51,7 @@
             <li>{{ item }}</li>
           }
         </ul>
+        <p>{{ t('settings.deleteAccount.whatStays') }}</p>
       </div>
       @if (failed()) {
         <p-message severity="error" data-testid="delete-account-error">{{

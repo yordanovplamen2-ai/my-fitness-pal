@@ -29,6 +29,7 @@ export type {
 export type { ErrorResponse } from './error';
 export {
   type Food,
+  type FoundFood,
   MAX_FOOD_QUERY_LENGTH,
   type Nutrients,
   OPTIONAL_NUTRIENTS,
@@ -59,6 +60,7 @@ export {
   checkFood,
   type CheckedFood,
   expectedCalories,
+  fitFood,
   FOOD_LIMITS,
   type FoodDetails,
   type FoodField,

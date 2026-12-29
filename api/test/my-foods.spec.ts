@@ -1,14 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import {
-  type EntriesResponse,
   type Entry,
-  type Food,
   MAX_MY_FOODS,
   type MyFood,
-  type MyFoodsResponse,
-  type SearchFoodsResponse,
   type SearchMoreFoodsResponse,
-  type SessionResponse,
 } from '@calorie-tracker/shared';
 import { eq, isNull, not } from 'drizzle-orm';
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -21,100 +16,27 @@ import { requireEnv } from '../src/env';
 import { loadGenericFoods, readGenericFoods } from '../src/foods/load-generic-foods';
 import { readSite } from '../src/site';
 import { createBrowser } from './browser';
+import {
+  add,
+  BANITSA,
+  createStart,
+  DAY,
+  edit,
+  list,
+  log,
+  readDiary,
+  remove,
+  save,
+  search,
+  searchNames,
+} from './food-users';
 
 const db = openDatabase(requireEnv('DATABASE_URL'));
 const google = createFakeGoogle();
 const usda = createFakeUsda([createUsdaFood(900_101, 'Banitsa, frozen')]);
 const app = createApp(db, readSite({ SITE_OPEN: 'true' }), google.google, usda.usda);
-const DAY = '2026-12-28';
-const BANITSA = {
-  name: 'Banitsa',
-  calories: 290.5,
-  protein: 9.25,
-  carbs: 27,
-  fat: 16,
-  fibre: 0,
-  sugar: null,
-  saturatedFat: 7,
-  salt: 1.31,
-  servings: [{ name: 'slice', grams: 120 }],
-};
 
-type User = Awaited<ReturnType<typeof start>>;
-
-async function start(name: string, consent = true) {
-  const browser = createBrowser(app);
-  await browser.signIn(google, { sub: name, email: `${name}@example.com` });
-  const session = await browser.request('/api/session');
-  const { userId } = (await session.json()) as SessionResponse;
-  const send = (method: string, path: string, body?: object) =>
-    browser.request(path, {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: body && JSON.stringify(body),
-    });
-  if (consent) {
-    await send('POST', '/api/consent', { userId, storeHealthData: true, atLeast14: true });
-  }
-  return { userId, send };
-}
-
-function save(user: User, changes: object = {}, id: string = randomUUID()): Promise<Response> {
-  return user.send('PUT', `/api/my-foods/${id}`, {
-    userId: user.userId,
-    basedOn: null,
-    revision: randomUUID(),
-    attempts: [],
-    ...BANITSA,
-    ...changes,
-  });
-}
-
-async function add(user: User, changes: object = {}): Promise<MyFood> {
-  const response = await save(user, changes);
-  expect(response.status).toBe(200);
-  return (await response.json()) as MyFood;
-}
-
-function edit(user: User, { id, ...food }: MyFood, changes: object): Promise<Response> {
-  return save(user, { ...food, basedOn: food.revision, revision: randomUUID(), ...changes }, id);
-}
-
-async function remove(user: User, id: string, userId = user.userId): Promise<number> {
-  return (await user.send('DELETE', `/api/my-foods/${id}?userId=${userId}`)).status;
-}
-
-async function list(user: User): Promise<readonly MyFood[]> {
-  const response = await user.send('GET', '/api/my-foods');
-  expect(response.status).toBe(200);
-  return ((await response.json()) as MyFoodsResponse).foods;
-}
-
-async function search(user: User, query: string): Promise<readonly Food[]> {
-  const response = await user.send('POST', '/api/foods/search', { query });
-  return ((await response.json()) as SearchFoodsResponse).foods;
-}
-
-async function searchNames(user: User, query: string): Promise<string[]> {
-  return (await search(user, query)).map(({ name }) => name);
-}
-
-function log(user: User, foodId: string, changes: object = {}, id: string = randomUUID()) {
-  return user.send('PUT', `/api/entries/${id}`, {
-    userId: user.userId,
-    day: DAY,
-    meal: 'lunch',
-    foodId,
-    amount: 2,
-    serving: 'slice',
-    ...changes,
-  });
-}
-
-async function readDiary(user: User, day = DAY): Promise<readonly Entry[]> {
-  const response = await user.send('GET', `/api/entries?day=${day}`);
-  return ((await response.json()) as EntriesResponse).entries;
-}
+const start = createStart(app, google);
 
 beforeEach(async () => {
   await db.delete(users);
@@ -137,8 +59,14 @@ describe('adding a food', () => {
     const response = await save(ana, { revision }, id);
 
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ id, revision, ...BANITSA });
-    expect(await list(ana)).toEqual([{ id, revision, ...BANITSA }]);
+    expect(await response.json()).toEqual({
+      id,
+      revision,
+      shared: false,
+      copyOf: null,
+      ...BANITSA,
+    });
+    expect(await list(ana)).toEqual([{ id, revision, shared: false, copyOf: null, ...BANITSA }]);
   });
 
   it('should list the foods by name', async () => {
@@ -166,7 +94,14 @@ describe('adding a food', () => {
 
     expect(responses.map(({ status }) => status)).toEqual([200, 200, 200, 200]);
     expect(await list(ana)).toEqual([
-      { id, revision: corrected.revision, ...BANITSA, calories: 300 },
+      {
+        id,
+        revision: corrected.revision,
+        shared: false,
+        copyOf: null,
+        ...BANITSA,
+        calories: 300,
+      },
     ]);
   });
 
@@ -242,7 +177,7 @@ describe('searching', () => {
 
       const [found] = await search(ana, query);
 
-      expect(found).toEqual({ id, ...BANITSA });
+      expect(found).toEqual({ id, addedBy: 'me', ...BANITSA });
     },
   );
 

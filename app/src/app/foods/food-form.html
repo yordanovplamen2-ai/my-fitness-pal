@@ -153,6 +153,16 @@
       />
     }
   </fieldset>
+  @if (!isCopy()) {
+    <fieldset aria-describedby="share-hint">
+      <legend>{{ t('foodForm.sharing') }}</legend>
+      <div class="share" data-testid="food-shared">
+        <p-checkbox name="food-shared" inputId="food-shared" [binary]="true" [(ngModel)]="shared" />
+        <label for="food-shared">{{ t('foodForm.shared') }}</label>
+      </div>
+      <p id="share-hint">{{ t('foodForm.sharedHint') }}</p>
+    </fieldset>
+  }
   <div class="result" aria-live="polite">
     @if (problem(); as problem) {
       <p-message severity="error" data-testid="food-form-error">{{

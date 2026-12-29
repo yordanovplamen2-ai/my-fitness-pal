@@ -2,14 +2,17 @@ import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
+  input,
   model,
   output,
   signal,
   viewChild,
 } from '@angular/core';
-import { type Entry, type Meal, type SessionResponse } from '@calorie-tracker/shared';
+import type { Entry, Food, Meal, SessionResponse } from '@calorie-tracker/shared';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { Button } from 'primeng/button';
 import { SelectedDay } from '../core/selected-day';
 import { EntriesApiService } from '../diary/entries-api.service';
 import { EntryDialog, type EntryValues } from '../diary/entry-dialog';
@@ -20,8 +23,9 @@ import type { LoggableFood } from './food-list';
  */
 @Component({
   selector: 'app-add-food',
-  imports: [EntryDialog, TranslocoDirective],
+  imports: [Button, EntryDialog, TranslocoDirective],
   templateUrl: './add-food.html',
+  styleUrl: './add-food.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AddFood {
@@ -31,8 +35,21 @@ export class AddFood {
 
   /** The meal to add to, or `null` until the user chooses one. */
   readonly meal = model.required<Meal | null>();
+  /** Gets the focus when the food that opened the dialog is gone from the page. */
+  readonly fallbackFocus = input<HTMLElement>();
   /** The food was logged. */
   readonly added = output<Entry>();
+  /** The user wants to correct a food that they did not add. */
+  readonly correct = output<Food>();
+  /** The food is not anymore as it was found. */
+  readonly outdated = output();
+
+  /** The food in the dialog, when the user can save a corrected copy of it. */
+  protected readonly correctable = computed(() => {
+    const food = this.dialog()?.food();
+    return food && 'addedBy' in food && food.addedBy !== 'me' ? food : null;
+  });
+  protected readonly saving = computed(() => !!this.dialog()?.saving());
 
   /** The key of the text that says why the last attempt failed. */
   protected readonly problem = signal('addFood.failed');
@@ -53,6 +70,11 @@ export class AddFood {
     this.dialog()?.open(food, { amount: serving === null ? 100 : 1, serving });
   }
 
+  protected startCorrecting(food: Food): void {
+    this.dialog()?.close();
+    this.correct.emit(food);
+  }
+
   protected readonly save = async (
     user: SessionResponse,
     food: LoggableFood,
@@ -63,7 +85,11 @@ export class AddFood {
     const entry = await this.api
       .saveEntry(user, this.entryId, { day, ...id, ...values })
       .catch((error: unknown) => {
-        this.problem.set(describeProblem(food, error));
+        const problem = describeProblem(food, error);
+        this.problem.set(problem);
+        if (problem === 'addFood.gone' || problem === 'addFood.changed') {
+          this.outdated.emit();
+        }
         throw error;
       });
     this.entryId = crypto.randomUUID();
@@ -75,6 +101,10 @@ function describeProblem(food: LoggableFood, error: unknown): string {
   const status = error instanceof HttpErrorResponse && error.status;
   if (status === 404) {
     return 'addFood.gone';
+  }
+  // Its owner removed or changed the serving.
+  if (status === 400) {
+    return 'addFood.changed';
   }
   // Only a food that comes from USDA can fail because of it.
   switch ('usdaId' in food && status) {

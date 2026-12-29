@@ -4,6 +4,9 @@
     "failed": "Could not add this food. Try again.",
     "gone": "This food is no longer available. Choose another one.",
     "tooMany": "Too many foods were looked up in the larger database. Try again in an hour, or log a similar food.",
+    "changed": "This food was changed meanwhile. Close this and choose it again.",
+    "wrong": "Are the values wrong?",
+    "correct": "Save a corrected copy",
     "unavailable": "The larger database does not answer, so this food can't be added now. Try again later, or log a similar food."
   },
   "app": {
@@ -23,7 +26,7 @@
       "title": "Your diet and weight data",
       "what": "We store the food you log, your weight, your goals, and what you enter to calculate them, such as your sex, age, height and activity. This is data about your health.",
       "why": "We use it only to show your diary and progress and to calculate your goals.",
-      "withdraw": "You can take back your consent at any time by deleting your account, which removes this data.",
+      "withdraw": "You can take back your consent at any time by deleting your account, which removes this data. Foods that you chose to share with everyone stay, without a link to you.",
       "agree": "I agree that my diet and weight data is stored for this"
     },
     "continue": "Continue",
@@ -85,6 +88,9 @@
     "servingGrams": "Grams",
     "removeServing": "Remove serving {{ number }}",
     "addServing": "Add a serving",
+    "sharing": "Sharing",
+    "shared": "Share with everyone",
+    "sharedHint": "Everyone can then find and log this food, with all that you enter here. They see that a user added it, but not who. You can stop sharing it at any time, but it stays in the diaries of those who logged it.",
     "nameMissing": "Enter a name.",
     "nameInvalid": "Enter a name with at least one letter or digit, and at most {{ max }} characters.",
     "nameTaken": "Another serving has this name.",
@@ -118,9 +124,15 @@
     "added": "Added to {{ meal }}: {{ name }}, {{ calories }} kcal",
     "undone": "Removed from {{ meal }}: {{ name }}",
     "undoFailed": "Could not remove {{ name }} from {{ meal }}. Try again.",
-    "missing": "Is it missing? You can add it with the values on its label. Only you can see it.",
+    "missing": "Is it missing? You can add it with the values on its label. Only you can see it, unless you share it.",
     "add": "Add this food",
     "addTitle": "Add a food",
+    "addedByMe": "Added by you",
+    "addedByUser": "Added by a user",
+    "shared": "Shared with everyone",
+    "copy": "Your corrected copy",
+    "correctTitle": "Correct a food",
+    "correctHint": "This saves a copy that only you can see. Your search then shows it instead of the original, which stays the same for others.",
     "formError": "Could not open the form. Reload the page and try again."
   },
   "goals": {
@@ -189,7 +201,7 @@
   },
   "myFoods": {
     "title": "My foods",
-    "hint": "Foods that you added. Only you can see them. Choose one to change or delete it.",
+    "hint": "Foods that you added. Only you can see them, except the ones that you share. Choose one to change or delete it.",
     "empty": "You have not added any foods yet.",
     "add": "Add a food",
     "addTitle": "Add a food",
@@ -204,6 +216,8 @@
       "open": "Delete this food",
       "title": "Delete {{ name }}?",
       "text": "This is permanent. What you logged stays in your diary.",
+      "sharedText": "Others can't find it anymore either. It stays in the diaries of those who logged it.",
+      "copyText": "Your search then shows the original again, if it still exists.",
       "cancel": "Cancel",
       "confirm": "Delete",
       "failed": "Could not delete this food. Try again."
@@ -253,11 +267,12 @@
         "When you agreed to your data being stored",
         "Your goals, with all earlier ones",
         "Your diary, with all the food you logged",
-        "The foods you added",
+        "The foods you added and did not share, with your corrected copies",
         "Your settings",
         "How often you used the larger food database within an hour",
         "Your sign-ins on all devices"
       ],
+      "whatStays": "Foods that you shared with everyone stay for others, without a link to you. Nobody can change them then. To remove them too, delete them under My foods first.",
       "cancel": "Cancel",
       "confirm": "Delete account",
       "failed": "That did not work. Reload the page and try again."

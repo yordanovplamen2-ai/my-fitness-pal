@@ -1,7 +1,9 @@
 <ng-container *transloco="let t">
   <p-card>
     <h1 #heading tabindex="-1" data-testid="food-search-title">
-      {{ adding() ? t('foods.addTitle') : t('foods.title') }}
+      {{
+        !adding() ? t('foods.title') : original() ? t('foods.correctTitle') : t('foods.addTitle')
+      }}
     </h1>
     <app-day-note />
     <!-- The next "+" can change it while this page stays open. -->
@@ -12,9 +14,13 @@
       }
     </div>
     @if (loggable() && adding()) {
+      @if (original()) {
+        <p data-testid="correct-hint">{{ t('foods.correctHint') }}</p>
+      }
       <!-- Deferred, because few searches need it. -->
       @defer (on immediate) {
         <app-food-form
+          [original]="original()"
           [startName]="query()"
           (saved)="showNewFood($event)"
           (cancelled)="closeForm()"
@@ -73,7 +79,8 @@
         <div class="loading" role="status" [attr.aria-label]="t('app.loading')">
           <p-skeleton height="12rem" />
         </div>
-      } @else if (found) {
+      }
+      @if (found && !answer.isLoading() && !answer.error() && mayBeMissing()) {
         <app-more-foods [query]="found.query" (chosen)="addFood.open($event)" />
         <div class="missing">
           <p>{{ t('foods.missing') }}</p>
@@ -114,7 +121,10 @@
   <app-add-food
     #addFood
     [meal]="chosenMeal()"
+    [fallbackFocus]="field()?.nativeElement"
     (mealChange)="pickedMeal.set($event)"
     (added)="showAdded($event)"
+    (correct)="openForm($event)"
+    (outdated)="refresh()"
   />
 </ng-container>

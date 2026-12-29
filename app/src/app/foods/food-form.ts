@@ -18,6 +18,8 @@ import { FormsModule } from '@angular/forms';
 import {
   checkFood,
   expectedCalories,
+  fitFood,
+  type Food,
   FOOD_LIMITS,
   type FoodDetails,
   MACROS,
@@ -30,6 +32,7 @@ import {
 } from '@calorie-tracker/shared';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Button, ButtonDirective } from 'primeng/button';
+import { Checkbox } from 'primeng/checkbox';
 import { Message } from 'primeng/message';
 import { SessionService } from '../session/session.service';
 import { FoodFormField } from './food-form-field';
@@ -58,11 +61,19 @@ interface Attempt {
 type Problem = 'failed' | 'changedElsewhere' | 'gone' | 'tooMany';
 
 /**
- * The form for a food that the user adds or changes.
+ * The form for a food that the user adds, changes or corrects.
  */
 @Component({
   selector: 'app-food-form',
-  imports: [Button, ButtonDirective, FoodFormField, FormsModule, Message, TranslocoDirective],
+  imports: [
+    Button,
+    ButtonDirective,
+    Checkbox,
+    FoodFormField,
+    FormsModule,
+    Message,
+    TranslocoDirective,
+  ],
   templateUrl: './food-form.html',
   styleUrl: './food-form.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -77,6 +88,11 @@ export class FoodForm {
 
   /** The food to change, or `null` for a new one. Another one fills in the form again. */
   readonly food = input<MyFood | null>(null);
+  /**
+   * The food of someone else that a new one corrects, which starts with its values. It stays the same
+   * while the form is open.
+   */
+  readonly original = input<Food | null>(null);
   /** The name to start a new food with. */
   readonly startName = input('');
 
@@ -98,20 +114,29 @@ export class FoodForm {
     computation: () => [],
   });
 
-  protected readonly name = linkedSignal(() => this.food()?.name ?? this.startName());
+  /** What the form starts with, or `null` for an empty one. */
+  private readonly start = computed<FoodDetails | null>(() => {
+    const original = this.original();
+    return this.food() ?? (original && fitFood(original));
+  });
+  protected readonly name = linkedSignal(() => this.start()?.name ?? this.startName());
   /** What was typed for each nutrient. */
   protected readonly nutrients = linkedSignal(() => {
-    const food = this.food();
-    return mapNutrients((name) => String(food?.[name] ?? ''));
+    const start = this.start();
+    return mapNutrients((name) => String(start?.[name] ?? ''));
   });
   private nextKey = 0;
   protected readonly servings = linkedSignal<readonly ServingTexts[]>(() =>
-    (this.food()?.servings ?? []).map(({ name, grams }) => ({
+    (this.start()?.servings ?? []).map(({ name, grams }) => ({
       key: this.nextKey++,
       name,
       grams: String(grams),
     })),
   );
+
+  /** Whether it is a copy, which only its owner can see. */
+  protected readonly isCopy = computed(() => !!(this.original() ?? this.food()?.copyOf));
+  protected readonly shared = linkedSignal(() => this.food()?.shared ?? false);
 
   /** The fields that the user left, whose problems are shown. */
   private readonly visited = linkedSignal<unknown, ReadonlySet<string>>({
@@ -157,7 +182,7 @@ export class FoodForm {
   protected readonly mismatch = computed(() => {
     const { problems } = this.checked();
     const isReadable = !COMPARED.some((field) => problems[field]);
-    if (!isReadable || !(this.food() || this.isVisited(...REQUIRED_NUTRIENTS))) {
+    if (!isReadable || !(this.start() || this.isVisited(...REQUIRED_NUTRIENTS))) {
       return null;
     }
     // Calories and macros are never empty here.
@@ -216,7 +241,13 @@ export class FoodForm {
     this.saving.set(true);
     this.problem.set(null);
     try {
-      const stored = await this.api.saveFood(user, this.foodId(), this.nextRevisions(food), food);
+      const values = { ...food, shared: this.shared(), copyOf: this.original()?.id ?? null };
+      const stored = await this.api.saveFood(
+        user,
+        this.foodId(),
+        this.nextRevisions(values),
+        values,
+      );
       // The user can have left the page meanwhile.
       if (!this.destroyRef.destroyed) {
         this.saved.emit(stored);
@@ -236,7 +267,7 @@ export class FoodForm {
   }
 
   /** Names the next save. The same food keeps its revision, and a changed one gets another. */
-  private nextRevisions(food: FoodDetails) {
+  private nextRevisions(food: object) {
     const content = JSON.stringify(food);
     if (this.attempts().at(-1)?.content !== content) {
       const attempt = { revision: crypto.randomUUID(), content };
