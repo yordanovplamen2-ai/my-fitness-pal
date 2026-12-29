@@ -37,11 +37,28 @@ export interface SearchFoodsRequest {
 export interface FoundFood extends Food {
   /** Whether the user who searches added it, or another one, who is never named. */
   readonly addedBy: 'me' | 'other' | null;
+  /** As `parseBarcode` returns it, or `null` for a food without one. */
+  readonly barcode: string | null;
 }
 
 /** The answer to `POST /api/foods/search`: the best matches first. */
 export interface SearchFoodsResponse {
   readonly foods: readonly FoundFood[];
+}
+
+/**
+ * The body of `POST /api/foods/find-barcode`. It is not a `GET`, so that no log has the barcode in a
+ * URL.
+ */
+export interface FindBarcodeRequest {
+  /** The digits in any form that `parseBarcode` reads. */
+  readonly barcode: string;
+}
+
+/** The answer to `POST /api/foods/find-barcode`. */
+export interface FindBarcodeResponse {
+  /** The product, the user's own before a shared one, or `null` when the user can see none. */
+  readonly food: FoundFood | null;
 }
 
 /** A food from USDA FoodData Central, which our database may not have yet. */

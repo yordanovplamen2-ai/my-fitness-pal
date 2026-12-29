@@ -1,0 +1,28 @@
+.view {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  max-height: 50dvh;
+  border-radius: var(--p-content-border-radius);
+  background: #000;
+}
+
+.view[hidden] {
+  display: none;
+}
+
+video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.target {
+  position: absolute;
+  inset: 25% 10%;
+  border: 2px solid #fff;
+  border-radius: 0.5rem;
+  /* Visible on white packages, too. */
+  box-shadow: 0 0 0 2px rgb(0 0 0 / 60%);
+}

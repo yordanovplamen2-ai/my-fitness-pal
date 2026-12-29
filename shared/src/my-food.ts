@@ -43,6 +43,8 @@ export interface MyFood extends Food {
    * other foods, and after that food was deleted. A corrected copy can't be shared.
    */
   readonly copyOf: string | null;
+  /** As `parseBarcode` returns it, or `null` for a food without one. */
+  readonly barcode: string | null;
 }
 
 /** The body of `GET /api/my-foods`: the foods that the user added, by name. */
@@ -56,8 +58,8 @@ export interface MyFoodsResponse {
  * It adds a food or replaces all of it. The app chooses the ID of a new food. `DELETE` on the same
  * address, with `?userId=<userId>`, removes it.
  *
- * The status of an error is 412 when the food was changed elsewhere, 404 when it is gone, and 422
- * above {@link MAX_MY_FOODS}.
+ * The status of an error is 412 when the food was changed elsewhere, 404 when it is gone, 422 above
+ * {@link MAX_MY_FOODS}, and 423 when it would be the second shared product with its barcode.
  */
 export interface SaveMyFoodRequest extends FoodDetails {
   /** The user who saves it. Another one can have signed in since, in another tab. */
@@ -81,6 +83,12 @@ export interface SaveMyFoodRequest extends FoodDetails {
    * anymore, so that nothing typed is lost, and for the user's own foods.
    */
   readonly copyOf?: string | null;
+  /**
+   * The barcode of a new food, in any form that `parseBarcode` reads. It can't be changed later. A
+   * corrected copy gets the one of its original instead. A product with a barcode of a shop, as in
+   * `isShopBarcode`, can't be shared.
+   */
+  readonly barcode?: string | null;
 }
 
 /** Anything in place of what a user enters, such as part of a request. */

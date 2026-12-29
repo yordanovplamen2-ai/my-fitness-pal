@@ -37,11 +37,12 @@ export class MyFoodsApiService {
    * @param user - The user who entered it.
    * @param id - The ID of the food, a new UUID for a new one.
    * @param revisions - What was edited and what it becomes, as in {@link SaveMyFoodRequest}.
-   * @param food - What the user entered, whether it is shared, and the food that a new one corrects.
+   * @param food - What the user entered, whether it is shared, its barcode, and the food that a new
+   *   one corrects.
    * @returns The food as it was stored.
    * @throws HttpErrorResponse when the request fails, or another user has signed in. The status is
-   *   412 when the food was changed elsewhere, 404 when it is gone, and 422 when the user has too
-   *   many foods.
+   *   412 when the food was changed elsewhere, 404 when it is gone, 422 when the user has too many
+   *   foods, and 423 when another product with its barcode is already shared.
    */
   async saveFood(
     user: SessionResponse,

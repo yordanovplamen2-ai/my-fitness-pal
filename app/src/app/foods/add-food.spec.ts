@@ -11,6 +11,7 @@ import { PreselectedMeal } from '../diary/preselected-meal';
 const BANANA: FoundFood = {
   id: 'banana-id',
   addedBy: null,
+  barcode: null,
   name: 'Banana',
   calories: 89,
   protein: 1.09,

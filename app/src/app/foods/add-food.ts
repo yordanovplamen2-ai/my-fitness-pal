@@ -10,7 +10,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import type { Entry, Food, Meal, SessionResponse } from '@calorie-tracker/shared';
+import type { Entry, FoundFood, Meal, SessionResponse } from '@calorie-tracker/shared';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Button } from 'primeng/button';
 import { SelectedDay } from '../core/selected-day';
@@ -40,7 +40,7 @@ export class AddFood {
   /** The food was logged. */
   readonly added = output<Entry>();
   /** The user wants to correct a food that they did not add. */
-  readonly correct = output<Food>();
+  readonly correct = output<FoundFood>();
   /** The food is not anymore as it was found. */
   readonly outdated = output();
 
@@ -53,7 +53,7 @@ export class AddFood {
   protected readonly saving = computed(() => !!this.dialog()?.saving());
 
   /** The food to correct once the dialog is gone. */
-  private toCorrect: Food | null = null;
+  private toCorrect: FoundFood | null = null;
 
   /** The key of the text that says why the last attempt failed. */
   protected readonly problem = signal('addFood.failed');
@@ -77,7 +77,7 @@ export class AddFood {
     this.dialog()?.open(food, { amount: serving === null ? 100 : 1, serving });
   }
 
-  protected startCorrecting(food: Food): void {
+  protected startCorrecting(food: FoundFood): void {
     this.toCorrect = food;
     this.dialog()?.close();
   }

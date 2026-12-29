@@ -64,9 +64,12 @@ describe('adding a food', () => {
       revision,
       shared: false,
       copyOf: null,
+      barcode: null,
       ...BANITSA,
     });
-    expect(await list(ana)).toEqual([{ id, revision, shared: false, copyOf: null, ...BANITSA }]);
+    expect(await list(ana)).toEqual([
+      { id, revision, shared: false, copyOf: null, barcode: null, ...BANITSA },
+    ]);
   });
 
   it('should list the foods by name', async () => {
@@ -99,6 +102,7 @@ describe('adding a food', () => {
         revision: corrected.revision,
         shared: false,
         copyOf: null,
+        barcode: null,
         ...BANITSA,
         calories: 300,
       },
@@ -177,7 +181,7 @@ describe('searching', () => {
 
       const [found] = await search(ana, query);
 
-      expect(found).toEqual({ id, addedBy: 'me', ...BANITSA });
+      expect(found).toEqual({ id, addedBy: 'me', barcode: null, ...BANITSA });
     },
   );
 

@@ -1,4 +1,6 @@
 import {
+  type FindBarcodeRequest,
+  type FindBarcodeResponse,
   type FoundFood,
   MAX_FOOD_QUERY_LENGTH,
   type SearchFoodsRequest,
@@ -12,6 +14,7 @@ import { HTTPException } from 'hono/http-exception';
 import type { UserEnv } from '../auth/auth';
 import type { Database } from '../db/database';
 import { foods } from '../db/schema';
+import { readBarcode } from '../read-request';
 import { hasEveryWord, type QueryWord, readQueryWords } from './query-words';
 import { searchUsda, type Usda } from './usda';
 import type { UsdaFoodDetails } from './read-usda-food';
@@ -36,6 +39,19 @@ export const shownColumns = {
   servings: foods.servings,
 };
 
+/** What the app gets of a food that a user found. */
+function foundColumns(userId: string) {
+  return {
+    id: foods.id,
+    ...shownColumns,
+    barcode: foods.barcode,
+    addedBy: sql<FoundFood['addedBy']>`CASE
+      WHEN ${foods.ownerId} = ${userId} THEN 'me'
+      WHEN ${foods.isShared} THEN 'other'
+    END`,
+  };
+}
+
 /**
  * Builds the endpoints for foods. They need a session and consent.
  *
@@ -52,6 +68,12 @@ export function createFoodsRoutes(db: Database, usda: Usda | undefined) {
     });
   });
 
+  app.post('/foods/find-barcode', async (c) => {
+    const body = await c.req.json<Partial<FindBarcodeRequest> | null>().catch(() => null);
+    const food = await findBarcode(db, c.var.user.id, readBarcode(body?.barcode));
+    return c.json<FindBarcodeResponse>({ food });
+  });
+
   app.post('/foods/search-more', async (c) => {
     const words = await readWords(c);
     if (words.length === 0) {
@@ -64,6 +86,25 @@ export function createFoodsRoutes(db: Database, usda: Usda | undefined) {
   });
 
   return app;
+}
+
+/** Finds the product with a barcode. The user's own comes first, and a corrected copy before all. */
+async function findBarcode(
+  db: Database,
+  userId: string,
+  barcode: string,
+): Promise<FoundFood | null> {
+  const [food] = await db
+    .select(foundColumns(userId))
+    .from(foods)
+    .where(and(eq(foods.barcode, barcode), isVisibleTo(userId)))
+    .orderBy(
+      sql`${foods.ownerId} IS NOT DISTINCT FROM ${userId} DESC`,
+      sql`${foods.copyOf} IS NULL`,
+      foods.id,
+    )
+    .limit(1);
+  return food ?? null;
 }
 
 async function readWords(c: Context): Promise<QueryWord[]> {
@@ -254,14 +295,7 @@ function findFoods(
     FROM ranked
   ) AS matches`;
   return db
-    .select({
-      id: foods.id,
-      ...shownColumns,
-      addedBy: sql<FoundFood['addedBy']>`CASE
-        WHEN ${foods.ownerId} = ${userId} THEN 'me'
-        WHEN ${foods.isShared} THEN 'other'
-      END`,
-    })
+    .select(foundColumns(userId))
     .from(foods)
     .innerJoin(matches, eq(foods.id, sql`matches.food_id`))
     .where(

@@ -1,0 +1,33 @@
+h1 {
+  margin-top: 0;
+}
+
+h1:focus {
+  outline: none;
+}
+
+p {
+  overflow-wrap: anywhere;
+}
+
+form,
+.error,
+.loading {
+  margin-top: 1.5rem;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+
+.typed {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.problem {
+  display: block;
+  margin-top: 0.25rem;
+}

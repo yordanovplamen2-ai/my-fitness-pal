@@ -14,6 +14,7 @@ import {
   primaryKey,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 
@@ -84,6 +85,8 @@ export const foods = pgTable(
      * other foods, and after the corrected food was deleted.
      */
     copyOf: uuid('copy_of').references((): AnyPgColumn => foods.id, { onDelete: 'set null' }),
+    /** The barcode of a product, as `parseBarcode` returns it. */
+    barcode: text(),
     /** Chosen by the app with each save of a user's food, to notice changes from another device. */
     revision: text().notNull().default(''),
     /** The food's ID in USDA FoodData Central. */
@@ -108,6 +111,11 @@ export const foods = pgTable(
   (table) => [
     index().on(table.ownerId),
     index().on(table.copyOf),
+    index().on(table.barcode),
+    // One product per barcode for everyone, whoever added it. Users can have private ones besides.
+    uniqueIndex('foods_barcode_for_everyone_index')
+      .on(table.barcode)
+      .where(sql`${table.isShared} OR ${table.ownerId} IS NULL`),
     // Lets a search skip the foods of other users.
     index('foods_for_everyone_index')
       .on(table.id)
@@ -122,6 +130,7 @@ export const foods = pgTable(
       'foods_shared_only_from_user',
       sql`NOT ${table.isShared} OR (${table.copyOf} IS NULL AND ${table.usdaId} IS NULL AND NOT ${table.isGeneric} AND NOT ${table.isFromUsda})`,
     ),
+    check('foods_barcode_digits', sql`${table.barcode} ~ '^([0-9]{8}|[0-9]{13})$'`),
     check('foods_copy_has_owner', sql`${table.copyOf} IS NULL OR ${table.ownerId} IS NOT NULL`),
   ],
 );

@@ -53,6 +53,7 @@ describe('searching foods', () => {
     expect(banana).toEqual({
       id: expect.any(String) as string,
       addedBy: null,
+      barcode: null,
       name: 'Banana',
       calories: 89,
       protein: 1.09,

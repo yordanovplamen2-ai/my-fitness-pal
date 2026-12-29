@@ -1,5 +1,8 @@
 <form *transloco="let t" novalidate (ngSubmit)="save()" data-testid="food-form">
   @let shown = problems();
+  @if (foodBarcode(); as barcode) {
+    <p data-testid="food-barcode">{{ t('foodForm.barcode', { barcode }) }}</p>
+  }
   <app-food-form-field
     fieldId="food-name"
     [label]="t('foodForm.name')"
@@ -153,7 +156,9 @@
       />
     }
   </fieldset>
-  @if (!isCopy()) {
+  @if (isFromShop()) {
+    <p data-testid="shop-barcode">{{ t('foodForm.shopBarcode') }}</p>
+  } @else if (!isCopy()) {
     <fieldset aria-describedby="share-hint">
       <legend>{{ t('foodForm.sharing') }}</legend>
       <div class="share" data-testid="food-shared">
@@ -176,6 +181,23 @@
           (onClick)="reload.emit(foodId())"
           data-testid="load-changed-food"
         />
+      } @else if (problem === 'barcodeTaken') {
+        <div class="choices">
+          <p-button
+            severity="secondary"
+            [label]="t('foodForm.saveForMe')"
+            (onClick)="saveForMe()"
+            data-testid="save-for-me"
+          />
+          @if (barcode()) {
+            <p-button
+              severity="secondary"
+              [label]="t('foodForm.useShared')"
+              (onClick)="useShared.emit()"
+              data-testid="use-shared"
+            />
+          }
+        </div>
       }
     }
   </div>

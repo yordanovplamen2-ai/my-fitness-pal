@@ -23,6 +23,7 @@ const BANITSA: MyFood = {
   servings: [{ name: 'slice', grams: 120 }],
   shared: false,
   copyOf: null,
+  barcode: null,
 };
 
 describe('MyFoods', () => {
@@ -186,6 +187,7 @@ describe('MyFoods', () => {
         servings: [{ name: 'spoon', grams: 15.5 }],
         shared: false,
         copyOf: null,
+        barcode: null,
       });
       answer(request);
       (await expectRequest('GET', LIST)).flush({ foods: [BANITSA] });

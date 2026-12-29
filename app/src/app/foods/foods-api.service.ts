@@ -1,5 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import type {
+  FindBarcodeRequest,
+  FindBarcodeResponse,
   FoundFood,
   SearchFoodsRequest,
   SearchFoodsResponse,
@@ -25,6 +27,18 @@ export class FoodsApiService {
   async search(query: string): Promise<readonly FoundFood[]> {
     const body: SearchFoodsRequest = { query };
     return (await this.client.post<SearchFoodsResponse>('foods/search', body)).foods;
+  }
+
+  /**
+   * Finds the product with a barcode, the user's own before a shared one.
+   *
+   * @param barcode - The barcode, as `parseBarcode` returns it.
+   * @returns The product, or `null` when the user can see none.
+   * @throws HttpErrorResponse when the request fails.
+   */
+  async findBarcode(barcode: string): Promise<FoundFood | null> {
+    const body: FindBarcodeRequest = { barcode };
+    return (await this.client.post<FindBarcodeResponse>('foods/find-barcode', body)).food;
   }
 
   /**

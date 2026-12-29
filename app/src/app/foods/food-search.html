@@ -107,26 +107,13 @@
       </p>
     }
   </p-card>
-  @let last = lastAdded();
-  <app-undo-notice
-    [text]="
-      last &&
-      t('foods.' + last.state, {
-        name: last.entry.name,
-        meal: t('today.meal.' + last.entry.meal),
-        calories: last.calories,
-      })
-    "
-    [undoable]="last?.state !== 'undone'"
-    [undoing]="undoing()"
-    (undo)="last && undo(last.entry)"
-  />
+  <app-added-notice #notice />
   <app-add-food
     #addFood
     [meal]="chosenMeal()"
     [fallbackFocus]="field()?.nativeElement"
     (mealChange)="pickedMeal.set($event)"
-    (added)="showAdded($event)"
+    (added)="notice.show($event)"
     (correct)="openForm($event)"
     (outdated)="refresh()"
   />

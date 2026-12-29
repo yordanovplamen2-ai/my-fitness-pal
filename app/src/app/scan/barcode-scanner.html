@@ -1,0 +1,27 @@
+<ng-container *transloco="let t">
+  <div class="view" [hidden]="problem()">
+    <!-- The text below says what it is for. -->
+    <video #video playsinline aria-hidden="true" [muted]="true" data-testid="camera"></video>
+    <div class="target"></div>
+  </div>
+  <div role="status" data-testid="camera-status">
+    @if (problem(); as problem) {
+      <p-message severity="warn" data-testid="camera-problem">{{
+        t('scan.problem.' + problem)
+      }}</p-message>
+    } @else {
+      <p>{{ t('scan.' + state()) }}</p>
+    }
+  </div>
+  <!-- One button, so that it keeps the focus. -->
+  <button
+    #button
+    pButton
+    type="button"
+    severity="secondary"
+    (click)="press()"
+    data-testid="camera-button"
+  >
+    {{ problem() ? t('app.tryAgain') : t('scan.close') }}
+  </button>
+</ng-container>

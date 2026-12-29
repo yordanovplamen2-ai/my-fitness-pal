@@ -99,6 +99,13 @@
       "when": 1798504323940,
       "tag": "0013_shared-foods",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798507693704,
+      "tag": "0014_barcodes",
+      "breakpoints": true
     }
   ]
 }

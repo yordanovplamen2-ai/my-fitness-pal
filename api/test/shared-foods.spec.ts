@@ -82,7 +82,9 @@ describe('a shared food', () => {
 
     expect(food.shared).toBe(true);
     for (const query of ['banitsa', 'banits', 'banitza']) {
-      expect(await search(boris, query)).toEqual([{ id: food.id, addedBy: 'other', ...BANITSA }]);
+      expect(await search(boris, query)).toEqual([
+        { id: food.id, addedBy: 'other', barcode: null, ...BANITSA },
+      ]);
     }
     expect((await search(ana, 'banitsa'))[0].addedBy).toBe('me');
     expect((await log(boris, food.id)).status).toBe(200);
@@ -404,7 +406,7 @@ describe('deleting an account', () => {
     const again = await start('ana');
     expect(await list(again)).toEqual([]);
     expect(await search(again, 'banitsa')).toEqual([
-      { id: shared.id, addedBy: 'other', ...BANITSA },
+      { id: shared.id, addedBy: 'other', barcode: null, ...BANITSA },
     ]);
   });
 
