@@ -72,15 +72,35 @@ describe('Goal wizard', { viewportWidth: 360 }, () => {
     TodaySteps.getSetGoals().should('be.visible');
   });
 
-  it('should lead to goals by hand under 18', () => {
+  it('should calculate maintenance calories at 16, and allow goals by hand', () => {
     // When I say that I am 16
     GoalWizardSteps.enter('age', '16');
+    GoalWizardSteps.chooseSex('female');
     GoalWizardSteps.next();
-    // Then no goals are calculated
-    GoalWizardSteps.getMinorText().should('be.visible');
-    GoalWizardSteps.getExplanation().should('not.exist');
-    // And I can enter them by hand
-    GoalWizardSteps.enterByHand();
-    GoalsSteps.getField('calories').should('be.visible');
+    // Then I see why losing weight and gaining muscle are not offered
+    GoalWizardSteps.getStep().should('contain.text', 'Step 2 of 2').and('be.focused');
+    GoalWizardSteps.getGrowingText().should('be.visible');
+    ApplicationSteps.expectNoSidewaysScrolling();
+    // When I answer the other questions
+    GoalWizardSteps.enter('height', '161.6');
+    GoalWizardSteps.enter('wizard-weight', '88');
+    GoalWizardSteps.chooseActivity('teenLowActive');
+    GoalWizardSteps.next();
+    // Then I see maintenance calories
+    GoalWizardSteps.getExplanation().should('contain.text', '2,726');
+    GoalWizardSteps.getDisclaimer().should('contain.text', 'not medical advice');
+    ApplicationSteps.expectNoSidewaysScrolling();
+    // When I save them
+    GoalsSteps.save();
+    // Then they are on Today
+    TodaySteps.getCard('calories').should('contain.text', '2,726');
+    // When I enter goals by hand
+    GoalsSteps.open();
+    GoalsSteps.enter('calories', '2500');
+    GoalsSteps.save();
+    GoalsSteps.getSaved().should('be.visible');
+    // Then they replace the calculated ones
+    ApplicationSteps.followInBottomBar('today');
+    TodaySteps.getCard('calories').should('contain.text', '2,500');
   });
 });

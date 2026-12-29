@@ -5,13 +5,15 @@ import {
   calculateGoals,
   caloriesInMacros,
   gramsToPercentages,
-  isAdultAnswers,
+  isWizardAnswers,
   isCalorieGoal,
   isMacroGoal,
   MACROS,
   PACES,
   parseWizardNumber,
   SEXES,
+  TEEN_ACTIVITIES,
+  TEEN_LIMITS,
   totalPercentage,
   WIZARD_LIMITS,
   type WizardAnswers,
@@ -27,6 +29,17 @@ const MAN: WizardAnswers = {
   pace: null,
 };
 const WOMAN: WizardAnswers = { ...MAN, sex: 'female', height: 165, weight: 60, activity: 'light' };
+
+const BOY: WizardAnswers = {
+  sex: 'male',
+  age: 16,
+  height: 173.3,
+  weight: 49.1,
+  activity: 'teenLowActive',
+  aim: 'maintain',
+  pace: null,
+};
+const GIRL: WizardAnswers = { ...BOY, sex: 'female', height: 161.6, weight: 88 };
 
 const goals = (calories: number, protein: number, carbs: number, fat: number) => ({
   calories,
@@ -159,7 +172,75 @@ describe('calculateGoals', () => {
   });
 });
 
-describe('isAdultAnswers', () => {
+describe('calculateGoals for ages 14 to 17', () => {
+  // From tables M-1 and M-2 of "Dietary Reference Intakes for Energy" (2023), for ages 14 to 18.
+  it.each<[string, WizardAnswers, number]>([
+    ['an inactive boy', { ...BOY, activity: 'teenInactive' }, 2532],
+    ['a low active boy', { ...BOY, activity: 'teenLowActive' }, 2588],
+    ['an active boy', { ...BOY, activity: 'teenActive' }, 2889],
+    ['a very active boy', { ...BOY, activity: 'teenVeryActive' }, 3214],
+    ['an inactive girl', { ...GIRL, activity: 'teenInactive' }, 2584],
+    ['a low active girl', { ...GIRL, activity: 'teenLowActive' }, 2726],
+    ['an active girl', { ...GIRL, activity: 'teenActive' }, 2986],
+    ['a very active girl', { ...GIRL, activity: 'teenVeryActive' }, 3153],
+  ])('should give the published calories for %s', (_, answers, calories) => {
+    expect(calculateGoals(answers)).toMatchObject({
+      goals: { calories },
+      maintenance: calories,
+      wanted: calories,
+      raisedFor: null,
+    });
+  });
+
+  it('should split the calories by the same rules as for adults', () => {
+    // 49.1 kg x 1.4 g, 30% of 2588 kcal, and the rest.
+    expect(calculateGoals(BOY)).toMatchObject({
+      goals: goals(2588, 68.7, 384.1, 86.3),
+      proteinPerKilogram: 1.4,
+    });
+  });
+
+  it('should count the age', () => {
+    expect(calculateGoals({ ...BOY, age: 14 }).maintenance).toBe(2580);
+    expect(calculateGoals({ ...GIRL, age: 17 }).maintenance).toBe(2704);
+  });
+
+  it('should not raise the calories to the lowest suggestion, which is for adults', () => {
+    const smallest = { height: 100, weight: 30 };
+
+    expect(calculateGoals({ ...GIRL, ...smallest, age: 17 })).toMatchObject({
+      goals: { calories: 1063 },
+      maintenance: 1063,
+      raisedFor: null,
+    });
+    expect(
+      calculateGoals({ ...BOY, ...smallest, age: 14, activity: 'teenInactive' }),
+    ).toMatchObject({ goals: { calories: 1320 }, maintenance: 1320, raisedFor: null });
+  });
+
+  it('should always give maintenance calories that can be saved', () => {
+    const { height, weight } = TEEN_LIMITS;
+    const wrong = combine({
+      sex: SEXES,
+      age: [14, 15, 16, 17],
+      height: [height.min, 151.3, 178, height.max],
+      weight: [weight.min, 44.4, 61.7, 130, weight.max],
+      activity: TEEN_ACTIVITIES,
+    }).filter((answers) => {
+      const { goals, maintenance } = calculateGoals({ ...answers, aim: 'maintain', pace: null });
+      return !(
+        isCalorieGoal(goals.calories) &&
+        MACROS.every((macro) => isMacroGoal(goals[macro])) &&
+        goals.calories === maintenance &&
+        caloriesInMacros(goals) === goals.calories
+      );
+    });
+
+    expect(wrong).toEqual([]);
+  });
+});
+
+describe('isWizardAnswers', () => {
   it.each<[object]>([
     [{}],
     [{ sex: 'female' }],
@@ -172,7 +253,7 @@ describe('isAdultAnswers', () => {
     [{ aim: 'lose', pace: 20 }],
     [{ aim: 'gain', pace: 5 }],
   ])('should accept %j', (change) => {
-    expect(isAdultAnswers({ ...MAN, ...change })).toBe(true);
+    expect(isWizardAnswers({ ...MAN, ...change })).toBe(true);
   });
 
   it.each<[object]>([
@@ -193,6 +274,7 @@ describe('isAdultAnswers', () => {
     [{ weight: NaN }],
     [{ weight: null }],
     [{ activity: 'toString' }],
+    [{ activity: 'teenActive' }],
     [{ aim: 'constructor' }],
     [{ aim: 'lose', pace: null }],
     [{ aim: 'lose', pace: 5 }],
@@ -200,11 +282,39 @@ describe('isAdultAnswers', () => {
     [{ aim: 'maintain', pace: 10 }],
     [{ pace: undefined }],
   ])('should refuse %j', (change) => {
-    expect(isAdultAnswers({ ...MAN, ...change })).toBe(false);
+    expect(isWizardAnswers({ ...MAN, ...change })).toBe(false);
+  });
+
+  it.each<[object]>([
+    [{}],
+    [{ age: 14 }],
+    [{ age: 17 }],
+    [{ activity: 'teenVeryActive' }],
+    [{ weight: 250 }],
+  ])('should accept %j at 14 to 17', (change) => {
+    expect(isWizardAnswers({ ...BOY, ...change })).toBe(true);
+  });
+
+  it.each<[object]>([
+    [{ age: 13 }],
+    [{ age: 18 }],
+    [{ aim: 'lose', pace: 10 }],
+    [{ aim: 'lose', pace: null }],
+    [{ aim: 'gain', pace: 5 }],
+    [{ aim: 'gain', pace: null }],
+    [{ pace: 10 }],
+    [{ pace: undefined }],
+    [{ activity: 'moderate' }],
+    [{ activity: 'active' }],
+    [{ weight: 250.1 }],
+    [{ weight: 29.9 }],
+    [{ height: 250.1 }],
+  ])('should refuse %j at 14 to 17', (change) => {
+    expect(isWizardAnswers({ ...BOY, ...change })).toBe(false);
   });
 
   it.each([null, undefined, 'answers', 30, []])('should refuse %j as a whole', (value) => {
-    expect(isAdultAnswers(value)).toBe(false);
+    expect(isWizardAnswers(value)).toBe(false);
   });
 });
 

@@ -26,17 +26,9 @@
     }
     <!-- Gets the focus when the step changes, so that it is read out. -->
     <h2 tabindex="-1" data-testid="wizard-step">
-      {{ t('goalWizard.' + shown + '.title', { step: stepNumber(), steps: questionSteps }) }}
+      {{ t('goalWizard.' + shown + '.title', { step: stepNumber(), steps: questionSteps() }) }}
     </h2>
-    @if (shown === 'minor') {
-      <p data-testid="wizard-minor">{{ t('goalWizard.minor.text') }}</p>
-      <div class="buttons">
-        <a pButton routerLink="/goals" data-testid="wizard-by-hand">{{
-          t('goalWizard.minor.byHand')
-        }}</a>
-        <ng-container [ngTemplateOutlet]="backButton" />
-      </div>
-    } @else if (shown !== 'result') {
+    @if (shown !== 'result') {
       <form novalidate (ngSubmit)="next()">
         @switch (shown) {
           @case ('person') {
@@ -44,8 +36,8 @@
               fieldId="age"
               [label]="t('goalWizard.person.age')"
               [text]="form().age"
-              (textChange)="setText('age', $event)"
-              [problem]="problem('age') ? t('goalWizard.person.ageProblem', limits.age) : null"
+              (textChange)="setAge($event)"
+              [problem]="problem('age') ? t('goalWizard.person.ageProblem', limits().age) : null"
               numeric
               required
               (left)="leave('age')"
@@ -61,13 +53,16 @@
             />
           }
           @case ('body') {
+            @if (isTeen()) {
+              <p data-testid="wizard-growing">{{ t('goalWizard.body.growing') }}</p>
+            }
             <app-food-form-field
               fieldId="height"
               [label]="t('goalWizard.body.height')"
               [text]="form().height"
               (textChange)="setText('height', $event)"
               [problem]="
-                problem('height') ? t('goalWizard.body.heightProblem', limits.height) : null
+                problem('height') ? t('goalWizard.body.heightProblem', limits().height) : null
               "
               numeric
               required
@@ -81,7 +76,7 @@
                 [text]="form().weight"
                 (textChange)="setText('weight', $event)"
                 [problem]="
-                  problem('weight') ? t('goalWizard.body.weightProblem', limits.weight) : null
+                  problem('weight') ? t('goalWizard.body.weightProblem', limits().weight) : null
                 "
                 numeric
                 required
@@ -132,7 +127,9 @@
         <div class="buttons">
           <p-button
             type="submit"
-            [label]="t(shown === 'aim' ? 'goalWizard.calculate' : 'goalWizard.next')"
+            [label]="
+              t(stepNumber() === questionSteps() ? 'goalWizard.calculate' : 'goalWizard.next')
+            "
             data-testid="wizard-next"
           />
           @if (shown !== 'person') {
@@ -148,7 +145,13 @@
       <!-- Only hidden in other steps, so that changes to the goals and a running save are kept. -->
       <div [hidden]="shown !== 'result'">
         <div data-testid="wizard-explanation">
-          <p>{{ t('goalWizard.result.maintenance', { calories: kcal(result.maintenance) }) }}</p>
+          <p>
+            {{
+              t('goalWizard.result.' + (isTeen() ? 'teenMaintenance' : 'maintenance'), {
+                calories: kcal(result.maintenance),
+              })
+            }}
+          </p>
           @if (result.raisedFor || form().aim !== 'maintain') {
             <p>
               {{

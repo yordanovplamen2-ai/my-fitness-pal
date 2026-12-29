@@ -120,7 +120,7 @@ A user's answers in the goal wizard from the last time they saved its goals. The
 _Avoid_: Account, personal data
 
 **Aim**:
-What a user wants to do with their weight: lose weight, maintain it or gain muscle.
+What a user wants to do with their weight: lose weight, maintain it or gain muscle. Under 18, it is always to maintain.
 _Avoid_: Goal, target
 
 **Pace**:
@@ -132,7 +132,7 @@ The daily calories that keep a user's weight the same.
 _Avoid_: TDEE, burned calories
 
 **Lowest suggestion**:
-The fewest calories that the goal wizard suggests. Goals by hand can be lower.
+The fewest calories that the goal wizard suggests to adults. Goals by hand can be lower.
 _Avoid_: Minimum, limit
 
 **Weight**:

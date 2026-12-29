@@ -2,7 +2,7 @@ import {
   canBeToday,
   type GoalsResponse,
   type GoalWizardResponse,
-  isAdultAnswers,
+  isWizardAnswers,
   isCalorieGoal,
   isDay,
   isMacroGoal,
@@ -58,8 +58,10 @@ export function createGoalsRoutes(db: Database) {
     ) {
       throw new HTTPException(400, { message: 'Calories or macros are out of range' });
     }
-    if (answers !== undefined && !isAdultAnswers(answers)) {
-      throw new HTTPException(400, { message: 'The answers are out of range, or not of an adult' });
+    if (answers !== undefined && !isWizardAnswers(answers)) {
+      throw new HTTPException(400, {
+        message: 'The answers are out of range, or do not fit the age',
+      });
     }
     requireSameUser(c, shownUserId);
     const userId = c.var.user.id;

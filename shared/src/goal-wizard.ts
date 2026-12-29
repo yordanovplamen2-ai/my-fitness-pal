@@ -22,9 +22,55 @@ const ACTIVITY_FACTORS = {
   veryActive: 1.9,
 } as const;
 
-export type Activity = keyof typeof ACTIVITY_FACTORS;
+export type AdultActivity = keyof typeof ACTIVITY_FACTORS;
 
-export const ACTIVITIES = Object.keys(ACTIVITY_FACTORS) as readonly Activity[];
+export const ACTIVITIES = Object.keys(ACTIVITY_FACTORS) as readonly AdultActivity[];
+
+/**
+ * What a user under {@link ADULT_AGE} can answer, from the least to the most active. The names differ
+ * from those for adults, because the two mean different things.
+ */
+export const TEEN_ACTIVITIES = [
+  'teenInactive',
+  'teenLowActive',
+  'teenActive',
+  'teenVeryActive',
+] as const;
+
+export type TeenActivity = (typeof TEEN_ACTIVITIES)[number];
+
+export type Activity = AdultActivity | TeenActivity;
+
+/** Maintenance calories are the sum of these, each times its answer. */
+interface Equation {
+  readonly constant: number;
+  readonly age: number;
+  readonly height: number;
+  readonly weight: number;
+}
+
+/**
+ * The equations for ages 14 to 18. The constants are without {@link TEEN_GROWTH}.
+ *
+ * @see https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/equations-estimate-energy-requirement.html
+ */
+const TEEN_EQUATIONS: Readonly<Record<Sex, Readonly<Record<TeenActivity, Equation>>>> = {
+  male: {
+    teenInactive: { constant: -447.51, age: 3.68, height: 13.01, weight: 13.15 },
+    teenLowActive: { constant: 19.12, age: 3.68, height: 8.62, weight: 20.28 },
+    teenActive: { constant: -388.19, age: 3.68, height: 12.66, weight: 20.46 },
+    teenVeryActive: { constant: -671.75, age: 3.68, height: 15.38, weight: 23.25 },
+  },
+  female: {
+    teenInactive: { constant: 55.59, age: -22.25, height: 8.43, weight: 17.07 },
+    teenLowActive: { constant: -297.54, age: -22.25, height: 12.77, weight: 14.73 },
+    teenActive: { constant: -189.55, age: -22.25, height: 11.74, weight: 18.34 },
+    teenVeryActive: { constant: -709.59, age: -22.25, height: 18.22, weight: 14.25 },
+  },
+};
+
+/** The calories for growing that the equations add at these ages. */
+const TEEN_GROWTH = 20;
 
 /** The paces of each aim: how many percent the calories are below or above maintenance. */
 export const PACES: Readonly<Record<Aim, readonly number[]>> = {
@@ -65,7 +111,7 @@ export interface GoalWizardResponse {
   readonly weight: Weight | null;
 }
 
-/** From this age on, the goal wizard calculates goals. */
+/** Below this age, the goal wizard has another formula and only maintains the weight. */
 export const ADULT_AGE = 18;
 
 /**
@@ -81,8 +127,26 @@ export const WIZARD_LIMITS = {
   weight: { min: 30, max: 300, decimals: 1 },
 } as const;
 
+/**
+ * The bounds below {@link ADULT_AGE}. The most weight is lower, because the formula can give more
+ * calories than `GOAL_RANGES` allows above it.
+ */
+export const TEEN_LIMITS = {
+  ...WIZARD_LIMITS,
+  weight: { ...WIZARD_LIMITS.weight, max: 250 },
+} as const;
+
 export type WizardNumber = keyof typeof WIZARD_LIMITS;
 
+interface Limits {
+  readonly min: number;
+  readonly max: number;
+  readonly decimals: number;
+}
+
+export type WizardLimits = Readonly<Record<WizardNumber, Limits>>;
+
+/** The lowest suggestion, for adults. */
 const LOWEST_CALORIES: Readonly<Record<Sex, number>> = { female: 1200, male: 1500 };
 
 /** How much of the calories is fat. */
@@ -109,56 +173,64 @@ export interface CalculatedGoals {
  *
  * @param name - What it is.
  * @param text - What was typed.
- * @returns The number, or `null` when it is not within {@link WIZARD_LIMITS}.
+ * @param limits - The bounds for the user's age.
+ * @returns The number, or `null` when it is not within the limits.
  */
-export function parseWizardNumber(name: WizardNumber, text: string): number | null {
-  const value = parseDecimal(text, WIZARD_LIMITS[name].decimals);
-  return isWithinLimits(name, value) ? value : null;
+export function parseWizardNumber(
+  name: WizardNumber,
+  text: string,
+  limits: WizardLimits = WIZARD_LIMITS,
+): number | null {
+  const value = parseDecimal(text, limits[name].decimals);
+  return isWithinLimits(limits[name], value) ? value : null;
 }
 
 /**
- * Checks the answers of an adult.
+ * Checks the answers. Below {@link ADULT_AGE}, the only aim is to maintain the weight.
  *
  * @param value - Anything, such as part of a request.
- * @returns Whether goals can be calculated with it. It is `false` below {@link ADULT_AGE}.
+ * @returns Whether goals can be calculated with it.
  */
-export function isAdultAnswers(value: unknown): value is WizardAnswers {
+export function isWizardAnswers(value: unknown): value is WizardAnswers {
   if (typeof value !== 'object' || value === null) {
     return false;
   }
   const { sex, age, height, weight, activity, aim, pace } = value as Partial<WizardAnswers>;
+  if (!isWithinLimits(WIZARD_LIMITS.age, age)) {
+    return false;
+  }
+  const isTeen = age < ADULT_AGE;
+  const limits = isTeen ? TEEN_LIMITS : WIZARD_LIMITS;
   return (
     includes(SEXES, sex) &&
-    includes(ACTIVITIES, activity) &&
-    includes(AIMS, aim) &&
+    includes<Activity>(isTeen ? TEEN_ACTIVITIES : ACTIVITIES, activity) &&
+    includes<Aim>(isTeen ? ['maintain'] : AIMS, aim) &&
     (PACES[aim].length === 0 ? pace === null : includes(PACES[aim], pace)) &&
-    isWithinLimits('age', age) &&
-    age >= ADULT_AGE &&
-    isWithinLimits('height', height) &&
-    isWithinLimits('weight', weight)
+    isWithinLimits(limits.height, height) &&
+    isWithinLimits(limits.weight, weight)
   );
 }
 
 /**
- * Calculates goals for an adult.
+ * Calculates goals.
  *
- * Maintenance calories are Mifflin-St Jeor times the activity. When the carbs would be below 0, the
- * calories go up until protein and fat fit in, so that the macros always contain the calories.
+ * When the carbs would be below 0, the calories go up until protein and fat fit in, so that the
+ * macros always contain the calories. The lowest suggestion only applies to adults.
  *
- * @param answers - The answers, which {@link isAdultAnswers} accepts.
+ * @param answers - The answers, which {@link isWizardAnswers} accepts.
  * @returns The goals, as they are shown and stored.
  */
 export function calculateGoals(answers: WizardAnswers): CalculatedGoals {
-  const { sex, age, height, weight, activity, aim, pace } = answers;
-  const atRest = 10 * weight + 6.25 * height - 5 * age + (sex === 'male' ? 5 : -161);
-  const maintenance = atRest * ACTIVITY_FACTORS[activity];
+  const { sex, age, weight, aim, pace } = answers;
+  const maintenance = calculateMaintenance(answers);
+  const lowest = age < ADULT_AGE ? 0 : LOWEST_CALORIES[sex];
   const change = ((pace ?? 0) / 100) * (aim === 'lose' ? -1 : 1);
   const wanted = roundNutrient('calories', maintenance * (1 + change));
 
   const proteinPerKilogram = aim === 'maintain' ? 1.4 : 1.8;
   const protein = roundNutrient('protein', weight * proteinPerKilogram);
   const forMacros = Math.ceil(roundTo((protein * 4 * 100) / (100 - FAT_PERCENTAGE), 6));
-  const calories = Math.max(wanted, LOWEST_CALORIES[sex], forMacros);
+  const calories = Math.max(wanted, lowest, forMacros);
   const fat = roundNutrient('fat', (calories * FAT_PERCENTAGE) / 100 / 9);
   // Takes up the rounding of protein and fat.
   const carbs = Math.max(0, roundNutrient('carbs', (calories - protein * 4 - fat * 9) / 4));
@@ -168,12 +240,31 @@ export function calculateGoals(answers: WizardAnswers): CalculatedGoals {
     proteinPerKilogram,
     maintenance: roundNutrient('calories', maintenance),
     wanted,
-    raisedFor: calories === wanted ? null : calories === LOWEST_CALORIES[sex] ? 'lowest' : 'macros',
+    raisedFor: calories === wanted ? null : calories === lowest ? 'lowest' : 'macros',
   };
 }
 
-function isWithinLimits(name: WizardNumber, value: unknown): value is number {
-  const { min, max, decimals } = WIZARD_LIMITS[name];
+/** Uses Mifflin-St Jeor times the activity for adults, and an equation per activity for teenagers. */
+function calculateMaintenance({ sex, age, height, weight, activity }: WizardAnswers): number {
+  if (isTeenActivity(activity)) {
+    const equation = TEEN_EQUATIONS[sex][activity];
+    return (
+      equation.constant +
+      equation.age * age +
+      equation.height * height +
+      equation.weight * weight +
+      TEEN_GROWTH
+    );
+  }
+  const atRest = 10 * weight + 6.25 * height - 5 * age + (sex === 'male' ? 5 : -161);
+  return atRest * ACTIVITY_FACTORS[activity];
+}
+
+function isTeenActivity(activity: Activity): activity is TeenActivity {
+  return includes(TEEN_ACTIVITIES, activity);
+}
+
+function isWithinLimits({ min, max, decimals }: Limits, value: unknown): value is number {
   return (
     typeof value === 'number' && value >= min && value <= max && roundTo(value, decimals) === value
   );
