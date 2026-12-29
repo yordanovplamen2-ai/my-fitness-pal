@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Connection } from '../core/connection';
 import { provideI18n } from '../core/i18n';
 import { SessionCard } from './session-card';
 import { SignInProvider } from './sign-in-provider';
@@ -9,6 +10,7 @@ describe('SessionCard', () => {
   let fixture: ComponentFixture<SessionCard>;
   let http: HttpTestingController;
   const start = vi.fn();
+  const check = vi.fn<() => Promise<boolean>>();
 
   const find = (testId: string): HTMLElement | null =>
     (fixture.nativeElement as HTMLElement).querySelector(`[data-testid="${testId}"]`);
@@ -17,12 +19,14 @@ describe('SessionCard', () => {
 
   beforeEach(() => {
     start.mockReset();
+    check.mockReset().mockResolvedValue(true);
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         provideI18n(),
         { provide: SignInProvider, useValue: { start } },
+        { provide: Connection, useValue: { check } },
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -37,7 +41,19 @@ describe('SessionCard', () => {
 
     find('sign-in')?.querySelector('button')?.click();
 
-    expect(start).toHaveBeenCalledOnce();
+    await vi.waitFor(() => expect(start).toHaveBeenCalledOnce());
+  });
+
+  it('should not leave the app to sign in without a connection', async () => {
+    check.mockResolvedValue(false);
+    answer(401);
+    await vi.waitFor(() => expect(find('sign-in')).not.toBeNull());
+
+    find('sign-in')?.querySelector('button')?.click();
+    await fixture.whenStable();
+
+    expect(check).toHaveBeenCalledOnce();
+    expect(start).not.toHaveBeenCalled();
   });
 
   it.each([

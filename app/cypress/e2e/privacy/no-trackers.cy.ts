@@ -12,8 +12,10 @@ const KNOWN_HOSTS = [
   'angular.dev',
   // Where zxing-wasm would load its file from. `barcode-decoder.ts` gives it ours.
   'fastly.jsdelivr.net',
-  // Links that the user can follow.
+  // A link that the user can follow, like those below.
   'fdc.nal.usda.gov',
+  // In a comment of Angular's service worker.
+  'github.com',
   'neon.com',
   'opendatacommons.org',
   'policies.google.com',

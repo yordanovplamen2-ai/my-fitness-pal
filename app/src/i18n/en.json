@@ -12,6 +12,7 @@
   },
   "app": {
     "name": "Calorie tracker",
+    "shortName": "Calories",
     "loading": "Loading",
     "tryAgain": "Try again"
   },
@@ -442,6 +443,13 @@
     "title": "Not open yet",
     "text": "This app is still being built. Come back later."
   },
+  "notices": {
+    "offline": "You’re offline. The app needs the internet to show your diary and to log.",
+    "newVersion": "Another version of the app is ready. Refreshing clears what you have typed and not saved.",
+    "partMissing": "A part of the app could not be loaded. Refreshing helps, but clears what you have typed and not saved.",
+    "refresh": "Refresh",
+    "later": "Later"
+  },
   "openFoodFacts": {
     "from": "Contains information from {{ source }}, which is made available here under the {{ licence }}.",
     "some": "This app has products from {{ source }}, which are made available here under the {{ licence }}.",
@@ -477,7 +485,7 @@
       "title": "On your device",
       "items": [
         "A cookie keeps you signed in for up to 90 days. Another one is only there while you sign in, for at most 10 minutes. The app sets no others.",
-        "Your browser can keep the files of the app, so that it opens faster. Your diary and your other data are not in them.",
+        "Your browser keeps the files of the app, so that it opens faster and also without the internet, and notes which version of them is in use. Your diary and your other data are not in them. They go away when you clear the data of this site in your browser. For an installed app, uninstall it, too.",
         "Pictures from the camera are only used to read the barcode, and never leave your device."
       ]
     },
@@ -747,6 +755,28 @@
       "label": "Choose the meal by the time of day when I log with “+”",
       "failed": "Could not save this setting. Try again."
     },
+    "install": {
+      "title": "Install the app",
+      "about": "On your home screen, it opens like any other app. It still needs the internet.",
+      "start": "Install",
+      "android": {
+        "title": "Android, in Chrome",
+        "steps": [
+          "Tap the three dots next to the address.",
+          "Tap “Install and create shortcut” or “Add to Home screen”.",
+          "Tap “Install”."
+        ]
+      },
+      "iphone": {
+        "title": "iPhone, in Safari",
+        "steps": [
+          "Tap the Share button. If you don’t see it, tap the button next to the address and then “Share”.",
+          "Scroll down and tap “Add to Home Screen”.",
+          "Leave “Open as Web App” turned on and tap “Add”.",
+          "Open the app from your home screen. You may have to sign in again."
+        ]
+      }
+    },
     "account": "Account",
     "export": {
       "start": "Export my data",
@@ -778,6 +808,9 @@
       "cancel": "Cancel",
       "confirm": "Delete account",
       "failed": "That did not work. Reload the page and try again."
+    },
+    "version": {
+      "title": "Version"
     }
   },
   "today": {

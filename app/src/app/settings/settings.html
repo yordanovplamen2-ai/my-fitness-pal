@@ -42,6 +42,7 @@
           }}</p-message>
         }
       </div>
+      <app-install-help />
       <h2>{{ t('settings.account') }}</h2>
       <p data-testid="settings-email">
         {{ t('session.signedInAs', { email: user.email }) }}
@@ -55,6 +56,7 @@
         (onClick)="askToDelete()"
         data-testid="delete-account"
       />
+      <app-version />
     </p-card>
     <p-dialog
       [role]="'alertdialog'"

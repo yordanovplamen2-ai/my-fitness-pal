@@ -44,6 +44,9 @@ export class AppLanguage {
     this.texts.setActiveLang(loaded);
     this.document.documentElement.lang = loaded;
     this.title.setTitle(this.texts.translate('app.name'));
+    this.document
+      .querySelector('meta[name="apple-mobile-web-app-title"]')
+      ?.setAttribute('content', this.texts.translate('app.shortName'));
     this.state.set('ready');
   }
 

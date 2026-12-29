@@ -1,11 +1,20 @@
 import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Message } from 'primeng/message';
 import { AppLanguage } from './core/app-language';
+import { Connection } from './core/connection';
 import { BottomBar } from './menu/bottom-bar';
 import { UserMenu } from './menu/user-menu';
+import { Notices } from './notices/notices';
 import { SessionService } from './session/session.service';
 
 /**
@@ -13,7 +22,7 @@ import { SessionService } from './session/session.service';
  */
 @Component({
   selector: 'app-root',
-  imports: [BottomBar, Message, RouterLink, RouterOutlet, TranslocoDirective, UserMenu],
+  imports: [BottomBar, Message, Notices, RouterLink, RouterOutlet, TranslocoDirective, UserMenu],
   templateUrl: './app.html',
   styleUrl: './app.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -28,6 +37,31 @@ export class App {
   protected readonly user = this.session.user;
   protected readonly signingOut = signal(false);
   protected readonly signOutFailed = signal(false);
+
+  constructor() {
+    const { offline } = inject(Connection);
+    let wasOffline = false;
+    effect(() => {
+      if (wasOffline && !offline() && untracked(() => this.user.error())) {
+        void this.findUserAgain();
+      }
+      wasOffline = offline();
+    });
+  }
+
+  /** Continues without a tap when the app was opened offline. */
+  private async findUserAgain(): Promise<void> {
+    if (this.router.url.split('?')[0] !== '/') {
+      // Somebody can be reading a page that needs no user.
+      this.user.reload();
+      return;
+    }
+    try {
+      await this.session.restart();
+    } catch {
+      // The page has a button to try again.
+    }
+  }
 
   protected reload(): void {
     this.document.location.reload();

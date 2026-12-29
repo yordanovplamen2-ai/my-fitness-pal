@@ -44,6 +44,20 @@ describe('routes', () => {
     },
   );
 
+  it('should open later at the same address, when the visitor returns and the site is open', async () => {
+    const harness = await RouterTestingHarness.create();
+    const page = harness.navigateByUrl('/privacy');
+    (await siteRequest()).flush({ open: false });
+    expect(await page).toBeInstanceOf(NotOpen);
+
+    document.dispatchEvent(new Event('visibilitychange'));
+    (await siteRequest()).flush({ open: true });
+
+    await vi.waitFor(() =>
+      expect(harness.routeNativeElement?.querySelector('[data-testid="privacy"]')).toBeTruthy(),
+    );
+  });
+
   it('should show the first page when the site is open', async () => {
     const harness = await RouterTestingHarness.create();
     const page = harness.navigateByUrl('/');

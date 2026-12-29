@@ -64,7 +64,12 @@ jobs:
         if: inputs.environment == 'live'
         run: npx tsx src/check-contact.ts
         working-directory: api
-      - run: npm run build
+      # The app and the API get the same time, so that Settings and `/api/site` agree.
+      - run: echo "DEPLOYED_AT=$(date -u +%FT%TZ)" >> "$GITHUB_ENV"
+      - name: Build
+        run: |
+          npm run build -w app -- --define "BUILD_VERSION='$VERSION'" --define "BUILD_COMMIT='$COMMIT'" \
+            --define "BUILD_TIME='$DEPLOYED_AT'"
       # GitHub hides only the whole secret, but errors can name the host or the user.
       - name: Hide the parts of the database URL
         run: |
@@ -92,7 +97,7 @@ jobs:
           jq -n 'env | { DATABASE_URL, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, USDA_API_KEY } | map_values(select(. != ""))' \
             > "$RUNNER_TEMP/secrets.json"
           npx wrangler deploy --env "$ENVIRONMENT" --secrets-file "$RUNNER_TEMP/secrets.json" \
-            --var "VERSION:$VERSION" --var "COMMIT:$COMMIT" --var "DEPLOYED_AT:$(date -u +%FT%TZ)"
+            --var "VERSION:$VERSION" --var "COMMIT:$COMMIT" --var "DEPLOYED_AT:$DEPLOYED_AT"
         working-directory: api
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
