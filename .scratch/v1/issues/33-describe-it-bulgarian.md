@@ -26,18 +26,18 @@ Decisions:
 
 - **Languages:** the parser knows the words of both languages at once, and has no language parameter. They share no word, because their letters differ. The API ignores the `language` that earlier versions of the app send.
 - **English:** no row of its table changed. Only the `'en'` argument and the tests of the language check are gone.
-- **Number words:** all genders, `двама`, `двата`, both `единадесет` and `единайсет`, up to thousands. `десетина` is 10 and `стотина` 100, `чифт` is 2 and `дузина` 12. `няколко` and `малко` give no amount.
-- **Halves:** `и половина` adds to a number, a unit or a food (`банан и половина`). After a unit it does so even before a food, as in `чаша и половина мляко`. `и половин` before a food starts another one, as in `две филии и половин авокадо`.
+- **Number words:** all genders, `двама`, `двата`, both `единадесет` and `единайсет`, up to thousands. `десетина` is 10, `стотина` and `стотин` are 100, `чифт` is 2 and `дузина` 12. `няколко` and `малко` give no amount.
+- **Halves:** `и половина` adds to a number, a unit or a food (`банан и половина`). After a unit it does so even before a food, as in `чаша и половина мляко`. It belongs to the next food when the amount already has one, as in `хляб 2 филии и половина домат`, and so does `и половин`, as in `две филии и половин авокадо`.
 - **Sums:** `килограм и двеста грама домати` is 1,200 g. `домати 1 кг и 200 г сирене` is two foods.
 - **Separators:** `и`, `с`, `със`, `плюс`, commas and new lines split, unless a known name has them. So `кафе с мляко` is two foods, like "coffee with milk", and `баница със сирене` one.
-- **`с` that does not split:** after a vessel, as in `чаша с мляко`, and before a percentage, as in `мляко с 2% масленост`.
+- **`с` that does not split:** after a vessel, as in `чаша с мляко`, and before a percentage of fat or cocoa, as in `мляко с 2% масленост`.
 - **Known names:** `и`, "&" and "and" count as the same, and so do `с`, `със` and "with".
 - **Decimal comma:** as in English. A comma between digits is a decimal one, with three decimals the amount is unclear, and any other comma splits.
 - **Units:** one without a number is one of it before a food, as in `филия хляб`. Alone, `филия` is a food.
 - **Dots:** they never end a food after a short form such as `с.л.` and `г`. After a whole word such as `филии` they do.
 - **`чаша`, `парче`, `резен`, `пакет`, `кутия`:** each can be several of our servings, such as "cup" and "glass". The first one that the food has counts. Without one, `чаша` is the English cup of 240 ml, and the draft says what was assumed.
 - **`лъжица`** is a tablespoon and `лъжичка` a teaspoon. `бр.` and `порция` count the food's first serving. Units that English does not have either, such as `щипка` and `буркан`, are not read. The one exception is `малка чашка`, our "shot".
-- **`по`:** `2 филии по 30 г` is 60 g.
+- **`по`:** `2 филии по 30 г` is 60 g, and `2 пъти по две яйца` is 4.
 - **Letters that look the same:** a word with letters of both alphabets is read in the one that fits all of them. A single Latin "c" is `с` between Bulgarian words and in `с.л.`, else it is a cup. `х` between numbers is "x".
 - **Dictated text:** capitals and missing punctuation don't matter, but as in English, two foods need a separator between them.
 - **Meal words:** neither language reads them.

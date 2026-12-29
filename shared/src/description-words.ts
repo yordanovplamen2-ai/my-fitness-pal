@@ -14,9 +14,11 @@ export interface DescriptionWords {
   /** The separators that "&" stands for, and that can join a number and a fraction. */
   readonly ands: readonly string[];
   /** The separators that also add a smaller unit to a larger one, as in "килограм и двеста грама". */
-  readonly sums: readonly string[];
+  readonly sumWords: readonly string[];
   /** The separators that can also stand between a vessel and what is in it, as in "чаша с мляко". */
   readonly fillings: readonly string[];
+  /** Words after a percentage that say more about the food before it, as in "мляко с 2% масленост". */
+  readonly percentWords: readonly string[];
   /** Words that can stand for 1, or before another number, such as "a hundred". */
   readonly articles: readonly string[];
   /** Words before an amount or a food that say nothing about it. */
@@ -34,6 +36,8 @@ export interface DescriptionWords {
   readonly unitFractions: readonly string[];
   /** Words for "each", as in "2 филии по 30 г". */
   readonly each: readonly string[];
+  /** Words after such an amount that only repeat it, as in "2 филии по 30 г всяка". */
+  readonly eachEnds: readonly string[];
   /** Each word for a unit, with how much of the unit it is. Its parts have one space between them. */
   readonly units: Readonly<Record<string, readonly [unit: DescribedUnit, factor: number]>>;
   /** Words for a unit that mean one of it when a food follows, as in "филия хляб". */
@@ -41,7 +45,7 @@ export interface DescriptionWords {
   /** Words for a unit that are not short for one, so that a dot after them ends a sentence. */
   readonly fullUnits: readonly string[];
   /** Units that can be filled with a food. */
-  readonly vessels: readonly string[];
+  readonly fillableUnits: readonly string[];
   /** Words between two numbers that leave open which one it is. */
   readonly ranges: readonly string[];
   /** Words that after a comma say more about the food before it, as in "rice, cooked". */
@@ -64,8 +68,9 @@ function unit(name: DescribedUnit, words: string, factor = 1) {
 const ENGLISH: DescriptionWords = {
   separators: ['and', 'with', 'plus'],
   ands: ['and'],
-  sums: [],
+  sumWords: [],
   fillings: [],
+  percentWords: [],
   articles: ['a', 'an'],
   fillers: [
     ...['the', 'some', 'my', 'about', 'around', 'approximately', 'approx'],
@@ -86,6 +91,7 @@ const ENGLISH: DescriptionWords = {
   extraFractions: {},
   unitFractions: [],
   each: [],
+  eachEnds: [],
   units: {
     ...unit('g', 'g gr gms gram grams gramme grammes'),
     ...unit('g', 'kg kgs kilo kilos kilogram kilograms kilogramme kilogrammes', 1000),
@@ -124,7 +130,7 @@ const ENGLISH: DescriptionWords = {
   },
   singularUnits: [],
   fullUnits: [],
-  vessels: [],
+  fillableUnits: [],
   bundles: ['pack'],
   ranges: ['to', 'or'],
   fixedNames: [
@@ -158,13 +164,14 @@ const BULGARIAN_UNITS: DescriptionWords['units'] = {
   ...unit('ml', 'дл децилитър децилитра децилитри', 100),
   ...unit('ml', 'л литър литра литри', 1000),
   ...unit('чаша', 'чаша чаши'),
-  ...phrases('чаша', 'чаена чаша, чаени чаши'),
+  ...phrases('чаша', 'чаена чаша, чаени чаши, ч . ч'),
   ...phrases('shot', 'малка чашка, малки чашки'),
   ...unit('tbsp', 'лъжица лъжици сл'),
-  ...phrases('tbsp', 'супена лъжица, супени лъжици, с . л, с . лъжица, с . лъжици'),
+  ...phrases('tbsp', 'супена лъжица, супени лъжици, с . л, с л, с . лъжица, с . лъжици'),
+  ...phrases('tbsp', 'суп . л, суп . лъжица, суп . лъжици'),
   ...unit('tsp', 'лъжичка лъжички чл'),
   ...phrases('tsp', 'чаена лъжичка, чаени лъжички, чаена лъжица, чаени лъжици'),
-  ...phrases('tsp', 'ч . л, ч . лъжичка, ч . лъжички'),
+  ...phrases('tsp', 'ч . л, ч л, ч . лъжичка, ч . лъжички, ч . лъжица, ч . лъжици'),
   ...phrases('scoop', 'мерителна лъжица, мерителни лъжици'),
   ...phrases('scoop', 'мерителна лъжичка, мерителни лъжички'),
   // "2 бр. яйца" and "2 пъти по 100 г".
@@ -185,6 +192,7 @@ const BULGARIAN_UNITS: DescriptionWords['units'] = {
   ...unit('clove', 'скилидка скилидки'),
   ...unit('small', 'малък малка малко малки'),
   ...unit('medium', 'среден средна средно средни'),
+  ...phrases('medium', 'средно голям, средно голяма, средно голямо, средно големи'),
   ...unit('large', 'голям голяма голямо големи'),
 };
 
@@ -205,8 +213,9 @@ function adjectives(words: string): string[] {
 const BULGARIAN: DescriptionWords = {
   separators: ['и', 'с', 'със', 'плюс'],
   ands: ['и'],
-  sums: ['и'],
+  sumWords: ['и'],
   fillings: ['с', 'със'],
+  percentWords: ['масленост', 'мазнина', 'мазнини', 'какао'],
   articles: [],
   fillers: [
     ...['около', 'към', 'приблизително', 'примерно', 'почти', 'от', 'няколко', 'малко'],
@@ -227,7 +236,15 @@ const BULGARIAN: DescriptionWords = {
     ...{ тридесет: 30, трийсет: 30, тридесетина: 30, трийсетина: 30 },
     ...{ четиридесет: 40, четирийсет: 40, четирсет: 40, петдесет: 50, петдесетина: 50 },
     ...{ шестдесет: 60, шейсет: 60, седемдесет: 70, осемдесет: 80, деветдесет: 90 },
-    ...{ сто: 100, стотина: 100, двеста: 200, триста: 300, четиристотин: 400, петстотин: 500 },
+    ...{
+      сто: 100,
+      стотина: 100,
+      стотин: 100,
+      двеста: 200,
+      триста: 300,
+      четиристотин: 400,
+      петстотин: 500,
+    },
     ...{ шестстотин: 600, седемстотин: 700, осемстотин: 800, деветстотин: 900 },
   },
   multipliers: { хиляда: 1000, хиляди: 1000, дузина: 12, дузини: 12, чифт: 2, чифта: 2 },
@@ -244,6 +261,7 @@ const BULGARIAN: DescriptionWords = {
   },
   unitFractions: ['половина'],
   each: ['по'],
+  eachEnds: ['всеки', 'всяка', 'всяко'],
   units: BULGARIAN_UNITS,
   singularUnits: [
     ...['кг', 'кило', 'килограм', 'литър', 'чаша', 'чаена чаша', 'малка чашка', 'порция'],
@@ -255,7 +273,7 @@ const BULGARIAN: DescriptionWords = {
   ],
   // Short forms such as "гр" have no vowel.
   fullUnits: Object.keys(BULGARIAN_UNITS).filter((word) => /[аеиоуъюя]/.test(word)),
-  vessels: ['чаша', 'shot', 'кутия', 'bottle', 'bowl', 'plate', 'пакет', 'container'],
+  fillableUnits: ['чаша', 'shot', 'кутия', 'bottle', 'bowl', 'plate', 'пакет', 'container'],
   bundles: [],
   ranges: ['до', 'или'],
   fixedNames: [

@@ -212,7 +212,7 @@ class Reader {
     for (let at = 0; at < tokens.length;) {
       const isHard = tokens[at].kind === 'line' || tokens[at].text === ';';
       const half = this.readExtraFraction(tokens, at);
-      if (half && (!isContent(tokens.at(half.next)) || this.isSeparator(tokens, half.next))) {
+      if (half && this.isEndOfFood(tokens, half.next)) {
         // "One egg and a half".
         at = half.next;
       } else if (isHard || (this.isSeparator(tokens, at) && !this.isFilling(tokens, start, at))) {
@@ -224,7 +224,8 @@ class Reader {
           this.readSumOfOneFood(tokens, start, at) ??
           this.readAmount(tokens, at) ??
           this.readUnitWithLink(tokens, at);
-        at = read?.next ?? this.readNumber(tokens, at)?.next ?? at + 1;
+        const next = read?.next ?? this.readNumber(tokens, at)?.next ?? at + 1;
+        at = this.isNextHalf(tokens, start, at, next) ? next - 2 : next;
       }
     }
     finish(tokens.length, false);
@@ -274,7 +275,12 @@ class Reader {
     const hasFilling = this.isFilling(tokens, start, next);
     const foodStart = this.skipFillers(tokens, hasFilling ? next + 1 : next);
     const rest = tokens.slice(foodStart, half?.start);
-    if (!hasFilling && this.words.fillings.includes(rest.at(0)?.text ?? '')) {
+    const inside = hasFilling && rest.length > 0 ? this.readLeading(rest) : null;
+    if (inside?.amount && isMeasure(inside.amount.unit)) {
+      // "Чаша с 200 мл мляко".
+      return { ...inside, amount: multiply(amount, inside.amount) };
+    }
+    if (!hasFilling && isOneOf(rest.at(0), this.words.fillings)) {
       // In "филия със семена", nothing but the unit can be the food.
       return { name: this.readName(tokens.slice(next - 1)), amount: { ...amount, unit: null } };
     }
@@ -282,8 +288,11 @@ class Reader {
       // "2 slices" has no unit then, but "200 g" no name.
       const isFood =
         amount.unit !== null && !isMeasure(amount.unit) && !this.words.sizes.includes(amount.unit);
+      // Without the half in "две филии и половина".
+      const hasHalf = find(this.words.extraFractions, tokens[next - 1].text) !== undefined;
+      const food = hasHalf ? tokens.slice(next - 3, next - 2) : tokens.slice(next - 1);
       return isFood
-        ? { name: this.readName(tokens.slice(next - 1)), amount: { ...amount, unit: null } }
+        ? { name: this.readName(food), amount: { ...amount, unit: null } }
         : { name: '', amount };
     }
     const trailing = this.readTrailing(rest);
@@ -307,7 +316,7 @@ class Reader {
   /** Reads an amount after the name, as in "rice 200 g" and "eggs x2". */
   private readTrailing(tokens: readonly Token[]): TrailingAmount | null {
     for (let at = 1; at < tokens.length; at++) {
-      const isEach = this.isEach(tokens[at]);
+      const isEach = isOneOf(tokens[at], this.words.each);
       const start = isEach || isTimes(tokens[at]) ? at + 1 : at;
       const [before, first] = [tokens[start - 1], tokens[start]];
       const isPartOfName = before.kind === 'mark' && isGlued(before, first) && before.text !== '(';
@@ -319,9 +328,10 @@ class Reader {
         (isPartOfName && !isTimes(before) && isGlued(tokens[start - 2], before))
           ? null
           : (this.readTimes(tokens, start) ?? this.readSingularUnit(tokens, start));
+      const end = read && isEach ? this.skipEachEnd(tokens, read.next) : read?.next;
       if (
         read &&
-        !tokens.slice(read.next).some(isContent) &&
+        !tokens.slice(end).some(isContent) &&
         tokens.slice(0, at).some(isContent) &&
         (first.kind === 'number' || read.hasUnit)
       ) {
@@ -351,12 +361,14 @@ class Reader {
       return null;
     }
     let read = first;
-    const each = this.isEach(tokens.at(first.next))
+    const each = isOneOf(tokens.at(first.next), this.words.each)
       ? this.readAmount(tokens, first.next + 1)
       : null;
-    if (each && isMeasure(each.value.unit) && !isMeasure(first.value.unit)) {
-      // "2 филии по 30 г".
-      return { ...each, value: multiply(first.value, each.value) };
+    const isCount = first.value.unit === null;
+    if (each && (isCount || (isMeasure(each.value.unit) && !isMeasure(first.value.unit)))) {
+      // "2 пъти по две яйца" and "2 филии по 30 г".
+      const next = this.skipEachEnd(tokens, each.next);
+      return { ...each, value: multiply(first.value, each.value), next };
     }
     const second = this.readAmount(
       tokens,
@@ -392,10 +404,7 @@ class Reader {
   private readSumOfOneFood(tokens: readonly Token[], start: number, at: number): ReadAmount | null {
     const sum = this.readSum(tokens, at);
     const isAlone =
-      sum &&
-      (at === this.skipFillers(tokens, start) ||
-        !isContent(tokens.at(sum.next)) ||
-        this.isSeparator(tokens, sum.next));
+      sum && (at === this.skipFillers(tokens, start) || this.isEndOfFood(tokens, sum.next));
     return isAlone ? sum : null;
   }
 
@@ -407,7 +416,11 @@ class Reader {
       ? { ...unit, value: { amount: unit.value[1], unit: unit.value[0] }, factor: unit.value[1] }
       : this.readAmount(tokens, start);
     // English keeps "a kilo and 200 g" apart.
-    if (!large || !isMeasure(large.value.unit) || !this.isSumWord(tokens.at(large.next))) {
+    if (
+      !large ||
+      !isMeasure(large.value.unit) ||
+      !isOneOf(tokens.at(large.next), this.words.sumWords)
+    ) {
       return null;
     }
     const small = this.readAmount(tokens, large.next + 1);
@@ -444,7 +457,7 @@ class Reader {
       return null;
     }
     const pack = after?.text === '-' ? next + 1 : next;
-    if (number.value !== null && number.value > 1 && this.isBundle(tokens.at(pack))) {
+    if (number.value !== null && number.value > 1 && isOneOf(tokens.at(pack), this.words.bundles)) {
       const amount = { amount: null, unit: null };
       return { value: amount, factor: 1, next: this.skipLink(tokens, pack + 1), hasUnit: true };
     }
@@ -487,12 +500,11 @@ class Reader {
     const half = this.readExtraFraction(tokens, unit.next, true);
     const end = half?.next ?? unit.next;
     const next = this.skipLink(tokens, end);
-    const after = tokens.at(next);
-    const isFood = isContent(after) && !this.isSeparator(tokens, next);
     const isFilled =
-      this.words.fillings.includes(after?.text ?? '') && this.isVessel(unit.value[0]);
+      isOneOf(tokens.at(next), this.words.fillings) && this.isFillable(unit.value[0]);
     const isOne =
-      this.words.singularUnits.includes(unit.word) && (half !== null || isFood || isFilled);
+      this.words.singularUnits.includes(unit.word) &&
+      (half !== null || isFilled || !this.isEndOfFood(tokens, next));
     if (next === end && !isOne) {
       return null;
     }
@@ -538,7 +550,7 @@ class Reader {
     }
     const value = find(extraFractions, second);
     const next = at + 2;
-    const isEnd = !isContent(tokens.at(next)) || this.isSeparator(tokens, next);
+    const isEnd = this.isEndOfFood(tokens, next);
     return value !== undefined && (isEnd || (isAfterUnit && unitFractions.includes(second)))
       ? { value, next }
       : null;
@@ -558,30 +570,36 @@ class Reader {
     return null;
   }
 
-  private isSumWord(token: Token | undefined): boolean {
-    return token !== undefined && this.words.sums.includes(token.text);
+  private isEndOfFood(tokens: readonly Token[], at: number): boolean {
+    return !isContent(tokens.at(at)) || this.isSeparator(tokens, at);
   }
 
-  private isEach(token: Token | undefined): boolean {
-    return token !== undefined && this.words.each.includes(token.text);
+  /**
+   * Checks for a half that belongs to the next food, as in "хляб 2 филии и половина домат", because
+   * the amount before it already has a food.
+   */
+  private isNextHalf(tokens: readonly Token[], start: number, at: number, end: number): boolean {
+    return (
+      at !== this.skipFillers(tokens, start) &&
+      end - 2 > at &&
+      isOneOf(tokens[end - 2], this.words.ands) &&
+      find(this.words.extraFractions, tokens[end - 1].text) !== undefined &&
+      !this.isEndOfFood(tokens, end)
+    );
   }
 
-  private isVessel(unit: DescribedUnit): boolean {
-    return unit !== null && this.words.vessels.includes(unit);
+  private isFillable(unit: DescribedUnit): boolean {
+    return unit !== null && this.words.fillableUnits.includes(unit);
   }
 
   /** Checks for the "с" in "чаша с мляко", which has no food before it. */
   private isFilling(tokens: readonly Token[], start: number, at: number): boolean {
-    if (!this.words.fillings.includes(tokens.at(at)?.text ?? '')) {
+    if (!isOneOf(tokens.at(at), this.words.fillings)) {
       return false;
     }
     const first = this.skipFillers(tokens, start);
     const read = this.readAmount(tokens, first) ?? this.readUnitWithLink(tokens, first);
-    return read?.next === at && this.isVessel(read.value.unit);
-  }
-
-  private isBundle(token: Token | undefined): boolean {
-    return token !== undefined && this.words.bundles.includes(token.text);
+    return read?.next === at && this.isFillable(read.value.unit);
   }
 
   /** Finds the longest word for a unit, which can have several parts, such as "супена лъжица". */
@@ -606,6 +624,10 @@ class Reader {
     const [size] = unit.value;
     const sized = size && sizes.includes(size) ? this.findUnit(tokens, unit.next) : null;
     const after = sized?.value[0];
+    if (sized && after === null && fullUnits.includes(sized.word)) {
+      // A size says nothing about a portion that has no weight.
+      return sized;
+    }
     if (sized && after && !['g', 'ml', ...sizes].includes(after)) {
       return { ...sized, value: [`${size} ${after}`, 1] };
     }
@@ -764,8 +786,12 @@ class Reader {
   private isSeparator(tokens: readonly Token[], at: number): boolean {
     const { text } = tokens[at];
     if (this.words.fillings.includes(text)) {
-      // Not in "с.л." and "мляко с 2% масленост".
-      return !this.findUnit(tokens, at) && tokens.at(at + 2)?.text !== '%';
+      // Not in "с.л." and "мляко с 2% масленост", but in "кафе с 2% мляко".
+      const after = tokens.at(at + 3);
+      const isPercentage =
+        tokens.at(at + 2)?.text === '%' &&
+        (!isContent(after) || isOneOf(after, this.words.percentWords));
+      return !this.findUnit(tokens, at) && !isPercentage;
     }
     if (text === '&') {
       // Not in "M&M's".
@@ -783,6 +809,10 @@ class Reader {
       return isWord && !isShort && isContent(after) && !isGlued(tokens[at], after);
     }
     return text === ',' || this.words.separators.includes(text);
+  }
+
+  private skipEachEnd(tokens: readonly Token[], at: number): number {
+    return isOneOf(tokens.at(at), this.words.eachEnds) ? at + 1 : at;
   }
 
   private skipLink(tokens: readonly Token[], at: number): number {
@@ -881,6 +911,10 @@ function find<T>(table: Readonly<Record<string, T>>, word: string | undefined): 
 
 function isContent(token: Token | undefined): boolean {
   return token?.kind === 'word' || token?.kind === 'number';
+}
+
+function isOneOf(token: Token | undefined, words: readonly string[]): boolean {
+  return token !== undefined && words.includes(token.text);
 }
 
 function isMeasure(unit: DescribedUnit): boolean {
