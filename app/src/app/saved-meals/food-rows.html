@@ -1,12 +1,12 @@
 <ul *transloco="let t">
   @for (row of shown(); track row.key) {
     @let problemId = 'amount-' + row.key + '-problem';
-    <li class="row" role="group" [attr.aria-label]="row.name" data-testid="saved-meal-food">
-      <span class="name">{{ row.name }}</span>
+    <li class="row" role="group" [attr.aria-label]="row.name.text" data-testid="saved-meal-food">
+      <span class="name" [attr.lang]="row.name.lang">{{ row.name.text }}</span>
       <button
         type="button"
         class="remove"
-        [attr.aria-label]="t('savedMealForm.removeFood', { name: row.name })"
+        [attr.aria-label]="t('savedMealForm.removeFood', { name: row.name.text })"
         (click)="remove(row.key)"
         data-testid="remove-food"
       >
@@ -44,7 +44,9 @@
         data-testid="food-unit"
       >
         @for (serving of row.servings; track serving.name) {
-          <option [ngValue]="serving.name">{{ t('foods.serving', serving) }}</option>
+          <option [ngValue]="serving.name" [attr.lang]="serving.shown.lang">
+            {{ t('foods.serving', { name: serving.shown.text, grams: serving.grams }) }}
+          </option>
         }
         <option [ngValue]="null">{{ t('entryDialog.grams') }}</option>
       </select>

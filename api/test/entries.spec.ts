@@ -146,6 +146,7 @@ describe('logging a food', () => {
       isSavedMeal: false,
       whole: null,
       name: 'Test soup',
+      nameBg: null,
       amount: 1,
       serving: 'bowl',
       grams: 118,

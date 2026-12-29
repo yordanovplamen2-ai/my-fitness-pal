@@ -1,6 +1,7 @@
 import { amountDecimals, gramsInAmount, maxAmount } from './amount';
 import type { Amount, WeighedAmount } from './entry';
 import type { Nutrients, Serving } from './food';
+import type { FoodNames } from './food-names';
 import {
   nutrientsForAmount,
   type NutrientTotals,
@@ -22,13 +23,12 @@ export const MAX_PORTIONS = 100;
 export const PORTION = 'portion';
 
 /** A food in a saved meal, with its nutrients per 100 g and its amount. */
-export interface SavedMealFood extends Nutrients, WeighedAmount {
+export interface SavedMealFood extends FoodNames, Nutrients, WeighedAmount {
   /**
    * The food, which gives the name, the servings and the nutrients as they are now. It is `null` when
    * the user can't log it anymore. The rest is then as it was when the meal was saved.
    */
   readonly foodId: string | null;
-  readonly name: string;
   readonly servings: readonly Serving[];
 }
 

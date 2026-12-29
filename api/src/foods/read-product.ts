@@ -10,6 +10,7 @@ import {
   removeAccents,
   roundTo,
   type Serving,
+  textLanguage,
 } from '@calorie-tracker/shared';
 import { KJ_PER_KCAL, saltInSodium } from './read-usda-food';
 
@@ -51,7 +52,13 @@ export type ProductAnswer = Readonly<Partial<Record<(typeof PRODUCT_FIELDS)[numb
 
 /** A product from Open Food Facts: one to save, or what is known of it. */
 export type ReadProduct =
-  | { readonly food: FoodDetails; readonly otherNames: string }
+  | {
+      /** Its name is in English when Open Food Facts has one, or else its only name. */
+      readonly food: FoodDetails;
+      /** The Bulgarian name, or `null` when there is no other name or the two are the same. */
+      readonly nameBg: string | null;
+      readonly otherNames: string;
+    }
   | { readonly food: null; readonly incomplete: IncompleteProduct };
 
 /** Nutrients that can each be unknown. */
@@ -77,11 +84,14 @@ export function readProduct(answer: ProductAnswer): ReadProduct | null {
   if (!name && Object.values(nutrients).every((amount) => amount === null)) {
     return null;
   }
-  const { food } = checkFood({ name, ...nutrients, servings });
+  const both = readBothNames(answer);
+  const { food } = checkFood({ name: both.name, ...nutrients, servings });
   // Everyone would find it, so a user checks values that don't fit together.
-  return food && fitsMacros(food, alcohol)
-    ? { food, otherNames: readOtherNames(answer, food.name) }
-    : { food: null, incomplete: { name, nutrients, servings } };
+  if (!food || !fitsMacros(food, alcohol)) {
+    return { food: null, incomplete: { name, nutrients, servings } };
+  }
+  const { nameBg } = both;
+  return { food, nameBg, otherNames: readOtherNames(answer, [food.name, nameBg ?? food.name]) };
 }
 
 /**
@@ -109,23 +119,40 @@ export function hasCaloriesAndMacros(answer: ProductAnswer): boolean {
   ].every((names) => names.some(isGiven));
 }
 
-/** Prefers Bulgarian, then English, then the product's own language. The brand comes last. */
+/** Prefers Bulgarian, then English, then the product's own language. */
 function readName(answer: ProductAnswer): string {
-  const names = readNames(answer);
+  return addBrand(readNames(answer).at(0), answer);
+}
+
+/** Finds the names in English and Bulgarian. A product without an English one has only one name. */
+function readBothNames(answer: ProductAnswer): { name: string; nameBg: string | null } {
+  const { product_name_bg, product_name_en, product_name } = answer;
+  const [bulgarian, english, own] = [product_name_bg, product_name_en, product_name].map(readText);
+  if (!hasWord(english) || isBulgarian(english)) {
+    return { name: readName(answer), nameBg: null };
+  }
+  const name = addBrand(english, answer);
+  const other = hasWord(bulgarian) ? bulgarian : isBulgarian(own) ? own : english;
+  const nameBg = addBrand(other, answer);
+  return { name, nameBg: nameBg === name ? null : nameBg };
+}
+
+/** The brand comes last. */
+function addBrand(name: string | undefined, answer: ProductAnswer): string {
   const brands = readBrands(answer);
   const max = FOOD_LIMITS.nameLength;
-  const name = names.at(0) ?? brands.at(0) ?? '';
-  const isNamed = brands.some((brand) => name.toLowerCase().includes(brand.toLowerCase()));
-  const full = isNamed || brands.length === 0 ? name : `${name}, ${brands[0]}`;
-  return cut(full.length > max ? name : full, max);
+  const known = name ?? brands.at(0) ?? '';
+  const isNamed = brands.some((brand) => known.toLowerCase().includes(brand.toLowerCase()));
+  const full = isNamed || brands.length === 0 ? known : `${known}, ${brands[0]}`;
+  return cut(full.length > max ? known : full, max);
 }
 
 /** More words to find it by: its names in other languages, and all without accents. */
-function readOtherNames(answer: ProductAnswer, name: string): string {
+function readOtherNames(answer: ProductAnswer, shown: readonly string[]): string {
   const others = [...readNames(answer), ...readBrands(answer)].filter(
-    (other) => !name.includes(other),
+    (other) => !shown.some((name) => name.includes(other)),
   );
-  const plain = [name, ...others]
+  const plain = [...shown, ...others]
     .map((other) => other.toLowerCase())
     .filter((lower) => removeAccents(lower) !== lower)
     .map(removeAccents);
@@ -270,6 +297,10 @@ const HTML_CHARACTERS: Readonly<Record<string, string>> = { quot: '"', lt: '<', 
 /** Without a letter or digit, no search finds it. */
 function hasWord(text: string): boolean {
   return /[\p{L}\p{N}]/u.test(text);
+}
+
+function isBulgarian(text: string): boolean {
+  return textLanguage(text) === 'bg';
 }
 
 /** Shortens a text without leaving half a character at the end. */

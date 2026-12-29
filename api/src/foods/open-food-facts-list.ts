@@ -35,6 +35,7 @@ export async function exportOpenFoodFactsProducts(
         jsonb_build_object(
           'barcode', ${foods.barcode},
           'name', ${foods.name},
+          'nameBg', ${foods.nameBg},
           'otherNames', ${foods.otherNames},
           'changedByUser', ${foods.isShared},
           'calories', ${foods.calories},

@@ -8,7 +8,10 @@ describe('hasEveryWord', () => {
     ['omelette with ham', 'omlette', false, true],
     ['omelette with ham', 'omlet', false, true],
     ['omelette with ham', 'hma', false, true],
-    ['закуска с яйце', 'яйца', false, true],
+    ['закуска с яйце', 'яйца', true, true],
+    ['закуска с яйце', 'яйцата', true, true],
+    ['закуска с яйце', 'яцйе', false, true],
+    ['закуска с яйце', 'qice', false, true],
     ['omelette with ham', 'omelette soup', false, false],
     // The start of a longer word can be misspelled, as in the search for foods.
     ['breakfast', 'bread', false, true],

@@ -8,7 +8,7 @@ import { openDatabase } from '../src/db/database';
 import { entries, foods, savedMeals, users } from '../src/db/schema';
 import { requireEnv } from '../src/env';
 import { readSite } from '../src/site';
-import { add, BANITSA, createStart, DAY, edit, log, readDiary, remove } from './food-users';
+import { add, MEKITSA, createStart, DAY, edit, log, readDiary, remove } from './food-users';
 import {
   AYRAN,
   change,
@@ -26,7 +26,7 @@ const db = openDatabase(requireEnv('DATABASE_URL'));
 const google = createFakeGoogle();
 const start = createStart(createApp(db, readSite({ SITE_OPEN: 'true' }), google.google), google);
 
-/** Two slices of banitsa and 200 g of ayran, each rounded as it is shown. */
+/** Two slices of mekitsa and 200 g of ayran, each rounded as it is shown. */
 const BREAKFAST_NUTRIENTS = {
   calories: 697 + 70,
   protein: 25.6,
@@ -47,9 +47,9 @@ async function removeAll(): Promise<void> {
 /** A user with a saved breakfast. */
 async function startWithBreakfast(name = 'ana') {
   const user = await start(name);
-  const [banitsa, ayran] = [await add(user), await add(user, AYRAN)];
-  const breakfast = await create(user, [pick(banitsa), pick(ayran, 200, null)]);
-  return { user, banitsa, ayran, breakfast };
+  const [mekitsa, ayran] = [await add(user), await add(user, AYRAN)];
+  const breakfast = await create(user, [pick(mekitsa), pick(ayran, 200, null)]);
+  return { user, mekitsa, ayran, breakfast };
 }
 
 beforeEach(async () => {
@@ -68,8 +68,8 @@ afterAll(async () => {
 describe('saving a saved meal', () => {
   it('should store a name and foods with amounts', async () => {
     const ana = await start('ana');
-    const [banitsa, ayran] = [await add(ana), await add(ana, AYRAN)];
-    const mealFoods = [pick(banitsa), pick(ayran, 200, null)];
+    const [mekitsa, ayran] = [await add(ana), await add(ana, AYRAN)];
+    const mealFoods = [pick(mekitsa), pick(ayran, 200, null)];
 
     const breakfast = await create(ana, mealFoods, { name: '  My\nbreakfast ' });
 
@@ -79,11 +79,11 @@ describe('saving a saved meal', () => {
 
   it('should read the food itself, and not what was sent with its ID', async () => {
     const ana = await start('ana');
-    const banitsa = await add(ana);
+    const mekitsa = await add(ana);
 
-    const { foods: stored } = await create(ana, [{ ...pick(banitsa), name: 'Water', calories: 0 }]);
+    const { foods: stored } = await create(ana, [{ ...pick(mekitsa), name: 'Water', calories: 0 }]);
 
-    expect(stored).toEqual([pick(banitsa)]);
+    expect(stored).toEqual([pick(mekitsa)]);
   });
 
   it('should accept a generic food', async () => {
@@ -186,7 +186,7 @@ describe('saving a saved meal', () => {
     [{ serving: 'glass' }],
     [{ serving: undefined }],
     [{ foodId: undefined }],
-    [{ foodId: 'banitsa' }],
+    [{ foodId: 'mekitsa' }],
     [{ foodId: null, name: '' }],
     [{ foodId: null, calories: -1 }],
     [{ foodId: null, calories: '5' }],
@@ -215,11 +215,11 @@ describe('saving a saved meal', () => {
 
   it('should be refused with too many foods, or when they weigh too much together', async () => {
     const ana = await start('ana');
-    const banitsa = await add(ana);
-    const slices = (count: number) => Array.from({ length: count }, () => pick(banitsa, 1));
+    const mekitsa = await add(ana);
+    const slices = (count: number) => Array.from({ length: count }, () => pick(mekitsa, 1));
 
     expect((await save(ana, slices(42))).status).toBe(400);
-    const crumbs = Array.from({ length: 51 }, () => pick(banitsa, 1, null));
+    const crumbs = Array.from({ length: 51 }, () => pick(mekitsa, 1, null));
     expect((await save(ana, crumbs)).status).toBe(400);
     expect((await save(ana, crumbs.slice(1))).status).toBe(200);
     expect((await save(ana, slices(41))).status).toBe(200);
@@ -228,23 +228,23 @@ describe('saving a saved meal', () => {
 
 describe('the foods of a saved meal', () => {
   it('should follow a changed food, in the same number of servings', async () => {
-    const { user, banitsa } = await startWithBreakfast();
+    const { user, mekitsa } = await startWithBreakfast();
 
-    await edit(user, banitsa, {
-      ...{ name: 'Light banitsa', calories: 200 },
+    await edit(user, mekitsa, {
+      ...{ name: 'Light mekitsa', calories: 200 },
       servings: [{ name: 'slice', grams: 100 }],
     });
 
     expect((await list(user))[0].foods[0]).toMatchObject({
-      ...{ foodId: banitsa.id, name: 'Light banitsa', calories: 200 },
+      ...{ foodId: mekitsa.id, name: 'Light mekitsa', calories: 200 },
       ...{ amount: 2, serving: 'slice', grams: 200 },
     });
   });
 
   it('should be in grams when the food lost the serving', async () => {
-    const { user, banitsa, breakfast } = await startWithBreakfast();
+    const { user, mekitsa, breakfast } = await startWithBreakfast();
 
-    await edit(user, banitsa, { servings: [] });
+    await edit(user, mekitsa, { servings: [] });
 
     expect((await list(user))[0].foods[0]).toMatchObject({
       amount: 240,
@@ -255,9 +255,9 @@ describe('the foods of a saved meal', () => {
   });
 
   it('should stay when the food is deleted, with its values from the last save', async () => {
-    const { user, banitsa, breakfast } = await startWithBreakfast();
+    const { user, mekitsa, breakfast } = await startWithBreakfast();
 
-    await remove(user, banitsa.id);
+    await remove(user, mekitsa.id);
 
     const [changed] = await list(user);
     expect(changed.foods).toEqual([{ ...breakfast.foods[0], foodId: null }, breakfast.foods[1]]);
@@ -270,7 +270,7 @@ describe('the foods of a saved meal', () => {
       changed.id,
     );
     expect(await again.json()).toMatchObject({
-      foods: [{ ...BANITSA, foodId: null, amount: 1, grams: 120 }],
+      foods: [{ ...MEKITSA, foodId: null, amount: 1, grams: 120 }],
     });
   });
 
@@ -289,9 +289,9 @@ describe('the foods of a saved meal', () => {
     const shared = await add(ana, { shared: true });
     const { id } = await create(boris, [pick(shared)]);
 
-    const copy = await add(boris, { name: 'My banitsa', calories: 300, copyOf: shared.id });
+    const copy = await add(boris, { name: 'My mekitsa', calories: 300, copyOf: shared.id });
 
-    expect((await list(boris))[0].foods).toMatchObject([{ foodId: copy.id, name: 'My banitsa' }]);
+    expect((await list(boris))[0].foods).toMatchObject([{ foodId: copy.id, name: 'My mekitsa' }]);
     expect((await logged(boris, id)).nutrients.calories).toBe(720);
   });
 });
@@ -304,7 +304,8 @@ describe('logging a saved meal', () => {
 
     expect(entry).toEqual({
       ...{ id: entry.id, meal: 'breakfast', foodId: null, savedMealId: breakfast.id },
-      ...{ isSavedMeal: true, name: 'Breakfast', amount: 1, serving: 'portion', grams: 440 },
+      ...{ isSavedMeal: true, name: 'Breakfast', nameBg: null },
+      ...{ amount: 1, serving: 'portion', grams: 440 },
       servings: [{ name: 'portion', grams: 440 }],
       whole: { portions: 1, cookedGrams: null, grams: 440, nutrients: BREAKFAST_NUTRIENTS },
       nutrients: BREAKFAST_NUTRIENTS,
@@ -313,14 +314,14 @@ describe('logging a saved meal', () => {
   });
 
   it('should not change past entries when it or its foods change or are deleted', async () => {
-    const { user, banitsa, ayran, breakfast } = await startWithBreakfast();
+    const { user, mekitsa, ayran, breakfast } = await startWithBreakfast();
     const entry = await logged(user, breakfast.id);
 
-    await edit(user, banitsa, { calories: 1 });
+    await edit(user, mekitsa, { calories: 1 });
     await remove(user, ayran.id);
     await save(
       user,
-      [pick(banitsa, 9)],
+      [pick(mekitsa, 9)],
       { basedOn: breakfast.revision, name: 'Other' },
       breakfast.id,
     );
@@ -366,16 +367,16 @@ describe('logging a saved meal', () => {
   });
 
   it('should replace a logged food with the same ID, and the other way round', async () => {
-    const { user, banitsa, breakfast } = await startWithBreakfast();
+    const { user, mekitsa, breakfast } = await startWithBreakfast();
     const id = randomUUID();
-    await log(user, banitsa.id, {}, id);
+    await log(user, mekitsa.id, {}, id);
     await logMeal(user, breakfast.id, {}, id);
     expect(await readDiary(user)).toMatchObject([{ foodId: null, savedMealId: breakfast.id }]);
 
-    await log(user, banitsa.id, {}, id);
+    await log(user, mekitsa.id, {}, id);
 
     expect(await readDiary(user)).toMatchObject([
-      { foodId: banitsa.id, savedMealId: null, isSavedMeal: false, nutrients: { calories: 697.2 } },
+      { foodId: mekitsa.id, savedMealId: null, isSavedMeal: false, nutrients: { calories: 697.2 } },
     ]);
     expect((await readDiary(user))[0].nutrients).not.toHaveProperty('incomplete');
   });
@@ -399,16 +400,16 @@ describe('logging a saved meal', () => {
   });
 
   it('should be refused when its foods got too heavy', async () => {
-    const { user, banitsa, breakfast } = await startWithBreakfast();
-    await edit(user, banitsa, { servings: [{ name: 'slice', grams: 2500 }] });
+    const { user, mekitsa, breakfast } = await startWithBreakfast();
+    await edit(user, mekitsa, { servings: [{ name: 'slice', grams: 2500 }] });
 
     expect((await logMeal(user, breakfast.id)).status).toBe(422);
   });
 
   it('should list new ones first, then the ones that were logged last', async () => {
-    const { user, banitsa, breakfast } = await startWithBreakfast();
-    const lunch = await create(user, [pick(banitsa)], { name: 'Lunch' });
-    await create(user, [pick(banitsa)], { name: 'New' });
+    const { user, mekitsa, breakfast } = await startWithBreakfast();
+    const lunch = await create(user, [pick(mekitsa)], { name: 'Lunch' });
+    await create(user, [pick(mekitsa)], { name: 'New' });
     const names = async () => (await list(user)).map(({ name }) => name);
     expect(await names()).toEqual(['Breakfast', 'Lunch', 'New']);
 
@@ -422,15 +423,15 @@ describe('logging a saved meal', () => {
 describe('creating a saved meal from the diary', () => {
   it('should start with the foods of the meal, as they are now', async () => {
     const ana = await start('ana');
-    const [banitsa, ayran] = [await add(ana), await add(ana, AYRAN)];
-    await log(ana, banitsa.id, { meal: 'breakfast' });
+    const [mekitsa, ayran] = [await add(ana), await add(ana, AYRAN)];
+    await log(ana, mekitsa.id, { meal: 'breakfast' });
     await log(ana, ayran.id, { meal: 'breakfast', amount: 200, serving: null });
     await log(ana, ayran.id, { meal: 'dinner', amount: 1, serving: null });
-    await edit(ana, banitsa, { calories: 300 });
+    await edit(ana, mekitsa, { calories: 300 });
 
     const found = await readFromDiary(ana);
 
-    expect(found).toEqual([{ ...pick(banitsa), calories: 300 }, pick(ayran, 200, null)]);
+    expect(found).toEqual([{ ...pick(mekitsa), calories: 300 }, pick(ayran, 200, null)]);
     expect(await readFromDiary(ana, 'lunch')).toEqual([]);
     expect(await readFromDiary(ana, 'breakfast', '2026-12-27')).toEqual([]);
     expect((await create(ana, found)).foods).toEqual(found);
@@ -438,24 +439,24 @@ describe('creating a saved meal from the diary', () => {
 
   it('should keep a deleted food as it was logged', async () => {
     const ana = await start('ana');
-    const banitsa = await add(ana);
-    await log(ana, banitsa.id);
-    await remove(ana, banitsa.id);
+    const mekitsa = await add(ana);
+    await log(ana, mekitsa.id);
+    await remove(ana, mekitsa.id);
 
     const found = await readFromDiary(ana, 'lunch');
 
-    expect(found).toEqual([{ ...pick(banitsa), foodId: null }]);
+    expect(found).toEqual([{ ...pick(mekitsa), foodId: null }]);
     expect((await create(ana, found)).foods).toEqual(found);
   });
 
   it('should list the foods of a logged saved meal, in the portions that were logged', async () => {
-    const { user, banitsa, ayran, breakfast } = await startWithBreakfast();
+    const { user, mekitsa, ayran, breakfast } = await startWithBreakfast();
     await logged(user, breakfast.id, { amount: 0.5 });
     await remove(user, ayran.id);
     await removeMeal(user, breakfast.id);
 
     expect(await readFromDiary(user)).toEqual([
-      pick(banitsa, 1),
+      pick(mekitsa, 1),
       { ...pick(ayran, 100, null), foodId: null },
     ]);
   });
@@ -476,7 +477,7 @@ describe('creating a saved meal from the diary', () => {
   });
 
   it('should read an entry in portions that an earlier version of the API changed to grams', async () => {
-    const { user, banitsa, ayran, breakfast } = await startWithBreakfast();
+    const { user, mekitsa, ayran, breakfast } = await startWithBreakfast();
     const { id } = await logged(user, breakfast.id);
     await db
       .update(entries)
@@ -487,7 +488,7 @@ describe('creating a saved meal from the diary', () => {
       ...{ amount: 0.5, serving: 'portion', grams: 220 },
       servings: [{ name: 'portion', grams: 440 }],
     });
-    expect(await readFromDiary(user)).toEqual([pick(banitsa, 1), pick(ayran, 100, null)]);
+    expect(await readFromDiary(user)).toEqual([pick(mekitsa, 1), pick(ayran, 100, null)]);
   });
 
   it.each(['', '?day=2026-12-28', '?day=2026-02-30&meal=lunch', '?day=2026-12-28&meal=brunch'])(

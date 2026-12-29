@@ -40,6 +40,7 @@ export interface ImportReport {
 
 /** A product that can be imported. */
 interface Product extends FoodDetails {
+  readonly nameBg: string | null;
   readonly barcode: string;
   readonly otherNames: string;
 }
@@ -143,7 +144,8 @@ function selectProduct(line: string): Product | SkipReason {
   }
   const product = readProduct(answer);
   if (product?.food) {
-    return { ...product.food, barcode, otherNames: product.otherNames };
+    const { nameBg, otherNames } = product;
+    return { ...product.food, nameBg, barcode, otherNames };
   }
   if (!hasCaloriesAndMacros(answer)) {
     return 'no calories or macros';
@@ -157,6 +159,7 @@ function selectProduct(line: string): Product | SkipReason {
 
 const UPDATED = [
   'name',
+  'nameBg',
   'otherNames',
   'calories',
   'protein',

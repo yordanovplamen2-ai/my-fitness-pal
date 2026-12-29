@@ -18,8 +18,12 @@
         @for (savedMeal of rows; track savedMeal.id) {
           <li>
             <a class="food" [routerLink]="['/saved-meals', savedMeal.id]" data-testid="saved-meal">
-              <span class="name">{{ savedMeal.name }}</span>
-              <span class="serving">{{ t(savedMeal.text, savedMeal) }}</span>
+              <span class="name" [attr.lang]="savedMeal.name.lang">{{ savedMeal.name.text }}</span>
+              <app-saved-meal-foods
+                class="serving"
+                [foods]="savedMeal.foods"
+                [portions]="savedMeal.portions"
+              />
               <span class="calories">{{
                 t('foods.calories', { calories: savedMeal.calories })
               }}</span>

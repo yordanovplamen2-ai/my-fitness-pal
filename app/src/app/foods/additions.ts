@@ -11,6 +11,7 @@ import {
   type SessionResponse,
 } from '@calorie-tracker/shared';
 import { CurrentDay } from '../core/current-day';
+import { FoodTexts } from '../core/food-texts';
 import { SelectedDay } from '../core/selected-day';
 import { EntriesApiService } from '../diary/entries-api.service';
 import { describeProblem, ENTRY_PROBLEMS, type EntryProblem } from '../diary/entry-problem';
@@ -25,6 +26,7 @@ export interface Addition {
   readonly id: string;
   /** The ID of the food or saved meal, or `null` when it was deleted. */
   readonly sourceId: string | null;
+  /** The name that is shown. */
   readonly name: string;
   readonly day: string;
   readonly meal: Meal;
@@ -55,6 +57,7 @@ export class Additions {
   private readonly currentDay = inject(CurrentDay);
   private readonly selected = inject(SelectedDay);
   private readonly session = inject(SessionService);
+  private readonly texts = inject(FoodTexts);
 
   private readonly list = signal<readonly Addition[]>([]);
   /** Everything that was added, in this order. A failed one that is tried again moves to the end. */
@@ -84,7 +87,7 @@ export class Additions {
           ? 'foods.portionAddedAgain'
           : 'foods.addedAgain'
         : `foods.${state}`,
-      name: entry.name,
+      name: this.texts.name(entry).text,
       meal: `today.meal.${meal}`,
       calories: roundNutrient('calories', entry.nutrients.calories),
       // Makes each addition a new text, which screen readers read.
@@ -115,7 +118,8 @@ export class Additions {
     const failed = this.findFailed(source.id, day, meal);
     // Undo removes it soon.
     const id = failed && failed.id !== this.undoingId() ? failed.id : crypto.randomUUID();
-    const { id: sourceId, name } = source;
+    const sourceId = source.id;
+    const name = this.texts.name(source).text;
     this.moveToEnd({ id, sourceId, name, day, meal, state: 'saving', entry: null });
     await this.track(id, this.save(user, id, source, day, meal));
     return this.list().find((addition) => addition.id === id);
@@ -128,7 +132,8 @@ export class Additions {
    * @param day - Its day.
    */
   record(entry: Entry, day: string): void {
-    const { id, name, meal } = entry;
+    const { id, meal } = entry;
+    const name = this.texts.name(entry).text;
     const sourceId = entry.foodId ?? entry.savedMealId;
     this.moveToEnd({ id, sourceId, name, day, meal, state: 'added', entry });
   }

@@ -16,6 +16,7 @@ import {
   amountFromGrams,
   caloriesInFood,
   type Entry,
+  type FoodNames,
   gramsInAmount,
   maxAmount,
   maxSavedMealAmount,
@@ -35,12 +36,12 @@ import { Button } from 'primeng/button';
 import { Dialog } from 'primeng/dialog';
 import { InputText } from 'primeng/inputtext';
 import { Message } from 'primeng/message';
+import { FoodTexts } from '../core/food-texts';
 import { Numbers } from '../core/numbers';
 import { SessionService } from '../session/session.service';
 import { MealChoice } from './meal-choice';
 
-interface Named {
-  readonly name: string;
+interface Named extends FoodNames {
   readonly servings: readonly Serving[];
 }
 
@@ -76,6 +77,7 @@ export class EntryDialog<T extends DialogFood> {
   private readonly document = inject(DOCUMENT);
   private readonly numbers = inject(Numbers);
   private readonly session = inject(SessionService);
+  private readonly texts = inject(FoodTexts);
 
   /** The meal, or `null` until the user chooses one. */
   readonly meal = model.required<Meal | null>();
@@ -109,7 +111,13 @@ export class EntryDialog<T extends DialogFood> {
   readonly saving = signal(false);
   protected readonly failed = signal(false);
 
+  /** The name to show. */
+  protected readonly name = computed(() => {
+    const food = this.food();
+    return food && this.texts.name(food);
+  });
   protected readonly servings = computed(() => this.food()?.servings ?? []);
+  protected readonly options = computed(() => this.texts.options(this.servings()));
   private readonly amount = computed(() =>
     parseDecimal(this.text(), amountDecimals(this.serving())),
   );

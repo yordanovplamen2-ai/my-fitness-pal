@@ -18,7 +18,7 @@ import { readSite } from '../src/site';
 import { createBrowser } from './browser';
 import {
   add,
-  BANITSA,
+  MEKITSA,
   createStart,
   DAY,
   edit,
@@ -33,7 +33,7 @@ import {
 
 const db = openDatabase(requireEnv('DATABASE_URL'));
 const google = createFakeGoogle();
-const usda = createFakeUsda([createUsdaFood(900_101, 'Banitsa, frozen')]);
+const usda = createFakeUsda([createUsdaFood(900_101, 'Mekitsa, frozen')]);
 const app = createApp(db, readSite({ SITE_OPEN: 'true' }), google.google, usda.usda);
 
 const start = createStart(app, google);
@@ -66,7 +66,8 @@ describe('adding a food', () => {
       copyOf: null,
       barcode: null,
       fromOpenFoodFacts: false,
-      ...BANITSA,
+      nameBg: null,
+      ...MEKITSA,
     });
     expect(await list(ana)).toEqual([
       {
@@ -76,20 +77,21 @@ describe('adding a food', () => {
         copyOf: null,
         barcode: null,
         fromOpenFoodFacts: false,
-        ...BANITSA,
+        nameBg: null,
+        ...MEKITSA,
       },
     ]);
   });
 
   it('should list the foods by name', async () => {
     const ana = await start('ana');
-    for (const name of ['pear jam', 'Banitsa', 'Oat bar', 'apple pie']) {
+    for (const name of ['pear jam', 'Mekitsa', 'Oat bar', 'apple pie']) {
       await add(ana, { name });
     }
 
     expect((await list(ana)).map(({ name }) => name)).toEqual([
       'apple pie',
-      'Banitsa',
+      'Mekitsa',
       'Oat bar',
       'pear jam',
     ]);
@@ -113,7 +115,8 @@ describe('adding a food', () => {
         copyOf: null,
         barcode: null,
         fromOpenFoodFacts: false,
-        ...BANITSA,
+        nameBg: null,
+        ...MEKITSA,
         calories: 300,
       },
     ]);
@@ -167,14 +170,14 @@ describe('adding a food', () => {
 
   it('should stop at the limit, also at the same time, while foods can still be edited', async () => {
     const ana = await start('ana');
-    const filler = { ...BANITSA, name: 'Filler', ownerId: ana.userId };
+    const filler = { ...MEKITSA, name: 'Filler', ownerId: ana.userId };
     await db.insert(foods).values(Array<typeof filler>(MAX_MY_FOODS - 2).fill(filler));
 
     const responses = await Promise.all([1, 2, 3, 4].map(() => save(ana)));
 
     expect(responses.map(({ status }) => status).sort()).toEqual([200, 200, 422, 422]);
     expect(await list(ana)).toHaveLength(MAX_MY_FOODS);
-    const food = (await list(ana)).find(({ name }) => name === 'Banitsa') as MyFood;
+    const food = (await list(ana)).find(({ name }) => name === 'Mekitsa') as MyFood;
     expect((await edit(ana, food, { calories: 300 })).status).toBe(200);
     expect((await save(await start('boris'))).status).toBe(200);
     await remove(ana, food.id);
@@ -183,7 +186,7 @@ describe('adding a food', () => {
 });
 
 describe('searching', () => {
-  it.each(['banitsa', 'BANITSAS', 'banits', 'bantisa', 'banitza'])(
+  it.each(['mekitsa', 'MEKITSAS', 'mekits', 'mektisa', 'mekitza'])(
     "should find the user's own food with %s",
     async (query) => {
       const ana = await start('ana');
@@ -196,7 +199,8 @@ describe('searching', () => {
         addedBy: 'me',
         barcode: null,
         fromOpenFoodFacts: false,
-        ...BANITSA,
+        nameBg: null,
+        ...MEKITSA,
       });
     },
   );
@@ -233,7 +237,7 @@ describe('searching', () => {
   it('should rank a name with accents like one without', async () => {
     const ana = await start('ana');
     await add(ana, { name: 'Purée' });
-    await add(ana, { name: 'Banitsa with puree' });
+    await add(ana, { name: 'Mekitsa with puree' });
 
     expect((await searchNames(ana, 'puree'))[0]).toBe('Purée');
   });
@@ -243,7 +247,7 @@ describe('searching', () => {
     const food = await add(ana);
     await edit(ana, food, { name: 'Cheese pie', calories: 300 });
 
-    expect(await searchNames(ana, 'banitsa')).toEqual([]);
+    expect(await searchNames(ana, 'mekitsa')).toEqual([]);
     expect((await search(ana, 'cheese pie'))[0]).toMatchObject({ id: food.id, calories: 300 });
 
     await remove(ana, food.id);
@@ -324,7 +328,7 @@ describe('the diary after a food was edited or deleted', () => {
     });
     const before = await readDiary(ana);
     const copied = await readDiary(ana, '2026-12-29');
-    expect(before[0]).toMatchObject({ name: 'Banitsa', grams: 240 });
+    expect(before[0]).toMatchObject({ name: 'Mekitsa', grams: 240 });
     expect(before[0].nutrients).toMatchObject({ calories: 697.2, fibre: 0, sugar: null });
     await ana.send('DELETE', `/api/entries/${removed}?userId=${ana.userId}`);
 
@@ -356,7 +360,7 @@ describe('the diary after a food was edited or deleted', () => {
     });
 
     expect(await response.json()).toMatchObject({
-      name: 'Banitsa',
+      name: 'Mekitsa',
       grams: 120,
       nutrients: { calories: 348.6, sugar: null },
     });
@@ -380,7 +384,7 @@ describe("another user's food", () => {
     const [ana, boris] = [await start('ana'), await start('boris')];
     const food = await add(ana);
 
-    for (const query of ['banitsa', 'banitza', 'banits']) {
+    for (const query of ['mekitsa', 'mekitza', 'mekits']) {
       expect(await searchNames(boris, query)).toEqual([]);
     }
     expect(await list(boris)).toEqual([]);
@@ -398,7 +402,7 @@ describe("another user's food", () => {
   it('should not show in the larger database, which shows its own food', async () => {
     const [ana, boris] = [await start('ana'), await start('boris')];
     await add(ana, {
-      name: 'Banitsa, frozen',
+      name: 'Mekitsa, frozen',
       calories: 1,
       protein: 0,
       carbs: 0,
@@ -406,7 +410,7 @@ describe("another user's food", () => {
       saturatedFat: 0,
     });
 
-    const response = await boris.send('POST', '/api/foods/search-more', { query: 'banitsa' });
+    const response = await boris.send('POST', '/api/foods/search-more', { query: 'mekitsa' });
 
     const found = ((await response.json()) as SearchMoreFoodsResponse).foods;
     expect(found).toHaveLength(1);

@@ -10,7 +10,7 @@ import { requireEnv } from '../src/env';
 import { readSite } from '../src/site';
 import {
   add,
-  BANITSA,
+  MEKITSA,
   createBarcodes,
   createStart,
   DAY,
@@ -105,7 +105,8 @@ describe('the frequent foods', () => {
         addedBy: 'me',
         barcode: null,
         fromOpenFoodFacts: false,
-        ...BANITSA,
+        nameBg: null,
+        ...MEKITSA,
         usual: { amount: 2, serving: 'slice', grams: 240 },
       },
     ]);
@@ -144,7 +145,7 @@ describe('the frequent foods', () => {
     const rows = await db
       .insert(foods)
       .values(
-        Array.from({ length: 21 }, (_, i) => ({ ...BANITSA, name: `Food ${i}`, ownerId: userId })),
+        Array.from({ length: 21 }, (_, i) => ({ ...MEKITSA, name: `Food ${i}`, ownerId: userId })),
       )
       .returning();
     for (const { id } of rows) {
@@ -161,7 +162,7 @@ describe('the frequent foods', () => {
     const [old, current] = [await add(ana, { name: 'Old' }), await add(ana, { name: 'Current' })];
     await logAll(ana, old.id, [1], { day: '2026-12-01' });
     await logAll(ana, old.id, [1], { day: '2026-12-02' });
-    const { name, calories, protein, carbs, fat } = BANITSA;
+    const { name, calories, protein, carbs, fat } = MEKITSA;
     const row = {
       ...{ userId: ana.userId, day: DAY, meal: 'lunch' as const, foodId: current.id },
       ...{ name, amount: 1, serving: 'slice', grams: 120, calories, protein, carbs, fat },
@@ -224,12 +225,12 @@ describe('the frequent foods', () => {
     const tea = await add(boris, { name: 'Tea' });
     await logAll(boris, shared.id, [2], { day: '2026-12-26' });
     await logAll(boris, tea.id, [1]);
-    const copy = await add(boris, { name: 'My banitsa', copyOf: shared.id });
+    const copy = await add(boris, { name: 'My mekitsa', copyOf: shared.id });
     await logAll(boris, copy.id, [2], { day: '2026-12-27' });
     await logAll(ana, shared.id, [2]);
 
     expect(await readFrequent(boris)).toMatchObject([
-      { id: copy.id, name: 'My banitsa', usual: { amount: 2, serving: 'slice' } },
+      { id: copy.id, name: 'My mekitsa', usual: { amount: 2, serving: 'slice' } },
       { id: tea.id },
     ]);
     expect(await readFrequent(ana)).toMatchObject([{ id: shared.id }]);
@@ -343,7 +344,7 @@ describe('searching for logged foods', () => {
       .insert(foods)
       .values(
         barcodes.map((barcode, i) => ({
-          ...BANITSA,
+          ...MEKITSA,
           name: `Banana product ${String(i).padStart(2, '0')}`,
           barcode,
           isFromOpenFoodFacts: true,

@@ -1,6 +1,8 @@
 import { type Food, type Nutrients, OPTIONAL_NUTRIENTS, type Serving } from './food';
 import { caloriesInMacros, MACROS } from './goals';
+import { chooseName, chooseServingName } from './food-names';
 import { roundTo } from './nutrition';
+import type { Language } from './settings';
 
 /** How many foods a user can have, so that one user cannot fill the database. */
 export const MAX_MY_FOODS = 500;
@@ -30,7 +32,7 @@ const TOLERANCE = { kcal: 20, share: 0.15 } as const;
 const FIBRE_KCAL_PER_GRAM = 2;
 
 /** What a user enters about a food, with its nutrients per 100 g. */
-export type FoodDetails = Omit<Food, 'id'>;
+export type FoodDetails = Omit<Food, 'id' | 'nameBg'>;
 
 /** A food that the user added. */
 export interface MyFood extends Food {
@@ -231,10 +233,13 @@ function readServings(
  * Foods from USDA have more decimals, up to 902 kcal, and rounded values that add up to slightly
  * more than their whole.
  *
+ * The food has one name, so it is the one that the user sees. The servings' are, too.
+ *
  * @param food - The food.
+ * @param language - The app's language.
  * @returns The food within {@link FOOD_LIMITS}.
  */
-export function fitFood(food: Food): FoodDetails {
+export function fitFood(food: Food, language: Language): FoodDetails {
   const { nameLength, nutrientDecimals, servingDecimals } = FOOD_LIMITS;
   const fit = (value: number, max: number) => Math.min(roundTo(value, nutrientDecimals), max);
   const fitOptional = (value: number | null, max: number = FOOD_LIMITS.nutrientGrams) =>
@@ -251,7 +256,8 @@ export function fitFood(food: Food): FoodDetails {
   }
   const servings = new Map<string, Serving>();
   for (const serving of food.servings) {
-    const name = serving.name.slice(0, FOOD_LIMITS.servingNameLength).trim();
+    const shown = chooseServingName(serving, language, true).text;
+    const name = shown.slice(0, FOOD_LIMITS.servingNameLength).trim();
     const grams = roundTo(serving.grams, servingDecimals);
     const isWithin = grams >= FOOD_LIMITS.minServingGrams && grams <= FOOD_LIMITS.maxServingGrams;
     if (isWithin && !servings.has(name.toLowerCase())) {
@@ -259,7 +265,7 @@ export function fitFood(food: Food): FoodDetails {
     }
   }
   return {
-    name: food.name.slice(0, nameLength).trim(),
+    name: chooseName(food, language).text.slice(0, nameLength).trim(),
     calories: fit(food.calories, FOOD_LIMITS.calories),
     ...macros,
     fibre: fitOptional(food.fibre),

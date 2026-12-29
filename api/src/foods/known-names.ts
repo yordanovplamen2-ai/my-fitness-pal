@@ -57,13 +57,14 @@ export async function findKnownNames(
     WHERE NOT in_name
       OR name_length / 100 <= longest OR name_length % 100 <= longest
     GROUP BY index, food_id
-    HAVING count(*) = max(words)
+    HAVING count(DISTINCT text) = max(words)
   ) AS matches`;
   const isTrusted = sql`(NOT ${isFromOthers(userId)} OR ${isLoggedBy(userId)})`;
   const found = await db
     .selectDistinct({
       index: sql<number>`matches.index`,
       name: foods.name,
+      nameBg: foods.nameBg,
       otherNames: foods.otherNames,
     })
     .from(foods)
@@ -72,10 +73,10 @@ export async function findKnownNames(
   const names = texts.map(readName);
   return new Set(
     found
-      .filter(({ index, name, otherNames }) =>
-        [name, name.split(',')[0], ...otherNames.split(',')].some((other) =>
-          isSameName(names[index], readName(other)),
-        ),
+      .filter(({ index, name, nameBg, otherNames }) =>
+        [name, nameBg ?? '', ...otherNames.split(',')]
+          .flatMap((other) => [other, other.split(',')[0]])
+          .some((other) => isSameName(names[index], readName(other))),
       )
       .map(({ index }) => texts[index]),
   );

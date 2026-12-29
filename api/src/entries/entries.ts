@@ -103,6 +103,7 @@ export function createEntriesRoutes(db: Database, usda: Usda | undefined) {
         savedMealPortions: null,
         savedMealCookedGrams: null,
         name: food.name,
+        nameBg: food.nameBg,
         ...eaten,
         servings: food.servings,
         ...nutrientsForAmount(food, eaten.grams),
@@ -258,7 +259,12 @@ type NewEntry = Omit<typeof entries.$inferInsert, 'id' | 'userId' | 'copyId'> &
   // Named, so that an entry that replaces another keeps nothing of it.
   Pick<
     EntryRow,
-    'foodId' | 'savedMealId' | 'savedMealFoods' | 'savedMealPortions' | 'savedMealCookedGrams'
+    | 'foodId'
+    | 'savedMealId'
+    | 'savedMealFoods'
+    | 'savedMealPortions'
+    | 'savedMealCookedGrams'
+    | 'nameBg'
   >;
 
 /** Adds an entry, or replaces the user's own with the same ID. */
@@ -311,6 +317,7 @@ async function readSavedMeal(
     savedMealPortions: portions,
     savedMealCookedGrams: cookedGrams,
     name,
+    nameBg: null,
     ...describeAmount(whole, readSavedMealAmount(whole, { amount, serving })),
   };
 }
@@ -334,10 +341,10 @@ function describeAmount(whole: WholeSavedMeal, { amount, serving, grams, share }
 
 /** Leaves out what only the database needs. */
 function toEntry(row: EntryRow): Entry {
-  const { id, meal, foodId, savedMealId, name, amount, serving, grams } = row;
+  const { id, meal, foodId, savedMealId, name, nameBg, amount, serving, grams } = row;
   const { calories, protein, carbs, fat, fibre, sugar, saturatedFat, salt } = row;
   const nutrients = { calories, protein, carbs, fat, fibre, sugar, saturatedFat, salt };
-  const shown = { id, meal, foodId, savedMealId, name, grams };
+  const shown = { id, meal, foodId, savedMealId, name, nameBg, grams };
   const logged = readLoggedSavedMeal(row);
   if (!logged) {
     const servings = servingsOfAmount(row, row.servings);

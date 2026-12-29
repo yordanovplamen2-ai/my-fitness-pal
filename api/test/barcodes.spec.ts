@@ -11,7 +11,7 @@ import { loadGenericFoods } from '../src/foods/load-generic-foods';
 import { readSite } from '../src/site';
 import {
   add,
-  BANITSA,
+  MEKITSA,
   createStart,
   DAY,
   edit,
@@ -63,7 +63,8 @@ describe('finding a barcode', () => {
       addedBy: 'other',
       barcode: BARCODE,
       fromOpenFoodFacts: false,
-      ...BANITSA,
+      nameBg: null,
+      ...MEKITSA,
     });
     expect((await log(boris, food.id)).status).toBe(200);
   });
@@ -246,7 +247,7 @@ describe('sharing a product', () => {
     await add(ana, { shared: true });
     await add(ana, { shared: true });
 
-    expect((await search(ana, 'banitsa')).map(({ barcode }) => barcode)).toEqual([null, null]);
+    expect((await search(ana, 'mekitsa')).map(({ barcode }) => barcode)).toEqual([null, null]);
   });
 });
 
@@ -289,7 +290,7 @@ describe('the barcode of a food', () => {
   it('should be refused by the database in any other form', async () => {
     for (const barcode of ['042100005264', '3800123456787 ', 'abcdefgh']) {
       await expect(
-        db.insert(foods).values({ ...BANITSA, barcode, isShared: true }),
+        db.insert(foods).values({ ...MEKITSA, barcode, isShared: true }),
       ).rejects.toThrow();
     }
   });

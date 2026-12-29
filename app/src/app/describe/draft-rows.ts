@@ -15,6 +15,7 @@ import {
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
+import { FoodTexts } from '../core/food-texts';
 import { injectFocusLater } from '../core/inject-focus-later';
 import { describeOrigin } from '../foods/food-list';
 import { FoodPicker } from '../saved-meals/food-picker';
@@ -34,12 +35,15 @@ import { type DraftRow, limitsOf, readAmount, unitsOf } from './draft-row';
 export class DraftRows {
   protected readonly draft = inject(Draft);
   private readonly focusLater = injectFocusLater();
+  private readonly texts = inject(FoodTexts);
 
   /** A part was left out, and its button had the focus. */
   readonly removed = output();
 
   protected readonly maxFoods = MAX_DESCRIBED_FOODS;
-  protected readonly shown = computed(() => (this.draft.rows() ?? []).map(describe));
+  protected readonly shown = computed(() =>
+    (this.draft.rows() ?? []).map((row) => describe(row, this.texts)),
+  );
   /** The part that the user chooses a food for. */
   protected readonly choosingFor = signal<string | null>(null);
 
@@ -65,27 +69,27 @@ export class DraftRows {
   }
 }
 
-function describe(row: DraftRow) {
+function describe(row: DraftRow, texts: FoodTexts) {
   const { id, text, name, state, match, amountText, serving, note, problem } = row;
   const units = match && unitsOf(match);
   return {
     ...{ id, text, state, amountText, serving, problem },
     /** What the search for another food starts with. */
     query: name.slice(0, MAX_FOOD_QUERY_LENGTH).trim(),
-    title: match?.kind === 'food' ? match.food.name : match?.savedMeal.name,
+    title: match && texts.name(match.kind === 'food' ? match.food : match.savedMeal),
     origin: match?.kind === 'food' ? describeOrigin(match.food) : null,
     isSavedMeal: match?.kind === 'savedMeal',
-    servings: (units?.servings ?? []).map((own) => ({
-      name: own.name,
-      grams: own.grams,
-    })),
+    servings: texts.options(units?.servings ?? []),
     inGrams: units?.inGrams,
     /** `null` when the amount is not valid. */
     calories: readAmount(row)?.calories ?? null,
     limits: match && limitsOf(match, serving),
     note: note && {
       key: `describe.note.${note.kind}`,
-      values: { name: note.serving?.name, grams: note.serving?.grams },
+      values: {
+        name: note.serving && texts.serving(note.serving).text,
+        grams: note.serving?.grams,
+      },
     },
   };
 }

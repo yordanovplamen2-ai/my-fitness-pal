@@ -122,10 +122,18 @@ A trigger writes the words of each food to `food_words`, which the search reads.
 
 ## Change the generic foods
 
-`api/foods/generic-foods.tsv` lists them. `api/foods/generic-foods.json` is built from it and from [USDA FoodData Central](https://fdc.nal.usda.gov), where all weights and nutrients come from.
+`api/foods/generic-foods.tsv` lists them. `api/foods/generic-foods.json` is built from it and from [USDA FoodData Central](https://fdc.nal.usda.gov), where all their weights and nutrients come from, and from `api/foods/calculated-foods.json`, which calculates foods that USDA does not have from recipes.
 
-1. Edit `generic-foods.tsv`. A serving is the ID of a portion in USDA's `food_portion.csv` and our name for one of it. A `*` after the ID means the whole portion, such as half a fillet that USDA lists as 0.5. The first serving is shown in search results.
-2. Download the "SR Legacy" CSV files from https://fdc.nal.usda.gov/download-datasets and unpack them outside this repo.
-3. Run `npm run foods:build -w api -- <folder with the CSV files>` and commit both files.
+1. Edit `generic-foods.tsv`:
+   - A serving is the ID of a portion in USDA's `food_portion.csv` and our name for one of it. A `*` after the ID means the whole portion, such as half a fillet that USDA lists as 0.5. The first serving is shown in search results.
+   - `servings_bg` has the Bulgarian names of the servings in the same order, as the forms after 1 and after other numbers, such as `филия/филии`.
+   - No two foods can have the same name in a language. Everyday and regional words go into `other_names` and `other_names_bg`.
+2. Edit `calculated-foods.json` for a food that USDA does not have. Never estimate its nutrients:
+   - `recipe` is the page with the recipe. Each ingredient is a food in USDA's files with its weight, and `amount` says what the recipe has and what was assumed.
+   - `yield` is what the finished food weighs, and `yieldNote` says how that is known.
+   - `isSaltKnown` is `false` when the recipe leaves the salt open. The food then has no value for salt.
+   - The weights of its servings are our own estimates.
+3. Download the CSV files of "SR Legacy" and "FNDDS" from https://fdc.nal.usda.gov/download-datasets and unpack them outside this repo.
+4. Run `npm run foods:build -w api -- <SR Legacy folder> <FNDDS folder>` and commit the files.
 
 `npm start` and every deploy load the list. Foods keep their ID in our database. One that is removed from the list stays there, but is not found anymore.

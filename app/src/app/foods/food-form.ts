@@ -34,6 +34,7 @@ import { Button, ButtonDirective } from 'primeng/button';
 import { Checkbox } from 'primeng/checkbox';
 import { Message } from 'primeng/message';
 import { injectFocusLater } from '../core/inject-focus-later';
+import { FoodTexts } from '../core/food-texts';
 import { Numbers } from '../core/numbers';
 import { addAttempt, type SaveAttempt, toRevisions } from '../core/save-attempts';
 import { SessionService } from '../session/session.service';
@@ -84,6 +85,7 @@ export class FoodForm {
   private readonly focusLater = injectFocusLater();
   private readonly numbers = inject(Numbers);
   private readonly session = inject(SessionService);
+  private readonly texts = inject(FoodTexts);
 
   /** The food to change, or `null` for a new one. Another one fills in the form again. */
   readonly food = input<MyFood | null>(null);
@@ -124,7 +126,7 @@ export class FoodForm {
     const [original, product] = [this.original(), this.product()];
     return (
       this.food() ??
-      (original && fitFood(original)) ??
+      (original && fitFood(original, this.texts.language())) ??
       (product && { name: product.name, servings: product.servings, ...product.nutrients })
     );
   });

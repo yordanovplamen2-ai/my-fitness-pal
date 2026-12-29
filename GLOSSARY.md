@@ -12,6 +12,10 @@ _Avoid_: Item, ingredient
 A food without a brand or barcode, from the curated list.
 _Avoid_: Basic food, common food
 
+**Calculated food**:
+A generic food that USDA does not have, with nutrients added up from a recipe with other generic foods.
+_Avoid_: Recipe, dish
+
 **Product**:
 A packaged food identified by a barcode.
 _Avoid_: Branded food

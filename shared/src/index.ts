@@ -82,6 +82,14 @@ export {
   type Serving,
   type UsdaFood,
 } from './food';
+export { isCyrillicWord } from './bulgarian-words';
+export {
+  chooseName,
+  chooseServingName,
+  type FoodNames,
+  type ShownText,
+  textLanguage,
+} from './food-names';
 export {
   type AnswerGoalOfferRequest,
   type CalculatedBefore,

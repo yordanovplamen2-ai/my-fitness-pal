@@ -161,7 +161,7 @@ describe('SavedMealPage', () => {
     save.flush({ ...USUAL, name: 'Eggs' });
     (await expectRequest('GET', '/api/my-foods')).flush({ foods: [] });
     (await expectRequest('GET', LIST)).flush({ savedMeals: [{ ...USUAL, name: 'Eggs' }] });
-    await vi.waitFor(() => expect(text('saved-meal')).toContain('EggsBread, Jam240 kcal'));
+    await vi.waitFor(() => expect(text('saved-meal')).toContain('EggsBread, Jam 240 kcal'));
     expect(text('my-foods-status')).toBe('Saved: Eggs');
     expect(find('saved-meal')?.getAttribute('href')).toBe('/saved-meals/usual-id');
   });

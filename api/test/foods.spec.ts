@@ -1,5 +1,5 @@
 import type { SearchFoodsResponse, SessionResponse } from '@calorie-tracker/shared';
-import { eq } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createFakeGoogle } from '../dev/fake-google';
 import { createApp } from '../src/app';
@@ -56,6 +56,7 @@ describe('searching foods', () => {
       barcode: null,
       fromOpenFoodFacts: false,
       name: 'Banana',
+      nameBg: 'Банан',
       calories: 89,
       protein: 1.09,
       carbs: 22.84,
@@ -64,7 +65,9 @@ describe('searching foods', () => {
       sugar: 12.23,
       saturatedFat: 0.112,
       salt: 0.003,
-      servings: expect.arrayContaining([{ name: 'medium', grams: 118 }]) as unknown,
+      servings: expect.arrayContaining([
+        { name: 'medium', grams: 118, bg: { one: 'среден', many: 'средни' } },
+      ]) as unknown,
     });
   });
 
@@ -130,6 +133,71 @@ describe('searching foods', () => {
     ['brocol', /^Broccoli/],
   ])('should find "%s" while typing', async (query, first) => {
     expect((await searchNames(query))[0]).toMatch(first);
+  });
+
+  it.each([
+    ['яйце', 'Яйце, варено'],
+    ['яйца', 'Яйце, варено'],
+    ['яйцето', 'Яйце, варено'],
+    ['ЯЙЦАТА', 'Яйце, варено'],
+    ['сурово яйце', 'Яйце, сурово'],
+    ['прясно мляко', /^Прясно мляко/],
+    ['млякото', /^(Прясно|Кисело) мляко/],
+    ['сирене', 'Сирене, бяло саламурено (фета)'],
+    ['баница', 'Баница със сирене'],
+    ['баници със спанак', 'Баница със спанак и сирене'],
+    ['лютеница', 'Лютеница, домашна'],
+    ['фъстъци', /^Фъстъци/],
+    ['фъстък', /^Фъстъци/],
+    ['пиле', /пиле/i],
+    ['пилешко', /^Пилешк|^Горно|^Долно|^Цяло/],
+    ['боб', /боб, сварен/],
+    ['син домат', /^Патладжан/],
+    ['хляба', /хляб/],
+  ])('should find "%s" in Bulgarian', async (query, first) => {
+    expect((await search(query))[0].nameBg).toMatch(first);
+  });
+
+  it.each([
+    ['ябалка', /^Ябълка/],
+    ['банница', /^Баница/],
+    ['кртофи', /^Картоф/],
+    ['доамти', /^Домат/],
+  ])('should find "%s" with a typo in Bulgarian', async (query, first) => {
+    expect((await search(query))[0].nameBg).toMatch(first);
+  });
+
+  it.each([
+    ['banitsa', /^Баница/],
+    ['banica', /^Баница/],
+    ['lutenica', /^Лютеница/],
+    ['kiselo mlqko', /^Кисело мляко/],
+    ['4ushka', /чушка/],
+    ['qbulka', /^Ябълка/],
+  ])('should find "%s" as Bulgarian in Latin letters', async (query, first) => {
+    expect((await search(query))[0].nameBg).toMatch(first);
+  });
+
+  it.each([
+    ['сок', /сок/i],
+    ['мед', /мед(?!у)/i],
+    ['лук', /лук|шалот|праз/i],
+  ])('should not find much else for the short "%s"', async (query, expected) => {
+    const found = await search(query);
+    const [first] = found;
+
+    expect(first.nameBg).toMatch(expected);
+    const names = await db
+      .select({ nameBg: foods.nameBg, otherNames: foods.otherNames })
+      .from(foods)
+      .where(
+        inArray(
+          foods.id,
+          found.map(({ id }) => id),
+        ),
+      );
+    const starts = new RegExp(`(?<![а-я])${query}`, 'i');
+    expect(names.filter((food) => !starts.test(`${food.nameBg} ${food.otherNames}`))).toEqual([]);
   });
 
   it('should put what was typed before foods made of it', async () => {

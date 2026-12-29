@@ -48,11 +48,12 @@ describe('Language', () => {
     // And it still is after a reload
     cy.reload();
     SettingsSteps.getTitle().should('have.text', 'Настройки');
-    // And numbers are written and read the Bulgarian way
+    // And I find foods by their Bulgarian names
     ApplicationSteps.followInBottomBar('today');
     TodaySteps.log('breakfast');
-    FoodSearchSteps.search('banana');
-    FoodSearchSteps.getFoods().first().click();
+    FoodSearchSteps.search('бананите');
+    FoodSearchSteps.getFoods().first().should('contain.text', 'Банан').click();
+    // And numbers are written and read the Bulgarian way
     EntryDialogSteps.enterAmount('1,5');
     EntryDialogSteps.submit();
     ApplicationSteps.followInBottomBar('today');

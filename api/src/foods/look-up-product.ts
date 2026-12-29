@@ -69,6 +69,7 @@ export async function lookUpProduct(
     .insert(foods)
     .values({
       ...product.food,
+      nameBg: product.nameBg,
       otherNames: product.otherNames,
       barcode,
       isFromOpenFoodFacts: true,

@@ -5,11 +5,13 @@
   [resizable]="false"
   [closable]="!saving()"
   [closeAriaLabel]="t('entryDialog.cancel')"
-  [header]="food()?.name"
   [style]="{ width: '30rem', maxWidth: 'calc(100vw - 2rem)' }"
   [(visible)]="visible"
   (onHide)="finishClosing()"
 >
+  <ng-template #header let-id="ariaLabelledBy">
+    <span class="p-dialog-title" [id]="id" [attr.lang]="name()?.lang">{{ name()?.text }}</span>
+  </ng-template>
   <form (ngSubmit)="submit()" data-testid="entry-dialog">
     <div class="amount">
       <div class="field">
@@ -43,15 +45,18 @@
           (ngModelChange)="setServing($event)"
           data-testid="serving"
         >
-          @for (serving of servings(); track serving.name) {
-            <option [ngValue]="serving.name">
+          @for (serving of options(); track serving.name) {
+            <option
+              [ngValue]="serving.name"
+              [attr.lang]="food()?.whole ? null : serving.shown.lang"
+            >
               {{
                 food()?.whole
                   ? cookedPortion()
                     ? t('foods.serving', { name: t('savedMeals.portion'), grams: cookedPortion() })
                     : t('savedMeals.portion')
                   : t('foods.serving', {
-                      name: serving.name,
+                      name: serving.shown.text,
                       grams: serving.grams,
                     })
               }}

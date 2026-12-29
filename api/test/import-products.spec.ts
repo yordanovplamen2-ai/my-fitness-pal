@@ -12,7 +12,7 @@ import { importProducts } from '../src/foods/import-products';
 import { readSite } from '../src/site';
 import {
   add,
-  BANITSA,
+  MEKITSA,
   createBarcodes,
   createStart,
   findByBarcode,
@@ -31,10 +31,10 @@ const start = createStart(
 );
 const BARCODE = '3800123456787';
 const OTHER = '96385074';
-const LYUTENITSA = { product_name: 'Lyutenitsa', brands: 'Olineza' };
+const PINDZHUR = { product_name: 'Pindzhur', brands: 'Olineza' };
 const CHANGED = {
-  ...LYUTENITSA,
-  product_name: 'Lyutenitsa hot',
+  ...PINDZHUR,
+  product_name: 'Pindzhur hot',
   nutrients: { 'energy-kcal': 90, proteins: 3, carbohydrates: 13, fat: 2.5 },
 };
 
@@ -68,19 +68,19 @@ afterAll(async () => {
 
 describe('importing products', () => {
   it('should let everyone find them by name and barcode', async () => {
-    const report = await run([BARCODE, LYUTENITSA], [OTHER, { product_name_bg: 'Кисело мляко' }]);
+    const report = await run([BARCODE, PINDZHUR], [OTHER, { product_name_bg: 'Зорбел' }]);
 
     expect(report).toMatchObject({ read: 2, skipped: {}, added: 2, updated: 0, unchanged: 0 });
     const ana = await start('ana');
     const food = await findByBarcode(ana, BARCODE);
     expect(food).toMatchObject({
-      name: 'Lyutenitsa, Olineza',
+      name: 'Pindzhur, Olineza',
       calories: 80,
       addedBy: null,
       fromOpenFoodFacts: true,
     });
-    expect(await search(ana, 'lyutenitsa')).toEqual([food]);
-    expect(await search(ana, 'кисело мляко')).toMatchObject([{ barcode: OTHER }]);
+    expect(await search(ana, 'pindzhur')).toEqual([food]);
+    expect(await search(ana, 'зорбела')).toMatchObject([{ barcode: OTHER }]);
   });
 
   it.each<[string, string, Parameters<typeof createProduct>[1]]>([
@@ -180,17 +180,17 @@ describe('importing products', () => {
 
 describe('importing products again', () => {
   it('should change nothing when they are the same', async () => {
-    await run([BARCODE, LYUTENITSA]);
+    await run([BARCODE, PINDZHUR]);
     const before = await readSaved();
 
-    const report = await run([BARCODE, LYUTENITSA]);
+    const report = await run([BARCODE, PINDZHUR]);
 
     expect(report).toMatchObject({ added: 0, updated: 0, unchanged: 1, notImported: 0 });
     expect(await readSaved()).toEqual(before);
   });
 
   it('should update them, keep their ID, and leave past entries as they are', async () => {
-    await run([BARCODE, LYUTENITSA]);
+    await run([BARCODE, PINDZHUR]);
     const ana = await start('ana');
     const food = (await findByBarcode(ana, BARCODE)) as FoundFood;
     await log(ana, food.id, { serving: null, amount: 50 });
@@ -201,10 +201,10 @@ describe('importing products again', () => {
     expect(report).toMatchObject({ added: 0, updated: 1, unchanged: 0 });
     expect(await findByBarcode(ana, BARCODE)).toMatchObject({
       id: food.id,
-      name: 'Lyutenitsa hot, Olineza',
+      name: 'Pindzhur hot, Olineza',
       calories: 90,
     });
-    expect(await search(ana, 'hot lyutenitsa')).toMatchObject([{ id: food.id }]);
+    expect(await search(ana, 'hot pindzhur')).toMatchObject([{ id: food.id }]);
     expect(await readDiary(ana)).toEqual(diary);
     expect(await readSaved()).toHaveLength(1);
   });
@@ -220,7 +220,7 @@ describe('importing products again', () => {
   });
 
   it('should keep and count products that are gone, or not complete anymore', async () => {
-    await run([BARCODE, LYUTENITSA], [OTHER]);
+    await run([BARCODE, PINDZHUR], [OTHER]);
 
     const report = await run([BARCODE, { nutrients: {} }]);
 
@@ -238,7 +238,7 @@ describe('products of users', () => {
       await add(ana, { barcode: BARCODE, shared: true, ...mark });
       const before = await readSaved();
 
-      expect(await run([BARCODE, LYUTENITSA])).toMatchObject({
+      expect(await run([BARCODE, PINDZHUR])).toMatchObject({
         added: 0,
         updated: 0,
         unchanged: 0,
@@ -248,8 +248,8 @@ describe('products of users', () => {
       expect(await readSaved()).toEqual(before);
       // Also when nobody owns it anymore.
       await ana.send('DELETE', `/api/account?userId=${ana.userId}`);
-      expect(await run([BARCODE, LYUTENITSA])).toMatchObject({ added: 0, keptFromUsers: 1 });
-      expect(await readSaved()).toMatchObject([{ name: BANITSA.name, isShared: true }]);
+      expect(await run([BARCODE, PINDZHUR])).toMatchObject({ added: 0, keptFromUsers: 1 });
+      expect(await readSaved()).toMatchObject([{ name: MEKITSA.name, isShared: true }]);
     },
   );
 
@@ -257,15 +257,15 @@ describe('products of users', () => {
     const [ana, boris] = [await start('ana'), await start('boris')];
     const own = await add(ana, { barcode: BARCODE, fromOpenFoodFacts: true });
 
-    expect(await run([BARCODE, LYUTENITSA])).toMatchObject({ added: 1, keptFromUsers: 0 });
+    expect(await run([BARCODE, PINDZHUR])).toMatchObject({ added: 1, keptFromUsers: 0 });
 
     expect(await list(ana)).toEqual([own]);
     expect((await findByBarcode(ana, BARCODE))?.id).toBe(own.id);
-    expect((await findByBarcode(boris, BARCODE))?.name).toBe('Lyutenitsa, Olineza');
+    expect((await findByBarcode(boris, BARCODE))?.name).toBe('Pindzhur, Olineza');
   });
 
   it('should stay as they are when they correct an imported one', async () => {
-    await run([BARCODE, LYUTENITSA]);
+    await run([BARCODE, PINDZHUR]);
     const ana = await start('ana');
     const original = await findByBarcode(ana, BARCODE);
     const copy = await add(ana, { copyOf: original?.id });
@@ -274,7 +274,7 @@ describe('products of users', () => {
 
     expect(await list(ana)).toEqual([copy]);
     expect((await findByBarcode(ana, BARCODE))?.id).toBe(copy.id);
-    expect(await search(ana, 'lyutenitsa')).toEqual([]);
+    expect(await search(ana, 'pindzhur')).toEqual([]);
   });
 
   it('should win when one is shared while the import saves the same barcode', async () => {
@@ -284,12 +284,12 @@ describe('products of users', () => {
       let importing: Promise<unknown> = Promise.resolve();
       await other.transaction(async (transaction) => {
         await transaction.insert(foods).values({
-          ...BANITSA,
+          ...MEKITSA,
           ownerId: ana.userId,
           isShared: true,
           barcode: BARCODE,
         });
-        importing = run([BARCODE, LYUTENITSA]);
+        importing = run([BARCODE, PINDZHUR]);
         // The import waits for the user's product.
         await expect
           .poll(async () => {
@@ -302,7 +302,7 @@ describe('products of users', () => {
       });
 
       expect(await importing).toMatchObject({ added: 0, updated: 0, keptFromUsers: 1 });
-      expect(await readSaved()).toMatchObject([{ name: BANITSA.name, isShared: true }]);
+      expect(await readSaved()).toMatchObject([{ name: MEKITSA.name, isShared: true }]);
     } finally {
       await other.$client.end();
     }
@@ -318,7 +318,7 @@ describe('the words that a search uses', () => {
   it('should follow every change of a food, and go with it', async () => {
     const [food] = await db
       .insert(foods)
-      .values({ ...BANITSA, name: 'Ice Cream, 5% Сладолед', otherNames: 'Gelato', isShared: true })
+      .values({ ...MEKITSA, name: 'Ice Cream, 5% Сладолед', otherNames: 'Gelato', isShared: true })
       .returning();
     // A user's food is found by its name without accents, which is in the other names.
     expect(await readWords(food.id)).toEqual(['gelato']);

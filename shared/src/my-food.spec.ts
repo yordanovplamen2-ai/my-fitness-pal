@@ -118,7 +118,21 @@ describe('fitFood', () => {
   const food = { id: 'other', ...BANITSA };
 
   it('should keep a food that is within the limits', () => {
-    expect(fitFood(food)).toEqual(BANITSA);
+    expect(fitFood(food, 'en')).toEqual(BANITSA);
+  });
+
+  it('should only keep the names in the language', () => {
+    const servings = [{ name: 'slice', grams: 30, bg: { one: 'филия', many: 'филии' } }];
+    const both = { ...food, name: 'Bread', nameBg: 'Хляб', servings };
+
+    expect(fitFood(both, 'bg')).toEqual({
+      ...{ ...BANITSA, name: 'Хляб' },
+      servings: [{ name: 'филия', grams: 30 }],
+    });
+    expect(fitFood(both, 'en')).toEqual({
+      ...{ ...BANITSA, name: 'Bread' },
+      servings: [{ name: 'slice', grams: 30 }],
+    });
   });
 
   it.each([
@@ -147,7 +161,7 @@ describe('fitFood', () => {
       },
     ],
   ])('should fit %s', (_, changes, expected) => {
-    const fitted = fitFood({ ...food, ...changes });
+    const fitted = fitFood({ ...food, ...changes }, 'en');
 
     expect(fitted).toMatchObject(expected);
     expect(checkFood(fitted)).toEqual({ food: fitted, problems: {} });

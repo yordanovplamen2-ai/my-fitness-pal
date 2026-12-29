@@ -1,3 +1,4 @@
+import { textLanguage } from '@calorie-tracker/shared';
 import { eq } from 'drizzle-orm';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import type { GenericFood } from '../foods/generic-food';
@@ -9,17 +10,23 @@ import { loadGenericFoods, readGenericFoods } from '../src/foods/load-generic-fo
 const db = openDatabase(requireEnv('DATABASE_URL'));
 const list = await readGenericFoods();
 const [EGG, ...others] = list;
+const EGG_ID = EGG.usdaId ?? 0;
 
 /** Foods with alcohol or acetic acid, and two that USDA gives much less energy per gram. */
 const WITH_OTHER_ENERGY =
   /^(Beer|(Red|White|Rose) wine|Vodka|Whiskey|Rum|Gin|.* vinegar|Vanilla extract|Oat bran|Cocoa)/;
 
+function getKey({ usdaId, localId }: Pick<GenericFood, 'usdaId' | 'localId'>): string {
+  return String(usdaId ?? localId);
+}
+
 async function readFoods() {
-  return db.select().from(foods).orderBy(foods.usdaId);
+  const found = await db.select().from(foods);
+  return found.sort((a, b) => getKey(a).localeCompare(getKey(b)));
 }
 
 async function readEgg() {
-  const [egg] = await db.select().from(foods).where(eq(foods.usdaId, EGG.usdaId));
+  const [egg] = await db.select().from(foods).where(eq(foods.usdaId, EGG_ID));
   return egg;
 }
 
@@ -33,7 +40,7 @@ describe('loading the generic foods', () => {
 
     expect(stored).toEqual(
       [...list]
-        .sort((a, b) => a.usdaId - b.usdaId)
+        .sort((a, b) => getKey(a).localeCompare(getKey(b)))
         .map((food) => ({
           ...food,
           id: expect.any(String) as string,
@@ -76,8 +83,26 @@ describe('loading the generic foods', () => {
     expect(await readEgg()).toMatchObject({ id, isGeneric: true });
   });
 
+  it('should do the same with a dish that is not from USDA', async () => {
+    const readTarator = async () => {
+      const [food] = await db.select().from(foods).where(eq(foods.localId, 'tarator'));
+      return food;
+    };
+    const { id } = await readTarator();
+    const change = (food: GenericFood) => ({ ...food, nameBg: 'Супа таратор' });
+
+    await loadGenericFoods(db, list.map(change));
+    expect(await readTarator()).toMatchObject({ id, nameBg: 'Супа таратор', isGeneric: true });
+
+    await loadGenericFoods(db, [EGG]);
+    expect(await readTarator()).toMatchObject({ id, isGeneric: false });
+
+    await loadGenericFoods(db);
+    expect(await readTarator()).toMatchObject({ id, isGeneric: true });
+  });
+
   it('should take over a food that was stored with the same USDA ID', async () => {
-    await db.delete(foods).where(eq(foods.usdaId, EGG.usdaId));
+    await db.delete(foods).where(eq(foods.usdaId, EGG_ID));
     const [{ id }] = await db
       .insert(foods)
       .values({ ...EGG, name: 'Egg, whole, raw, fresh' })
@@ -90,14 +115,33 @@ describe('loading the generic foods', () => {
 });
 
 describe('the list of generic foods', () => {
+  /** Numbers can also stand in it. */
+  function isBulgarian(text = ''): boolean {
+    return textLanguage(text) === 'bg' && !/[a-z]/i.test(text);
+  }
+
   function findNames(isWrong: (food: GenericFood) => boolean): string[] {
     return list.filter(isWrong).map(({ name }) => name);
   }
 
   it('should have a few hundred foods, each once', () => {
     expect(list.length).toBeGreaterThan(300);
-    expect(new Set(list.map(({ usdaId }) => usdaId)).size).toBe(list.length);
+    expect(new Set(list.map(getKey)).size).toBe(list.length);
     expect(new Set(list.map(({ name }) => name.toLowerCase())).size).toBe(list.length);
+  });
+
+  it('should have every name and serving in both languages', () => {
+    expect(new Set(list.map(({ nameBg }) => nameBg.toLowerCase())).size).toBe(list.length);
+    expect(
+      findNames(
+        ({ name, nameBg, servings }) =>
+          textLanguage(name) !== 'en' ||
+          !isBulgarian(nameBg) ||
+          servings.some(
+            (serving) => !isBulgarian(serving.bg?.one) || !isBulgarian(serving.bg?.many),
+          ),
+      ),
+    ).toEqual([]);
   });
 
   it('should have at most 100 g of macros in 100 g', () => {
@@ -141,7 +185,8 @@ describe('the list of generic foods', () => {
       findNames(
         ({ servings }) =>
           servings.some(({ name, grams }) => !name || grams <= 0 || grams > 1200) ||
-          new Set(servings.map(({ name }) => name)).size < servings.length,
+          new Set(servings.map(({ name }) => name)).size < servings.length ||
+          new Set(servings.map(({ bg }) => bg?.one)).size < servings.length,
       ),
     ).toEqual([]);
   });

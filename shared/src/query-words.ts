@@ -1,17 +1,36 @@
+import {
+  isCyrillicWord,
+  listCloseBulgarianForms,
+  listBulgarianForms,
+  readLatinLetters,
+} from './bulgarian-words';
+
 /** A word of a search, with what it can stand for. */
 export interface QueryWord {
   readonly text: string;
-  /** The word in singular and plural. Some are not real words, which match nothing. */
+  /**
+   * The word in singular and plural, in Bulgarian also without the article and in all genders. Some
+   * are not real words, which match nothing.
+   */
   readonly forms: readonly string[];
-  /** The forms of the word with two neighbouring letters swapped, such as `milk` for `mlik`. */
+  /** The few forms that are compared for typos. */
+  readonly closeForms: readonly string[];
+  /** The Bulgarian words that it can be in Latin letters, such as `баница` for `banica`. */
+  readonly inCyrillic: readonly string[];
+  /** Other forms of {@link inCyrillic}, such as `баници`. */
+  readonly cyrillicForms: readonly string[];
+  /** The close forms of the word with two neighbouring letters swapped, such as `milk` for `mlik`. */
   readonly swapped: readonly string[];
   /** How many letters can be wrong. */
   readonly typos: number;
 }
 
 const MAX_WORDS = 8;
-const IGNORED = new Set(['a', 'an', 'and', 'in', 'of', 'or', 'the', 'with']);
-const BETWEEN_FOODS = new Set(['and', 'with', ',']);
+const IGNORED = new Set([
+  ...['a', 'an', 'and', 'in', 'of', 'or', 'the', 'with'],
+  ...['в', 'във', 'за', 'и', 'или', 'на', 'от', 'с', 'със'],
+]);
+const BETWEEN_FOODS = new Set(['and', 'with', 'и', 'с', 'със', ',']);
 
 /**
  * Splits a search into words.
@@ -21,18 +40,24 @@ const BETWEEN_FOODS = new Set(['and', 'with', ',']);
  *   there are no others.
  */
 export function readQueryWords(query: string): QueryWord[] {
-  return [...new Set(listWords(query))].slice(0, MAX_WORDS).map((text) => ({
-    text,
-    forms: listForms(text),
-    swapped: text.length < 3 ? [] : swapNeighbours(text).flatMap(listForms),
-    typos: text.length < 3 ? 0 : text.length < 8 ? 1 : 2,
-  }));
+  return [...new Set(listWords(query))].slice(0, MAX_WORDS).map((text) => {
+    const { words, forms } = readLatinLetters(text);
+    return {
+      text,
+      forms: listForms(text),
+      closeForms: listCloseForms(text),
+      inCyrillic: words,
+      cyrillicForms: forms,
+      swapped: text.length < 3 ? [] : swapNeighbours(text).flatMap(listCloseForms),
+      typos: text.length < 3 ? 0 : text.length < 8 ? 1 : 2,
+    };
+  });
 }
 
 /** A name to compare with others. */
 export interface ReadName {
   readonly words: readonly string[];
-  /** Each word in singular and plural. */
+  /** Each word as in {@link QueryWord.forms}. */
   readonly forms: readonly (readonly string[])[];
 }
 
@@ -112,15 +137,16 @@ export function hasEveryWord(
   );
 }
 
-function isMisspelled(other: string, { text, forms, swapped, typos }: QueryWord): boolean {
-  if (swapped.includes(other)) {
+function isMisspelled(other: string, word: QueryWord): boolean {
+  const { text, closeForms, inCyrillic, cyrillicForms, swapped, typos } = word;
+  if ([swapped, inCyrillic, cyrillicForms].some((words) => words.includes(other))) {
     return true;
   }
   // The start of a longer word, which can have a letter more. Short words would match too much.
   const starts = text.length > 4 ? [0, 1].map((more) => other.slice(0, text.length + more)) : [];
   return (
     typos > 0 &&
-    (forms.some((form) => countWrongLetters(form, other) <= typos) ||
+    (closeForms.some((form) => countWrongLetters(form, other) <= typos) ||
       starts.some((start) => countWrongLetters(text, start) <= typos))
   );
 }
@@ -140,8 +166,15 @@ function countWrongLetters(one: string, other: string): number {
 }
 
 function listForms(word: string): string[] {
+  if (isCyrillicWord(word)) {
+    return listBulgarianForms(word);
+  }
   // Twice, so that misspelled plurals such as "potatos" and "berrys" lead to the right ones.
   return [...new Set([word].flatMap(changeNumber).flatMap(changeNumber))];
+}
+
+function listCloseForms(word: string): string[] {
+  return isCyrillicWord(word) ? listCloseBulgarianForms(word) : listForms(word);
 }
 
 /** Lists the word itself, its possible plurals, and its possible singulars. */

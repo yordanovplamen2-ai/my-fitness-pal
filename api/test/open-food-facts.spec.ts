@@ -17,7 +17,7 @@ import { createOpenFoodFacts, type OpenFoodFacts } from '../src/foods/open-food-
 import { readSite } from '../src/site';
 import {
   add,
-  BANITSA,
+  MEKITSA,
   createBarcodes,
   createStart,
   DAY,
@@ -38,8 +38,8 @@ const site = readSite({ SITE_OPEN: 'true' });
 const BARCODE = '3800123456787';
 const HALF_KNOWN = '96385074';
 const UNKNOWN = '0042100005264';
-const LYUTENITSA = {
-  name: 'Lyutenitsa, Olineza',
+const PINDZHUR = {
+  name: 'Pindzhur, Olineza',
   calories: 80,
   protein: 2,
   carbs: 12,
@@ -52,11 +52,11 @@ const LYUTENITSA = {
 };
 const PRODUCTS = [
   createProduct(BARCODE, {
-    product_name: 'Lyutenitsa',
+    product_name: 'Pindzhur',
     brands: 'Olineza',
     nutrients: { 'energy-kcal': 80, proteins: 2, carbohydrates: 12, fat: 2.5, salt: 1.1 },
   }),
-  createProduct(HALF_KNOWN, { product_name: 'Sirene', nutrients: { proteins: 14, salt: 3 } }),
+  createProduct(HALF_KNOWN, { product_name: 'Katak', nutrients: { proteins: 14, salt: 3 } }),
 ];
 
 let faults: FakeOpenFoodFactsFaults;
@@ -121,7 +121,8 @@ describe('a product that Open Food Facts has', () => {
     const { food, ...rest } = await scan(ana);
 
     expect(food).toEqual({
-      ...LYUTENITSA,
+      ...PINDZHUR,
+      nameBg: null,
       id: expect.any(String) as string,
       addedBy: null,
       barcode: BARCODE,
@@ -129,9 +130,9 @@ describe('a product that Open Food Facts has', () => {
     });
     expect(rest).toEqual({ incomplete: null, lookupFailed: false });
     expect(await scan(boris)).toEqual({ food, ...rest });
-    expect(await search(boris, 'lyutenitsa')).toEqual([food]);
+    expect(await search(boris, 'pindzhur')).toEqual([food]);
     expect((await log(boris, food?.id ?? '', { serving: null, amount: 50 })).status).toBe(200);
-    expect(await readDiary(boris)).toMatchObject([{ name: LYUTENITSA.name, grams: 50 }]);
+    expect(await readDiary(boris)).toMatchObject([{ name: PINDZHUR.name, grams: 50 }]);
     expect(fake.requests).toHaveLength(1);
   });
 
@@ -167,7 +168,7 @@ describe('a product that Open Food Facts has', () => {
     });
     const slow = await start('boris');
 
-    expect((await scan(slow)).food).toMatchObject({ name: BANITSA.name, addedBy: 'other' });
+    expect((await scan(slow)).food).toMatchObject({ name: MEKITSA.name, addedBy: 'other' });
     expect(await readSaved()).toHaveLength(1);
     expect(await findByBarcode(boris, BARCODE)).not.toBeNull();
   });
@@ -181,9 +182,9 @@ describe('a product that Open Food Facts has', () => {
 
     expect(copy).toMatchObject({ copyOf: food?.id, barcode: BARCODE, fromOpenFoodFacts: true });
     expect((await scan(boris)).food).toMatchObject({ id: copy.id, addedBy: 'me' });
-    expect(await search(boris, 'lyutenitsa')).toEqual([]);
+    expect(await search(boris, 'pindzhur')).toEqual([]);
     expect((await scan(ana)).food?.id).toBe(food?.id);
-    expect(await search(ana, 'banitsa')).toEqual([]);
+    expect(await search(ana, 'mekitsa')).toEqual([]);
   });
 
   it('should stay as it is when the generic foods are loaded again', async () => {
@@ -214,7 +215,7 @@ describe('a product that Open Food Facts knows in part', () => {
     expect(await scan(ana, HALF_KNOWN)).toEqual({
       food: null,
       incomplete: {
-        name: 'Sirene',
+        name: 'Katak',
         nutrients: {
           calories: null,
           protein: 14,
@@ -229,7 +230,7 @@ describe('a product that Open Food Facts knows in part', () => {
       },
       lookupFailed: false,
     });
-    expect(await search(ana, 'sirene')).toEqual([]);
+    expect(await search(ana, 'katak')).toEqual([]);
   });
 
   it('should keep its origin when a user adds and changes it', async () => {
@@ -276,7 +277,7 @@ describe('a product that Open Food Facts does not have', () => {
     await scan(ana, UNKNOWN);
     await add(ana, { barcode: UNKNOWN, shared: true });
 
-    expect((await scan(boris, UNKNOWN)).food?.name).toBe(BANITSA.name);
+    expect((await scan(boris, UNKNOWN)).food?.name).toBe(MEKITSA.name);
   });
 
   it('should be unknown when it is not food', async () => {
@@ -400,9 +401,12 @@ describe('the list to download', () => {
     const { licence, products } = await download(boris);
 
     expect(licence).toBe('https://opendatacommons.org/licenses/odbl/1-0/');
-    const { servings, ...nutrients } = LYUTENITSA;
+    const { servings, ...nutrients } = PINDZHUR;
     expect(products).toEqual([
-      { ...nutrients, servings, barcode: BARCODE, otherNames: '', changedByUser: false },
+      {
+        ...{ ...nutrients, nameBg: null, servings, otherNames: '' },
+        ...{ barcode: BARCODE, changedByUser: false },
+      },
       expect.objectContaining({ name: 'Shared', barcode: HALF_KNOWN, changedByUser: true }),
     ]);
     expect(JSON.stringify(products)).not.toContain(ana.userId);
@@ -414,7 +418,7 @@ describe('the list to download', () => {
 
   it('should come in parts, with every product once', async () => {
     const ana = await start('ana');
-    const values = { ...BANITSA, isFromOpenFoodFacts: true };
+    const values = { ...MEKITSA, isFromOpenFoodFacts: true };
     const all = createBarcodes(1001);
     await db.insert(foods).values(all.map((barcode) => ({ ...values, barcode })));
 
@@ -438,7 +442,7 @@ describe('the list to download', () => {
 describe('searching', () => {
   it('should show their products after our own, and still look for typos in ours', async () => {
     const ana = await start('ana');
-    const values = { ...BANITSA, isFromOpenFoodFacts: true };
+    const values = { ...MEKITSA, isFromOpenFoodFacts: true };
     await db.insert(foods).values([
       { ...values, name: 'Banana', barcode: BARCODE },
       { ...values, name: 'Bananna', barcode: HALF_KNOWN },
@@ -457,11 +461,11 @@ describe('searching', () => {
 
   it('should let only a few products come before our own foods', async () => {
     const ana = await start('ana');
-    const values = { ...BANITSA, name: 'Brocc', isFromOpenFoodFacts: true };
+    const values = { ...MEKITSA, name: 'Brocc', isFromOpenFoodFacts: true };
     await db.insert(foods).values(createBarcodes(40).map((barcode) => ({ ...values, barcode })));
 
     // Ours only start with it, or have it with a typo.
-    for (const query of ['brocc', 'brocc banitsa']) {
+    for (const query of ['brocc', 'brocc mekitsa']) {
       const marks = (await search(ana, query)).map(({ fromOpenFoodFacts }) => fromOpenFoodFacts);
 
       expect(marks.indexOf(false)).toBe(10);
@@ -469,15 +473,15 @@ describe('searching', () => {
       expect(marks.filter(Boolean)).toHaveLength(25);
       await db
         .update(foods)
-        .set({ name: 'Brocc Banitsa' })
+        .set({ name: 'Brocc Mekitsa' })
         .where(eq(foods.isFromOpenFoodFacts, true));
-      await add(ana, { name: 'Broccoli banitza' });
+      await add(ana, { name: 'Broccoli mekitza' });
     }
   });
 
   it('should show many products with nearly the same name, and still all other foods', async () => {
     const [ana, boris] = [await start('ana'), await start('boris')];
-    const values = { ...BANITSA, isFromOpenFoodFacts: true };
+    const values = { ...MEKITSA, isFromOpenFoodFacts: true };
     const names = ['Milk', 'Milk 3%', 'Milk 3.6%', 'Fresh milk', 'Мляко Milk', 'Milk, Vereya'];
     const before = await search(ana, 'milk');
     await add(boris, { name: 'Milk of Boris', shared: true });
@@ -513,7 +517,7 @@ describe('the database', () => {
   it.each([{ usdaId: 900_301 }, { isGeneric: true }, { isFromUsda: true }, { barcode: null }])(
     'should keep products from Open Food Facts apart from others, such as %j',
     async (other) => {
-      const values = { ...BANITSA, barcode: BARCODE, isFromOpenFoodFacts: true, ...other };
+      const values = { ...MEKITSA, barcode: BARCODE, isFromOpenFoodFacts: true, ...other };
 
       await expect(db.insert(foods).values(values)).rejects.toThrow();
     },
