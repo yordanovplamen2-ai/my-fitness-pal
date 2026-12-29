@@ -1,15 +1,12 @@
 import {
   type AnswerGoalOfferRequest,
   type CalculatedBefore,
-  canBeToday,
   findGoalOffer,
   firstTrendDay,
   type GoalOffer,
   type GoalOfferResponse,
   type Goals,
-  isCalorieGoal,
-  isDay,
-  isMacroGoal,
+  isGoals,
   isOfferDismissed,
   isSameGoals,
   isWeight,
@@ -22,6 +19,7 @@ import { HTTPException } from 'hono/http-exception';
 import { requireSameUser, type UserEnv } from '../auth/auth';
 import type { Database } from '../db/database';
 import { goals, profiles, weights } from '../db/schema';
+import { readToday } from '../read-request';
 import { lockGoals, storeGoals } from './goals';
 
 /** The latest calculated goals, with what an offer to replace them depends on. */
@@ -155,13 +153,6 @@ function isSameOffer(a: ShownOffer, b: ShownOffer): boolean {
   );
 }
 
-function readToday(value: unknown): string {
-  if (!isDay(value) || !canBeToday(value, new Date())) {
-    throw new HTTPException(400, { message: 'The day must be today' });
-  }
-  return value;
-}
-
 function readShown(value: Partial<ShownOffer> | null | undefined): ShownOffer {
   const { weight, calculationWeight, current, goals: offered } = value ?? {};
   if (
@@ -173,15 +164,6 @@ function readShown(value: Partial<ShownOffer> | null | undefined): ShownOffer {
     throw new HTTPException(400, { message: 'The offer is not valid' });
   }
   return { weight, calculationWeight, current, goals: offered && pickGoals(offered) };
-}
-
-function isGoals(value: Partial<Goals> | null | undefined): value is Goals {
-  return (
-    isCalorieGoal(value?.calories) &&
-    isMacroGoal(value.protein) &&
-    isMacroGoal(value.carbs) &&
-    isMacroGoal(value.fat)
-  );
 }
 
 /** Leaves out anything else that was sent, because these are stored. */

@@ -397,13 +397,17 @@ export class GoalWizard {
 
 function toForm(start: GoalWizardResponse | null): Form {
   const { profile = null, weight = null } = start ?? {};
+  // A user who has turned 18 since then is asked for the activity and aim again.
+  const activities: readonly Activity[] =
+    profile && profile.age < ADULT_AGE ? TEEN_ACTIVITIES : ADULT_ACTIVITIES;
+  const fits = profile !== null && activities.includes(profile.activity);
   return {
     sex: profile?.sex ?? null,
     age: String(profile?.age ?? ''),
     height: String(profile?.height ?? ''),
     weight: String(weight?.kilograms ?? ''),
-    activity: profile?.activity ?? null,
-    aim: profile?.aim ?? null,
-    pace: profile?.pace ?? null,
+    activity: fits ? profile.activity : null,
+    aim: fits ? profile.aim : null,
+    pace: fits ? profile.pace : null,
   };
 }

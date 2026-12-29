@@ -67,6 +67,16 @@ export function isMacroGoal(value: unknown): value is number {
 }
 
 /**
+ * Checks daily goals.
+ *
+ * @param value - Anything, such as part of a request.
+ * @returns Whether the calories and all macros are within {@link GOAL_RANGES}.
+ */
+export function isGoals<T extends Partial<Goals>>(value: T | null | undefined): value is Goals & T {
+  return isCalorieGoal(value?.calories) && MACROS.every((macro) => isMacroGoal(value?.[macro]));
+}
+
+/**
  * Adds up the calories in macros.
  *
  * @param grams - The macros in grams. An empty field counts as 0.

@@ -68,7 +68,7 @@ export class GoalsApiService {
   /**
    * Loads the offer to recalculate the goals.
    *
-   * @returns The offer, or `null` when there is none.
+   * @returns The user, with the offer or `null`.
    * @throws HttpErrorResponse when the request fails.
    */
   getOffer(): Promise<GoalOfferResponse> {

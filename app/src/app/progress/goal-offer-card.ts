@@ -11,7 +11,14 @@ import {
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CALORIES_AND_MACROS, effectOfRaise, type GoalOffer } from '@calorie-tracker/shared';
+import {
+  CALORIES_AND_MACROS,
+  effectOfRaise,
+  type GoalOffer,
+  isSameGoals,
+  localDay,
+  type SessionResponse,
+} from '@calorie-tracker/shared';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Button, ButtonDirective } from 'primeng/button';
 import { Card } from 'primeng/card';
@@ -45,8 +52,8 @@ export class GoalOfferCard {
 
   /** The offer, or `null` when there is none. */
   readonly offer = input.required<GoalOffer | null>();
-  /** The user answered the offer. */
-  readonly answered = output();
+  /** The user answered the offer, with whether they use the new goals. */
+  readonly answered = output<boolean>();
   /** The stored goals or weights are not the ones of the offer anymore. */
   readonly outdated = output();
 
@@ -93,9 +100,9 @@ export class GoalOfferCard {
     this.busy.set(accepted ? 'accepting' : 'dismissing');
     this.lastResult.set(null);
     try {
-      await this.api.answerOffer(user, offer, accepted);
+      await this.send(user, offer, accepted);
       this.lastResult.set({ state: accepted ? 'accepted' : 'dismissed', offer });
-      this.answered.emit();
+      this.answered.emit(accepted);
     } catch (error) {
       const isOutdated = error instanceof HttpErrorResponse && error.status === 412;
       this.lastResult.set({ state: isOutdated ? 'outdated' : 'failed', offer });
@@ -107,6 +114,23 @@ export class GoalOfferCard {
       this.busy.set(null);
       // The buttons are gone, or were disabled while they were busy.
       this.focusIfLost(() => this.heading()?.nativeElement);
+    }
+  }
+
+  /** Also succeeds when only the answer of the API was lost, after the new goals were stored. */
+  private async send(user: SessionResponse, offer: GoalOffer, accepted: boolean): Promise<void> {
+    try {
+      await this.api.answerOffer(user, offer, accepted);
+    } catch (error) {
+      const isRefused =
+        error instanceof HttpErrorResponse && error.status >= 400 && error.status < 500;
+      if (!accepted || isRefused) {
+        throw error;
+      }
+      const stored = await this.api.getGoals(localDay(new Date())).catch(() => null);
+      if (!stored || !isSameGoals(stored, offer.calculated?.goals ?? null)) {
+        throw error;
+      }
     }
   }
 }

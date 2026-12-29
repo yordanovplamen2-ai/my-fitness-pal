@@ -185,6 +185,23 @@ describe('accepting the offer', () => {
     expect(await read(user)).toMatchObject({ calculationWeight: 80, isChanged: false });
   });
 
+  it('should not make the trend the weight that the goal wizard starts with', async () => {
+    const user = await startWithGoals();
+    await db.delete(weights);
+    const logged = { userId: user.userId, kilograms: 80 };
+    const days = ['2026-12-20', '2026-12-27'];
+    await db.insert(weights).values([
+      { ...logged, day: days[0], kilograms: 82 },
+      { ...logged, day: days[1] },
+    ]);
+    const offer = await readOffer(user);
+    expect(offer.weight).toBe(81);
+    await answer(user, offer, true);
+
+    const response = await user.send('GET', '/api/goal-wizard');
+    expect(await response.json()).toMatchObject({ weight: { day: days[1], kilograms: 80 } });
+  });
+
   it('should save once when sent twice, at the same moment or later', async () => {
     const user = await startWithGoals();
     const offer = await readOffer(user);

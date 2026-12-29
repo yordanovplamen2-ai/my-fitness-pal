@@ -6,6 +6,7 @@ import {
   inject,
   input,
   resource,
+  signal,
   viewChild,
 } from '@angular/core';
 import {
@@ -45,12 +46,14 @@ export class Averages {
 
   protected readonly nutrients = CALORIES_AND_MACROS;
 
+  private readonly restarts = signal(0);
+
   /** The days for every period, so that another period needs no request. */
   protected readonly loaded = resource({
     // Loads again for another user and after midnight, and not while nobody is signed in.
     params: () => {
       const userId = this.session.userId();
-      return userId ? { today: this.today(), userId } : undefined;
+      return userId ? { today: this.today(), userId, restarts: this.restarts() } : undefined;
     },
     loader: ({ params: { today } }) => this.api.getDays(addDays(today, 1 - MAX_TOTAL_DAYS), today),
   });
@@ -60,6 +63,14 @@ export class Averages {
   protected readonly hasBars = computed(() =>
     this.averages()?.bars.some(({ calories }) => calories !== null),
   );
+
+  /** Loads the days again, such as after the goals changed. The shown ones stay until then. */
+  reload(): void {
+    // It refuses while the first answer is on its way, which can have the state before.
+    if (!this.loaded.reload()) {
+      this.restarts.update((restarts) => restarts + 1);
+    }
+  }
 
   protected readonly retry = injectRetry(this.loaded, this.title);
   /** Whether it is being checked again who is signed in. */

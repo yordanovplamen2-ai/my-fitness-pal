@@ -210,6 +210,16 @@ describe('the goal wizard', () => {
     expect((await read(user)).weight).toEqual({ day: TODAY, kilograms: 82 });
   });
 
+  it('should start with the age today', async () => {
+    const user = await start('ana');
+    await save(user, TEEN_ANSWERS);
+
+    await db.update(profiles).set({ answeredOn: '2025-12-30' });
+    expect((await read(user)).profile).toMatchObject({ age: 16 });
+    await db.update(profiles).set({ answeredOn: '2024-12-28' });
+    expect((await read(user)).profile).toMatchObject({ age: 18, activity: 'teenActive' });
+  });
+
   it.each([
     [{ age: 17 }],
     [{ age: 14 }],

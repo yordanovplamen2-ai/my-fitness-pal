@@ -1,14 +1,14 @@
 import {
-  canBeToday,
   type Goals,
   type GoalsResponse,
   type GoalWizardResponse,
+  isGoals,
   isWizardAnswers,
-  isCalorieGoal,
-  isDay,
-  isMacroGoal,
+  possibleTodays,
+  type Profile,
   type SaveGoalsRequest,
   type Weight,
+  yearsBetween,
 } from '@calorie-tracker/shared';
 import { and, desc, eq, gt, isNotNull, lte } from 'drizzle-orm';
 import { Hono } from 'hono';
@@ -16,7 +16,7 @@ import { HTTPException } from 'hono/http-exception';
 import { requireSameUser, type UserEnv } from '../auth/auth';
 import type { Database, Transaction } from '../db/database';
 import { goals, profiles, users, weights } from '../db/schema';
-import { readDay } from '../read-request';
+import { readDay, readToday } from '../read-request';
 
 /**
  * Builds the endpoints for the user's goals and the goal wizard. They need a session and consent.
@@ -47,18 +47,11 @@ export function createGoalsRoutes(db: Database) {
 
   app.put('/goals', async (c) => {
     const body = await c.req.json<Partial<SaveGoalsRequest> | null>().catch(() => null);
-    const { userId: shownUserId, day, calories, protein, carbs, fat, answers } = body ?? {};
-    if (!isDay(day) || !canBeToday(day, new Date())) {
-      throw new HTTPException(400, { message: 'The day must be today' });
-    }
-    if (
-      !isCalorieGoal(calories) ||
-      !isMacroGoal(protein) ||
-      !isMacroGoal(carbs) ||
-      !isMacroGoal(fat)
-    ) {
+    const day = readToday(body?.day);
+    if (!isGoals(body)) {
       throw new HTTPException(400, { message: 'Calories or macros are out of range' });
     }
+    const { userId: shownUserId, calories, protein, carbs, fat, answers } = body;
     if (answers !== undefined && !isWizardAnswers(answers)) {
       throw new HTTPException(400, {
         message: 'The answers are out of range, or do not fit together',
@@ -85,14 +78,17 @@ export function createGoalsRoutes(db: Database) {
 
   app.get('/goal-wizard', async (c) => {
     const userId = c.var.user.id;
-    const [profile] = await db
+    const [found] = await db
       .select({
-        sex: profiles.sex,
-        age: profiles.age,
-        height: profiles.height,
-        activity: profiles.activity,
-        aim: profiles.aim,
-        pace: profiles.pace,
+        answeredOn: profiles.answeredOn,
+        profile: {
+          sex: profiles.sex,
+          age: profiles.age,
+          height: profiles.height,
+          activity: profiles.activity,
+          aim: profiles.aim,
+          pace: profiles.pace,
+        },
       })
       .from(profiles)
       .where(eq(profiles.userId, userId));
@@ -102,15 +98,17 @@ export function createGoalsRoutes(db: Database) {
       .where(eq(weights.userId, userId))
       .orderBy(desc(weights.day))
       .limit(1);
+    // Goals that started after the answers came from an offer, whose weight is a trend.
+    const isFromWizard = found && lte(goals.startsOn, found.answeredOn);
     const [calculated] = await db
       .select({ kilograms: goals.calculationWeight, day: goals.startsOn })
       .from(goals)
-      .where(and(eq(goals.userId, userId), isNotNull(goals.calculationWeight)))
+      .where(and(eq(goals.userId, userId), isNotNull(goals.calculationWeight), isFromWizard))
       .orderBy(desc(goals.startsOn))
       .limit(1);
     return c.json<GoalWizardResponse>({
       userId,
-      profile: profile ?? null,
+      profile: found ? withCurrentAge(found.profile, found.answeredOn) : null,
       weight: findLatest(logged, calculated),
     });
   });
@@ -154,6 +152,12 @@ export async function storeGoals(
     .onConflictDoUpdate({ target: [goals.userId, goals.startsOn], set: stored });
   // After flying west, today can be before the last change, which must not replace this one tomorrow.
   await transaction.delete(goals).where(and(eq(goals.userId, userId), gt(goals.startsOn, day)));
+}
+
+/** Adds the years since the answers, on the latest date that the user can have today. */
+function withCurrentAge(profile: Profile, answeredOn: string): Profile {
+  const years = yearsBetween(answeredOn, possibleTodays(new Date()).last);
+  return { ...profile, age: profile.age + Math.max(0, years) };
 }
 
 /** Finds the weight of the latest day. On the same day, the logged one counts. */
