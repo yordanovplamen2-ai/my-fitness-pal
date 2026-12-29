@@ -27,6 +27,7 @@ export type {
   Entry,
   RestoreEntryRequest,
   SaveEntryRequest,
+  WeighedAmount,
 } from './entry';
 export type { ErrorResponse } from './error';
 export {

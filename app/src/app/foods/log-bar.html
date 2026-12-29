@@ -6,6 +6,11 @@
     } @else {
       <p>{{ t('logBar.nothing') }}</p>
     }
+    @for (addition of notAdded(); track addition.id) {
+      <p data-testid="not-added">
+        {{ t('logBar.notAdded', { name: addition.name, meal: t('today.meal.' + addition.meal) }) }}
+      </p>
+    }
   </div>
   <div class="actions">
     <p class="total">

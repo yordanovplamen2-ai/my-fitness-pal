@@ -243,10 +243,10 @@ export async function measureSearch(
 /**
  * Finds the foods for one of the two steps of a search.
  *
- * The order is by how exact the worst match is, then foods that the user logged before come first,
- * then foods from other users and Open Food Facts come last, then by how exact all matches are, then
- * foods with every word in the name, then foods that are what was typed ("White rice" for "rice", not
- * "Rice pudding"), then shorter names.
+ * The order is by how exact the worst match is, then foods from other users and Open Food Facts come
+ * last unless the user logged them before, then by how exact all matches are, then foods that the
+ * user logged before come first, then foods with every word in the name, then foods that are what was
+ * typed ("White rice" for "rice", not "Rice pudding"), then shorter names.
  *
  * @param db - The database.
  * @param userId - The user who searches.
@@ -297,7 +297,7 @@ function findFoods(
     ) AS starts
     WHERE length(text) > 4 AND distance <= typos`;
   const source = sql`CASE
-    WHEN ${isLoggedBy(userId)} THEN 'logged'
+    WHEN is_logged THEN 'logged'
     WHEN NOT ${isFromOthers(userId)} THEN 'own'
     WHEN ${foods.isShared} THEN 'user'
     ELSE 'open food facts'
@@ -328,8 +328,8 @@ function findFoods(
       SELECT
         food_id,
         max(cost) AS worst_cost,
+        sum(cost) AS total_cost,
         ARRAY[
-          sum(cost),
           (NOT bool_and(in_name))::int,
           (NOT bool_or(is_main))::int,
           min(name_length)
@@ -345,11 +345,14 @@ function findFoods(
         ${source} AS source,
         ARRAY[
           worst_cost,
-          (NOT ${isLoggedBy(userId)})::int,
-          ${isFromOthers(userId)}::int
+          (${isFromOthers(userId)} AND NOT is_logged)::int,
+          total_cost,
+          (NOT is_logged)::int
         ] || details AS rank
       FROM complete
       INNER JOIN ${foods} ON ${foods.id} = food_id
+      -- Without OFFSET, PostgreSQL would look it up again for each use.
+      CROSS JOIN LATERAL (SELECT ${isLoggedBy(userId)} AS is_logged OFFSET 0) AS history
       WHERE ${among}
     )
     SELECT

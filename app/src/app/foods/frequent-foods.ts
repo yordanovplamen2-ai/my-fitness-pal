@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output } f
 import { caloriesInFood, type FrequentFood, type Meal } from '@calorie-tracker/shared';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { SelectedDay } from '../core/selected-day';
-import { Additions, hasFailed } from './additions';
+import { Additions } from './additions';
 import { describeOrigin } from './food-list';
 
 /**
@@ -31,11 +31,13 @@ export class FrequentFoods {
   );
 
   private describeAdditions(foodId: string) {
-    const additions = this.additions.all().filter((addition) => addition.foodId === foodId);
-    const tally = this.additions.tally(foodId, this.day(), this.meal());
+    const [day, meal] = [this.day(), this.meal()];
+    const tally = this.additions.tally(foodId, day, meal);
     return {
-      saving: additions.some(({ state }) => state === 'saving'),
-      problem: additions.find(hasFailed)?.state,
+      saving: this.additions
+        .all()
+        .some((addition) => addition.foodId === foodId && addition.state === 'saving'),
+      problem: this.additions.findFailed(foodId, day, meal)?.state,
       added: tally && {
         amount: tally.amount?.toLocaleString(),
         grams: tally.grams.toLocaleString(),

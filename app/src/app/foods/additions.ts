@@ -22,6 +22,7 @@ export interface Addition {
   /** The ID of the entry. */
   readonly id: string;
   readonly foodId: string | null;
+  readonly name: string;
   readonly day: string;
   readonly meal: Meal;
   readonly state: 'saving' | 'added' | 'undone' | 'undoFailed' | AdditionProblem;
@@ -62,7 +63,9 @@ export class Additions {
         .filter(({ entry }) => entry !== null)
         .at(-1) ?? null,
   );
-  readonly undoing = signal(false);
+  /** The ID of what is being undone. */
+  private readonly undoingId = signal<string | null>(null);
+  readonly undoing = computed(() => this.undoingId() !== null);
   /** What to say about the last one, as the key of a text and its values. The meal is a key, too. */
   readonly message = computed(() => {
     const last = this.last();
@@ -87,8 +90,8 @@ export class Additions {
   private readonly running = new Map<string, Promise<boolean>>();
 
   /**
-   * Adds the usual amount of a food to the selected day. When the food could not be added before, it
-   * tries that again, because the food can have been stored without an answer.
+   * Adds the usual amount of a food to the selected day. When the food could not be added to the same
+   * meal before, it tries that again, because the food can have been stored without an answer.
    *
    * @param food - The food.
    * @param meal - The meal.
@@ -101,10 +104,12 @@ export class Additions {
     }
     // Midnight can have passed some seconds ago, and the page has to show the new day then.
     this.currentDay.update();
-    const failed = this.list().find((other) => other.foodId === food.id && hasFailed(other));
-    const id = failed?.id ?? crypto.randomUUID();
     const day = this.selected.readForLogging();
-    this.moveToEnd({ id, foodId: food.id, day, meal, state: 'saving', entry: null });
+    const failed = this.findFailed(food.id, day, meal);
+    // Undo removes it soon.
+    const id = failed && failed.id !== this.undoingId() ? failed.id : crypto.randomUUID();
+    const { id: foodId, name } = food;
+    this.moveToEnd({ id, foodId, name, day, meal, state: 'saving', entry: null });
     await this.track(id, this.save(user, id, food, day, meal));
     return this.list().find((addition) => addition.id === id);
   }
@@ -116,8 +121,8 @@ export class Additions {
    * @param day - Its day.
    */
   record(entry: Entry, day: string): void {
-    const { id, foodId, meal } = entry;
-    this.moveToEnd({ id, foodId, day, meal, state: 'added', entry });
+    const { id, foodId, name, meal } = entry;
+    this.moveToEnd({ id, foodId, name, day, meal, state: 'added', entry });
   }
 
   /** Removes what was added last. When it is still being saved, it waits for that. */
@@ -129,9 +134,9 @@ export class Additions {
     if (!user || !target || target.state === 'undone' || this.undoing()) {
       return;
     }
-    this.undoing.set(true);
+    this.undoingId.set(target.id);
     await this.track('undo', this.remove(user, target.id));
-    this.undoing.set(false);
+    this.undoingId.set(null);
   }
 
   /**
@@ -146,6 +151,20 @@ export class Additions {
       worked &&= results.every(Boolean);
     }
     return worked;
+  }
+
+  /**
+   * Finds a food that could not be added.
+   *
+   * @param foodId - The food.
+   * @param day - The day.
+   * @param meal - The meal.
+   * @returns The first such addition, or `undefined` when there is none.
+   */
+  findFailed(foodId: string, day: string, meal: Meal | null) {
+    return this.list()
+      .filter(hasFailed)
+      .find((other) => other.foodId === foodId && other.day === day && other.meal === meal);
   }
 
   /**

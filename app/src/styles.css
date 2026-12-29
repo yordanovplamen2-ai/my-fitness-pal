@@ -7,7 +7,7 @@
 
 /* The search has another bar above it, which is higher. */
 :root:has(app-log-bar) {
-  scroll-padding-bottom: 13rem;
+  scroll-padding-bottom: calc(14rem + env(safe-area-inset-bottom));
 }
 
 body {
@@ -23,6 +23,7 @@ body {
 }
 
 /* PrimeNG's are 40 px high, which is little for quick taps. */
+app-load-error button,
 app-log-bar button,
 app-undo-notice button {
   min-height: 2.75rem;

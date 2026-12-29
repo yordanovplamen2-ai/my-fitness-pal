@@ -1,17 +1,14 @@
 import {
-  afterNextRender,
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
-  DOCUMENT,
   ElementRef,
   inject,
-  Injector,
   input,
   output,
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Button } from 'primeng/button';
+import { injectFocusIfLost } from '../core/inject-focus-if-lost';
 
 /**
  * Says above the bottom bar what happened to entries, with a button to undo it.
@@ -25,9 +22,7 @@ import { Button } from 'primeng/button';
   host: { role: 'status', tabindex: '-1' },
 })
 export class UndoNotice {
-  private readonly document = inject(DOCUMENT);
-  private readonly destroyRef = inject(DestroyRef);
-  private readonly injector = inject(Injector);
+  private readonly focusElementIfLost = injectFocusIfLost();
 
   readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
@@ -39,17 +34,6 @@ export class UndoNotice {
 
   /** Takes the focus when the button that had it is gone, unless the user has moved on. */
   focusIfLost(): void {
-    // The user can have left the page before the answer came.
-    if (this.destroyRef.destroyed) {
-      return;
-    }
-    afterNextRender(
-      () => {
-        if (this.document.activeElement === this.document.body) {
-          this.element.focus();
-        }
-      },
-      { injector: this.injector },
-    );
+    this.focusElementIfLost(() => this.element);
   }
 }

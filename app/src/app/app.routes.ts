@@ -3,6 +3,7 @@ import { Routes } from '@angular/router';
 import { consentMissingGuard } from './consent/consent-missing.guard';
 import { siteClosedGuard } from './not-open/site-closed.guard';
 import { SessionService } from './session/session.service';
+import type { FoodSearch } from './foods/food-search';
 import { signedInGuard } from './session/signed-in.guard';
 
 export const routes: Routes = [
@@ -48,6 +49,7 @@ export const routes: Routes = [
   {
     path: 'log',
     canActivate: [signedInGuard],
+    canDeactivate: [(page: FoodSearch) => page.canLeave()],
     loadComponent: () => import('./foods/food-search').then((m) => m.FoodSearch),
   },
   {
