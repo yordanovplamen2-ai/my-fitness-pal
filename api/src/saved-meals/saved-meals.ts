@@ -15,7 +15,7 @@ import {
   type SavedMealsResponse,
   type SaveSavedMealRequest,
 } from '@calorie-tracker/shared';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq, inArray, sql } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { requireSameUser, type UserEnv } from '../auth/auth';
@@ -35,25 +35,7 @@ export function createSavedMealsRoutes(db: Database) {
   const app = new Hono<UserEnv>();
 
   app.get('/saved-meals', async (c) => {
-    const userId = c.var.user.id;
-    const lastLogged = sql`(
-      SELECT max(${entries.position}) FROM ${entries}
-      WHERE ${entries.savedMealId} = ${savedMeals.id}
-    )`;
-    const found = await db
-      .select()
-      .from(savedMeals)
-      .where(eq(savedMeals.userId, userId))
-      .orderBy(sql`${lastLogged} DESC NULLS FIRST`, sql`lower(${savedMeals.name})`, savedMeals.id);
-    const stored = found.map((row) => ({ row, foods: readWholeFoods(row.foods, row.portions) }));
-    const update = await updateFoods(
-      db,
-      userId,
-      stored.flatMap(({ foods }) => foods),
-    );
-    return c.json<SavedMealsResponse>({
-      savedMeals: stored.map(({ row, foods }) => toSavedMeal(row, update(foods, row.portions))),
-    });
+    return c.json<SavedMealsResponse>({ savedMeals: await findSavedMeals(db, c.var.user.id) });
   });
 
   app.get('/saved-meals/from-diary', async (c) => {
@@ -162,6 +144,37 @@ export function createSavedMealsRoutes(db: Database) {
   });
 
   return app;
+}
+
+/**
+ * Finds the saved meals of a user, with their foods as they are now.
+ *
+ * @param db - The database.
+ * @param userId - The user.
+ * @param ids - Only these, or all when left out.
+ * @returns New ones first, then the ones that were logged last.
+ */
+export async function findSavedMeals(
+  db: Database,
+  userId: string,
+  ids?: readonly string[],
+): Promise<SavedMeal[]> {
+  const lastLogged = sql`(
+    SELECT max(${entries.position}) FROM ${entries}
+    WHERE ${entries.savedMealId} = ${savedMeals.id}
+  )`;
+  const found = await db
+    .select()
+    .from(savedMeals)
+    .where(and(eq(savedMeals.userId, userId), ids && inArray(savedMeals.id, [...ids])))
+    .orderBy(sql`${lastLogged} DESC NULLS FIRST`, sql`lower(${savedMeals.name})`, savedMeals.id);
+  const stored = found.map((row) => ({ row, foods: readWholeFoods(row.foods, row.portions) }));
+  const update = await updateFoods(
+    db,
+    userId,
+    stored.flatMap(({ foods }) => foods),
+  );
+  return stored.map(({ row, foods }) => toSavedMeal(row, update(foods, row.portions)));
 }
 
 function toSavedMeal(

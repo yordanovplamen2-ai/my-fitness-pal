@@ -1,15 +1,20 @@
 import { inject, Injectable } from '@angular/core';
 import type {
+  DescribeFoodsRequest,
+  DescribeFoodsResponse,
   FindBarcodeRequest,
   FindBarcodeResponse,
   FoundFood,
   FrequentFood,
   FrequentFoodsResponse,
+  LastAmountResponse,
+  MatchedPart,
   ProductListResponse,
   SearchFoodsRequest,
   SearchFoodsResponse,
   SearchMoreFoodsResponse,
   UsdaFood,
+  WeighedAmount,
 } from '@calorie-tracker/shared';
 import { RestClient } from '../core/rest-client';
 
@@ -30,6 +35,29 @@ export class FoodsApiService {
   async search(query: string): Promise<readonly FoundFood[]> {
     const body: SearchFoodsRequest = { query };
     return (await this.client.post<SearchFoodsResponse>('foods/search', body)).foods;
+  }
+
+  /**
+   * Reads a description of foods and finds each of them. Nothing of it is stored.
+   *
+   * @param text - What the user typed or dictated, in English.
+   * @returns Every part of it, also the ones without a match.
+   * @throws HttpErrorResponse when the request fails.
+   */
+  async describe(text: string): Promise<readonly MatchedPart[]> {
+    const body: DescribeFoodsRequest = { text, language: 'en' };
+    return (await this.client.post<DescribeFoodsResponse>('foods/describe', body)).parts;
+  }
+
+  /**
+   * Finds the amount of a food that the user logged last.
+   *
+   * @param id - The ID of the food.
+   * @returns The amount, or `null` when the user never logged it.
+   * @throws HttpErrorResponse when the request fails.
+   */
+  async getLastAmount(id: string): Promise<WeighedAmount | null> {
+    return (await this.client.get<LastAmountResponse>(`foods/${id}/last-amount`)).lastAmount;
   }
 
   /**

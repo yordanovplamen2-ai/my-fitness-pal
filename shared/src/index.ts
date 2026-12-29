@@ -20,6 +20,19 @@ export {
   weekOf,
   yearAround,
 } from './day';
+export { type Assumption, type DraftAmount, fitAmount, VOLUME_UNITS } from './described-amount';
+export {
+  type DescribedAmount,
+  type DescribedPart,
+  listPossibleNames,
+  MAX_DESCRIPTION_LENGTH,
+  parseDescription,
+} from './description';
+export {
+  type DescribedUnit,
+  type DescriptionLanguage,
+  isDescriptionLanguage,
+} from './description-words';
 export type {
   Amount,
   ChangeEntryFoodsRequest,
@@ -34,6 +47,8 @@ export type {
 } from './entry';
 export type { ErrorResponse } from './error';
 export {
+  type DescribeFoodsRequest,
+  type DescribeFoodsResponse,
   type FindBarcodeRequest,
   type FindBarcodeResponse,
   type Food,
@@ -42,6 +57,9 @@ export {
   type FrequentFoodsResponse,
   type IncompleteProduct,
   isFromVolunteers,
+  type LastAmountResponse,
+  type MatchedPart,
+  MAX_DESCRIBED_FOODS,
   MAX_FOOD_QUERY_LENGTH,
   type Nutrients,
   OPTIONAL_NUTRIENTS,
@@ -97,7 +115,15 @@ export {
   scaleNutrients,
   totalNutrients,
 } from './nutrition';
-export { hasEveryWord, type QueryWord, readQueryWords, removeAccents } from './query-words';
+export {
+  hasEveryWord,
+  isSameName,
+  type QueryWord,
+  readName,
+  type ReadName,
+  readQueryWords,
+  removeAccents,
+} from './query-words';
 export {
   addUpFoods,
   divideFoods,

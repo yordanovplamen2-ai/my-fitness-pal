@@ -1,0 +1,14 @@
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.note {
+  overflow-wrap: anywhere;
+}
+
+.problem {
+  font-weight: 600;
+}

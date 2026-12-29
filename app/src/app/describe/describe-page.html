@@ -1,0 +1,136 @@
+<ng-container *transloco="let t">
+  <p-card>
+    <h1 #heading tabindex="-1" data-testid="describe-title">{{ t('describe.title') }}</h1>
+    <app-day-note />
+    @if (loggable()) {
+      <div class="meal">
+        <label for="describe-meal">{{ t('foods.mealLabel') }}</label>
+        <select
+          #mealSelect
+          pInputText
+          id="describe-meal"
+          [fluid]="true"
+          [disabled]="draft.busy() === 'adding'"
+          [attr.aria-invalid]="mealMissing()"
+          [attr.aria-describedby]="mealMissing() ? 'meal-missing' : null"
+          [ngModel]="chosenMeal()"
+          (ngModelChange)="pickedMeal.set($event)"
+          data-testid="describe-meal"
+        >
+          @if (!chosenMeal()) {
+            <option [ngValue]="null">{{ t('foods.chooseMeal') }}</option>
+          }
+          @for (name of meals; track name) {
+            <option [ngValue]="name">{{ t('today.meal.' + name) }}</option>
+          }
+        </select>
+        <div aria-live="polite">
+          @if (mealMissing()) {
+            <small id="meal-missing" data-testid="meal-missing">{{
+              t('describe.chooseMealFirst')
+            }}</small>
+          }
+        </div>
+      </div>
+      @if (draft.rows()) {
+        <h2 id="draft-title" tabindex="-1" data-testid="draft-title">
+          {{ t('describe.draftTitle') }}
+        </h2>
+        <p>{{ t('describe.draftHint') }}</p>
+        <app-draft-rows (removed)="focusStart()" />
+      } @else {
+        <label for="description">{{ t('describe.label') }}</label>
+        <!-- Without a maximum length, because the browser would cut a pasted text silently. -->
+        <textarea
+          pInputText
+          id="description"
+          rows="4"
+          autocapitalize="sentences"
+          [fluid]="true"
+          [readonly]="draft.busy() !== null"
+          [attr.aria-invalid]="isTooLong() || draft.problem() === 'empty'"
+          aria-describedby="description-problem description-hint"
+          [ngModel]="draft.text()"
+          (ngModelChange)="draft.type($event)"
+          data-testid="description"
+        ></textarea>
+      }
+      <!-- Stays on the page, so that screen readers say what is in it. -->
+      <div id="description-problem" role="status" data-testid="describe-status">
+        @if (draft.rows()) {
+          <p class="p-hidden-accessible">{{ t('describe.summary', summary()) }}</p>
+          @if (draft.notAdded(); as count) {
+            <p-message severity="error" data-testid="not-added">{{
+              t('describe.notAdded', { count })
+            }}</p-message>
+          }
+        } @else if (isTooLong()) {
+          <p class="problem" data-testid="too-long">
+            {{ t('describe.tooLong', { length: draft.text().length, max: maxLength }) }}
+          </p>
+        }
+        @if (draft.problem(); as problem) {
+          <p-message severity="error" data-testid="describe-problem">{{
+            t('describe.' + problem)
+          }}</p-message>
+        }
+      </div>
+      @if (draft.rows()) {
+        @let count = draft.ready().length;
+        @let meal = chosenMeal();
+        <p class="total" aria-live="polite" data-testid="draft-total">
+          {{
+            count > 0
+              ? t('describe.total', { calories: draft.calories().toLocaleString() })
+              : t('describe.nothingReady')
+          }}
+        </p>
+        <div class="actions">
+          <p-button
+            [label]="
+              meal
+                ? t('describe.add', { count, meal: t('today.meal.' + meal) })
+                : t('describe.addWithoutMeal', { count })
+            "
+            [disabled]="count === 0"
+            [loading]="draft.busy() === 'adding'"
+            (onClick)="add()"
+            data-testid="add-described"
+          />
+          <p-button
+            severity="secondary"
+            [label]="t('describe.change')"
+            [disabled]="draft.busy() !== null"
+            (onClick)="discard()"
+            data-testid="change-description"
+          />
+        </div>
+        <app-open-food-facts-credit />
+      } @else {
+        <small id="description-hint" class="hint" data-testid="description-hint">{{
+          t('describe.hint')
+        }}</small>
+        <p-button
+          [label]="t('describe.read')"
+          [loading]="draft.busy() === 'reading'"
+          (onClick)="read()"
+          data-testid="read-description"
+        />
+      }
+    }
+  </p-card>
+  @let batch = draft.batch();
+  <app-undo-notice
+    [text]="
+      batch &&
+      t('describe.' + batch.state, {
+        meal: t('today.meal.' + batch.meal),
+        count: batch.ids.length,
+        calories: batch.calories.toLocaleString(),
+      })
+    "
+    [undoable]="!!batch && batch.state !== 'undone'"
+    [undoing]="draft.busy() === 'undoing'"
+    (undo)="undo()"
+  />
+</ng-container>

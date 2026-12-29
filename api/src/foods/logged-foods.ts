@@ -1,5 +1,5 @@
-import { type FrequentFood, sameAmountAgain } from '@calorie-tracker/shared';
-import { desc, eq, type SQL, sql } from 'drizzle-orm';
+import { type FrequentFood, sameAmountAgain, type WeighedAmount } from '@calorie-tracker/shared';
+import { and, desc, eq, type SQL, sql } from 'drizzle-orm';
 import type { Database } from '../db/database';
 import { entries, foods } from '../db/schema';
 import { foundColumns } from './food-columns';
@@ -92,4 +92,44 @@ export async function findFrequentFoods(db: Database, userId: string): Promise<F
     ...food,
     usual: sameAmountAgain(logged, food.servings),
   }));
+}
+
+/**
+ * Finds the amounts of foods that a user logged last, by when they were added. The entries of a food
+ * also count for the user's corrected copy of it.
+ *
+ * @param db - The database.
+ * @param userId - The user.
+ * @param foodIds - The foods. Those that the user can't see are left out.
+ * @returns The amount by the ID of the food, as one that it can be logged with now.
+ */
+export async function findLastAmounts(
+  db: Database,
+  userId: string,
+  foodIds: readonly string[],
+): Promise<ReadonlyMap<string, WeighedAmount>> {
+  if (foodIds.length === 0) {
+    return new Map();
+  }
+  const found = await db
+    .selectDistinctOn([foods.id], {
+      id: foods.id,
+      servings: foods.servings,
+      amount: entries.amount,
+      serving: entries.serving,
+      grams: entries.grams,
+    })
+    .from(foods)
+    .innerJoin(entries, sql`${entries.foodId} IN (${foods.id}, ${foods.copyOf})`)
+    .where(
+      and(
+        sql`${foods.id} = ANY(${sql.param(foodIds)}::uuid[])`,
+        isVisibleTo(userId),
+        eq(entries.userId, userId),
+      ),
+    )
+    .orderBy(foods.id, desc(entries.position));
+  return new Map(
+    found.map(({ id, servings, ...logged }) => [id, sameAmountAgain(logged, servings)]),
+  );
 }

@@ -101,6 +101,9 @@ describe('App', () => {
 
     const option = () => document.querySelector('[data-testid="search-foods"]');
     await vi.waitFor(() => expect(option()?.getAttribute('href')).toBe('/log?day=2026-12-20'));
+    const describeIt = document.querySelector('[data-testid="describe-it"]');
+    expect(describeIt?.getAttribute('href')).toBe('/describe?day=2026-12-20');
+    expect(document.getElementById('describe-hint')?.textContent).toContain('microphone');
     expect(find('today-link')?.getAttribute('href')).toBe('/');
   });
 

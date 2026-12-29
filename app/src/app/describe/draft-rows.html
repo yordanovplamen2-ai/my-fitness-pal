@@ -1,0 +1,126 @@
+<!-- Off while something is being saved, so that no correction gets lost. -->
+<fieldset [disabled]="draft.busy() !== null" *transloco="let t">
+  <legend class="p-hidden-accessible">{{ t('describe.parts') }}</legend>
+  <ul>
+    @for (row of shown(); track row.id) {
+      @let amountId = 'amount-' + row.id;
+      @let isInvalid = !!row.title && row.calories === null;
+      <li class="row" role="group" [attr.aria-label]="row.title ?? row.text" data-testid="part">
+        <span class="name" data-testid="part-food">{{
+          row.title ?? t('describe.' + row.state, { max: maxFoods })
+        }}</span>
+        <button
+          type="button"
+          class="remove"
+          [attr.aria-label]="t('describe.remove', { name: row.title ?? row.text })"
+          (click)="remove(row.id)"
+          data-testid="remove-part"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+        <small class="note" data-testid="part-text">{{
+          t('describe.youWrote', { text: row.text })
+        }}</small>
+        @if (row.origin) {
+          <small class="note" data-testid="part-origin">{{ t(row.origin) }}</small>
+        }
+        @if (row.title) {
+          <!-- Not a number field, because browsers disagree about the decimal comma. -->
+          <input
+            pInputText
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            maxlength="20"
+            [id]="amountId"
+            [name]="amountId"
+            [fluid]="true"
+            [attr.aria-label]="t('entryDialog.amount')"
+            [attr.aria-invalid]="isInvalid"
+            [attr.aria-describedby]="
+              amountId + '-result ' + amountId + '-note ' + amountId + '-problem'
+            "
+            [ngModel]="row.amountText"
+            (ngModelChange)="draft.setAmount(row.id, $event)"
+            data-testid="part-amount"
+          />
+          <select
+            pInputText
+            [name]="'unit-' + row.id"
+            [fluid]="true"
+            [attr.aria-label]="t('entryDialog.unit')"
+            [ngModel]="row.serving"
+            (ngModelChange)="draft.setUnit(row.id, $event)"
+            data-testid="part-unit"
+          >
+            @for (serving of row.servings; track serving.name) {
+              <option [ngValue]="serving.name">
+                {{
+                  t('foods.serving', {
+                    name: row.isSavedMeal ? t('savedMeals.portion') : serving.name,
+                    grams: serving.grams,
+                  })
+                }}
+              </option>
+            }
+            @if (row.inGrams) {
+              <option [ngValue]="null">{{ t('entryDialog.grams') }}</option>
+            }
+          </select>
+        }
+        <div class="result" [id]="amountId + '-result'" aria-live="polite">
+          @if (row.calories !== null) {
+            <span data-testid="part-calories">{{
+              t('foods.calories', { calories: row.calories })
+            }}</span>
+          } @else if (row.limits) {
+            <small class="problem" data-testid="part-amount-problem">{{
+              t('entryDialog.limits', row.limits)
+            }}</small>
+          }
+        </div>
+        <div class="note" [id]="amountId + '-note'" aria-live="polite">
+          @if (row.note; as note) {
+            <small data-testid="part-note">{{ t(note.key, note.values) }}</small>
+          }
+        </div>
+        @if (row.problem; as problem) {
+          <small class="result problem" [id]="amountId + '-problem'" data-testid="part-problem">{{
+            t('describe.problem.' + problem)
+          }}</small>
+        }
+        @if (choosingFor() === row.id) {
+          <div class="result" data-testid="part-picker">
+            <app-food-picker
+              [label]="t('describe.chooseFor', { text: row.text })"
+              [startText]="row.query"
+              (chosen)="choose(row.id, $event)"
+            />
+            <p-button
+              severity="secondary"
+              [text]="true"
+              [label]="t('describe.closePicker')"
+              (onClick)="closePicker(row.id)"
+              data-testid="close-picker"
+            />
+          </div>
+        } @else {
+          <p-button
+            class="result"
+            severity="secondary"
+            [text]="true"
+            [id]="'choose-' + row.id"
+            [label]="t(row.title ? 'describe.chooseOther' : 'describe.choose')"
+            [ariaLabel]="
+              t(row.title ? 'describe.chooseOtherFor' : 'describe.chooseFor', { text: row.text })
+            "
+            (onClick)="openPicker(row.id)"
+            data-testid="choose-food"
+          />
+        }
+      </li>
+    }
+  </ul>
+</fieldset>
