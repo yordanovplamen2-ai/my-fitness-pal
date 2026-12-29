@@ -86,8 +86,8 @@ export class Additions {
     };
   });
 
-  /** What is being saved or undone, with whether it worked. */
-  private readonly running = new Map<string, Promise<boolean>>();
+  /** What is being saved or undone. */
+  private readonly running = new Map<string, Promise<void>>();
 
   /**
    * Adds the usual amount of a food to the selected day. When the food could not be added to the same
@@ -142,15 +142,18 @@ export class Additions {
   /**
    * Waits until nothing is being saved or undone.
    *
-   * @returns Whether all of it worked.
+   * @returns Whether nothing of it is left to try again.
    */
   async settle(): Promise<boolean> {
-    let worked = true;
+    const waitedFor = new Set<string | null>();
     while (this.running.size > 0) {
-      const results = await Promise.all(this.running.values());
-      worked &&= results.every(Boolean);
+      [...this.running.keys(), this.undoingId()].forEach((id) => waitedFor.add(id));
+      await Promise.all(this.running.values());
     }
-    return worked;
+    return !this.list().some(
+      (addition) =>
+        waitedFor.has(addition.id) && (hasFailed(addition) || addition.state === 'undoFailed'),
+    );
   }
 
   /**
@@ -208,7 +211,7 @@ export class Additions {
     food: FrequentFood,
     day: string,
     meal: Meal,
-  ): Promise<boolean> {
+  ): Promise<void> {
     const { amount, serving } = food.usual;
     try {
       const values = { day, meal, foodId: food.id, amount, serving };
@@ -218,17 +221,16 @@ export class Additions {
       if (!(await this.findStored(id, day))) {
         this.change(id, { state: describeProblem(error) });
         await this.restartIfEnded(error);
-        return false;
+        return;
       }
     }
     // Now that the API answers again, it can say what became of the ones without an answer.
     for (const other of this.list().filter(({ state }) => state === 'failed')) {
       void this.findStored(other.id, other.day);
     }
-    return true;
   }
 
-  private async remove(user: SessionResponse, id: string): Promise<boolean> {
+  private async remove(user: SessionResponse, id: string): Promise<void> {
     await this.running.get(id);
     try {
       await this.api.removeEntry(user, id);
@@ -240,14 +242,12 @@ export class Additions {
           return addition.entry ? { ...addition, state: 'undone' as const } : [];
         }),
       );
-      return true;
     } catch (error) {
       const target = this.list().find((addition) => addition.id === id);
       if (target?.entry) {
         this.moveToEnd({ ...target, state: 'undoFailed' });
       }
       await this.restartIfEnded(error);
-      return false;
     }
   }
 
@@ -263,7 +263,7 @@ export class Additions {
     return !!entry;
   }
 
-  private async track(key: string, work: Promise<boolean>): Promise<void> {
+  private async track(key: string, work: Promise<void>): Promise<void> {
     this.running.set(key, work);
     await work;
     this.running.delete(key);

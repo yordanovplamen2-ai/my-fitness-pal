@@ -103,7 +103,10 @@ export class LogBar {
       return;
     }
     this.leaving.set(true);
-    await this.router.navigate(['/'], { queryParams: this.selected.query() });
-    this.leaving.set(false);
+    try {
+      await this.router.navigate(['/'], { queryParams: this.selected.query() });
+    } finally {
+      this.leaving.set(false);
+    }
   }
 }

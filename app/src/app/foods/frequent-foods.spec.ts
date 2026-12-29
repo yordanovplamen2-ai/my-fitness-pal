@@ -7,6 +7,7 @@ import type { Entry, FrequentFood, SaveEntryRequest } from '@calorie-tracker/sha
 import { routes } from '../app.routes';
 import { CurrentDay } from '../core/current-day';
 import { provideI18n } from '../core/i18n';
+import { SessionService } from '../session/session.service';
 
 const DAY = '2026-12-28';
 const NUTRIENTS = {
@@ -533,6 +534,34 @@ describe('Frequent foods', () => {
       await settle();
       expect(TestBed.inject(Router).url).toBe('/log?meal=lunch');
       answer(save);
+
+      await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/'));
+    });
+
+    it('should not stay for a failed tap that was undone', async () => {
+      await open();
+      tap('Milk');
+      answer((await expectSaves(1))[0]);
+      await vi.waitFor(() => expect(find('undo')).not.toBeNull());
+      tap('Banana');
+      const [save] = await expectSaves(1);
+      press('undo');
+      press('log-done');
+      save.flush(...refuse(500));
+      (await expectDiary()).flush({ entries: [] });
+      (await expectRequest('DELETE', `/api/entries/${idOf(save)}?userId=ana-id`)).flush(null);
+
+      await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/'));
+    });
+
+    it('should not keep the page of a user who signed out', async () => {
+      await open();
+      tap('Banana');
+      const [save] = await expectSaves(1);
+      TestBed.inject(SessionService).user.set(null);
+      void harness.navigateByUrl('/');
+      save.flush(...refuse(500));
+      (await expectDiary()).flush(...refuse(500));
 
       await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/'));
     });
