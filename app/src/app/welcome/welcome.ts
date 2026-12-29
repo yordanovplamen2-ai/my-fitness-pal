@@ -14,6 +14,6 @@ import { SessionCard } from '../session/session-card';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Welcome {
-  /** Why the last sign-in did not work, from the query of the address. */
+  /** Why the last sign-in did not work, or is needed again, from the query of the address. */
   readonly signInProblem = input<string>();
 }
