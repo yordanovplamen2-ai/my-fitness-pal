@@ -94,9 +94,13 @@ export class AppUpdates {
     this.document.location.reload();
   }
 
-  /** Notes that a part of the app could not be loaded. */
-  noteMissingFile(): void {
-    this.fileMissing.set(true);
+  /**
+   * Notes that a part of the app could not be loaded.
+   *
+   * @param missing - `false` when another try worked.
+   */
+  noteMissingFile(missing = true): void {
+    this.fileMissing.set(missing);
   }
 
   /**
