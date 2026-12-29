@@ -40,11 +40,7 @@ export {
   MAX_DESCRIPTION_LENGTH,
   parseDescription,
 } from './description';
-export {
-  type DescribedUnit,
-  type DescriptionLanguage,
-  isDescriptionLanguage,
-} from './description-words';
+export { type DescribedUnit, listServingUnits } from './description-words';
 export type {
   Amount,
   ChangeEntryFoodsRequest,

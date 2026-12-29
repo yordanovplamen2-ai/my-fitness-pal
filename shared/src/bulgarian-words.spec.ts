@@ -1,5 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { listBulgarianForms, listCloseBulgarianForms, readLatinLetters } from './bulgarian-words';
+import {
+  listBulgarianForms,
+  listCloseBulgarianForms,
+  readLatinLetters,
+  unmixLetters,
+} from './bulgarian-words';
+
+describe('unmixLetters', () => {
+  // Words are written with \u where the letter is not in the alphabet of the rest.
+  it.each([
+    ['хл\u0061б', 'хлаб'],
+    ['\u0041йран', 'Айран'],
+    ['\u043cl', 'ml'],
+    ['хляб \u0063 масло', 'хляб с масло'],
+    ['2 \u0063.л. мед', '2 с.л. мед'],
+    ['1 c milk', '1 c milk'],
+    ['vitamin c', 'vitamin c'],
+    ['bioмляко', 'bioмляко'],
+    ['200г ориз and eggs', '200г ориз and eggs'],
+  ])('should change "%s" to "%s"', (text, expected) => {
+    expect(unmixLetters(text)).toBe(expected);
+  });
+});
 
 describe('listBulgarianForms', () => {
   it.each([

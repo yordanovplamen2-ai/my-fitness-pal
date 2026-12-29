@@ -33,6 +33,38 @@ export function isCyrillicWord(word: string): boolean {
   return /\p{Script=Cyrillic}/u.test(word);
 }
 
+/** Latin letters and the Cyrillic ones that look the same, in the same order. */
+const LATIN_LOOKALIKES = 'ABCEHKMOPTXYaceopxykmt';
+const CYRILLIC_LOOKALIKES = 'АВСЕНКМОРТХУасеорхукмт';
+
+/**
+ * Repairs words that have letters of both alphabets which look the same, because people switch the
+ * keyboard too late.
+ *
+ * @param text - A text.
+ * @returns The text with each such word in one alphabet, and as long as before. A single Latin "c" is
+ *   the Bulgarian "с" between Bulgarian words and in "с.л.".
+ */
+export function unmixLetters(text: string): string {
+  const change = (word: string, from: string, to: string) =>
+    word.replace(/./gu, (letter) => to[from.indexOf(letter)] ?? letter);
+  return text
+    .replace(/\p{L}+/gu, (word) => {
+      if (!isCyrillicWord(word) || !/\p{Script=Latin}/u.test(word)) {
+        return word;
+      }
+      const inCyrillic = change(word, LATIN_LOOKALIKES, CYRILLIC_LOOKALIKES);
+      const inLatin = change(word, CYRILLIC_LOOKALIKES, LATIN_LOOKALIKES);
+      return !/\p{Script=Latin}/u.test(inCyrillic)
+        ? inCyrillic
+        : isCyrillicWord(inLatin)
+          ? word
+          : inLatin;
+    })
+    .replace(/(?<=\p{Script=Cyrillic}\s+)c(?=\s+\p{Script=Cyrillic})/gu, 'с')
+    .replace(/(?<!\p{L})c(?=\s?\.\s?л(?!\p{L}))/giu, 'с');
+}
+
 /**
  * Lists a Bulgarian word without and with its article.
  *

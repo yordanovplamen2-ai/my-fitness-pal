@@ -13,6 +13,7 @@ const BREAD: Serving[] = [
   { name: 'thin slice', grams: 20 },
   { name: 'large slice', grams: 41 },
 ];
+const EGG_WITHOUT_CUP = EGG.slice(0, 1);
 
 const serving = (name: string, grams: number): Serving => ({ name, grams });
 const of = (amount: number | null, unit: string | null): DescribedAmount => ({ amount, unit });
@@ -87,6 +88,28 @@ describe('fitAmount', () => {
   ])('should take the weight of %j from another volume', (described, servings, amount, basis) => {
     expect(fitAmount(described, servings)).toEqual({
       ...{ amount, serving: null, assumption: 'fromVolume', basis },
+    });
+  });
+
+  it.each([
+    ['a cup of milk', of(2, 'чаша'), MILK, 2, 'cup', null],
+    ['a glass of wine', of(1, 'чаша'), [serving('glass', 147)], 1, 'glass', null],
+    ['a cup without a weight', of(1, 'чаша'), EGG_WITHOUT_CUP, 240, null, 'asWater'],
+    ['a slice of pizza', of(2, 'парче'), [serving('slice', 107)], 2, 'slice', null],
+    ['a large slice', of(1, 'large парче'), BREAD, 1, 'large slice', null],
+    ['a size that is missing', of(1, 'small парче'), BREAD, 1, 'thin slice', 'otherServing'],
+    ['a unit that is missing', of(1, 'пакет'), EGG, 1, 'large', 'otherServing'],
+    ["a user's own cup", of(1, 'чаша'), [serving('Чаша', 200)], 1, 'Чаша', null],
+    ["a user's own spoon", of(2, 'tbsp'), [serving('супена лъжица', 9)], 2, 'супена лъжица', null],
+    ["a user's own short word", of(2, 'tsp'), [serving('1 ч.л.', 5)], 2, '1 ч.л.', null],
+    ['a slice in a pack', of(1, 'slice'), [serving('филия (30 г)', 30)], 1, 'филия (30 г)', null],
+  ])('should fit %s in Bulgarian', (_, described, servings, amount, name, assumption) => {
+    expect(fitAmount(described, servings)).toEqual({ amount, serving: name, assumption });
+  });
+
+  it('should take the weight of a Bulgarian cup from another volume', () => {
+    expect(fitAmount(of(1, 'чаша'), [serving('tbsp', 14)])).toEqual({
+      ...{ amount: 224, serving: null, assumption: 'fromVolume', basis: serving('tbsp', 14) },
     });
   });
 
