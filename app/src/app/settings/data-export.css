@@ -1,0 +1,5 @@
+:host {
+  display: block;
+  /* Keeps "Save the file" apart from "Delete account". */
+  margin-bottom: 1rem;
+}

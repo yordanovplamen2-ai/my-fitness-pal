@@ -16,6 +16,8 @@
 
 ## Comments
 
+From ticket 34: a service worker must never cache `/api/export`.
+
 Left for the user:
 
 - [ ] Install the app on a real Android phone and iPhone.
