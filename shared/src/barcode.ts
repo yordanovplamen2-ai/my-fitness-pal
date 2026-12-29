@@ -15,7 +15,10 @@ export type ParsedBarcode =
  *
  * EAN-13 and EAN-8 stay as they are. UPC-A gets a leading 0, which makes it an EAN-13. UPC-E is a
  * short way to print some UPC-A, and becomes that one. It has 8 digits, as EAN-8 does, but starts
- * with 0, and only shops use an EAN-8 that starts with 0.
+ * with 0.
+ *
+ * Only shops use an EAN-8 that starts with 0. It gets five more, so that it can't be taken for a
+ * UPC-E. Someone who types only its 8 digits can still get the UPC-E.
  *
  * @param text - What was typed or scanned. Spaces and hyphens are ignored.
  * @returns The barcode with 8 or 13 digits, or what is wrong with it.
@@ -26,12 +29,13 @@ export function parseBarcode(text: string): ParsedBarcode {
   if (!/^(\d{8}|\d{12,13})$/.test(digits) || /^0+$/.test(digits)) {
     return { barcode: null, problem: 'length' };
   }
-  const forms = digits.length === 8 ? [digits] : [digits.padStart(13, '0')];
-  if (digits.length === 8 && digits.startsWith('0')) {
-    forms.unshift(expandUpcE(digits));
-  }
+  const long = digits.padStart(13, '0');
+  const forms = digits.length === 8 && digits.startsWith('0') ? [expandUpcE(digits), long] : [long];
   const barcode = forms.find(hasValidCheckDigit);
-  return barcode ? { barcode, problem: null } : { barcode: null, problem: 'checkDigit' };
+  return barcode
+    ? // An EAN-8 is the same number with five zeros before it.
+      { barcode: barcode.replace(/^00000(?=[1-9])/, ''), problem: null }
+    : { barcode: null, problem: 'checkDigit' };
 }
 
 /**
@@ -39,10 +43,10 @@ export function parseBarcode(text: string): ParsedBarcode {
  * Another shop can use the same one for something else, and it can contain the weight or the price.
  *
  * @param barcode - The barcode, as {@link parseBarcode} returns it.
- * @returns Whether it starts with 02, 04 or 20 to 29, or with 0 or 2 when it has 8 digits.
+ * @returns Whether it starts with 02, 04, 20 to 29 or 00000, or with 2 when it has 8 digits.
  */
 export function isShopBarcode(barcode: string): boolean {
-  return barcode.length === 8 ? /^[02]/.test(barcode) : /^(0[24]|2)/.test(barcode);
+  return /^(2|0[24]|00000)/.test(barcode);
 }
 
 /** Writes a UPC-E as the EAN-13 of the same product. Its last digit says where the zeros were. */

@@ -44,12 +44,10 @@ import { SessionService } from '../session/session.service';
 import { BarcodeScanner } from './barcode-scanner';
 
 /** A barcode that was scanned or typed, and what is known about it. */
-interface Lookup {
-  readonly barcode: string;
-  readonly state: 'read' | 'known' | 'unknown' | 'failed';
-  /** The name of the product when it is known. */
-  readonly name?: string;
-}
+type Lookup =
+  | { readonly barcode: string; readonly state: 'read' | 'unknown' | 'failed' }
+  /** With the name of the product. */
+  | { readonly barcode: string; readonly state: 'known'; readonly name: string };
 
 /**
  * The page to scan or type the barcode of a product, and to log it. A product that is not known yet
@@ -181,7 +179,7 @@ export class ScanBarcode {
     // The user can have scanned something else or left the page before the answer.
     const isCurrent = () => this.lookup() === lookup && !this.destroyRef.destroyed;
     try {
-      const food = await this.api.findBarcode(barcode);
+      const food = await this.api.findByBarcode(barcode);
       if (!isCurrent()) {
         return;
       }
