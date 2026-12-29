@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import {
   type Entry,
@@ -14,14 +13,11 @@ import {
 import { CurrentDay } from '../core/current-day';
 import { SelectedDay } from '../core/selected-day';
 import { EntriesApiService } from '../diary/entries-api.service';
+import { describeProblem, ENTRY_PROBLEMS, type EntryProblem } from '../diary/entry-problem';
 import { SessionService } from '../session/session.service';
 
 /** What one tap adds: the usual amount of a food, or a portion of a saved meal. */
 export type Tappable = FrequentFood | SavedMeal;
-
-/** Why a food was not added. */
-const PROBLEMS = ['failed', 'gone', 'changed', 'tooHeavy'] as const;
-export type AdditionProblem = (typeof PROBLEMS)[number];
 
 /** One amount of a food or saved meal that the user added since the page was opened. */
 export interface Addition {
@@ -32,7 +28,7 @@ export interface Addition {
   readonly name: string;
   readonly day: string;
   readonly meal: Meal;
-  readonly state: 'saving' | 'added' | 'undone' | 'undoFailed' | AdditionProblem;
+  readonly state: 'saving' | 'added' | 'undone' | 'undoFailed' | EntryProblem;
   /** What was stored. It stays after undo, and is `null` when nothing was stored as far as we know. */
   readonly entry: Entry | null;
 }
@@ -320,8 +316,8 @@ export function isStored({ state }: Addition): boolean {
  */
 export function hasFailed(
   addition: Addition,
-): addition is Addition & { readonly state: AdditionProblem } {
-  return (PROBLEMS as readonly string[]).includes(addition.state);
+): addition is Addition & { readonly state: EntryProblem } {
+  return (ENTRY_PROBLEMS as readonly string[]).includes(addition.state);
 }
 
 function describeAmount(
@@ -332,19 +328,4 @@ function describeAmount(
   }
   const { amount, serving } = source.usual;
   return { foodId: source.id, amount, serving };
-}
-
-function describeProblem(error: unknown): AdditionProblem {
-  switch (error instanceof HttpErrorResponse && error.status) {
-    case 404:
-      return 'gone';
-    // Its owner removed or changed the serving.
-    case 400:
-      return 'changed';
-    // The foods of a saved meal got heavier.
-    case 422:
-      return 'tooHeavy';
-    default:
-      return 'failed';
-  }
 }

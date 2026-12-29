@@ -41,6 +41,19 @@ const MAX_PRODUCTS_FIRST = 10;
 /** The same for the foods that other users shared. */
 const MAX_RESULTS_FROM_USERS = 10;
 
+/** Looking for typos takes most of the time of a search, and grows with each name. */
+const MAX_NAMES_WITH_TYPOS = 8;
+
+/** A food to find by its name. */
+export interface WantedFood {
+  readonly name: string;
+  /**
+   * A regular expression for a serving. Of the foods that match equally well, one with such a serving
+   * comes first.
+   */
+  readonly serving: string | null;
+}
+
 interface RankedFood {
   readonly food: FoundFood;
   /** Whether the user logged it before. */
@@ -190,12 +203,12 @@ async function searchFoods(
     return [];
   }
   const visible = isSearchedBy(userId);
-  const found = await findFoods(db, userId, words, { allowTypos: false, among: visible });
+  const found = await findFoods(db, userId, [words], { allowTypos: false, among: visible });
   if (found.some(({ food }) => !isFromVolunteers(food))) {
     return arrange(found);
   }
   const among = found.length > 0 ? (and(visible, not(isFromOthers(userId))) as SQL) : visible;
-  const withTypos = await findFoods(db, userId, words, { allowTypos: true, among });
+  const withTypos = await findFoods(db, userId, [words], { allowTypos: true, among });
   return arrange([...found, ...withTypos]);
 }
 
@@ -210,8 +223,55 @@ function arrange(found: readonly RankedFood[]): FoundFood[] {
   return [...found.filter((ranked) => !last.has(ranked)), ...last].map(({ food }) => food);
 }
 
-/** The foods that a search looks through: those that the user can see, without the ones they corrected. */
-function isSearchedBy(userId: string): SQL {
+/**
+ * Finds the food that comes first in the search for each of several names. One request to the database
+ * looks for all of them, and another one for the ones that only match with a typo.
+ *
+ * @param db - The database.
+ * @param userId - The user who searches.
+ * @param wanted - The names.
+ * @returns The food for each name, or `null` when there is none.
+ */
+export async function findBestFoods(
+  db: Database,
+  userId: string,
+  wanted: readonly WantedFood[],
+): Promise<(FoundFood | null)[]> {
+  const best = wanted.map((): FoundFood | null => null);
+  const searches = wanted
+    .map(({ name, serving }, index) => ({ index, words: readQueryWords(name), serving }))
+    .filter(({ words }) => words.length > 0);
+  const find = async (some: typeof searches, allowTypos: boolean) => {
+    if (some.length === 0) {
+      return;
+    }
+    const found = await findFoods(
+      db,
+      userId,
+      some.map(({ words }) => words),
+      {
+        allowTypos,
+        among: isSearchedBy(userId),
+        onlyFirstWith: some.map(({ serving }) => serving),
+      },
+    );
+    for (const { search, food } of found) {
+      best[some[search].index] ??= food;
+    }
+  };
+  await find(searches, false);
+  const missing = searches.filter(({ index }) => best[index] === null);
+  await find(missing.slice(0, MAX_NAMES_WITH_TYPOS), true);
+  return best;
+}
+
+/**
+ * The foods that a search looks through: those that the user can see, without the ones they corrected.
+ *
+ * @param userId - The user who searches.
+ * @returns The condition.
+ */
+export function isSearchedBy(userId: string): SQL {
   return and(isVisibleTo(userId), not(isCorrectedBy(userId))) as SQL;
 }
 
@@ -229,7 +289,7 @@ export async function measureSearch(
   query: string,
 ): Promise<readonly [exact: number, typos: number]> {
   const measure = async (allowTypos: boolean) => {
-    const search = findFoods(db, userId, readQueryWords(query), {
+    const search = findFoods(db, userId, [readQueryWords(query)], {
       allowTypos,
       among: isSearchedBy(userId),
     });
@@ -243,7 +303,7 @@ export async function measureSearch(
 }
 
 /**
- * Finds the foods for one of the two steps of a search.
+ * Finds the foods for one of the two steps of one or more searches.
  *
  * The order is by how exact the worst match is, then foods from other users and Open Food Facts come
  * last unless the user logged them before, then by how exact all matches are, then foods that the
@@ -252,17 +312,36 @@ export async function measureSearch(
  *
  * @param db - The database.
  * @param userId - The user who searches.
- * @param words - The words of the search, at least one.
- * @param options - `allowTypos` also finds foods that only match with a typo, and `among` limits the
- *   foods.
- * @returns The best matches first.
+ * @param searches - The words of each search, at least one.
+ * @param options - `allowTypos` also finds foods that only match with a typo, `among` limits the foods,
+ *   and `onlyFirstWith` leaves out all but the best of each source. It has {@link WantedFood.serving}
+ *   for each search.
+ * @returns The best matches first, for one search after the other. `search` is the index of the search.
  */
 function findFoods(
   db: Database,
   userId: string,
-  words: readonly QueryWord[],
-  { allowTypos, among }: { allowTypos: boolean; among: SQL },
+  searches: readonly (readonly QueryWord[])[],
+  {
+    allowTypos,
+    among,
+    onlyFirstWith,
+  }: {
+    readonly allowTypos: boolean;
+    readonly among: SQL;
+    readonly onlyFirstWith?: readonly (string | null)[];
+  },
 ) {
+  // Several searches can have the same word.
+  const words = [...new Map(searches.flat().map((word) => [word.text, word])).values()];
+  const wanted = searches.flatMap((search, index) =>
+    search.map(({ text }) => ({
+      search: index,
+      text,
+      words: search.length,
+      serving: onlyFirstWith?.[index] ?? null,
+    })),
+  );
   // What each word of the search can stand for, and how far it is from what was typed: 0 is the word
   // itself, 1 the start of a longer word, and the rest are typos. The first two can use the index.
   const exactCosts = sql`
@@ -312,6 +391,12 @@ function findFoods(
       -- PostgreSQL would expect 100 words and compile the query first, which takes much longer.
       LIMIT ${words.length}
     ),
+    wanted AS (
+      SELECT *
+      FROM jsonb_to_recordset(${JSON.stringify(wanted)}::jsonb)
+        AS wanted (search int, text text, words int, serving text)
+      LIMIT ${wanted.length}
+    ),
     ${
       allowTypos
         ? sql`all_words AS MATERIALIZED (
@@ -328,6 +413,7 @@ function findFoods(
     ),
     complete AS (
       SELECT
+        search,
         food_id,
         max(cost) AS worst_cost,
         sum(cost) AS total_cost,
@@ -335,13 +421,16 @@ function findFoods(
           (NOT bool_and(in_name))::int,
           (NOT bool_or(is_main))::int,
           min(name_length)
-        ] AS details
+        ] AS details,
+        max(serving) AS serving
       FROM word_matches
-      GROUP BY food_id
-      HAVING count(*) = ${words.length}
+      INNER JOIN wanted USING (text)
+      GROUP BY search, food_id
+      HAVING count(*) = max(words)
     ),
     ranked AS (
       SELECT
+        search,
         ${foods.id} AS food_id,
         ${foods.name} AS food_name,
         ${source} AS source,
@@ -350,7 +439,12 @@ function findFoods(
           (${isFromOthers(userId)} AND NOT is_logged)::int,
           total_cost,
           (NOT is_logged)::int
-        ] || details AS rank
+        ] || details || (
+          serving IS NOT NULL AND NOT EXISTS (
+            SELECT FROM jsonb_array_elements(${foods.servings}) AS own
+            WHERE own ->> 'name' ~* serving
+          )
+        )::int AS rank
       FROM complete
       INNER JOIN ${foods} ON ${foods.id} = food_id
       -- Without OFFSET, PostgreSQL would look it up again for each use.
@@ -359,18 +453,23 @@ function findFoods(
     )
     SELECT
       *,
-      row_number() OVER (PARTITION BY source ORDER BY rank, food_name, food_id) AS place
+      row_number() OVER (PARTITION BY search, source ORDER BY rank, food_name, food_id) AS place
     FROM ranked
   ) AS matches`;
   return db
-    .select({ food: foundColumns(userId), isLogged: sql<boolean>`matches.source = 'logged'` })
+    .select({
+      search: sql<number>`matches.search`,
+      food: foundColumns(userId),
+      isLogged: sql<boolean>`matches.source = 'logged'`,
+    })
     .from(foods)
     .innerJoin(matches, eq(foods.id, sql`matches.food_id`))
     .where(
-      sql`matches.place <= CASE matches.source
-        WHEN 'user' THEN ${MAX_RESULTS_FROM_USERS}::int
+      sql`matches.place <= CASE
+        WHEN ${onlyFirstWith !== undefined} THEN 1
+        WHEN matches.source = 'user' THEN ${MAX_RESULTS_FROM_USERS}::int
         ELSE ${MAX_RESULTS}::int
       END`,
     )
-    .orderBy(sql`matches.rank`, foods.name, foods.id);
+    .orderBy(sql`matches.search`, sql`matches.rank`, foods.name, foods.id);
 }

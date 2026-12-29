@@ -11,6 +11,7 @@ export interface QueryWord {
 
 const MAX_WORDS = 8;
 const IGNORED = new Set(['a', 'an', 'and', 'in', 'of', 'or', 'the', 'with']);
+const BETWEEN_FOODS = new Set(['and', 'with', ',']);
 
 /**
  * Splits a search into words.
@@ -20,15 +21,57 @@ const IGNORED = new Set(['a', 'an', 'and', 'in', 'of', 'or', 'the', 'with']);
  *   there are no others.
  */
 export function readQueryWords(query: string): QueryWord[] {
-  const words = removeAccents(query.toLowerCase()).match(/[\p{L}\p{N}]+/gu);
-  const all = [...new Set(words)];
-  const important = all.filter((word) => !IGNORED.has(word));
-  return (important.length > 0 ? important : all).slice(0, MAX_WORDS).map((text) => ({
+  return [...new Set(listWords(query))].slice(0, MAX_WORDS).map((text) => ({
     text,
     forms: listForms(text),
     swapped: text.length < 3 ? [] : swapNeighbours(text).flatMap(listForms),
     typos: text.length < 3 ? 0 : text.length < 8 ? 1 : 2,
   }));
+}
+
+/** A name to compare with others. */
+export interface ReadName {
+  readonly words: readonly string[];
+  /** Each word in singular and plural. */
+  readonly forms: readonly (readonly string[])[];
+}
+
+/**
+ * Reads a name, so that it can be compared with many others.
+ *
+ * @param text - The name.
+ * @returns Its words. "And", "with" and commas count, because "rice and milk" is not rice milk.
+ */
+export function readName(text: string): ReadName {
+  const all = removeAccents(text.toLowerCase()).match(/[\p{L}\p{N}]+|[&,]/gu) ?? [];
+  const words = all
+    .map((word) => (word === '&' ? 'and' : word))
+    .filter((word) => BETWEEN_FOODS.has(word) || !IGNORED.has(word));
+  return { words, forms: words.map(listForms) };
+}
+
+/**
+ * Checks whether a text is the name of a food, and not only a part of it.
+ *
+ * @param text - What the user typed.
+ * @param name - The name.
+ * @returns Whether both have the same words in the same order, each in singular or plural. The text
+ *   can leave out all commas.
+ */
+export function isSameName(text: ReadName, name: ReadName): boolean {
+  const inName = text.words.includes(',') ? name.words : name.words.filter((word) => word !== ',');
+  return (
+    text.words.length === inName.length &&
+    text.words.some((word) => !BETWEEN_FOODS.has(word)) &&
+    inName.every((word, index) => text.forms[index].includes(word))
+  );
+}
+
+/** Lists the words that count, or all when none does. */
+function listWords(text: string): string[] {
+  const all = removeAccents(text.toLowerCase()).match(/[\p{L}\p{N}]+/gu) ?? [];
+  const important = all.filter((word) => !IGNORED.has(word));
+  return important.length > 0 ? important : all;
 }
 
 /**

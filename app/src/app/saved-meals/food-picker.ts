@@ -4,9 +4,10 @@ import {
   DestroyRef,
   type ElementRef,
   inject,
+  input,
+  linkedSignal,
   output,
   resource,
-  signal,
   viewChild,
 } from '@angular/core';
 import { type FoundFood, MAX_FOOD_QUERY_LENGTH } from '@calorie-tracker/shared';
@@ -22,7 +23,7 @@ import { SessionService } from '../session/session.service';
 const DEBOUNCE_MS = 250;
 
 /**
- * Searches for a food to add to a saved meal.
+ * Searches for a food, to add to a saved meal or for a part of a description.
  */
 @Component({
   selector: 'app-food-picker',
@@ -37,9 +38,13 @@ export class FoodPicker {
   private readonly field = viewChild<ElementRef<HTMLInputElement>>('field');
   private timer?: ReturnType<typeof setTimeout>;
 
+  /** What the field asks for. "Add a food" when left out. */
+  readonly label = input<string>();
+  /** What it searches for at first. */
+  readonly startText = input('');
   readonly chosen = output<FoundFood>();
 
-  protected readonly query = signal('');
+  protected readonly query = linkedSignal(() => this.startText());
   protected readonly maxLength = MAX_FOOD_QUERY_LENGTH;
   protected readonly answer = resource({
     params: () => this.query() || undefined,

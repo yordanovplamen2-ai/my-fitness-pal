@@ -84,3 +84,10 @@ ul {
   font-weight: 600;
   text-decoration: none;
 }
+
+.hint {
+  margin: -0.5rem 0 0;
+  padding: 0 0.5rem 0.75rem;
+  color: var(--p-text-muted-color);
+  font-size: 0.875rem;
+}

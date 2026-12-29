@@ -74,6 +74,14 @@ _Avoid_: Journal, log
 One of the four parts of a day: Breakfast, Lunch, Dinner or Snacks.
 _Avoid_: Category
 
+**Description**:
+Words that name several foods and their amounts, for "Describe it". It is never stored.
+_Avoid_: Prompt
+
+**Part**:
+The words in a description about one food.
+_Avoid_: Item
+
 **Entry**:
 An amount of a food or saved meal logged to a meal on a day, with the nutrients and servings it had when logged.
 _Avoid_: Record, log item
@@ -83,11 +91,11 @@ The entries added by copying a meal to a meal, or a day to a day. They are undon
 _Avoid_: Duplicate
 
 **Draft**:
-Entries read from a description, waiting for the user to confirm them.
+The foods and amounts read from a description, waiting for the user to confirm them.
 _Avoid_: Suggestion
 
 **Describe it**:
-Logging by typing or dictating a phrase, such as "two eggs and 200g yoghurt".
+Logging by typing or dictating a description, such as "two eggs and 200g yoghurt".
 _Avoid_: Quick-add, voice logging
 
 ## Goals and progress

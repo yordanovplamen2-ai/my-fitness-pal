@@ -1,5 +1,8 @@
+import type { DescribedPart } from './description';
+import type { DescriptionLanguage } from './description-words';
 import type { WeighedAmount } from './entry';
 import type { Macros } from './goals';
+import type { SavedMeal } from './saved-meal';
 
 /** The nutrients that a food can leave unknown, in the order they are shown. */
 export const OPTIONAL_NUTRIENTS = ['fibre', 'sugar', 'saturatedFat', 'salt'] as const;
@@ -111,6 +114,41 @@ export interface FindBarcodeResponse {
   readonly incomplete: IncompleteProduct | null;
   /** Whether Open Food Facts could not be asked, so that it may have the product. */
   readonly lookupFailed: boolean;
+}
+
+/** How many parts of a description are matched with foods. */
+export const MAX_DESCRIBED_FOODS = 20;
+
+/**
+ * The body of `POST /api/foods/describe`. It is not a `GET`, so that no log has the text in a URL.
+ * Nothing of it is stored.
+ */
+export interface DescribeFoodsRequest {
+  /** At most `MAX_DESCRIPTION_LENGTH` characters. */
+  readonly text: string;
+  readonly language: DescriptionLanguage;
+}
+
+/** A part of a description, with the food or saved meal that matches it best. */
+export interface MatchedPart extends DescribedPart {
+  /** `skipped` is a part after the first {@link MAX_DESCRIBED_FOODS}, which was not searched for. */
+  readonly state: 'found' | 'unknown' | 'skipped';
+  readonly food: FoundFood | null;
+  /** One of the user's saved meals that has exactly this name, in place of a food. */
+  readonly savedMeal: SavedMeal | null;
+  /** The user's last amount of the food, when the part has none. The food can be logged with it now. */
+  readonly lastAmount: WeighedAmount | null;
+}
+
+/** The answer to `POST /api/foods/describe`: every part in its order. */
+export interface DescribeFoodsResponse {
+  readonly parts: readonly MatchedPart[];
+}
+
+/** The body of `GET /api/foods/<id>/last-amount`. */
+export interface LastAmountResponse {
+  /** An amount that the food can be logged with now, or `null` when the user never logged it. */
+  readonly lastAmount: WeighedAmount | null;
 }
 
 /** A food from USDA FoodData Central, which our database may not have yet. */
