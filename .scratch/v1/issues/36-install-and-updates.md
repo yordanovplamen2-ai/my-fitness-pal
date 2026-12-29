@@ -61,6 +61,15 @@ Checked by hand on 2026-12-29, locally with the production build and the fake Go
 - With a tracker added to the service worker, the browser tests failed and named it.
 - No request went to another host.
 
+Checked on the test site on 2026-12-29, after the merge of pull request 48 (2c34b05), without signing in:
+
+- `/`, `/ngsw-worker.js`, `/ngsw.json`, `/manifest.webmanifest` and `/safety-worker.js` all have `Cache-Control: public, max-age=0, must-revalidate`.
+- Chrome finds nothing that prevents installing. The service worker keeps 95 files, none from `/api`.
+- The privacy page opened offline with the notice, and the notice went away with the connection.
+- `/api/auth/google` leads to Google. The commit is in the app. The log of the run shows no address of the database.
+
+A browser test can fail because Chrome downloads its spelling dictionary from `gvt1.com`. It happened once in `older-app`, and passed when run again.
+
 For ticket 37:
 
 - Never put back a version from before this ticket: it has no service worker file, so installed apps would stay on their version.
