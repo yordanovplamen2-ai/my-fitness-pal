@@ -3,12 +3,13 @@ import { type CalorieBar, daysBetween, type PeriodAverages } from '@calorie-trac
 import { TranslocoDirective } from '@jsverse/transloco';
 import { DayNames } from '../core/day-names';
 import { createCalorieAxis } from './calorie-axis';
-
-/** Which part of the period each date below the chart stands for. */
-const DATE_SHARES = [0, 1 / 3, 2 / 3, 1];
+import { findChartDates } from './chart-dates';
 
 /** How much of its days a bar fills. The rest is the gap to its neighbours. */
 const BAR_SHARE = 0.8;
+
+/** Lower bars, in percent of the chart, get a mark. Otherwise they would look like gaps. */
+const LOW_HEIGHT = 1.5;
 
 /**
  * Draws the calories of days or weeks as bars and the goal as a line, with a table of the values.
@@ -25,8 +26,6 @@ const BAR_SHARE = 0.8;
 })
 export class CalorieChart {
   readonly averages = input.required<PeriodAverages>();
-  /** Whether each bar is the average of a week. */
-  readonly weekly = input.required<boolean>();
 
   protected readonly names = inject(DayNames);
 
@@ -47,13 +46,13 @@ export class CalorieChart {
   protected readonly tickWidth = computed(() =>
     Math.max(...this.ticks().map(({ label }) => label.length)),
   );
-  protected readonly range = computed(() => ({
-    from: this.names.long(this.days()[0].day),
-    to: this.names.long(this.days()[this.days().length - 1].day),
+  private readonly firstDay = computed(() => this.days()[0].day);
+  private readonly lastDay = computed(() => this.days()[this.days().length - 1].day);
+  protected readonly ends = computed(() => ({
+    from: this.names.long(this.firstDay()),
+    to: this.names.long(this.lastDay()),
   }));
-  protected readonly dates = computed(() =>
-    DATE_SHARES.map((share) => this.days()[Math.round(share * (this.days().length - 1))].day),
-  );
+  protected readonly dates = computed(() => findChartDates(this.firstDay(), this.lastDay()));
   protected readonly bars = computed(() =>
     this.averages().bars.flatMap(({ firstDay, lastDay, calories, isToday }) => {
       if (calories === null) {
@@ -67,6 +66,7 @@ export class CalorieChart {
         x: start + (width * (1 - BAR_SHARE)) / 2,
         width: width * BAR_SHARE,
         height: 100 - y,
+        isLow: 100 - y < LOW_HEIGHT,
       };
     }),
   );
@@ -105,7 +105,7 @@ export class CalorieChart {
   );
 
   private nameOf({ firstDay, lastDay }: CalorieBar): string {
-    if (!this.weekly()) {
+    if (!this.averages().isWeekly) {
       return this.names.long(firstDay);
     }
     const [first, last] = [this.names.short(firstDay), this.names.short(lastDay)];
@@ -114,7 +114,7 @@ export class CalorieChart {
 
   /** Finds where a day starts. */
   private findX(day: string): number {
-    return (daysBetween(this.days()[0].day, day) / this.days().length) * 100;
+    return (daysBetween(this.firstDay(), day) / this.days().length) * 100;
   }
 
   private findY(calories: number): number {

@@ -11,7 +11,7 @@ import {
 import {
   addDays,
   averagesInPeriod,
-  MACROS,
+  CALORIES_AND_MACROS,
   MAX_TOTAL_DAYS,
   type Period,
 } from '@calorie-tracker/shared';
@@ -43,7 +43,7 @@ export class Averages {
   private readonly today = inject(CurrentDay).day;
   private readonly title = viewChild<ElementRef<HTMLElement>>('heading');
 
-  protected readonly nutrients = ['calories', ...MACROS] as const;
+  protected readonly nutrients = CALORIES_AND_MACROS;
 
   /** The days for every period, so that another period needs no request. */
   protected readonly loaded = resource({

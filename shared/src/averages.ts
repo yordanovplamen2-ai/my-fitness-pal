@@ -1,5 +1,5 @@
 import { weekOf } from './day';
-import { type Goals, MACROS, type Macros } from './goals';
+import { CALORIES_AND_MACROS, type Goals, type Macros } from './goals';
 import { roundNutrient } from './nutrition';
 import { type Period, PERIODS } from './weight';
 
@@ -54,7 +54,8 @@ export interface PeriodAverages {
   readonly goalsChanged: boolean;
   /** How many of these days were before the first goals. */
   readonly daysWithoutGoals: number;
-  /** One for each day, or for each week from Monday to Sunday in 3 months. */
+  /** Whether the bars are weeks from Monday to Sunday, as in 3 months, and not days. */
+  readonly isWeekly: boolean;
   readonly bars: readonly CalorieBar[];
 }
 
@@ -76,15 +77,16 @@ export function averagesInPeriod(totals: readonly DayTotals[], period: Period): 
     loggedDays: logged.length,
     eaten: average(logged.flatMap(({ eaten }) => eaten ?? [])),
     goals: average(goals),
-    goalsChanged: goals.some((one) => NAMES.some((name) => one[name] !== goals[0][name])),
+    goalsChanged: goals.some((one) =>
+      CALORIES_AND_MACROS.some((name) => one[name] !== goals[0][name]),
+    ),
     daysWithoutGoals: logged.length - goals.length,
+    isWeekly,
     bars: isWeekly
       ? splitIntoWeeks(past).map((week) => createBar(week, false))
       : all.map((day, index) => createBar([day], index === all.length - 1)),
   };
 }
-
-const NAMES = ['calories', ...MACROS] as const;
 
 function createBar(days: readonly DayTotals[], isToday: boolean): CalorieBar {
   const logged = days.filter(({ eaten }) => eaten);
@@ -115,7 +117,7 @@ function average(amounts: readonly EatenAmounts[]): EatenAmounts | null {
   if (amounts.length === 0) {
     return null;
   }
-  const averageOf = (name: (typeof NAMES)[number]) =>
+  const averageOf = (name: (typeof CALORIES_AND_MACROS)[number]) =>
     roundNutrient(name, amounts.reduce((sum, one) => sum + one[name], 0) / amounts.length);
   return {
     calories: averageOf('calories'),

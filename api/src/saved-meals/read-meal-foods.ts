@@ -3,7 +3,7 @@ import {
   findNameProblem,
   gramsInAmount,
   isPortions,
-  MACROS,
+  CALORIES_AND_MACROS,
   MAX_SAVED_MEAL_FOODS,
   type Nutrients,
   OPTIONAL_NUTRIENTS,
@@ -124,7 +124,7 @@ function readNutrients(value: Partial<Record<keyof Nutrients, unknown>>): Nutrie
     return [name, roundTo(amount, 3)] as const;
   };
   return Object.fromEntries([
-    ...(['calories', ...MACROS] as const).map(read),
+    ...CALORIES_AND_MACROS.map(read),
     ...OPTIONAL_NUTRIENTS.map((name) =>
       value[name] === null ? ([name, null] as const) : read(name),
     ),

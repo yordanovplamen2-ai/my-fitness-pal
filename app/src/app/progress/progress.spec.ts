@@ -524,7 +524,7 @@ describe('Progress', () => {
       );
       await choosePeriod('week');
 
-      expect([count('calorie-bar'), count('zero-bar'), count('today-bar')]).toEqual([2, 1, 1]);
+      expect([count('calorie-bar'), count('low-bar'), count('today-bar')]).toEqual([2, 1, 1]);
       expect([count('goal-line'), count('today-key')]).toEqual([1, 1]);
       expect([...root().querySelectorAll('[data-testid="calorie-tick"]')].at(0)?.textContent).toBe(
         '0',
@@ -612,6 +612,22 @@ describe('Progress', () => {
 
       await vi.waitFor(() => expect(find('averages-table')).not.toBeNull());
       expect(document.activeElement?.textContent).toBe('Averages');
+    });
+
+    it('should be there when the weights cannot be loaded', async () => {
+      (await expectRequest('GET', LOAD)).flush(null, FAILED);
+      (await expectRequest('GET', LOAD_DAYS)).flush({ days: createDays({ '2026-12-27': 2500 }) });
+
+      await vi.waitFor(() => expect(find('averages-table')).not.toBeNull());
+      expect(find('progress-error')).not.toBeNull();
+      await choosePeriod('week');
+      expect(count('calorie-bar')).toBe(1);
+    });
+
+    it('should mark very few calories, which would look like a gap', async () => {
+      await openWithDays(createDays({ '2026-12-26': 5, '2026-12-27': 2500, '2026-12-28': 0 }));
+
+      expect([count('calorie-bar'), count('low-bar'), count('today-key')]).toEqual([2, 2, 1]);
     });
 
     it('should show the chosen period when it was changed while loading', async () => {
