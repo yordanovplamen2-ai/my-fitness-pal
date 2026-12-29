@@ -6,6 +6,7 @@
   [save]="save"
   [(meal)]="meal"
   (saved)="added.emit($event)"
+  (closed)="correctChosen()"
 >
   @if (correctable(); as food) {
     <div class="correct">

@@ -52,6 +52,9 @@ export class AddFood {
   });
   protected readonly saving = computed(() => !!this.dialog()?.saving());
 
+  /** The food to correct once the dialog is gone. */
+  private toCorrect: Food | null = null;
+
   /** The key of the text that says why the last attempt failed. */
   protected readonly problem = signal('addFood.failed');
 
@@ -75,8 +78,17 @@ export class AddFood {
   }
 
   protected startCorrecting(food: Food): void {
+    this.toCorrect = food;
     this.dialog()?.close();
-    this.correct.emit(food);
+  }
+
+  /** Waits for the dialog to be gone, because it would take the focus from what opens. */
+  protected correctChosen(): void {
+    const food = this.toCorrect;
+    this.toCorrect = null;
+    if (food) {
+      this.correct.emit(food);
+    }
   }
 
   protected readonly save = async (
