@@ -57,7 +57,8 @@ export class FoodsApiService {
         `foods/open-food-facts${after}`,
       );
       products.push(...part.products);
-      if (next === null) {
+      // An earlier version of the API sends all at once, and no `next`.
+      if (!next) {
         return { ...part, products };
       }
       after = `?after=${next}`;

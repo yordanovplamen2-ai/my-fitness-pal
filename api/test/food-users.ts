@@ -27,10 +27,10 @@ export const BANITSA = {
   servings: [{ name: 'slice', grams: 120 }],
 };
 
-/** Makes the barcodes of many products. They start with 380 and are in ascending order. */
-export function createBarcodes(count: number): string[] {
+/** Makes the barcodes of many products. They are in ascending order. */
+export function createBarcodes(count: number, prefix = '380'): string[] {
   return Array.from({ length: count }, (_, index) => {
-    const digits = `380${String(index).padStart(9, '0')}`;
+    const digits = `${prefix}${String(index).padStart(9, '0')}`;
     const sum = [...digits].reduce((total, digit, i) => total + Number(digit) * (i % 2 ? 3 : 1), 0);
     return digits + String((10 - (sum % 10)) % 10);
   });

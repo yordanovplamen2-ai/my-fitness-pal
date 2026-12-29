@@ -69,6 +69,13 @@ describe('ProductListDownload', () => {
     await vi.waitFor(() => expect(status()).toBe(''));
   });
 
+  it('should work with an earlier version of the API, which sends all at once', async () => {
+    press();
+    (await expectRequest(FIRST)).flush({ products: [{ barcode: '1' }] });
+
+    await vi.waitFor(() => expect(saved).toHaveLength(1));
+  });
+
   it('should save nothing when a part fails, and work the next time', async () => {
     press();
     (await expectRequest(FIRST)).flush({ products: [], next: '96385074' });

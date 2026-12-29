@@ -343,11 +343,7 @@ describe('when the lookup fails', () => {
 });
 
 describe('the limits', () => {
-  const barcodes = Array.from({ length: 40 }, (_, index) => {
-    const digits = `381${String(index).padStart(9, '0')}`;
-    const sum = [...digits].reduce((total, digit, i) => total + Number(digit) * (i % 2 ? 3 : 1), 0);
-    return digits + String((10 - (sum % 10)) % 10);
-  });
+  const barcodes = createBarcodes(40, '381');
 
   it('should stop a user after some lookups within an hour, also at once', async () => {
     const [ana, boris] = [await start('ana'), await start('boris')];
@@ -457,6 +453,26 @@ describe('searching', () => {
     expect(found).toContainEqual(
       expect.objectContaining({ name: 'Banana', fromOpenFoodFacts: false }),
     );
+  });
+
+  it('should let only a few products come before our own foods', async () => {
+    const ana = await start('ana');
+    const values = { ...BANITSA, name: 'Brocc', isFromOpenFoodFacts: true };
+    await db.insert(foods).values(createBarcodes(40).map((barcode) => ({ ...values, barcode })));
+
+    // Ours only start with it, or have it with a typo.
+    for (const query of ['brocc', 'brocc banitsa']) {
+      const marks = (await search(ana, query)).map(({ fromOpenFoodFacts }) => fromOpenFoodFacts);
+
+      expect(marks.indexOf(false)).toBe(10);
+      expect(marks.slice(-15)).toEqual(Array(15).fill(true));
+      expect(marks.filter(Boolean)).toHaveLength(25);
+      await db
+        .update(foods)
+        .set({ name: 'Brocc Banitsa' })
+        .where(eq(foods.isFromOpenFoodFacts, true));
+      await add(ana, { name: 'Broccoli banitza' });
+    }
   });
 
   it('should show many products with nearly the same name, and still all other foods', async () => {

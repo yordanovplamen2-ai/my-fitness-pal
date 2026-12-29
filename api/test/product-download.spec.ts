@@ -1,7 +1,7 @@
 import { gzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { createProduct } from '../dev/fake-open-food-facts';
-import { DOWNLOAD_URL, downloadProducts } from '../src/foods/product-download';
+import { DOWNLOAD_URL, downloadProducts, readDownloadVersion } from '../src/foods/product-download';
 import { readProduct } from '../src/foods/read-product';
 
 const SOLD_HERE = { countries_tags: ['en:france', 'en:bulgaria'] };
@@ -78,6 +78,48 @@ describe('downloading the products', () => {
     expect(readProduct(found[0])).toEqual(readProduct(PRODUCT));
   });
 
+  it('should convert products in the older format', async () => {
+    const older = {
+      ...PRODUCT,
+      ...SOLD_HERE,
+      nutrition: undefined,
+      nutriments: {
+        energy_100g: 335,
+        proteins_100g: 2,
+        carbohydrates_100g: 12,
+        carbohydrates_serving: 24,
+        fat_100g: 2.5,
+        fat_modifier: '<',
+        fiber_100g: 0,
+        fiber_modifier: '-',
+        salt_100g: 0.21000000000000002,
+        salt_prepared_100g: 5,
+      },
+    };
+    const file = pack([
+      older,
+      { ...older, product_quantity_unit: 'ml' },
+      { ...older, nutriments: { ...older.nutriments, 'energy-kj_100g': 340 } },
+      { ...older, no_nutrition_data: 'on' },
+      { ...older, nutriments: undefined },
+    ]);
+
+    const found = (await readAll(serve(file))).map((product) => readProduct(product)?.food);
+
+    expect(found[0]).toMatchObject({
+      calories: 80,
+      protein: 2,
+      carbs: 12,
+      fat: 2.5,
+      fibre: null,
+      salt: 0.21,
+      servings: [],
+    });
+    expect(found[1]?.servings).toEqual([{ name: '100 ml', grams: 100 }]);
+    expect(found[2]?.calories).toBe(81);
+    expect(found.slice(3)).toEqual([null, null]);
+  });
+
   it('should say who asks, without personal details', async () => {
     const fake = serve(pack([PRODUCT]));
 
@@ -119,6 +161,34 @@ describe('downloading the products', () => {
 
     await expect(readAll(fake)).rejects.toThrow('replaced');
     expect(fake.requests).toHaveLength(2);
+  });
+
+  it('should pass on a line that is broken, to be counted', async () => {
+    const broken = '{"countries_tags":["en:bulgaria"]';
+    const fake = serve(gzipSync(`${broken}\n`));
+    const lines: string[] = [];
+
+    for await (const line of downloadProducts({
+      fetch: fake.fetch,
+      appVersion: 'test',
+      waitMs: 0,
+    })) {
+      lines.push(line);
+    }
+
+    expect(lines).toEqual([broken]);
+  });
+
+  it('should tell which file is there', async () => {
+    const answer = (init: ResponseInit) =>
+      readDownloadVersion({
+        fetch: () => Promise.resolve(new Response(null, init)),
+        appVersion: 'test',
+      });
+
+    expect(await answer({ headers: { ETag: '"a1-85"' } })).toBe('a1-85');
+    await expect(answer({ status: 503 })).rejects.toThrow('503');
+    await expect(answer({})).rejects.toThrow('200');
   });
 
   it('should give up after a few failures', async () => {

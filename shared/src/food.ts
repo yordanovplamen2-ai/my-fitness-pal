@@ -39,8 +39,8 @@ export interface SearchFoodsRequest {
  */
 export interface ProductListResponse {
   readonly products: readonly object[];
-  /** The last barcode of this part, or `null` when it is the last part. */
-  readonly next: string | null;
+  /** The last barcode of this part. It is `null` in the last part, and missing in an earlier version. */
+  readonly next?: string | null;
   /** The credit, the licence and the units. */
   readonly [about: string]: unknown;
 }
