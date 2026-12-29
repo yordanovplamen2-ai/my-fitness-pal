@@ -33,7 +33,11 @@ Decisions:
 - Only the step is in the address. The answers stay in the page, and are gone after a reload. Nothing is stored before the user saves.
 - Goals and answers are saved in one transaction, with one row per day, so a repeated request changes nothing.
 - The answers are kept when goals by hand replace the calculated ones, for the next run.
+- Changes to the result are kept when going back, until an answer changes.
+- Continue ignores a second tap for half a second on the step that it just opened, so a double tap skips no step.
 - The consent text already names what is stored: sex, age, height, activity and what is entered to calculate goals. It is unchanged.
+
+Checked by hand, locally in Chrome at 360 px, light and dark: the whole wizard, with the keyboard for the choices, Back, reload, double taps, saving while the database was stopped and again after, under 18, raised goals, and the API with answers out of range. No weight was logged.
 
 For later tickets:
 
@@ -46,3 +50,4 @@ For later tickets:
 Left for the user:
 
 - Decide whether the wizard should suggest fewer calories to users whose weight is already low for their height. The spec has no rule, so it does, down to the lowest suggestion.
+- Confirm that the calories go up when the carbs would be below 0. The spec only says that carbs are never below 0.
