@@ -83,7 +83,7 @@ describe('Consent', () => {
     expect(find('agree')).toBeNull();
     await submit();
 
-    (await expectRequest('DELETE', '/api/account?userId=ana-id')).flush(null);
+    (await expectRequest('DELETE', '/api/account?userId=ana-id&consented=false')).flush(null);
 
     await vi.waitFor(() => expect(find('sign-in-problem')).not.toBeNull());
     expect(TestBed.inject(Router).url).toBe('/?signInProblem=underAge');
@@ -92,7 +92,7 @@ describe('Consent', () => {
 
   it.each([
     ['POST', '/api/consent', ['at-least-14', 'agree']],
-    ['DELETE', '/api/account?userId=ana-id', ['under-14']],
+    ['DELETE', '/api/account?userId=ana-id&consented=false', ['under-14']],
   ])('should stay and say so when %s %s fails', async (method, url, choices) => {
     choices.forEach(choose);
     await submit();
@@ -101,5 +101,73 @@ describe('Consent', () => {
 
     await vi.waitFor(() => expect(find('consent-error')).not.toBeNull());
     expect(find('consent')).not.toBeNull();
+  });
+
+  describe('Delete account', () => {
+    // The dialog is a child of the body.
+    const findInDialog = (testId: string) =>
+      document.querySelector<HTMLElement>(`[data-testid="${testId}"]`);
+    const confirmDeletion = async () => {
+      findInDialog('delete-account-confirm')?.querySelector('button')?.click();
+      return expectRequest('DELETE', '/api/account?userId=ana-id&consented=false');
+    };
+
+    beforeEach(async () => {
+      // The address that the deletion leads to.
+      await harness.navigateByUrl('/');
+      choose('at-least-14');
+      await harness.fixture.whenStable();
+      find('delete-account')?.querySelector('button')?.click();
+      await vi.waitFor(() => expect(findInDialog('delete-account-text')).not.toBeNull());
+    });
+
+    it('should only name what a user without consent can have', () => {
+      const text = findInDialog('delete-account-text');
+
+      expect(text?.textContent).toContain('ana@example.com');
+      expect([...(text?.querySelectorAll('li') ?? [])].map((item) => item.textContent)).toEqual([
+        'Your email and Google account ID',
+        'Your sign-ins on all devices',
+      ]);
+      expect(text?.textContent).not.toContain('shared');
+    });
+
+    it('should delete the account and open the first page', async () => {
+      (await confirmDeletion()).flush(null);
+
+      await vi.waitFor(() => expect(find('sign-in')).not.toBeNull());
+      expect(TestBed.inject(Router).url).toBe('/');
+      expect(find('sign-in-problem')).toBeNull();
+      expect(find('consent')).toBeNull();
+      expect(findInDialog('delete-account-text')).toBeNull();
+    });
+
+    it('should stay, keep the answers and say so when it fails', async () => {
+      (await confirmDeletion()).flush(null, { status: 500, statusText: 'Server Error' });
+
+      await vi.waitFor(() => expect(findInDialog('delete-account-error')).not.toBeNull());
+      expect(find('at-least-14')?.querySelector('input')?.checked).toBe(true);
+    });
+
+    it('should lock the step while deleting, also when the dialog was closed with Escape', async () => {
+      const form = () => find('consent')?.querySelector('form');
+      const request = await confirmDeletion();
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      await vi.waitFor(() => expect(findInDialog('delete-account-text')).toBeNull());
+      expect(form()?.inert).toBe(true);
+      request.flush(null, { status: 500, statusText: 'Server Error' });
+
+      await vi.waitFor(() => expect(findInDialog('delete-account-error')).not.toBeNull());
+      expect(form()?.inert).toBe(false);
+    });
+
+    it('should leave only one button that removes the account under 14', async () => {
+      findInDialog('delete-account-cancel')?.querySelector('button')?.click();
+      await vi.waitFor(() => expect(findInDialog('delete-account-text')).toBeNull());
+      choose('under-14');
+
+      await vi.waitFor(() => expect(find('delete-account')).toBeNull());
+      expect(submitButton()?.textContent).toContain('Remove my account');
+    });
   });
 });

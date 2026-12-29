@@ -1,6 +1,6 @@
 <p-card *transloco="let t" data-testid="consent">
   <h1 data-testid="consent-title">{{ t('consent.title') }}</h1>
-  <form (ngSubmit)="submit()">
+  <form [inert]="deleting()" (ngSubmit)="submit()">
     <fieldset>
       <legend>{{ t('consent.age.question') }}</legend>
       <div class="choice" data-testid="at-least-14">
@@ -59,4 +59,11 @@
       data-testid="consent-submit"
     />
   </form>
+  <!-- "Under 14" has its own button that removes the account. -->
+  @if (!under14()) {
+    <div class="decline">
+      <p>{{ t('consent.decline') }}</p>
+      <app-delete-account plain [disabled]="sending()" [(deleting)]="deleting" />
+    </div>
+  }
 </p-card>

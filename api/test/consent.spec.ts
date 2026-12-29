@@ -189,6 +189,25 @@ describe('removing the account', () => {
     ]);
   });
 
+  it('should be refused from a tab that still shows the consent step after the user agreed', async () => {
+    const browser = await signIn();
+    const path = `/api/account?userId=${await readUserId(browser)}&consented=false`;
+    await consent(browser);
+
+    expect((await browser.request(path, { method: 'DELETE' })).status).toBe(409);
+
+    expect(await db.$count(users)).toBe(1);
+  });
+
+  it('should work without consent', async () => {
+    const browser = await signIn();
+    const path = `/api/account?userId=${await readUserId(browser)}&consented=false`;
+
+    expect((await browser.request(path, { method: 'DELETE' })).status).toBe(204);
+
+    expect(await db.$count(users)).toBe(0);
+  });
+
   it('should lead to a new account without consent at the next sign-in', async () => {
     const browser = await signIn();
     const earlierId = await readUserId(browser);

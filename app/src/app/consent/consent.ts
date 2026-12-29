@@ -8,6 +8,7 @@ import { Card } from 'primeng/card';
 import { Checkbox } from 'primeng/checkbox';
 import { Message } from 'primeng/message';
 import { RadioButton } from 'primeng/radiobutton';
+import { DeleteAccount } from '../account/delete-account';
 import { PrivacyLink } from '../privacy/privacy-link';
 import { SessionService } from '../session/session.service';
 import { ConsentAnswers } from './consent-answers';
@@ -21,6 +22,7 @@ import { ConsentAnswers } from './consent-answers';
     Button,
     Card,
     Checkbox,
+    DeleteAccount,
     FormsModule,
     Message,
     PrivacyLink,
@@ -44,6 +46,7 @@ export class Consent {
     () => this.under14() || (this.atLeast14() === true && this.agreed()),
   );
   protected readonly sending = signal(false);
+  protected readonly deleting = signal(false);
   protected readonly failed = signal(false);
 
   protected async submit(): Promise<void> {

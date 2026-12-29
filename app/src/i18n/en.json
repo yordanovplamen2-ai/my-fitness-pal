@@ -31,6 +31,7 @@
       "withdraw": "You can take back your consent at any time by deleting your account, which removes this data. Foods that you chose to share with everyone stay, without a link to you.",
       "agree": "I agree that my diet and weight data is stored for this"
     },
+    "decline": "If you don't agree, you can delete your account.",
     "continue": "Continue",
     "removeAccount": "Remove my account",
     "failed": "That did not work. Reload the page and try again."
@@ -541,7 +542,7 @@
       "items": [
         "You have to be at least 14. If you say that you are younger, your account is removed.",
         "The app stores data about your health only after you agree. You take that back by deleting your account. The app can’t be used without it.",
-        "If you sign in and don’t agree, your Google account ID, your email and your sign-in are already stored. Signing out does not delete the account. For now, it is only deleted when you choose “Under 14”, or in Settings, which opens after you agree."
+        "If you sign in and don’t agree, your Google account ID, your email and your sign-in are already stored. Signing out does not delete the account. You can delete it with “Delete account”, below the question whether you agree."
       ]
     },
     "policyOf": "Privacy policy of {{ name }}",
@@ -804,6 +805,7 @@
         "How often you looked something up in other food databases within an hour",
         "Your sign-ins on all devices"
       ],
+      "removedWithoutConsent": ["Your email and Google account ID", "Your sign-ins on all devices"],
       "whatStays": "Foods that you shared with everyone stay for others, without a link to you. Nobody can change them then. To remove them too, delete them under My foods first.",
       "cancel": "Cancel",
       "confirm": "Delete account",

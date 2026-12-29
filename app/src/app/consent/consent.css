@@ -18,3 +18,8 @@ h2 {
   gap: 0.5rem;
   margin: 1rem 0;
 }
+
+.decline {
+  margin-top: 2rem;
+  border-top: 1px solid var(--p-content-border-color);
+}

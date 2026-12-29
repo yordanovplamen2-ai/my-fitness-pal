@@ -19,7 +19,7 @@ describe('Settings', () => {
   };
   const expectRequest = (method: string, url: string) =>
     vi.waitFor(() => http.expectOne({ method, url }));
-  const expectDeletion = () => expectRequest('DELETE', '/api/account?userId=ana-id');
+  const expectDeletion = () => expectRequest('DELETE', '/api/account?userId=ana-id&consented=true');
 
   async function open(session: object | null, status = 200): Promise<void> {
     const page = harness.navigateByUrl('/settings');
