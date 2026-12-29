@@ -49,12 +49,9 @@ export class GoalWizardSteps {
     cy.get('[data-testid="wizard-skip"]').click();
   }
 
-  static getMinorText() {
-    return cy.get('[data-testid="wizard-minor"]');
-  }
-
-  static enterByHand() {
-    cy.get('[data-testid="wizard-by-hand"]').click();
+  /** Finds the text on why losing weight and gaining muscle are not offered under 18. */
+  static getGrowingText() {
+    return cy.get('[data-testid="wizard-growing"]');
   }
 
   static getExplanation() {

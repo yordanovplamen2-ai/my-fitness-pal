@@ -17,11 +17,24 @@ const PROFILE = {
   aim: 'lose',
   pace: 20,
 } as const;
+const TEEN_PROFILE = {
+  sex: 'male',
+  age: 16,
+  height: 173.3,
+  activity: 'teenLowActive',
+  aim: 'maintain',
+  pace: null,
+} as const;
 const NEW_USER = { userId: 'ana-id', profile: null, weight: null };
 const RETURNING: GoalWizardResponse = {
   userId: 'ana-id',
   profile: PROFILE,
   weight: { kilograms: 80, day: '2026-12-20' },
+};
+const RETURNING_TEEN: GoalWizardResponse = {
+  userId: 'ana-id',
+  profile: TEEN_PROFILE,
+  weight: { kilograms: 49.1, day: '2026-12-20' },
 };
 
 describe('GoalWizard', () => {
@@ -71,7 +84,7 @@ describe('GoalWizard', () => {
       return;
     }
     request.flush(start);
-    await expectStep('Step 1 of 3');
+    await expectStep('Step 1 of');
     await harness.fixture.whenStable();
   }
 
@@ -184,22 +197,143 @@ describe('GoalWizard', () => {
     expect(find('aim-problem')).not.toBeNull();
   });
 
-  it('should lead minors to goals by hand, without asking or sending more', async () => {
+  const isChosen = (testId: string) => find(testId)?.querySelector('input')?.checked;
+
+  it('should calculate maintenance calories at 14 to 17, and explain why there is no aim', async () => {
     await open(NEW_USER);
-    await enter('age', '17');
+    await enter('age', '16');
+    await choose('sex-male');
     await press('wizard-next');
 
-    await vi.waitFor(() => expect(find('wizard-minor')).not.toBeNull());
-    expect(find('wizard-by-hand')?.getAttribute('href')).toBe('/goals');
-    expect(find('height')).toBeNull();
+    await expectStep('Step 2 of 2');
+    expect(text('wizard-growing')).toContain('still growing');
+    expect(text('wizard-growing')).toContain('doctor or dietitian');
+    expect(find('wizard-skip')?.getAttribute('href')).toBe('/goals');
+    expect(find('activity')?.querySelectorAll('input')).toHaveLength(4);
 
-    // A typing mistake can be corrected.
+    await enter('height', '173,3');
+    await enter('wizard-weight', '49,1');
+    await choose('activity-teenLowActive');
+    await press('wizard-next');
+
+    await expectStep('Your goals to start with');
+    expect(text('wizard-explanation')).toContain('2,588 kcal');
+    expect(text('wizard-explanation')).toContain('growing');
+    expect(text('wizard-disclaimer')).toContain('not medical advice');
+    await press('goals-save');
+    const { request } = await expectRequest('PUT', '/api/goals');
+    expect(request.body).toMatchObject({
+      calories: 2588,
+      answers: { ...TEEN_PROFILE, weight: 49.1 },
+    });
+  });
+
+  it('should start with the last answers of a teenager', async () => {
+    await open(RETURNING_TEEN);
+    expect(text('wizard-step')).toContain('Step 1 of 2');
+    await press('wizard-next');
+    await expectStep('Step 2 of 2');
+    await harness.fixture.whenStable();
+
+    expect(isChosen('activity-teenLowActive')).toBe(true);
+    await press('wizard-next');
+    await expectStep('Your goals to start with');
+  });
+
+  it('should drop the activity, aim, pace and result of an adult under 18', async () => {
+    await openResult();
+    for (const step of ['Step 3 of 3', 'Step 2 of 3', 'Step 1 of 3']) {
+      await press('wizard-back');
+      await expectStep(step);
+    }
+    await enter('age', '');
+    await enter('age', '1');
+    await enter('age', '17');
+    expect(find('wizard-explanation')).toBeNull();
+    await press('wizard-next');
+
+    await expectStep('Step 2 of 2');
+    expect(find('activity')?.querySelector('input:checked')).toBeNull();
+    expect(find('activity-problem')).toBeNull();
+    await press('wizard-next');
+    expect(find('activity-problem')).not.toBeNull();
+    await choose('activity-teenInactive');
+    await press('wizard-next');
+
+    await expectStep('Your goals to start with');
+    await press('goals-save');
+    const { request } = await expectRequest('PUT', '/api/goals');
+    expect(request.body).toMatchObject({
+      answers: { age: 17, activity: 'teenInactive', aim: 'maintain', pace: null },
+    });
+  });
+
+  it('should ask a teenager who turned 18 for the activity and the aim', async () => {
+    await open(RETURNING_TEEN);
+    await press('wizard-next');
+    await expectStep('Step 2 of 2');
+    await press('wizard-next');
+    await expectStep('Your goals to start with');
     await press('wizard-back');
-    await expectStep('Step 1 of 3');
+    await expectStep('Step 2 of 2');
+    await press('wizard-back');
+    await expectStep('Step 1 of 2');
     await enter('age', '18');
-    await choose('sex-female');
+    expect(find('wizard-explanation')).toBeNull();
+    await press('wizard-next');
+
+    await expectStep('Step 2 of 3');
+    expect(find('wizard-growing')).toBeNull();
+    expect(find('activity')?.querySelectorAll('input')).toHaveLength(5);
+    expect(find('activity')?.querySelector('input:checked')).toBeNull();
+    await choose('activity-light');
+    await press('wizard-next');
+
+    await expectStep('Step 3 of 3');
+    expect(find('aim')?.querySelector('input:checked')).toBeNull();
+    expect(find('aim-problem')).toBeNull();
+  });
+
+  it('should keep the answers when the age stays on the same side of 18', async () => {
+    await open(RETURNING);
+    await enter('age', '');
+    await enter('age', '3');
+    await enter('age', '31');
     await press('wizard-next');
     await expectStep('Step 2 of 3');
+    await harness.fixture.whenStable();
+
+    expect(isChosen('activity-moderate')).toBe(true);
+    await press('wizard-next');
+    await expectStep('Step 3 of 3');
+    await harness.fixture.whenStable();
+    expect(isChosen('pace-20')).toBe(true);
+  });
+
+  it('should have a lower limit for the weight at 14 to 17', async () => {
+    await open(RETURNING_TEEN);
+    await press('wizard-next');
+    await expectStep('Step 2 of 2');
+    await enter('wizard-weight', '250.1');
+    await press('wizard-next');
+
+    expect(text('wizard-weight-problem')).toContain('30 to 250');
+  });
+
+  it('should correct the address when it names a step that a teenager does not have', async () => {
+    await open(RETURNING);
+    await press('wizard-next');
+    await expectStep('Step 2 of 3');
+    await press('wizard-next');
+    await expectStep('Step 3 of 3');
+    TestBed.inject(Location).historyGo(-2);
+    await expectStep('Step 1 of 3');
+    await enter('age', '16');
+
+    TestBed.inject(Location).historyGo(2);
+
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/goal-wizard'));
+    expect(text('wizard-step')).toContain('Step 1 of 2');
   });
 
   it('should start with the last answers and weight, and say where the weight is from', async () => {

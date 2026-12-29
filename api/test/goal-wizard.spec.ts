@@ -24,6 +24,15 @@ const PROFILE = {
   pace: 20,
 };
 const ANSWERS = { ...PROFILE, weight: 80.4 };
+const TEEN_PROFILE = {
+  sex: 'female',
+  age: 16,
+  height: 161.6,
+  activity: 'teenActive',
+  aim: 'maintain',
+  pace: null,
+};
+const TEEN_ANSWERS = { ...TEEN_PROFILE, weight: 60 };
 
 function setTime(now: string): void {
   // Only the date, because the database connection needs real timers.
@@ -83,6 +92,46 @@ describe('the goal wizard', () => {
       profile: PROFILE,
       weight: { day: TODAY, kilograms: 80.4 },
     });
+  });
+
+  it('should save the goals and answers of a user aged 14 to 17', async () => {
+    const user = await start('ana');
+
+    expect(await save(user, TEEN_ANSWERS)).toBe(204);
+
+    expect(await db.select().from(goals)).toMatchObject([{ ...GOALS, calculationWeight: 60 }]);
+    expect(await read(user)).toEqual({
+      profile: TEEN_PROFILE,
+      weight: { day: TODAY, kilograms: 60 },
+    });
+  });
+
+  it.each([
+    [{ age: 13 }],
+    [{ age: 18 }],
+    [{ aim: 'lose', pace: 10 }],
+    [{ aim: 'gain', pace: 5 }],
+    [{ aim: 'lose' }],
+    [{ pace: 10 }],
+    [{ activity: 'active' }],
+    [{ weight: 250.1 }],
+  ])('should refuse the answers of a teenager with %j, and store nothing', async (wrong) => {
+    const user = await start('ana');
+
+    expect(await save(user, { ...TEEN_ANSWERS, ...wrong })).toBe(400);
+
+    expect([await db.$count(goals), await db.$count(profiles)]).toEqual([0, 0]);
+  });
+
+  it('should let a user aged 14 to 17 enter goals by hand', async () => {
+    const user = await start('ana');
+    await save(user, TEEN_ANSWERS);
+
+    expect(await save(user, undefined, { calories: 1900 })).toBe(204);
+
+    expect(await db.select().from(goals)).toMatchObject([
+      { calories: 1900, calculationWeight: null },
+    ]);
   });
 
   it('should save goals that the user changed', async () => {

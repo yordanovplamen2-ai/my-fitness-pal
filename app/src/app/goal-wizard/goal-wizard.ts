@@ -24,11 +24,13 @@ import {
   calculateGoals,
   FAT_PERCENTAGE,
   type GoalWizardResponse,
-  isAdultAnswers,
+  isWizardAnswers,
   PACES,
   parseWizardNumber,
   type Sex,
   SEXES,
+  TEEN_ACTIVITIES,
+  TEEN_LIMITS,
   WIZARD_LIMITS,
   type WizardAnswers,
   type WizardNumber,
@@ -51,14 +53,26 @@ import { type Choice, WizardChoice } from './wizard-choice';
 
 type Field = keyof WizardAnswers;
 
-/** The steps in their order, with the answers that each one asks for. */
-const STEPS: readonly { readonly name: string; readonly fields: readonly Field[] }[] = [
-  // The age comes first, because the wizard asks minors for nothing else.
+interface Step {
+  readonly name: string;
+  /** The answers that it asks for. */
+  readonly fields: readonly Field[];
+}
+
+/** The steps in their order. */
+const ADULT_STEPS: readonly Step[] = [
+  // The age comes first, because the next steps depend on it.
   { name: 'person', fields: ['age', 'sex'] },
   { name: 'body', fields: ['height', 'weight', 'activity'] },
   { name: 'aim', fields: ['aim', 'pace'] },
   { name: 'result', fields: [] },
 ];
+
+/** The steps at ages 14 to 17, when the only aim is to maintain the weight. */
+const TEEN_STEPS = ADULT_STEPS.filter(({ name }) => name !== 'aim');
+
+/** The answers that mean something else, or nothing, on the other side of 18. */
+const AGE_DEPENDENT: readonly Field[] = ['activity', 'aim', 'pace'];
 
 /** A second tap on Continue within this time is a double tap, and not meant for the next step. */
 const DOUBLE_TAP_MS = 500;
@@ -115,10 +129,6 @@ export class GoalWizard {
 
   protected readonly names = inject(DayNames);
   protected readonly fatPercentage = FAT_PERCENTAGE;
-  protected readonly limits = WIZARD_LIMITS;
-  /** How many steps ask for something. */
-  protected readonly questionSteps = STEPS.length - 1;
-
   protected readonly loaded = resource({
     // Loads again for another user, and not while nobody is signed in.
     params: () => this.session.userId(),
@@ -131,8 +141,22 @@ export class GoalWizard {
   protected readonly form = linkedSignal(() =>
     toForm(this.loaded.hasValue() ? this.loaded.value() : null),
   );
+  /** Whether the last age that could be read is below 18. It is kept while another one is typed. */
+  protected readonly isTeen = linkedSignal(() => {
+    const profile = this.loaded.hasValue() ? this.loaded.value().profile : null;
+    return profile !== null && profile.age < ADULT_AGE;
+  });
+  protected readonly limits = computed(() => (this.isTeen() ? TEEN_LIMITS : WIZARD_LIMITS));
+  private readonly steps = computed(() => (this.isTeen() ? TEEN_STEPS : ADULT_STEPS));
+  /** How many steps ask for something. */
+  protected readonly questionSteps = computed(() => this.steps().length - 1);
+
   protected readonly sexes = this.createChoices(SEXES, 'person.sexes');
-  protected readonly activities = this.createChoices(ACTIVITIES, 'body.activities');
+  private readonly adultActivities = this.createChoices(ACTIVITIES, 'body.activities');
+  private readonly teenActivities = this.createChoices(TEEN_ACTIVITIES, 'body.teenActivities');
+  protected readonly activities = computed<readonly Choice<Activity>[]>(() =>
+    this.isTeen() ? this.teenActivities() : this.adultActivities(),
+  );
   protected readonly aims = this.createChoices(AIMS, 'aim.aims');
   private readonly losePaces = this.createChoices(PACES.lose, 'aim.losePaces');
   private readonly gainPaces = this.createChoices(PACES.gain, 'aim.gainPaces');
@@ -149,18 +173,18 @@ export class GoalWizard {
   private blocked = { index: -1, until: 0 };
 
   private readonly answers = computed(() => {
-    const form = this.form();
+    const [form, limits] = [this.form(), this.limits()];
     return {
       ...form,
-      age: parseWizardNumber('age', form.age),
-      height: parseWizardNumber('height', form.height),
-      weight: parseWizardNumber('weight', form.weight),
+      age: parseWizardNumber('age', form.age, limits),
+      height: parseWizardNumber('height', form.height, limits),
+      weight: parseWizardNumber('weight', form.weight, limits),
     };
   });
-  /** All answers of an adult, or `null` while some are missing. */
+  /** All answers, or `null` while some are missing. */
   protected readonly completeAnswers = computed(() => {
     const answers = this.answers();
-    return isAdultAnswers(answers) ? answers : null;
+    return isWizardAnswers(answers) ? answers : null;
   });
   /** It stays the same until an answer changes, so that changes to the goals are kept. */
   protected readonly calculated = computed(
@@ -171,12 +195,8 @@ export class GoalWizard {
     { equal: (a, b) => JSON.stringify(a) === JSON.stringify(b) },
   );
   /** Whether the user has seen the result, which then stays in the page during other steps. */
-  protected readonly hasResult = computed(() => this.reached() === STEPS.length - 1);
+  protected readonly hasResult = computed(() => this.reached() === this.steps().length - 1);
 
-  private readonly isMinor = computed(() => {
-    const { age } = this.answers();
-    return age !== null && age < ADULT_AGE;
-  });
   /** What the raised calories mean for the weight, or `null` when they are as wanted. */
   protected readonly effect = computed(() => {
     const [result, { aim }] = [this.calculated(), this.form()];
@@ -190,22 +210,21 @@ export class GoalWizard {
   private readonly wantedStep = computed(() =>
     Math.max(
       0,
-      STEPS.findIndex(({ name }) => name === this.step()),
+      this.steps().findIndex(({ name }) => name === this.step()),
     ),
   );
   private readonly stepIndex = computed(() => {
-    const incomplete = STEPS.findIndex((_, index) => !this.isComplete(index));
+    const steps = this.steps();
+    const incomplete = steps.findIndex((step) => !this.isComplete(step));
     return Math.min(
       this.wantedStep(),
       this.reached(),
-      incomplete < 0 ? STEPS.length - 1 : incomplete,
+      incomplete < 0 ? steps.length - 1 : incomplete,
     );
   });
   protected readonly stepNumber = computed(() => this.stepIndex() + 1);
-  /** What is shown. Minors get no further than their age. */
-  protected readonly view = computed(() =>
-    this.isMinor() && this.stepIndex() > 0 ? 'minor' : STEPS[this.stepIndex()].name,
-  );
+  /** The name of the step that is shown. */
+  protected readonly view = computed(() => this.steps()[this.stepIndex()].name);
 
   constructor() {
     let shown: string | null = null;
@@ -219,10 +238,12 @@ export class GoalWizard {
       }
       shown = view;
     });
-    // Corrects the address when it names a step that is not open yet, such as after a reload.
+    // Corrects the address when it names a step that is not open yet, such as after a reload, or
+    // that does not exist at this age.
     effect(() => {
       const index = this.stepIndex();
-      if (this.loaded.hasValue() && this.wantedStep() > index) {
+      const name = index > 0 ? this.steps()[index].name : undefined;
+      if (this.loaded.hasValue() && this.step() !== name) {
         untracked(() => void this.openStep(index, true));
       }
     });
@@ -232,8 +253,22 @@ export class GoalWizard {
     return calories.toLocaleString();
   }
 
-  protected setText(field: WizardNumber, text: string): void {
+  protected setText(field: 'height' | 'weight', text: string): void {
     this.choose({ [field]: text });
+  }
+
+  /** Asks again for the answers that depend on it when the user is now on the other side of 18. */
+  protected setAge(text: string): void {
+    this.choose({ age: text });
+    const { age } = this.answers();
+    const isTeen = age === null ? this.isTeen() : age < ADULT_AGE;
+    if (isTeen === this.isTeen()) {
+      return;
+    }
+    this.isTeen.set(isTeen);
+    this.choose({ activity: null, aim: isTeen ? 'maintain' : null, pace: null });
+    this.unvisit(AGE_DEPENDENT);
+    this.reached.set(0);
   }
 
   protected choose(answer: Partial<Form>): void {
@@ -244,7 +279,7 @@ export class GoalWizard {
   /** Another aim has other paces, so the pace is asked again. */
   protected chooseAim(aim: Aim | null): void {
     this.choose({ aim, pace: null });
-    this.visited.update((visited) => new Set([...visited].filter((field) => field !== 'pace')));
+    this.unvisit(['pace']);
   }
 
   /** Shows the problem of a field that the user left. An empty one can still be filled in. */
@@ -268,8 +303,9 @@ export class GoalWizard {
     if (index === this.blocked.index && Date.now() < this.blocked.until) {
       return;
     }
-    this.visit(STEPS[index].fields);
-    if (!this.isComplete(index)) {
+    const step = this.steps()[index];
+    this.visit(step.fields);
+    if (!this.isComplete(step)) {
       this.focusLater('input[aria-invalid="true"], [aria-invalid="true"] input');
       return;
     }
@@ -279,7 +315,7 @@ export class GoalWizard {
   }
 
   protected async back(): Promise<void> {
-    await this.openStep(this.view() === 'minor' ? 0 : this.stepIndex() - 1);
+    await this.openStep(this.stepIndex() - 1);
   }
 
   /** Leaves the wizard, unless the user went back while the goals were being saved. */
@@ -304,7 +340,7 @@ export class GoalWizard {
   private async openStep(index: number, replaceUrl = false): Promise<void> {
     await this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: index > 0 ? { step: STEPS[index].name } : {},
+      queryParams: index > 0 ? { step: this.steps()[index].name } : {},
       replaceUrl,
     });
   }
@@ -321,10 +357,13 @@ export class GoalWizard {
     this.visited.update((visited) => new Set([...visited, ...fields]));
   }
 
-  /** Checks the answers of a step. Minors only need to give their age. */
-  private isComplete(index: number): boolean {
-    const { fields } = STEPS[index];
-    return fields.every((field) => (this.isMinor() && field === 'sex') || this.isValid(field));
+  /** Hides the problems of fields until they are visited again. */
+  private unvisit(fields: readonly Field[]): void {
+    this.visited.update((visited) => new Set([...visited].filter((it) => !fields.includes(it))));
+  }
+
+  private isComplete({ fields }: Step): boolean {
+    return fields.every((field) => this.isValid(field));
   }
 
   private isValid(field: Field): boolean {
