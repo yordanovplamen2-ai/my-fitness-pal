@@ -118,9 +118,12 @@ export class MealPage {
   protected readonly busy = signal<string | null>(null);
 
   protected edit(entry: Entry): void {
-    const { name, servings, amount, serving, meal } = entry;
+    const { name, servings, isSavedMeal, amount, serving, meal } = entry;
     const per100g = nutrientsPer100g(entry.nutrients, entry.grams);
-    this.dialog()?.open({ entry, name, servings, ...per100g }, { amount, serving, meal });
+    this.dialog()?.open(
+      { entry, name, servings, isSavedMeal, ...per100g },
+      { amount, serving, meal },
+    );
   }
 
   protected readonly change = async (
@@ -221,6 +224,7 @@ function describe(entry: Entry) {
     name: entry.name,
     amount: entry.amount.toLocaleString(),
     serving: entry.serving,
+    isSavedMeal: entry.isSavedMeal,
     grams: entry.grams.toLocaleString(),
     calories: roundNutrient('calories', entry.nutrients.calories).toLocaleString(),
   };

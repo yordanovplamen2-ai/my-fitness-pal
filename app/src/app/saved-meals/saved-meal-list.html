@@ -1,0 +1,36 @@
+<section *transloco="let t" data-testid="saved-meal-list">
+  <h2 #heading tabindex="-1">{{ t('savedMeals.title') }}</h2>
+  @if (loaded.error()) {
+    <div data-testid="saved-meals-error">
+      <app-load-error
+        [text]="t('savedMeals.loadError')"
+        [retrying]="restarting() || loaded.isLoading()"
+        (retry)="retry()"
+      />
+    </div>
+  } @else if (rows(); as rows) {
+    <p>{{ rows.length > 0 ? t('savedMeals.hint') : t('savedMeals.empty') }}</p>
+    <a pButton routerLink="/saved-meals/new" data-testid="add-saved-meal">{{
+      t('savedMeals.add')
+    }}</a>
+    @if (rows.length > 0) {
+      <ul>
+        @for (savedMeal of rows; track savedMeal.id) {
+          <li>
+            <a class="food" [routerLink]="['/saved-meals', savedMeal.id]" data-testid="saved-meal">
+              <span class="name">{{ savedMeal.name }}</span>
+              <span class="serving">{{ savedMeal.foods }}</span>
+              <span class="calories">{{
+                t('foods.calories', { calories: savedMeal.calories })
+              }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    }
+  } @else {
+    <div role="status" [attr.aria-label]="t('app.loading')">
+      <p-skeleton height="6rem" />
+    </div>
+  }
+</section>

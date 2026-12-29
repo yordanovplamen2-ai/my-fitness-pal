@@ -4,8 +4,11 @@ import {
   type Entry,
   type FrequentFood,
   type Meal,
+  PORTION,
   roundNutrient,
   roundTo,
+  type SavedMeal,
+  type SaveEntryRequest,
   type SessionResponse,
 } from '@calorie-tracker/shared';
 import { CurrentDay } from '../core/current-day';
@@ -13,15 +16,19 @@ import { SelectedDay } from '../core/selected-day';
 import { EntriesApiService } from '../diary/entries-api.service';
 import { SessionService } from '../session/session.service';
 
+/** What one tap adds: the usual amount of a food, or a portion of a saved meal. */
+export type Tappable = FrequentFood | SavedMeal;
+
 /** Why a food was not added. */
 const PROBLEMS = ['failed', 'gone', 'changed'] as const;
 export type AdditionProblem = (typeof PROBLEMS)[number];
 
-/** One amount of a food that the user added since the page was opened. */
+/** One amount of a food or saved meal that the user added since the page was opened. */
 export interface Addition {
   /** The ID of the entry. */
   readonly id: string;
-  readonly foodId: string | null;
+  /** The ID of the food or saved meal, or `null` when it was deleted. */
+  readonly sourceId: string | null;
   readonly name: string;
   readonly day: string;
   readonly meal: Meal;
@@ -41,7 +48,7 @@ export interface Tally {
 }
 
 /**
- * Adds foods to the diary and undoes the last one. Provide it in a page, which it belongs to.
+ * Adds foods and saved meals to the diary and undoes the last one. Provide it in a page, which it belongs to.
  *
  * Each addition is an entry of its own, with an ID that a repeated request keeps. So several can be
  * saved at once, and none is lost or stored twice.
@@ -72,16 +79,20 @@ export class Additions {
     if (!last?.entry) {
       return null;
     }
-    const { foodId, day, meal, state, entry } = last;
-    const tally = this.tally(foodId, day, meal);
+    const { sourceId, day, meal, state, entry } = last;
+    const tally = this.tally(sourceId, day, meal);
     const isRepeated = state === 'added' && tally !== null && tally.count > 1;
     return {
-      key: isRepeated ? 'foods.addedAgain' : `foods.${state}`,
+      key: isRepeated
+        ? entry.isSavedMeal
+          ? 'foods.portionAddedAgain'
+          : 'foods.addedAgain'
+        : `foods.${state}`,
       name: entry.name,
       meal: `today.meal.${meal}`,
       calories: roundNutrient('calories', entry.nutrients.calories).toLocaleString(),
       // Makes each addition a new text, which screen readers read.
-      total: tally?.grams.toLocaleString(),
+      total: (entry.isSavedMeal ? tally?.amount : tally?.grams)?.toLocaleString(),
       undoable: state !== 'undone',
     };
   });
@@ -90,14 +101,14 @@ export class Additions {
   private readonly running = new Map<string, Promise<void>>();
 
   /**
-   * Adds the usual amount of a food to the selected day. When the food could not be added to the same
-   * meal before, it tries that again, because the food can have been stored without an answer.
+   * Adds the usual amount of a food, or a saved meal, to the selected day. When it could not be added
+   * to the same meal before, it tries that again, because it can have been stored without an answer.
    *
-   * @param food - The food.
+   * @param source - The food or saved meal.
    * @param meal - The meal.
    * @returns The addition once it is stored or has failed, or `undefined` when nobody is signed in.
    */
-  async add(food: FrequentFood, meal: Meal): Promise<Addition | undefined> {
+  async add(source: Tappable, meal: Meal): Promise<Addition | undefined> {
     const user = this.readUser();
     if (!user) {
       return undefined;
@@ -105,12 +116,12 @@ export class Additions {
     // Midnight can have passed some seconds ago, and the page has to show the new day then.
     this.currentDay.update();
     const day = this.selected.readForLogging();
-    const failed = this.findFailed(food.id, day, meal);
+    const failed = this.findFailed(source.id, day, meal);
     // Undo removes it soon.
     const id = failed && failed.id !== this.undoingId() ? failed.id : crypto.randomUUID();
-    const { id: foodId, name } = food;
-    this.moveToEnd({ id, foodId, name, day, meal, state: 'saving', entry: null });
-    await this.track(id, this.save(user, id, food, day, meal));
+    const { id: sourceId, name } = source;
+    this.moveToEnd({ id, sourceId, name, day, meal, state: 'saving', entry: null });
+    await this.track(id, this.save(user, id, source, day, meal));
     return this.list().find((addition) => addition.id === id);
   }
 
@@ -121,8 +132,9 @@ export class Additions {
    * @param day - Its day.
    */
   record(entry: Entry, day: string): void {
-    const { id, foodId, name, meal } = entry;
-    this.moveToEnd({ id, foodId, name, day, meal, state: 'added', entry });
+    const { id, name, meal } = entry;
+    const sourceId = entry.foodId ?? entry.savedMealId;
+    this.moveToEnd({ id, sourceId, name, day, meal, state: 'added', entry });
   }
 
   /** Removes what was added last. When it is still being saved, it waits for that. */
@@ -157,30 +169,30 @@ export class Additions {
   }
 
   /**
-   * Finds a food that could not be added.
+   * Finds a food or saved meal that could not be added.
    *
-   * @param foodId - The food.
+   * @param sourceId - Its ID.
    * @param day - The day.
    * @param meal - The meal.
    * @returns The first such addition, or `undefined` when there is none.
    */
-  findFailed(foodId: string, day: string, meal: Meal | null) {
+  findFailed(sourceId: string, day: string, meal: Meal | null) {
     return this.list()
       .filter(hasFailed)
-      .find((other) => other.foodId === foodId && other.day === day && other.meal === meal);
+      .find((other) => other.sourceId === sourceId && other.day === day && other.meal === meal);
   }
 
   /**
-   * Adds up what was added of a food, without what was undone.
+   * Adds up what was added of a food or saved meal, without what was undone.
    *
-   * @param foodId - The food.
+   * @param sourceId - Its ID.
    * @param day - The day.
    * @param meal - The meal.
    * @returns The amount, or `null` when there is none.
    */
-  tally(foodId: string | null, day: string, meal: Meal | null): Tally | null {
+  tally(sourceId: string | null, day: string, meal: Meal | null): Tally | null {
     const entries = this.list().flatMap((addition) =>
-      addition.foodId === foodId &&
+      addition.sourceId === sourceId &&
       addition.day === day &&
       addition.meal === meal &&
       isStored(addition)
@@ -208,13 +220,12 @@ export class Additions {
   private async save(
     user: SessionResponse,
     id: string,
-    food: FrequentFood,
+    source: Tappable,
     day: string,
     meal: Meal,
   ): Promise<void> {
-    const { amount, serving } = food.usual;
     try {
-      const values = { day, meal, foodId: food.id, amount, serving };
+      const values = { day, meal, ...describeAmount(source) };
       this.change(id, { state: 'added', entry: await this.api.saveEntry(user, id, values) });
     } catch (error) {
       // The answer can be lost after the food was stored.
@@ -311,6 +322,16 @@ export function hasFailed(
   addition: Addition,
 ): addition is Addition & { readonly state: AdditionProblem } {
   return (PROBLEMS as readonly string[]).includes(addition.state);
+}
+
+function describeAmount(
+  source: Tappable,
+): Pick<SaveEntryRequest, 'foodId' | 'savedMealId' | 'amount' | 'serving'> {
+  if ('foods' in source) {
+    return { savedMealId: source.id, amount: 1, serving: PORTION };
+  }
+  const { amount, serving } = source.usual;
+  return { foodId: source.id, amount, serving };
 }
 
 function describeProblem(error: unknown): AdditionProblem {

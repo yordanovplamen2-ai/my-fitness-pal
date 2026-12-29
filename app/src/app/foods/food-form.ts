@@ -26,7 +26,6 @@ import {
   isShopBarcode,
   MACROS,
   MAX_MY_FOODS,
-  MAX_SAVE_ATTEMPTS,
   type MyFood,
   type Nutrients,
   OPTIONAL_NUTRIENTS,
@@ -36,6 +35,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { Button, ButtonDirective } from 'primeng/button';
 import { Checkbox } from 'primeng/checkbox';
 import { Message } from 'primeng/message';
+import { addAttempt, type SaveAttempt, toRevisions } from '../core/save-attempts';
 import { SessionService } from '../session/session.service';
 import { FoodFormField } from './food-form-field';
 import { OpenFoodFactsCredit } from './open-food-facts-credit';
@@ -52,13 +52,6 @@ interface ServingTexts {
   readonly key: number;
   readonly name: string;
   readonly grams: string;
-}
-
-/** A save that was sent. */
-interface Attempt {
-  readonly revision: string;
-  /** The food as JSON. */
-  readonly content: string;
 }
 
 /** What the form can start with. */
@@ -122,7 +115,7 @@ export class FoodForm {
   /** Where the food is stored. It stays the same until then, so that several attempts add one. */
   protected readonly foodId = computed(() => this.food()?.id ?? crypto.randomUUID());
   /** The saves without an answer so far. Each can be stored already. */
-  private readonly attempts = linkedSignal<unknown, readonly Attempt[]>({
+  private readonly attempts = linkedSignal<unknown, readonly SaveAttempt[]>({
     source: this.food,
     computation: () => [],
   });
@@ -313,19 +306,9 @@ export class FoodForm {
     return this.save();
   }
 
-  /** Names the next save. The same food keeps its revision, and a changed one gets another. */
   private nextRevisions(food: object) {
-    const content = JSON.stringify(food);
-    if (this.attempts().at(-1)?.content !== content) {
-      const attempt = { revision: crypto.randomUUID(), content };
-      this.attempts.update((attempts) => [...attempts, attempt].slice(-MAX_SAVE_ATTEMPTS));
-    }
-    const revisions = this.attempts().map(({ revision }) => revision);
-    return {
-      basedOn: this.food()?.revision ?? null,
-      revision: revisions[revisions.length - 1],
-      attempts: revisions.slice(0, -1),
-    };
+    this.attempts.update((attempts) => addAttempt(attempts, food));
+    return toRevisions(this.food()?.revision ?? null, this.attempts());
   }
 
   private isVisited(...fields: readonly string[]): boolean {

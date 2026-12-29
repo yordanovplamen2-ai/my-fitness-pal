@@ -1,0 +1,45 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  type ElementRef,
+  inject,
+  resource,
+  viewChild,
+} from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { ButtonDirective } from 'primeng/button';
+import { Skeleton } from 'primeng/skeleton';
+import { injectRetry } from '../core/inject-retry';
+import { LoadError } from '../core/load-error';
+import { SessionService } from '../session/session.service';
+import { describeSavedMeal } from './describe-saved-meal';
+import { SavedMealsApiService } from './saved-meals-api.service';
+
+/**
+ * Lists the user's saved meals, with links to add and change them.
+ */
+@Component({
+  selector: 'app-saved-meal-list',
+  imports: [ButtonDirective, LoadError, RouterLink, Skeleton, TranslocoDirective],
+  templateUrl: './saved-meal-list.html',
+  styleUrls: ['../diary/food-row.css', './saved-meal-list.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class SavedMealList {
+  private readonly api = inject(SavedMealsApiService);
+  private readonly session = inject(SessionService);
+  private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
+
+  protected readonly loaded = resource({
+    params: this.session.userId,
+    loader: () => this.api.getSavedMeals(),
+  });
+  protected readonly rows = computed(() =>
+    this.loaded.hasValue() ? this.loaded.value().map(describeSavedMeal) : null,
+  );
+  protected readonly retry = injectRetry(this.loaded, this.heading);
+  /** Whether it is being checked again who is signed in. */
+  protected readonly restarting = this.session.restarting;
+}

@@ -174,6 +174,7 @@ describe('Settings', () => {
         'Your goals, with all earlier ones',
         'Your diary, with all the food you logged',
         'The foods you added and did not share, with your corrected copies',
+        'Your saved meals',
         'Your settings',
         'How often you looked something up in other food databases within an hour',
         'Your sign-ins on all devices',

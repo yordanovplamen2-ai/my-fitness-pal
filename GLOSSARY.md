@@ -53,8 +53,8 @@ The amount of a frequent food that the user logged most often lately, in grams o
 _Avoid_: Default amount, last amount
 
 **Saved meal**:
-A named list of foods and amounts that makes one or more portions.
-_Avoid_: Recipe
+A named list of foods and amounts that makes one or more portions and is logged as one entry. Only its owner can see it. It uses its foods as they are now.
+_Avoid_: Recipe, set
 
 **Portion**:
 An equal share of a saved meal.

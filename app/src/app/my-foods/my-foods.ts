@@ -26,13 +26,14 @@ import { FoodList, type LoggableFood } from '../foods/food-list';
 import { MyFoodsApiService } from '../foods/my-foods-api.service';
 import { OpenFoodFactsCredit } from '../foods/open-food-facts-credit';
 import { reloadAfterSave } from '../foods/reload-after-save';
+import { SavedMealList } from '../saved-meals/saved-meal-list';
 import { SessionService } from '../session/session.service';
 
 /** In the address in place of a food's ID, for a new food. */
 const NEW = 'new';
 
-/** What happened last to a food. */
-interface LastChange {
+/** What happened last to a food or a saved meal. */
+export interface LastChange {
   readonly name: string;
   readonly state: 'saved' | 'deleted';
 }
@@ -43,7 +44,8 @@ interface UserFoods {
 }
 
 /**
- * The page with the foods that the user added, to add, change and delete them.
+ * The page with the foods that the user added, to add, change and delete them, and with the saved
+ * meals.
  */
 @Component({
   selector: 'app-my-foods',
@@ -58,6 +60,7 @@ interface UserFoods {
     Message,
     OpenFoodFactsCredit,
     RouterLink,
+    SavedMealList,
     Skeleton,
     TranslocoDirective,
   ],
@@ -109,7 +112,10 @@ export class MyFoods {
   /** Whether it is being checked again who is signed in. */
   protected readonly restarting = this.session.restarting;
 
-  protected readonly lastChange = signal<LastChange | null>(null);
+  /** Also what the page of a saved meal did before it opened this one. */
+  protected readonly lastChange = signal(
+    (this.router.currentNavigation()?.extras.info as LastChange | undefined) ?? null,
+  );
   /** Closes when another food is opened. */
   protected readonly confirming = linkedSignal({ source: this.food, computation: () => false });
   protected readonly deleting = signal(false);

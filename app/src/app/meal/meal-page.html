@@ -29,13 +29,15 @@
                 >
                   <span class="name">{{ entry.name }}</span>
                   <span class="serving">{{
-                    entry.serving === null
-                      ? t('foods.grams', { grams: entry.grams })
-                      : t('mealPage.servings', {
-                          amount: entry.amount,
-                          name: entry.serving,
-                          grams: entry.grams,
-                        })
+                    entry.isSavedMeal
+                      ? t('savedMeals.portions', { amount: entry.amount })
+                      : entry.serving === null
+                        ? t('foods.grams', { grams: entry.grams })
+                        : t('mealPage.servings', {
+                            amount: entry.amount,
+                            name: entry.serving,
+                            grams: entry.grams,
+                          })
                   }}</span>
                   <span class="calories">{{
                     t('foods.calories', { calories: entry.calories })
@@ -81,6 +83,14 @@
             >
               {{ t('copy.openMeal', { meal: name }) }}
             </button>
+            <a
+              pButton
+              severity="secondary"
+              routerLink="/saved-meals/new"
+              [queryParams]="{ from: meal, day: selected.day() }"
+              data-testid="save-meal"
+              >{{ t('savedMeals.fromMeal') }}</a
+            >
           }
         </div>
         @if (shown.entries.length > 0) {

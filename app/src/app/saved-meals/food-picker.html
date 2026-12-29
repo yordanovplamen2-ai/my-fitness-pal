@@ -1,0 +1,43 @@
+<ng-container *transloco="let t">
+  <label for="picker-query">{{ t('savedMealForm.addFood') }}</label>
+  <!-- Enter would send the form around it. -->
+  <input
+    #field
+    pInputText
+    id="picker-query"
+    type="search"
+    autocomplete="off"
+    aria-describedby="picker-example"
+    [fluid]="true"
+    [maxLength]="maxLength"
+    (input)="type($event)"
+    (keydown.enter)="$event.preventDefault()"
+    data-testid="picker-query"
+  />
+  <small id="picker-example">{{ t('foods.example') }}</small>
+  <div role="status">
+    @if (query() && answer.hasValue()) {
+      @let count = answer.value().length;
+      <p [class.p-hidden-accessible]="count > 0" data-testid="picker-status">
+        {{ count > 0 ? t('foods.found', { count }) : t('savedMealForm.none', { query: query() }) }}
+      </p>
+    }
+  </div>
+  @if (answer.error()) {
+    <div class="result" data-testid="picker-error">
+      <app-load-error
+        [text]="t('foods.loadError')"
+        [retrying]="restarting() || answer.isLoading()"
+        (retry)="retry()"
+      />
+    </div>
+  } @else if (answer.hasValue()) {
+    @if (answer.value().length > 0) {
+      <app-food-list [foods]="answer.value()" (chosen)="choose($event)" />
+    }
+  } @else if (answer.isLoading()) {
+    <div class="result" role="status" [attr.aria-label]="t('app.loading')">
+      <p-skeleton height="6rem" />
+    </div>
+  }
+</ng-container>

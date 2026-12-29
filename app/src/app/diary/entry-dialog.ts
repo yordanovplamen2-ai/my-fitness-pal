@@ -36,6 +36,8 @@ import { MealChoice } from './meal-choice';
 export interface DialogFood extends Nutrients {
   readonly name: string;
   readonly servings: readonly Serving[];
+  /** Whether it is a saved meal, which can only be in portions. */
+  readonly isSavedMeal?: boolean;
 }
 
 /** What the user entered. */
