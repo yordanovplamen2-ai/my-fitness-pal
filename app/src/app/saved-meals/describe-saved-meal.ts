@@ -18,7 +18,19 @@ export function describeSavedMeal(savedMeal: SavedMeal) {
     id,
     name,
     foods: foods.map((food) => food.name).join(', '),
+    /** The key of the text about its foods. */
+    text: portions > 1 ? 'savedMeals.onePortion' : 'savedMeals.foods',
     portions,
     calories: roundNutrient('calories', calories).toLocaleString(),
   };
+}
+
+/**
+ * Checks whether a saved meal uses the extra in its form, so that it can be logged in several ways.
+ *
+ * @param savedMeal - The saved meal, or `null` for a new one.
+ * @returns Whether it makes several portions or has a cooked weight.
+ */
+export function usesExtra(savedMeal: SavedMeal | null): boolean {
+  return savedMeal !== null && (savedMeal.portions > 1 || savedMeal.cookedGrams !== null);
 }

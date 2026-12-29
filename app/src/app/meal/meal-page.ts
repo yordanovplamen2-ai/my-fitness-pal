@@ -32,6 +32,7 @@ import { CopyToDay } from '../diary/copy-to-day';
 import { DayNote } from '../diary/day-note';
 import { EntriesApiService } from '../diary/entries-api.service';
 import { type DialogFood, EntryDialog, type EntryValues } from '../diary/entry-dialog';
+import type { LastChange } from '../diary/last-change';
 import { UndoNotice } from '../diary/undo-notice';
 import { OpenFoodFactsCredit } from '../foods/open-food-facts-credit';
 import { NotFound } from '../not-found/not-found';
@@ -39,13 +40,6 @@ import { SessionService } from '../session/session.service';
 
 /** An entry in the dialog. */
 type EditedEntry = DialogFood & { readonly entry: Entry };
-
-/** What happened last to an entry. */
-export interface LastChange {
-  readonly entry: Entry;
-  readonly state:
-    'changed' | 'moved' | 'removed' | 'removeFailed' | 'restored' | 'restoreFailed' | 'gone';
-}
 
 /**
  * The page of one meal of the selected day, to change and remove what was logged.

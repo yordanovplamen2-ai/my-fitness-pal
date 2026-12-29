@@ -61,8 +61,9 @@ function sendFoods(
   basedOn: unknown,
   amounts: unknown,
   userId: string | undefined = user.userId,
+  attempts: unknown = [],
 ) {
-  return user.send('PUT', `/api/entries/${id}/foods`, { userId, basedOn, amounts });
+  return user.send('PUT', `/api/entries/${id}/foods`, { userId, basedOn, amounts, attempts });
 }
 
 const toAmounts = (foods: readonly NamedAmount[]) =>
@@ -158,6 +159,26 @@ describe('what a saved meal makes', () => {
     expect((await save(ana, heavy, { portions: 4 })).status).toBe(200);
     expect((await save(ana, heavy, { portions: 4, cookedGrams: 20_001 })).status).toBe(400);
     expect((await save(ana, heavy, { portions: 4, cookedGrams: 20_000 })).status).toBe(200);
+  });
+
+  it('should limit a food by its amount in one portion', async () => {
+    const ana = await start('ana');
+    const banitsa = await add(ana);
+    const dish = await create(ana, [pick(banitsa, 40)], { portions: 10 });
+
+    // Together they weigh more than one portion can.
+    await edit(ana, banitsa, { servings: [{ name: 'slice', grams: 130 }] });
+    const [now] = await list(ana);
+    expect(now.foods).toMatchObject([{ amount: 40, serving: 'slice', grams: 5200 }]);
+    const entry = await logged(ana, dish.id);
+    expect(entry.grams).toBe(520);
+    expect((await readFoods(ana, entry.id)).foods).toMatchObject([{ amount: 4, grams: 520 }]);
+
+    const send = (portions: number, amount: number) =>
+      update(ana, now, { portions, foods: [{ ...now.foods[0], amount }] });
+    expect((await send(3, 301)).status).toBe(400);
+    expect((await send(1, 40)).status).toBe(400);
+    expect((await send(3, 40)).status).toBe(200);
   });
 
   it('should follow a changed food in the whole, and keep a deleted one', async () => {
@@ -453,6 +474,25 @@ describe('changing the foods of a logged saved meal', () => {
     expect((await send(200)).status).toBe(412);
 
     expect((await readDiary(user))[0].nutrients.calories).toBe(35);
+  });
+
+  it('should replace an earlier attempt whose answer was lost', async () => {
+    const { user, dish } = await startWithDish();
+    const { id } = await logged(user, dish.id);
+    const basedOn = toAmounts((await readFoods(user, id)).foods);
+    const lost = [null, { amount: 100, serving: null }];
+    expect((await sendFoods(user, id, basedOn, lost)).status).toBe(200);
+    const send = (amounts: unknown) => sendFoods(user, id, basedOn, amounts, undefined, [lost]);
+
+    // The lost one left out the first food, so its values are gone.
+    expect((await send(basedOn)).status).toBe(412);
+    expect((await send([null, { amount: 200, serving: null }])).status).toBe(200);
+
+    expect((await readDiary(user))[0].nutrients.calories).toBe(70);
+    for (const attempts of [undefined, null, [null], [[null]], ['1'], Array(100).fill(lost)]) {
+      const body = { userId: user.userId, basedOn, amounts: lost, attempts };
+      expect((await user.send('PUT', `/api/entries/${id}/foods`, body)).status).toBe(400);
+    }
   });
 
   it('should be refused when the amount of the entry was changed meanwhile', async () => {

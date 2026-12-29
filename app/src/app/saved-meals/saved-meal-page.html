@@ -42,7 +42,12 @@
         <h2>{{ t('savedMealForm.foods') }}</h2>
         <p>{{ t('savedMealForm.foodsHint') }}</p>
         @if (rows().length > 0) {
-          <app-food-rows [(rows)]="rows" marksGone (removed)="focusPicker()" />
+          <app-food-rows
+            [(rows)]="rows"
+            [portions]="mostPortions()"
+            marksGone
+            (removed)="focusPicker()"
+          />
         }
         <div aria-live="polite">
           @if (foodsProblem(); as foodsProblem) {

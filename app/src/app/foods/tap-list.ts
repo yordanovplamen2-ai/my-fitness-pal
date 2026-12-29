@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output } f
 import { caloriesInFood, type Meal, type SavedMeal } from '@calorie-tracker/shared';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { SelectedDay } from '../core/selected-day';
-import { describeSavedMeal } from '../saved-meals/describe-saved-meal';
+import { describeSavedMeal, usesExtra } from '../saved-meals/describe-saved-meal';
 import { Additions, type Tappable } from './additions';
 import { describeOrigin } from './food-list';
 
@@ -52,21 +52,19 @@ export class TapList {
 function describe(food: Tappable) {
   if ('foods' in food) {
     // The amount of a simple one can be changed in the diary.
-    const hasAmounts = food.portions > 1 || food.cookedGrams !== null;
     return {
       source: food,
       ...describeSavedMeal(food),
       note: null,
-      savedMeal: hasAmounts ? food : null,
+      savedMeal: usesExtra(food) ? food : null,
     };
   }
   const { amount, serving, grams } = food.usual;
   return {
     source: food,
     id: food.id,
-    /** The names of the foods in a saved meal. */
-    foods: null,
-    portions: 1,
+    /** The key of the text about the foods in a saved meal. */
+    text: null,
     /** The saved meal, when it can be added in other amounts. */
     savedMeal: null,
     name: food.name,

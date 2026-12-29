@@ -7,9 +7,9 @@ import {
   isDay,
   isTooHeavy,
   type LoggedFoodsResponse,
+  MAX_PORTIONS,
   MAX_SAVED_MEALS,
   type MissingFoodsResponse,
-  multiplyFoods,
   type SavedMeal,
   type SavedMealFood,
   type SavedMealsResponse,
@@ -22,7 +22,7 @@ import { requireSameUser, type UserEnv } from '../auth/auth';
 import type { Database } from '../db/database';
 import { entries, savedMeals, users } from '../db/schema';
 import { readAttempts, readId, readMeal } from '../read-request';
-import { listFoods, updateFoods } from './meal-foods';
+import { listFoods, readWholeFoods, updateFoods } from './meal-foods';
 import { readMealFoods, readYield } from './read-meal-foods';
 
 /**
@@ -45,14 +45,14 @@ export function createSavedMealsRoutes(db: Database) {
       .from(savedMeals)
       .where(eq(savedMeals.userId, userId))
       .orderBy(sql`${lastLogged} DESC NULLS FIRST`, sql`lower(${savedMeals.name})`, savedMeals.id);
-    const stored = found.map((row) => ({ row, foods: multiplyFoods(row.foods, row.portions) }));
+    const stored = found.map((row) => ({ row, foods: readWholeFoods(row.foods, row.portions) }));
     const update = await updateFoods(
       db,
       userId,
       stored.flatMap(({ foods }) => foods),
     );
     return c.json<SavedMealsResponse>({
-      savedMeals: stored.map(({ row, foods }) => toSavedMeal(row, foods.map(update))),
+      savedMeals: stored.map(({ row, foods }) => toSavedMeal(row, update(foods, row.portions))),
     });
   });
 
@@ -70,7 +70,7 @@ export function createSavedMealsRoutes(db: Database) {
       .orderBy(entries.position);
     const foods = logged.flatMap(listFoods);
     return c.json<LoggedFoodsResponse>({
-      foods: foods.map(await updateFoods(db, userId, foods)),
+      foods: (await updateFoods(db, userId, foods))(foods),
     });
   });
 
@@ -81,15 +81,17 @@ export function createSavedMealsRoutes(db: Database) {
     if (findNameProblem(name, FOOD_LIMITS.nameLength)) {
       throw new HTTPException(400, { message: 'The name is not valid' });
     }
-    const sent = readMealFoods(body?.foods);
     const sentYield = readYield(body);
+    // The weight of one portion is checked below, once their number is known.
+    const mostPortions = sentYield.portions ?? MAX_PORTIONS;
+    const sent = readMealFoods(body?.foods, mostPortions);
     const revision = readId(body?.revision);
     const basedOn = body?.basedOn === null ? null : readId(body?.basedOn);
     const replaceable = [basedOn, revision, ...readAttempts(body?.attempts)];
     requireSameUser(c, body?.userId);
     const userId = c.var.user.id;
 
-    const foods = sent.map(await updateFoods(db, userId, sent));
+    const foods = (await updateFoods(db, userId, sent))(sent, mostPortions);
     const missing = sent.flatMap(({ foodId }, index) =>
       foodId !== null && foods[index].foodId === null ? foodId : [],
     );

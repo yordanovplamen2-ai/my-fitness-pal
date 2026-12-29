@@ -17,10 +17,12 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import {
   addUpFoods,
+  type Amount,
   type Entry,
   type EntryFoodsResponse,
   isMeal,
   isTooHeavy,
+  MAX_SAVE_ATTEMPTS,
   roundNutrient,
   type SavedMealFood,
 } from '@calorie-tracker/shared';
@@ -35,7 +37,7 @@ import { LoadError } from '../core/load-error';
 import { SelectedDay } from '../core/selected-day';
 import { DayNote } from '../diary/day-note';
 import { EntriesApiService } from '../diary/entries-api.service';
-import type { LastChange } from '../meal/meal-page';
+import type { LastChange } from '../diary/last-change';
 import { NotFound } from '../not-found/not-found';
 import { SessionService } from '../session/session.service';
 import { FoodRows, readRow, type Row, toRow } from './food-rows';
@@ -46,7 +48,7 @@ type Problem = 'failed' | 'changedElsewhere';
  * The page to change the foods of a saved meal in the diary, only for that entry.
  */
 @Component({
-  selector: 'app-logged-meal-page',
+  selector: 'app-logged-saved-meal-page',
   imports: [
     Button,
     Card,
@@ -60,11 +62,11 @@ type Problem = 'failed' | 'changedElsewhere';
     Skeleton,
     TranslocoDirective,
   ],
-  templateUrl: './logged-meal-page.html',
+  templateUrl: './logged-saved-meal-page.html',
   styleUrl: './saved-meal-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class LoggedMealPage {
+export class LoggedSavedMealPage {
   private readonly api = inject(EntriesApiService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly focusLater = injectFocusLater();
@@ -144,6 +146,12 @@ export class LoggedMealPage {
     return roundNutrient('calories', nutrients.calories).toLocaleString();
   });
 
+  /** What was sent before without success. It can be stored already. */
+  private readonly attempts = linkedSignal<unknown, readonly (readonly (Amount | null)[])[]>({
+    source: this.started,
+    computation: () => [],
+  });
+
   protected readonly saving = signal(false);
   protected readonly problem = linkedSignal<unknown, Problem | null>({
     source: this.started,
@@ -175,13 +183,17 @@ export class LoggedMealPage {
     }
     this.saving.set(true);
     this.problem.set(null);
+    const amounts = before.foods.map((_, key) => {
+      const food = foods.get(key);
+      return food ? { amount: food.amount, serving: food.serving } : null;
+    });
+    const attempts = this.attempts();
+    this.attempts.set([...attempts, amounts].slice(-MAX_SAVE_ATTEMPTS));
     try {
       const entry = await this.api.changeFoods(user, before.entry.id, {
         basedOn: before.foods.map(({ name, amount, serving }) => ({ name, amount, serving })),
-        amounts: before.foods.map((_, key) => {
-          const food = foods.get(key);
-          return food ? { amount: food.amount, serving: food.serving } : null;
-        }),
+        amounts,
+        attempts,
       });
       await this.leave(entry);
     } catch (error) {
@@ -191,7 +203,7 @@ export class LoggedMealPage {
         return;
       }
       this.problem.set(isRefused(error, 412) ? 'changedElsewhere' : 'failed');
-      this.focusLater('[data-testid="logged-meal-save"] button');
+      this.focusLater('[data-testid="logged-saved-meal-save"] button');
       if (!this.destroyRef.destroyed) {
         await this.session.restartIfEnded(error);
       }

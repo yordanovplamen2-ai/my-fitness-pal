@@ -30,13 +30,13 @@ import { isVisibleTo } from '../foods/visible-foods';
  * @param db - The database.
  * @param userId - The user whose saved meals they are.
  * @param stored - All foods that will be asked for.
- * @returns Finds what one of these foods is now.
+ * @returns Finds what some of these foods are now, with their amounts in a number of portions.
  */
 export async function updateFoods(
   db: Pick<Database, 'select'>,
   userId: string,
   stored: readonly SavedMealFood[],
-): Promise<(food: SavedMealFood) => SavedMealFood> {
+): Promise<(some: readonly SavedMealFood[], portions?: number) => readonly SavedMealFood[]> {
   const ids = [...new Set(stored.flatMap(({ foodId }) => foodId ?? []))];
   const isWanted = sql`ANY(${sql.param(ids)}::uuid[])`;
   const found =
@@ -55,17 +55,33 @@ export async function updateFoods(
           .orderBy(desc(foods.id));
   const byId = new Map(found.map((row) => [row.id, row]));
   const copies = new Map(found.map((row) => [row.copyOf, row]));
-  return (food) => {
-    const now =
-      food.foodId === null ? undefined : (copies.get(food.foodId) ?? byId.get(food.foodId));
-    return now
-      ? { foodId: now.id, ...now.food, ...sameAmountAgain(food, now.food.servings) }
-      : { ...food, foodId: null };
-  };
+  const findNow = ({ foodId }: SavedMealFood) =>
+    foodId === null ? undefined : (copies.get(foodId) ?? byId.get(foodId));
+  return (some, portions) =>
+    some.map((food) => {
+      const now = findNow(food);
+      return now
+        ? { foodId: now.id, ...now.food, ...sameAmountAgain(food, now.food.servings, portions) }
+        : { ...food, foodId: null };
+    });
+}
+
+/**
+ * Lists the foods of a saved meal in all portions together.
+ *
+ * @param stored - The foods in one portion, as they are stored.
+ * @param portions - How many portions it makes.
+ * @returns The foods as they were entered.
+ */
+export function readWholeFoods(
+  stored: readonly SavedMealFood[],
+  portions: number,
+): readonly SavedMealFood[] {
+  return multiplyFoods(stored, portions, portions);
 }
 
 /** What an entry stores of a saved meal, as it was when logged. */
-export interface LoggedMeal {
+export interface LoggedSavedMeal {
   /** The foods in all portions together. */
   readonly foods: readonly SavedMealFood[];
   readonly whole: WholeSavedMeal;
@@ -80,13 +96,13 @@ export interface LoggedMeal {
  * @param entry - The entry.
  * @returns The saved meal, or `null` for a food.
  */
-export function readLoggedMeal(entry: typeof entries.$inferSelect): LoggedMeal | null {
+export function readLoggedSavedMeal(entry: typeof entries.$inferSelect): LoggedSavedMeal | null {
   if (!entry.savedMealFoods) {
     return null;
   }
   const portions = entry.savedMealPortions ?? 1;
   const cookedGrams = entry.savedMealCookedGrams;
-  const foods = multiplyFoods(entry.savedMealFoods, portions);
+  const foods = readWholeFoods(entry.savedMealFoods, portions);
   const whole = addUpFoods(foods, { portions, cookedGrams });
   const amount = readAmount(entry, whole);
   return { foods, whole, amount, share: shareOf(whole, amount) };
@@ -109,7 +125,7 @@ function readAmount({ amount, serving, grams }: WeighedAmount, whole: WholeSaved
  * @returns The food, or those of a saved meal in the amount that was logged.
  */
 export function listFoods(entry: typeof entries.$inferSelect): readonly SavedMealFood[] {
-  const logged = readLoggedMeal(entry);
+  const logged = readLoggedSavedMeal(entry);
   if (logged) {
     return multiplyFoods(logged.foods, logged.share);
   }

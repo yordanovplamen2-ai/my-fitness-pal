@@ -385,9 +385,12 @@ describe('MealPage', () => {
     const units = [...(find('serving')?.querySelectorAll('option') ?? [])].map(read);
     expect(units).toEqual(['portion (83.3 g)', 'grams']);
     expect(text('amount-calories')).toBe('384 kcal');
+    expect(find('change-foods')?.getAttribute('href')).toBe('/meals/breakfast/entries/dish');
     await type('250');
     expect(text('amount-calories')).toBe('767 kcal');
-    expect(find('change-foods')?.getAttribute('href')).toBe('/meals/breakfast/entries/dish');
+    // The link would lose the new amount.
+    expect(find('change-foods')).toBeNull();
+    expect(document.body.textContent).toContain('Save this first to change its foods.');
     // 5 kg before cooking.
     await type('3571.5');
     expect(text('amount-problem')).toContain('up to 3,571.4,');

@@ -35,7 +35,7 @@ const ENTRY: Entry = {
   nutrients: { ...whole.nutrients, calories: 141.4 },
 };
 
-describe('LoggedMealPage', () => {
+describe('LoggedSavedMealPage', () => {
   let harness: RouterTestingHarness;
   let http: HttpTestingController;
 
@@ -57,7 +57,7 @@ describe('LoggedMealPage', () => {
     field.dispatchEvent(new Event('input'));
     await settle();
   };
-  const save = () => press(find('logged-meal-save'));
+  const save = () => press(find('logged-saved-meal-save'));
   const expectRequest = (method: string, url: string) =>
     vi.waitFor(() => http.expectOne({ method, url }));
   const refuse = (status: number) => [null, { status, statusText: 'Refused' }] as const;
@@ -72,7 +72,7 @@ describe('LoggedMealPage', () => {
   async function open(): Promise<void> {
     await openPage();
     (await expectRequest('GET', PATH)).flush({ entry: ENTRY, foods: [BREAD, JAM] });
-    await vi.waitFor(() => expect(find('logged-meal-form')).not.toBeNull());
+    await vi.waitFor(() => expect(find('logged-saved-meal-form')).not.toBeNull());
     await settle();
   }
 
@@ -91,12 +91,12 @@ describe('LoggedMealPage', () => {
 
   it('should change the amounts for this entry, and go back to the meal', async () => {
     await open();
-    expect(text('logged-meal-title')).toBe('Change the foods in Toast');
-    expect(text('logged-meal-form')).not.toContain('no longer be found');
+    expect(text('logged-saved-meal-title')).toBe('Change the foods in Toast');
+    expect(text('logged-saved-meal-form')).not.toContain('no longer be found');
     // As in the diary, until something changes.
-    expect(text('logged-meal-total')).toBe('141 kcal in total');
+    expect(text('logged-saved-meal-total')).toBe('141 kcal in total');
     await type(0, '2');
-    expect(text('logged-meal-total')).toBe('240 kcal in total');
+    expect(text('logged-saved-meal-total')).toBe('240 kcal in total');
 
     await save();
     const request = await expectRequest('PUT', PATH);
@@ -110,6 +110,7 @@ describe('LoggedMealPage', () => {
         { amount: 2, serving: 'slice' },
         { amount: 20, serving: null },
       ],
+      attempts: [],
     } satisfies ChangeEntryFoodsRequest);
     const changed = { ...ENTRY, nutrients: { ...ENTRY.nutrients, calories: 240 } };
     request.flush(changed);
@@ -125,7 +126,7 @@ describe('LoggedMealPage', () => {
     await open();
     await press(findAll('remove-food')[0]);
     expect(document.activeElement?.textContent).toBe('Foods');
-    expect(text('logged-meal-total')).toBe('40 kcal in total');
+    expect(text('logged-saved-meal-total')).toBe('40 kcal in total');
     await save();
     const { request } = await expectRequest('PUT', PATH);
     expect((request.body as ChangeEntryFoodsRequest).amounts).toEqual([
@@ -135,7 +136,7 @@ describe('LoggedMealPage', () => {
 
     await press(find('remove-food'));
 
-    expect(text('logged-meal-foods-problem')).toContain('Keep at least one food.');
+    expect(text('logged-saved-meal-foods-problem')).toContain('Keep at least one food.');
   });
 
   it('should not save an amount that is not valid', async () => {
@@ -145,7 +146,7 @@ describe('LoggedMealPage', () => {
     expect(document.activeElement).toBe(findAll('food-amount')[1]);
 
     await type(1, '4990');
-    expect(text('logged-meal-foods-problem')).toContain('more than 5 kg');
+    expect(text('logged-saved-meal-foods-problem')).toContain('more than 5 kg');
     await save();
 
     http.expectNone(({ method }) => method === 'PUT');
@@ -158,9 +159,19 @@ describe('LoggedMealPage', () => {
     (await expectRequest('PUT', PATH)).flush(...refuse(500));
 
     await vi.waitFor(() =>
-      expect(text('logged-meal-error')).toBe('Could not save this change. Try again.'),
+      expect(text('logged-saved-meal-error')).toBe('Could not save this change. Try again.'),
     );
     expect((find('food-amount') as HTMLInputElement).value).toBe('3');
+
+    // It can have been stored without an answer.
+    await type(0, '4');
+    await save();
+    const { request } = await expectRequest('PUT', PATH);
+    const jam = { amount: 20, serving: null };
+    expect(request.body).toMatchObject({
+      amounts: [{ amount: 4, serving: 'slice' }, jam],
+      attempts: [[{ amount: 3, serving: 'slice' }, jam]],
+    });
   });
 
   it('should show what another device changed when the user wants that', async () => {
@@ -174,7 +185,7 @@ describe('LoggedMealPage', () => {
     (await expectRequest('GET', PATH)).flush({ entry: ENTRY, foods: [JAM] });
 
     await vi.waitFor(() => expect(findAll('food-amount')).toHaveLength(1));
-    expect(find('logged-meal-error')).toBeNull();
+    expect(find('logged-saved-meal-error')).toBeNull();
   });
 
   it('should say when the entry is gone, before and while saving', async () => {
@@ -183,7 +194,7 @@ describe('LoggedMealPage', () => {
     (await expectRequest('PUT', PATH)).flush(...refuse(404));
 
     await vi.waitFor(() =>
-      expect(text('logged-meal-missing')).toBe('This is no longer in your diary.'),
+      expect(text('logged-saved-meal-missing')).toBe('This is no longer in your diary.'),
     );
   });
 
@@ -191,13 +202,13 @@ describe('LoggedMealPage', () => {
     await openPage();
     (await expectRequest('GET', PATH)).flush(...refuse(404));
 
-    await vi.waitFor(() => expect(find('logged-meal-missing')).not.toBeNull());
+    await vi.waitFor(() => expect(find('logged-saved-meal-missing')).not.toBeNull());
   });
 
   it('should try again when it could not be loaded', async () => {
     await openPage();
     (await expectRequest('GET', PATH)).flush(...refuse(500));
-    await vi.waitFor(() => expect(find('logged-meal-load-error')).not.toBeNull());
+    await vi.waitFor(() => expect(find('logged-saved-meal-load-error')).not.toBeNull());
 
     void press(find('try-again'));
     (await expectRequest('GET', PATH)).flush({ entry: ENTRY, foods: [BREAD] });

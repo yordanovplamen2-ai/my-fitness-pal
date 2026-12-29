@@ -98,8 +98,8 @@ export interface SaveSavedMealRequest extends Partial<SavedMealYield> {
   readonly attempts: readonly string[];
   readonly name: string;
   /**
-   * The foods with their amounts in all portions together. The rest of a food only counts without a `foodId`. Otherwise it is
-   * read from the food.
+   * The foods with their amounts in all portions together. The rest of a food only counts without a
+   * `foodId`. Otherwise it is read from the food.
    */
   readonly foods: readonly SavedMealFood[];
 }
@@ -241,17 +241,20 @@ export function nutrientsInShare(
  *
  * @param foods - The foods.
  * @param factor - What to multiply them with.
+ * @param portions - For how many portions the result is, as in {@link gramsInAmount}.
  * @returns The foods in servings as before, or in grams when their servings can't be divided exactly.
  */
 export function multiplyFoods(
   foods: readonly SavedMealFood[],
   factor: number,
+  portions = 1,
 ): readonly SavedMealFood[] {
   return foods.map((food) => {
     const amount = roundTo(food.amount * factor, 2);
     // No food disappears, however small its share is.
     const grams = Math.max(roundTo(food.grams * factor, 1), 0.1);
-    return food.serving !== null && gramsInAmount(amount, food.serving, food.servings) === grams
+    const inServing = gramsInAmount(amount, food.serving, food.servings, portions);
+    return food.serving !== null && inServing === grams
       ? { ...food, amount, grams }
       : { ...food, amount: grams, serving: null, grams };
   });

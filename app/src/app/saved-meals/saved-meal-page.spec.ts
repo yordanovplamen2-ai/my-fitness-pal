@@ -266,6 +266,9 @@ describe('SavedMealPage', () => {
   it('should limit the weight of a portion', async () => {
     await edit({ ...USUAL, portions: 2, foods: [{ ...JAM, amount: 5000, grams: 5000 }, BREAD] });
     expect(find('saved-meal-foods-problem')).toBeNull();
+    await type(findAll('food-amount')[0], '9000');
+    expect(find('food-amount-problem')).toBeNull();
+    await type(findAll('food-amount')[0], '5000');
 
     await type(find('saved-meal-portions'), '1');
 
