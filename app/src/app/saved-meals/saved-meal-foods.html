@@ -3,6 +3,6 @@
     {{ t('savedMeals.onePortion', { portions: portions() }) }}
   }
   @for (food of foods(); track $index) {
-    <span [attr.lang]="food.lang">{{ food.text }}</span>{{ $last ? '' : ', ' }}
+    <span [attr.lang]="food.lang">{{ food.text }}</span>{{ $last ? '' : ',' }}
   }
 </ng-container>
