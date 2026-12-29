@@ -21,6 +21,7 @@ import { RadioButton } from 'primeng/radiobutton';
 import { ToggleSwitch } from 'primeng/toggleswitch';
 import { AppLanguage } from '../core/app-language';
 import { findUnsaved, SessionService } from '../session/session.service';
+import { DataExport } from './data-export';
 
 /** Each language in its own words, so that everyone finds theirs. */
 const LANGUAGE_NAMES: readonly { readonly value: Language; readonly name: string }[] = [
@@ -36,6 +37,7 @@ const LANGUAGE_NAMES: readonly { readonly value: Language; readonly name: string
   imports: [
     Button,
     Card,
+    DataExport,
     Dialog,
     FormsModule,
     Message,

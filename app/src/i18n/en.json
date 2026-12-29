@@ -639,7 +639,8 @@
       "cancelled": "Sign-in was cancelled.",
       "failed": "Sign-in did not work. Try again.",
       "unavailable": "Sign-in is not available right now. Try again later.",
-      "underAge": "You can't sign up, because you have to be at least 14. Your account was removed."
+      "underAge": "You can't sign up, because you have to be at least 14. Your account was removed.",
+      "ended": "You were signed out. Sign in again."
     }
   },
   "settings": {
@@ -654,6 +655,14 @@
       "failed": "Could not save this setting. Try again."
     },
     "account": "Account",
+    "export": {
+      "start": "Export my data",
+      "about": "Get one JSON file with everything the app stores about you.",
+      "loading": "Preparing the file…",
+      "ready": "The file is ready.",
+      "save": "Save the file",
+      "failed": "The file could not be made. Check your connection and try again."
+    },
     "deleteAccount": {
       "open": "Delete account",
       "title": "Delete your account?",

@@ -54,6 +54,7 @@ export type {
   WeighedAmount,
 } from './entry';
 export type { ErrorResponse } from './error';
+export type { ExportPart } from './export';
 export {
   type DescribeFoodsRequest,
   type DescribeFoodsResponse,

@@ -118,6 +118,8 @@ Run the same action from `release` with the earlier version and "Put this earlie
 2. Run `npm run db:generate -w api -- --name <change>` and commit the new migration.
 3. Restart `npm start` to apply it.
 
+A column with user data also goes into `api/src/export/user-data.ts`, or is listed there as left out. A test fails without it.
+
 A trigger writes the words of each food to `food_words`, which the search reads. Its function is in `api/migrations/0016_food-words.sql`.
 
 ## Change the generic foods

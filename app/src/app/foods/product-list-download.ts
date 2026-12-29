@@ -1,6 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { downloadFile } from '../core/download-file';
 import { SessionService } from '../session/session.service';
 import { FoodsApiService } from './foods-api.service';
 
@@ -28,22 +29,14 @@ export class ProductListDownload {
     }
     this.state.set('loading');
     try {
-      this.save(JSON.stringify(await this.api.listOpenFoodFactsProducts()));
+      const json = JSON.stringify(await this.api.listOpenFoodFactsProducts());
+      const type = 'application/json';
+      downloadFile(this.document, new File([json], 'open-food-facts-products.json', { type }));
       this.state.set('ready');
     } catch (error) {
       // An ended session leads to the sign-in.
       await this.session.restartIfEnded(error);
       this.state.set('failed');
     }
-  }
-
-  private save(json: string): void {
-    const address = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
-    const link = this.document.createElement('a');
-    link.href = address;
-    link.download = 'open-food-facts-products.json';
-    link.click();
-    // The browser needs it until the download has started.
-    setTimeout(() => URL.revokeObjectURL(address), 60_000);
   }
 }
