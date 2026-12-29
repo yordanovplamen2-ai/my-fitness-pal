@@ -1,4 +1,4 @@
-import { isMeal, type Meal, parseBarcode } from '@calorie-tracker/shared';
+import { isMeal, MAX_SAVE_ATTEMPTS, type Meal, parseBarcode } from '@calorie-tracker/shared';
 import { HTTPException } from 'hono/http-exception';
 
 const UUID = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i;
@@ -15,6 +15,20 @@ export function readId(value: unknown): string {
     throw new HTTPException(400, { message: 'An ID must be a UUID' });
   }
   return value;
+}
+
+/**
+ * Reads the revisions of earlier saves without an answer.
+ *
+ * @param value - The value from the request.
+ * @returns The revisions.
+ * @throws HTTPException when they are not UUIDs, or too many.
+ */
+export function readAttempts(value: unknown): string[] {
+  if (!Array.isArray(value) || value.length > MAX_SAVE_ATTEMPTS) {
+    throw new HTTPException(400, { message: 'The attempts are not valid' });
+  }
+  return value.map(readId);
 }
 
 /**

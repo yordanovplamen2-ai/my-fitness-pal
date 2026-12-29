@@ -285,7 +285,14 @@ export function cleanName(name: string): string {
     .trim();
 }
 
-function findNameProblem(name: unknown, maxLength: number): FoodProblem | null {
+/**
+ * Checks a name that a user enters.
+ *
+ * @param name - The name, after {@link cleanName}. Anything, such as part of a request.
+ * @param maxLength - How many characters it can have.
+ * @returns What is wrong with it, or `null`.
+ */
+export function findNameProblem(name: unknown, maxLength: number): FoodProblem | null {
   if (name === '') {
     return 'missing';
   }

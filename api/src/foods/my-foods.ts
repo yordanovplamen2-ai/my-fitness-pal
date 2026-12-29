@@ -2,9 +2,9 @@ import {
   checkFood,
   isShopBarcode,
   MAX_MY_FOODS,
-  MAX_SAVE_ATTEMPTS,
   type MyFood,
   type MyFoodsResponse,
+  removeAccents,
   type SaveMyFoodRequest,
 } from '@calorie-tracker/shared';
 import { and, DrizzleQueryError, eq, sql } from 'drizzle-orm';
@@ -13,9 +13,8 @@ import { HTTPException } from 'hono/http-exception';
 import { requireSameUser, type UserEnv } from '../auth/auth';
 import type { Database } from '../db/database';
 import { foods, users } from '../db/schema';
-import { readBarcode, readId } from '../read-request';
+import { readAttempts, readBarcode, readId } from '../read-request';
 import { shownColumns } from './food-columns';
-import { removeAccents } from './query-words';
 import { isForEveryone } from './visible-foods';
 
 const myFoodColumns = {
@@ -181,13 +180,6 @@ function isBarcodeTaken(error: unknown): boolean {
     'constraint' in cause &&
     cause.constraint === 'foods_barcode_for_everyone_index'
   );
-}
-
-function readAttempts(attempts: unknown): string[] {
-  if (!Array.isArray(attempts) || attempts.length > MAX_SAVE_ATTEMPTS) {
-    throw new HTTPException(400, { message: 'The attempts are not valid' });
-  }
-  return attempts.map(readId);
 }
 
 /** Lists the words of a name without accents when it has some, because a search has none. */

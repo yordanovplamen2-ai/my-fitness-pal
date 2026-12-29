@@ -7,10 +7,10 @@ import {
   type IncompleteProduct,
   MACROS,
   type Nutrients,
+  removeAccents,
   roundTo,
   type Serving,
 } from '@calorie-tracker/shared';
-import { removeAccents } from './query-words';
 import { KJ_PER_KCAL, saltInSodium } from './read-usda-food';
 
 const MAX_OTHER_NAMES_LENGTH = 500;

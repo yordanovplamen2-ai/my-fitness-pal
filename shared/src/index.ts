@@ -71,6 +71,7 @@ export {
   type CheckedFood,
   cleanName,
   expectedCalories,
+  findNameProblem,
   fitFood,
   FOOD_LIMITS,
   type FoodDetails,
@@ -90,8 +91,25 @@ export {
   type NutrientTotals,
   roundNutrient,
   roundTo,
+  scaleNutrients,
   totalNutrients,
 } from './nutrition';
+export { hasEveryWord, type QueryWord, readQueryWords, removeAccents } from './query-words';
+export {
+  isTooHeavy,
+  type LoggedFoodsResponse,
+  MAX_SAVED_MEAL_FOODS,
+  MAX_SAVED_MEALS,
+  type MissingFoodsResponse,
+  multiplyFoods,
+  nutrientsInSavedMeal,
+  PORTION,
+  type SavedMeal,
+  type SavedMealFood,
+  type SavedMealsResponse,
+  type SaveSavedMealRequest,
+  servingsOfSavedMeal,
+} from './saved-meal';
 export { SIGN_IN_PROBLEMS, type SessionResponse, type SignInProblem } from './session';
 export type { SaveSettingsRequest, Settings } from './settings';
 export type { SiteResponse } from './site';

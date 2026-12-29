@@ -37,9 +37,20 @@ export interface NutrientTotals extends Nutrients {
  * @returns The nutrients in that amount, not rounded. The unknown ones stay `null`.
  */
 export function nutrientsForAmount(per100g: Nutrients, grams: number): Nutrients {
+  return scaleNutrients(per100g, grams / 100);
+}
+
+/**
+ * Multiplies nutrients.
+ *
+ * @param nutrients - The nutrients.
+ * @param factor - What to multiply them with.
+ * @returns The nutrients, not rounded as they are shown. The unknown ones stay `null`.
+ */
+export function scaleNutrients(nutrients: Nutrients, factor: number): Nutrients {
   return mapNutrients((name) => {
-    const amount = per100g[name];
-    return amount === null ? null : roundTo((amount * grams) / 100, EXACT_DECIMALS);
+    const amount = nutrients[name];
+    return amount === null ? null : roundTo(amount * factor, EXACT_DECIMALS);
   });
 }
 

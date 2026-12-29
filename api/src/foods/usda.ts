@@ -1,4 +1,4 @@
-import type { QueryWord } from './query-words';
+import type { QueryWord } from '@calorie-tracker/shared';
 import {
   DATA_TYPES,
   readUsdaFood,
