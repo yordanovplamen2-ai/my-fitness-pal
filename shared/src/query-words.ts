@@ -72,8 +72,8 @@ export interface ReadName {
  * Reads a name, so that it can be compared with many others.
  *
  * @param text - The name.
- * @returns Its words. "And", "with" and commas count, because "rice and milk" is not rice milk. "И" and "&" are
- *   the same as "and", and "с" and "със" the same as "with".
+ * @returns Its words. "And", "with" and commas count, because "rice and milk" is not rice milk.
+ *   "И" and "&" are the same as "and", and "с" and "със" the same as "with".
  */
 export function readName(text: string): ReadName {
   const all = removeAccents(text.toLowerCase()).match(/[\p{L}\p{N}]+|[&,]/gu) ?? [];
