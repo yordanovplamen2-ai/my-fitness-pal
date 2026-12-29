@@ -33,6 +33,8 @@ Decisions:
 - The result does not say that the weight stays the same, because teenagers grow and the formula includes that.
 - An address with an unknown step is corrected. The correction no longer cancels a tap on a link, which could happen before this ticket, too.
 
+Checked by hand, locally in Chrome at 360 px, light and dark: the wizard at 13, 16, from 16 to 18 and from 18 to 17, the browser's Forward after a change of age, the limit for the weight, saving, goals by hand, and the API with an aim, pace, activity or age that does not fit.
+
 For later tickets:
 
 - Ticket 30: `calculateGoals` covers both ages, and `isWizardAnswers` replaces `isAdultAnswers`. For a user who has turned 18 since `answered_on`, the stored activity and aim don't fit anymore: send them to the wizard instead of calculating.
