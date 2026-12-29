@@ -142,6 +142,8 @@ describe('logging a food', () => {
       id,
       meal: 'breakfast',
       foodId: soupId,
+      savedMealId: null,
+      isSavedMeal: false,
       name: 'Test soup',
       amount: 1,
       serving: 'bowl',

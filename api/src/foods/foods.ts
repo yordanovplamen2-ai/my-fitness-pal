@@ -3,8 +3,11 @@ import {
   type FindBarcodeResponse,
   type FoundFood,
   type FrequentFoodsResponse,
+  hasEveryWord,
   isFromVolunteers,
   MAX_FOOD_QUERY_LENGTH,
+  type QueryWord,
+  readQueryWords,
   type SearchFoodsRequest,
   type SearchFoodsResponse,
   type SearchMoreFoodsResponse,
@@ -18,7 +21,6 @@ import type { Database } from '../db/database';
 import { foods, foodWords } from '../db/schema';
 import { readBarcode } from '../read-request';
 import { foundColumns, shownColumns } from './food-columns';
-import { hasEveryWord, type QueryWord, readQueryWords } from './query-words';
 import { searchUsda, type Usda } from './usda';
 import type { UsdaFoodDetails } from './read-usda-food';
 import { lookUpProduct } from './look-up-product';

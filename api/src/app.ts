@@ -20,6 +20,7 @@ import { createMyFoodsRoutes } from './foods/my-foods';
 import type { OpenFoodFacts } from './foods/open-food-facts';
 import { type Usda, UsdaError } from './foods/usda';
 import { createGoalsRoutes } from './goals/goals';
+import { createSavedMealsRoutes } from './saved-meals/saved-meals';
 import { createSettingsRoutes } from './settings/settings';
 
 /**
@@ -110,6 +111,7 @@ export function createApp(
   app.route('/api', createGoalsRoutes(db));
   app.route('/api', createFoodsRoutes(db, usda, openFoodFacts));
   app.route('/api', createMyFoodsRoutes(db));
+  app.route('/api', createSavedMealsRoutes(db));
   app.route('/api', createEntriesRoutes(db, usda));
   app.route('/api', createCopiesRoutes(db));
 

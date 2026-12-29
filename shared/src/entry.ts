@@ -1,5 +1,6 @@
 import type { Nutrients, Serving } from './food';
 import type { Meal } from './meal';
+import type { NutrientTotals } from './nutrition';
 
 /** How much of a food was eaten: grams, or a number of servings. */
 export interface Amount {
@@ -13,16 +14,20 @@ export interface WeighedAmount extends Amount {
   readonly grams: number;
 }
 
-/** Food logged to a meal, with the name and nutrients that the food had then. */
+/** A food or saved meal logged to a meal, with the name and nutrients that it had then. */
 export interface Entry extends WeighedAmount {
   readonly id: string;
   readonly meal: Meal;
   readonly foodId: string | null;
+  /** The saved meal, or `null` for a food and after the saved meal was deleted. */
+  readonly savedMealId: string | null;
+  /** Whether it is a saved meal. It can only be in portions then. */
+  readonly isSavedMeal: boolean;
   readonly name: string;
   /** The servings that the food had then. */
   readonly servings: readonly Serving[];
-  /** In the whole amount, not rounded. */
-  readonly nutrients: Nutrients;
+  /** In the whole amount, not rounded. For a saved meal, with the ones that some foods don't know. */
+  readonly nutrients: Nutrients | NutrientTotals;
 }
 
 /** The body of `GET /api/entries?day=<day>`: what the user logged that day, oldest first. */
@@ -36,7 +41,8 @@ export interface EntriesResponse {
  * The app chooses the ID, a new one for each entry. Sending an entry again replaces it, so a
  * repeated request never logs the food twice.
  *
- * The food is either one of ours or one from USDA, which is saved to our database with the entry.
+ * The food is either one of ours or one from USDA, which is saved to our database with the entry. In
+ * place of it, a saved meal can be logged, whose only serving is `PORTION`.
  */
 export interface SaveEntryRequest extends Amount {
   /** The user who logs it. Another one can have signed in since, in another tab. */
@@ -47,6 +53,8 @@ export interface SaveEntryRequest extends Amount {
   readonly foodId?: string;
   /** The food's ID in USDA FoodData Central, in place of `foodId`. */
   readonly usdaId?: number;
+  /** One of the user's saved meals, in place of `foodId`. */
+  readonly savedMealId?: string;
 }
 
 /**

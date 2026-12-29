@@ -1,4 +1,4 @@
-import { MEALS, type Serving } from '@calorie-tracker/shared';
+import { MEALS, type SavedMealFood, type Serving } from '@calorie-tracker/shared';
 import { sql } from 'drizzle-orm';
 import {
   type AnyPgColumn,
@@ -192,6 +192,27 @@ export const productLookups = pgTable(
   (table) => [index().on(table.lookedUpAt)],
 );
 
+/** Lists of foods that users log together. Only their owner can see them. */
+export const savedMeals = pgTable(
+  'saved_meals',
+  {
+    /** Chosen by the app, so that a repeated request does not add a second one. */
+    id: uuid().primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    /** Chosen by the app with each save, to notice changes from another device. */
+    revision: text().notNull(),
+    name: text().notNull(),
+    /**
+     * The foods in one portion. Each is read again by its `foodId` when it is needed, and what is
+     * stored here only counts when the user can't log it anymore.
+     */
+    foods: jsonb().$type<readonly SavedMealFood[]>().notNull(),
+  },
+  (table) => [index().on(table.userId)],
+);
+
 /** What users copied in their diary. It stays after undo, so that a late request adds nothing. */
 export const copies = pgTable(
   'copies',
@@ -230,6 +251,7 @@ export const entries = pgTable(
   (table) => [
     index().on(table.userId, table.day),
     index().on(table.foodId),
+    index().on(table.savedMealId),
     index().on(table.copyId),
   ],
 );
@@ -246,7 +268,7 @@ export const removedEntries = pgTable(
     position: bigint({ mode: 'number' }).notNull(),
     ...entryColumns(),
   },
-  (table) => [index().on(table.foodId), index().on(table.copyId)],
+  (table) => [index().on(table.foodId), index().on(table.savedMealId), index().on(table.copyId)],
 );
 
 /** The columns that a removed entry has, too. */
@@ -257,6 +279,10 @@ function entryColumns() {
     meal: text({ enum: MEALS }).notNull(),
     /** Empty after the food was deleted. */
     foodId: uuid('food_id').references(() => foods.id, { onDelete: 'set null' }),
+    /** Empty for a food, and after the saved meal was deleted. */
+    savedMealId: uuid('saved_meal_id').references(() => savedMeals.id, { onDelete: 'set null' }),
+    /** The foods in one portion of the saved meal when it was logged. Null for a food. */
+    savedMealFoods: jsonb('saved_meal_foods').$type<readonly SavedMealFood[]>(),
     /** The copy that added it. */
     copyId: uuid('copy_id').references(() => copies.id, { onDelete: 'set null' }),
     name: text().notNull(),

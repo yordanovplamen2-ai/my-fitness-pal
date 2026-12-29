@@ -1,0 +1,155 @@
+import {
+  cleanName,
+  findNameProblem,
+  FOOD_LIMITS,
+  isDay,
+  isTooHeavy,
+  type LoggedFoodsResponse,
+  MAX_SAVED_MEALS,
+  type MissingFoodsResponse,
+  type SavedMeal,
+  type SavedMealFood,
+  type SavedMealsResponse,
+  type SaveSavedMealRequest,
+} from '@calorie-tracker/shared';
+import { and, eq, sql } from 'drizzle-orm';
+import { Hono } from 'hono';
+import { HTTPException } from 'hono/http-exception';
+import { requireSameUser, type UserEnv } from '../auth/auth';
+import type { Database } from '../db/database';
+import { entries, savedMeals, users } from '../db/schema';
+import { readAttempts, readId, readMeal } from '../read-request';
+import { listFoods, updateFoods } from './meal-foods';
+import { readMealFoods } from './read-meal-foods';
+
+/**
+ * Builds the endpoints for the user's saved meals. They need a session and consent.
+ *
+ * @param db - The database.
+ * @returns The endpoints, relative to `/api`.
+ */
+export function createSavedMealsRoutes(db: Database) {
+  const app = new Hono<UserEnv>();
+
+  app.get('/saved-meals', async (c) => {
+    const userId = c.var.user.id;
+    const lastLogged = sql`(
+      SELECT max(${entries.position}) FROM ${entries}
+      WHERE ${entries.savedMealId} = ${savedMeals.id}
+    )`;
+    const found = await db
+      .select()
+      .from(savedMeals)
+      .where(eq(savedMeals.userId, userId))
+      .orderBy(sql`${lastLogged} DESC NULLS FIRST`, sql`lower(${savedMeals.name})`, savedMeals.id);
+    const update = await updateFoods(
+      db,
+      userId,
+      found.flatMap(({ foods }) => foods),
+    );
+    return c.json<SavedMealsResponse>({
+      savedMeals: found.map((row) => toSavedMeal(row, row.foods.map(update))),
+    });
+  });
+
+  app.get('/saved-meals/from-diary', async (c) => {
+    const day = c.req.query('day');
+    if (!isDay(day)) {
+      throw new HTTPException(400, { message: 'The day must be a date as YYYY-MM-DD' });
+    }
+    const meal = readMeal(c.req.query('meal'));
+    const userId = c.var.user.id;
+    const logged = await db
+      .select()
+      .from(entries)
+      .where(and(eq(entries.userId, userId), eq(entries.day, day), eq(entries.meal, meal)))
+      .orderBy(entries.position);
+    const foods = logged.flatMap(listFoods);
+    return c.json<LoggedFoodsResponse>({
+      foods: foods.map(await updateFoods(db, userId, foods)),
+    });
+  });
+
+  app.put('/saved-meals/:id', async (c) => {
+    const id = readId(c.req.param('id'));
+    const body = await c.req.json<Partial<SaveSavedMealRequest> | null>().catch(() => null);
+    const name = typeof body?.name === 'string' ? cleanName(body.name) : '';
+    if (findNameProblem(name, FOOD_LIMITS.nameLength)) {
+      throw new HTTPException(400, { message: 'The name is not valid' });
+    }
+    const sent = readMealFoods(body?.foods);
+    const revision = readId(body?.revision);
+    const basedOn = body?.basedOn === null ? null : readId(body?.basedOn);
+    const replaceable = [basedOn, revision, ...readAttempts(body?.attempts)];
+    requireSameUser(c, body?.userId);
+    const userId = c.var.user.id;
+
+    const foods = sent.map(await updateFoods(db, userId, sent));
+    const missing = sent.flatMap(({ foodId }, index) =>
+      foodId !== null && foods[index].foodId === null ? foodId : [],
+    );
+    if (missing.length > 0) {
+      const error = 'Some foods do not exist';
+      return c.json<MissingFoodsResponse>({ error, missing: [...new Set(missing)] }, 424);
+    }
+    if (isTooHeavy(foods)) {
+      throw new HTTPException(400, { message: 'The foods weigh too much together' });
+    }
+
+    const values = { name, revision, foods };
+    const saved = await db.transaction(async (transaction) => {
+      // One save of a user at a time, so that several can't pass the limit or the revision together.
+      await transaction
+        .select({ id: users.id })
+        .from(users)
+        .where(eq(users.id, userId))
+        .for('no key update');
+      const own = and(eq(savedMeals.id, id), eq(savedMeals.userId, userId));
+      const [stored] = await transaction
+        .select({ revision: savedMeals.revision })
+        .from(savedMeals)
+        .where(own);
+      if (stored) {
+        if (!replaceable.includes(stored.revision)) {
+          throw new HTTPException(412, { message: 'The saved meal was changed meanwhile' });
+        }
+        return transaction.update(savedMeals).set(values).where(own).returning();
+      }
+      if (basedOn !== null) {
+        throw new HTTPException(404, { message: 'The saved meal does not exist' });
+      }
+      const count = await transaction.$count(savedMeals, eq(savedMeals.userId, userId));
+      if (count >= MAX_SAVED_MEALS) {
+        throw new HTTPException(422, { message: `A user can have ${MAX_SAVED_MEALS} saved meals` });
+      }
+      return transaction
+        .insert(savedMeals)
+        .values({ id, userId, ...values })
+        .onConflictDoNothing()
+        .returning();
+    });
+    if (saved.length === 0) {
+      throw new HTTPException(409, { message: 'The ID is taken' });
+    }
+    return c.json<SavedMeal>(toSavedMeal(saved[0], foods));
+  });
+
+  // Also succeeds when there is no such saved meal, so that a repeated request does. Entries stay.
+  app.delete('/saved-meals/:id', async (c) => {
+    const id = readId(c.req.param('id'));
+    requireSameUser(c, c.req.query('userId'));
+    await db
+      .delete(savedMeals)
+      .where(and(eq(savedMeals.id, id), eq(savedMeals.userId, c.var.user.id)));
+    return c.body(null, 204);
+  });
+
+  return app;
+}
+
+function toSavedMeal(
+  { id, name, revision }: typeof savedMeals.$inferSelect,
+  foods: readonly SavedMealFood[],
+): SavedMeal {
+  return { id, name, revision, foods };
+}

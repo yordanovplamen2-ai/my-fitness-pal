@@ -1,0 +1,98 @@
+import {
+  cleanName,
+  findNameProblem,
+  gramsInAmount,
+  MACROS,
+  MAX_SAVED_MEAL_FOODS,
+  type Nutrients,
+  OPTIONAL_NUTRIENTS,
+  roundTo,
+  type SavedMealFood,
+  type Serving,
+} from '@calorie-tracker/shared';
+import { HTTPException } from 'hono/http-exception';
+import { readId } from '../read-request';
+
+/** Above what any food has in 100 g, because fat has about 900 kcal. */
+const MAX_NUTRIENT = 1000;
+/** Our own foods can have longer names than those that users add. */
+const MAX_NAME_LENGTH = 300;
+const MAX_SERVINGS = 100;
+const MAX_SERVING_GRAMS = 10_000;
+
+/**
+ * Reads the foods of a saved meal that the app sent.
+ *
+ * @param value - The value from the request.
+ * @returns The foods. Of those with an ID, only the ID and the amount are to be trusted.
+ * @throws HTTPException when there are none or too many, or one is not valid.
+ */
+export function readMealFoods(value: unknown): SavedMealFood[] {
+  if (!Array.isArray(value) || value.length === 0 || value.length > MAX_SAVED_MEAL_FOODS) {
+    throw new HTTPException(400, {
+      message: `A saved meal needs 1 to ${MAX_SAVED_MEAL_FOODS} foods`,
+    });
+  }
+  return value.map(readFood);
+}
+
+function readFood(value: Partial<Record<keyof SavedMealFood, unknown>> | null): SavedMealFood {
+  const name = typeof value?.name === 'string' ? cleanName(value.name) : '';
+  if (!value || findNameProblem(name, MAX_NAME_LENGTH)) {
+    throw invalid();
+  }
+  const servings = readServings(value.servings);
+  const { amount, serving } = value;
+  const grams = gramsInAmount(amount, serving, servings);
+  if (grams === null) {
+    throw invalid();
+  }
+  return {
+    foodId: value.foodId === null ? null : readId(value.foodId),
+    name,
+    servings,
+    // It has such an amount, because it has a weight.
+    amount: amount as number,
+    serving: serving as string | null,
+    grams,
+    ...readNutrients(value),
+  };
+}
+
+function readServings(value: unknown): Serving[] {
+  if (!Array.isArray(value) || value.length > MAX_SERVINGS) {
+    throw invalid();
+  }
+  return (value as (Partial<Record<keyof Serving, unknown>> | null)[]).map((serving) => {
+    const { name, grams } = serving ?? {};
+    if (
+      typeof name !== 'string' ||
+      findNameProblem(name, MAX_NAME_LENGTH) ||
+      typeof grams !== 'number' ||
+      !(grams > 0 && grams <= MAX_SERVING_GRAMS)
+    ) {
+      throw invalid();
+    }
+    return { name, grams };
+  });
+}
+
+function readNutrients(value: Partial<Record<keyof Nutrients, unknown>>): Nutrients {
+  const read = (name: keyof Nutrients) => {
+    const amount = value[name];
+    if (typeof amount !== 'number' || !(amount >= 0 && amount <= MAX_NUTRIENT)) {
+      throw invalid();
+    }
+    return [name, roundTo(amount, 3)] as const;
+  };
+  return Object.fromEntries([
+    ...(['calories', ...MACROS] as const).map(read),
+    ...OPTIONAL_NUTRIENTS.map((name) =>
+      value[name] === null ? ([name, null] as const) : read(name),
+    ),
+  ]) as unknown as Nutrients;
+}
+
+function invalid(): HTTPException {
+  return new HTTPException(400, { message: 'A food or its amount is not valid' });
+}
