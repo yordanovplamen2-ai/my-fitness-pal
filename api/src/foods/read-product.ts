@@ -174,7 +174,7 @@ function readCalories(
 
 /** Compares the calories with the macros and the alcohol, in percent by volume. */
 function fitsMacros(food: Parameters<typeof expectedCalories>[0], alcohol: number): boolean {
-  const calories = Math.max(0, food.calories - alcohol * KCAL_PER_PERCENT_ALCOHOL);
+  const calories = food.calories - alcohol * KCAL_PER_PERCENT_ALCOHOL;
   return expectedCalories({ ...food, calories }) === null;
 }
 

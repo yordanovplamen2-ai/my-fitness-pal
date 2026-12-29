@@ -155,6 +155,10 @@ describe('readProduct', () => {
     const alcohol = { value: 5, unit: '% vol', source: 'packaging' };
     product.nutrition.aggregated_set.nutrients['alcohol'] = alcohol;
     expect(readProduct(product)?.food?.calories).toBe(43);
+
+    // Too few calories for so much alcohol.
+    alcohol.value = 40;
+    expect(readProduct(product)?.food).toBeNull();
   });
 
   it('should read very long texts quickly', () => {
