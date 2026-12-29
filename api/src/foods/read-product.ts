@@ -11,10 +11,16 @@ import {
   type Serving,
 } from '@calorie-tracker/shared';
 import { removeAccents } from './query-words';
-import { saltInSodium } from './read-usda-food';
+import { KJ_PER_KCAL, saltInSodium } from './read-usda-food';
 
-const KJ_PER_KCAL = 4.184;
 const MAX_OTHER_NAMES_LENGTH = 500;
+/** Longer texts take too much time. */
+const MAX_TEXT_LENGTH = 500;
+/** One percent by volume is 0.79 g in 100 ml, with 7 kcal per gram. */
+const KCAL_PER_PERCENT_ALCOHOL = 5.5;
+
+/** "< 0.5" is close enough to 0.5, "> 5" could be anything, and "~" is calculated. */
+const USABLE_MODIFIERS: readonly unknown[] = [undefined, null, '', '<', '<=', '≤'];
 
 /** Values from a label. The others are estimates, and we don't take an estimate for a fact. */
 const LABEL_SOURCES = ['packaging', 'manufacturer'];
@@ -64,14 +70,16 @@ type KnownNutrients = Record<keyof Nutrients, number | null>;
  */
 export function readProduct(answer: ProductAnswer): ReadProduct | null {
   const name = readName(answer);
-  const nutrients = readNutrients(answer);
+  const amounts = readLabel(answer);
+  const alcohol = readAmount(amounts.alcohol, '% vol', 100) ?? 0;
+  const nutrients = readNutrients(amounts, alcohol);
   const servings = readServings(answer);
   if (!name && Object.values(nutrients).every((amount) => amount === null)) {
     return null;
   }
   const { food } = checkFood({ name, ...nutrients, servings });
   // Everyone would find it, so a user checks values that don't fit together.
-  return food && expectedCalories(food) === null
+  return food && fitsMacros(food, alcohol)
     ? { food, otherNames: readOtherNames(answer, food.name) }
     : { food: null, incomplete: { name, nutrients, servings } };
 }
@@ -110,14 +118,18 @@ function readBrands({ brands }: ProductAnswer): string[] {
     .filter(hasWord);
 }
 
-function readNutrients({ nutrition }: ProductAnswer): KnownNutrients {
+/** Reads the amounts by the name of their nutrient. */
+function readLabel({ nutrition }: ProductAnswer): Readonly<Record<string, unknown>> {
   // It has the values of all sources in g, kcal and kJ, also those that are given per serving.
   const set = readObject(readObject(nutrition).aggregated_set);
   // Those of a prepared product, such as a soup, don't fit what is in the package.
   const isUsable =
     (set.per === '100g' || set.per === '100ml') &&
     (set.preparation === undefined || set.preparation === 'as_sold');
-  const known = isUsable ? readObject(set.nutrients) : {};
+  return isUsable ? readObject(set.nutrients) : {};
+}
+
+function readNutrients(known: Readonly<Record<string, unknown>>, alcohol: number): KnownNutrients {
   const grams = (name: string, max: number = FOOD_LIMITS.nutrientGrams) =>
     readAmount(known[name], 'g', max);
   const sodium = grams('sodium');
@@ -131,7 +143,7 @@ function readNutrients({ nutrition }: ProductAnswer): KnownNutrients {
     saturatedFat: grams('saturated-fat'),
     salt: grams('salt') ?? (sodium === null ? null : round(saltInSodium(sodium))),
   };
-  nutrients.calories = readCalories(known, nutrients);
+  nutrients.calories = readCalories(known, nutrients, alcohol);
   // The name and servings are checked elsewhere.
   const { problems } = checkFood({ name: 'any', ...nutrients, servings: [] });
   for (const name of Object.keys(nutrients) as (keyof Nutrients)[]) {
@@ -147,6 +159,7 @@ function readNutrients({ nutrition }: ProductAnswer): KnownNutrients {
 function readCalories(
   known: Readonly<Record<string, unknown>>,
   { protein, carbs, fat, fibre }: KnownNutrients,
+  alcohol: number,
 ): number | null {
   const kcal = readAmount(known['energy-kcal'], 'kcal', FOOD_LIMITS.calories);
   const kj = readAmount(known['energy-kj'], 'kJ', FOOD_LIMITS.calories * KJ_PER_KCAL);
@@ -155,8 +168,14 @@ function readCalories(
   const fitting =
     protein === null || carbs === null || fat === null
       ? undefined
-      : all.find((calories) => expectedCalories({ calories, protein, carbs, fat, fibre }) === null);
+      : all.find((calories) => fitsMacros({ calories, protein, carbs, fat, fibre }, alcohol));
   return fitting ?? all.at(0) ?? null;
+}
+
+/** Compares the calories with the macros and the alcohol, in percent by volume. */
+function fitsMacros(food: Parameters<typeof expectedCalories>[0], alcohol: number): boolean {
+  const calories = Math.max(0, food.calories - alcohol * KCAL_PER_PERCENT_ALCOHOL);
+  return expectedCalories({ ...food, calories }) === null;
 }
 
 /** Reads an amount from a label. Ones that they calculated or estimated are unknown. */
@@ -167,8 +186,7 @@ function readAmount(nutrient: unknown, wantedUnit: string, max: number): number 
     amount !== null &&
     unit === wantedUnit &&
     LABEL_SOURCES.includes(String(source)) &&
-    // "< 0.5" is close enough, and "> 5" could be anything.
-    !String(modifier).startsWith('>') &&
+    USABLE_MODIFIERS.includes(modifier) &&
     amount <= max;
   return isKnown ? round(amount) : null;
 }
@@ -215,6 +233,7 @@ function readText(value: unknown): string {
     return '';
   }
   const text = value
+    .slice(0, MAX_TEXT_LENGTH)
     .replace(/&(quot|lt|gt|apos|#0?39);/g, (_, code: string) => HTML_CHARACTERS[code] ?? "'")
     .replace(/&amp;/g, '&')
     .replace(/[\p{Cc}\p{Cs}]/gu, ' ');

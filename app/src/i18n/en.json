@@ -246,7 +246,9 @@
   },
   "openFoodFacts": {
     "from": "Contains information from",
+    "some": "This app has products from",
     "licence": ", which is made available here under the",
+    "someLicence": ", which are made available here under the",
     "licenceName": "Open Database License (ODbL)",
     "download": "Download all products that we have from there"
   },

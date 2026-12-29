@@ -34,6 +34,7 @@ export {
   type Food,
   type FoundFood,
   type IncompleteProduct,
+  isFromVolunteers,
   MAX_FOOD_QUERY_LENGTH,
   type Nutrients,
   OPTIONAL_NUTRIENTS,

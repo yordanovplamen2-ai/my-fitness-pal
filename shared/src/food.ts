@@ -43,6 +43,17 @@ export interface FoundFood extends Food {
   readonly fromOpenFoodFacts: boolean;
 }
 
+/**
+ * Checks whether a found food has a name that nobody checked, so that a search may lack a better
+ * match: it is from another user or from Open Food Facts.
+ *
+ * @param food - The food.
+ * @returns Whether it is not the user's own and not from us or USDA.
+ */
+export function isFromVolunteers({ addedBy, fromOpenFoodFacts }: FoundFood): boolean {
+  return addedBy === 'other' || (addedBy === null && fromOpenFoodFacts);
+}
+
 /** What Open Food Facts knows of a product that can't be saved without the user, per 100 g. */
 export interface IncompleteProduct extends Pick<Food, 'servings'> {
   /** Empty when unknown. */

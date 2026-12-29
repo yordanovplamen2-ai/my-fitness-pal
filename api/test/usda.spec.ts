@@ -15,7 +15,7 @@ import { entries, foods, users } from '../src/db/schema';
 import { requireEnv } from '../src/env';
 import { loadGenericFoods, readGenericFoods } from '../src/foods/load-generic-foods';
 import { readUsda } from '../src/foods/usda';
-import { MAX_LOOKUPS_PER_HOUR } from '../src/foods/save-usda-food';
+import { MAX_USDA_LOOKUPS_PER_HOUR } from '../src/foods/save-usda-food';
 import { readSite } from '../src/site';
 import { createBrowser } from './browser';
 
@@ -398,12 +398,14 @@ describe('the limit of each user', () => {
   it('should stop lookups for the rest of the hour, also at the same time', async () => {
     const browser = await start();
     const responses = await Promise.all(
-      Array.from({ length: MAX_LOOKUPS_PER_HOUR + 5 }, () => searchMore(browser, 'qwxz')),
+      Array.from({ length: MAX_USDA_LOOKUPS_PER_HOUR + 5 }, () => searchMore(browser, 'qwxz')),
     );
-    expect(responses.filter(({ status }) => status === 200)).toHaveLength(MAX_LOOKUPS_PER_HOUR);
+    expect(responses.filter(({ status }) => status === 200)).toHaveLength(
+      MAX_USDA_LOOKUPS_PER_HOUR,
+    );
     expect(responses.filter(({ status }) => status === 429)).toHaveLength(5);
     expect((await log(browser)).status).toBe(429);
-    expect(fake.requests).toHaveLength(MAX_LOOKUPS_PER_HOUR);
+    expect(fake.requests).toHaveLength(MAX_USDA_LOOKUPS_PER_HOUR);
 
     expect((await searchMore(await start('boris'), 'qwxz')).status).toBe(200);
     vi.setSystemTime(new Date(`${DAY}T13:00:01Z`));

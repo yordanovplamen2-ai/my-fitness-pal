@@ -412,6 +412,27 @@ describe('the list to download', () => {
   });
 });
 
+describe('searching', () => {
+  it('should show their products after our own, and still look for typos in ours', async () => {
+    const ana = await start('ana');
+    const values = { ...BANITSA, isFromOpenFoodFacts: true };
+    await db.insert(foods).values([
+      { ...values, name: 'Banana', barcode: BARCODE },
+      { ...values, name: 'Bananna', barcode: HALF_KNOWN },
+    ]);
+
+    const marks = (await search(ana, 'banana')).map(({ fromOpenFoodFacts }) => fromOpenFoodFacts);
+    expect(marks[0]).toBe(false);
+    expect(marks).toContain(true);
+
+    const found = await search(ana, 'bananna');
+    expect(found[0].name).toBe('Bananna');
+    expect(found).toContainEqual(
+      expect.objectContaining({ name: 'Banana', fromOpenFoodFacts: false }),
+    );
+  });
+});
+
 describe('the database', () => {
   it.each([{ usdaId: 900_301 }, { isGeneric: true }, { isFromUsda: true }, { barcode: null }])(
     'should keep products from Open Food Facts apart from others, such as %j',

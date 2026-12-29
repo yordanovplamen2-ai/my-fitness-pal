@@ -2,6 +2,7 @@ import {
   type FindBarcodeRequest,
   type FindBarcodeResponse,
   type FoundFood,
+  isFromVolunteers,
   MAX_FOOD_QUERY_LENGTH,
   type SearchFoodsRequest,
   type SearchFoodsResponse,
@@ -20,13 +21,13 @@ import { searchUsda, type Usda } from './usda';
 import type { UsdaFoodDetails } from './read-usda-food';
 import { lookUpProduct } from './look-up-product';
 import type { OpenFoodFacts } from './open-food-facts';
+import { exportOpenFoodFactsProducts } from './open-food-facts-list';
 import { countUsdaLookup } from './save-usda-food';
-import { exportSharedProducts } from './shared-products';
-import { isCorrectedBy, isForEveryone, isSharedByOther, isVisibleTo } from './visible-foods';
+import { isCorrectedBy, isForEveryone, isFromOthers, isVisibleTo } from './visible-foods';
 
 const MAX_RESULTS = 25;
 /** Apart from the others, so that these never push out our own foods. */
-const MAX_RESULTS_SHARED_BY_OTHERS = 10;
+const MAX_RESULTS_FROM_OTHERS = 10;
 
 /** What the app shows of a food. */
 export const shownColumns = {
@@ -95,7 +96,7 @@ export function createFoodsRoutes(
   app.get('/foods/open-food-facts', async (c) => {
     c.header('Content-Type', 'application/json');
     c.header('Content-Disposition', 'attachment; filename="open-food-facts-products.json"');
-    return c.body(await exportSharedProducts(db));
+    return c.body(await exportOpenFoodFactsProducts(db));
   });
 
   app.post('/foods/search-more', async (c) => {
@@ -176,8 +177,8 @@ async function preferOwn(
  * Finds foods that have every word in their name or other names.
  *
  * A word matches in singular and plural, as the start of a longer one, or as two words without the
- * space. Typos are only considered when nothing matches without them. A match that another user
- * shared does not count for this, because its name can have a typo itself.
+ * space. Typos are only considered when nothing matches without them. A match from another user or
+ * from Open Food Facts does not count for this, because its name can have a typo itself.
  *
  * @param db - The database.
  * @param userId - The user who searches, and finds their own foods as well as everyone's.
@@ -194,19 +195,19 @@ async function searchFoods(
   }
   const visible = and(isVisibleTo(userId), not(isCorrectedBy(userId))) as SQL;
   const found = await findFoods(db, userId, words, { allowTypos: false, among: visible });
-  if (found.some(({ addedBy }) => addedBy !== 'other')) {
+  if (found.some((food) => !isFromVolunteers(food))) {
     return found;
   }
-  const among = found.length > 0 ? (and(visible, not(isSharedByOther(userId))) as SQL) : visible;
+  const among = found.length > 0 ? (and(visible, not(isFromOthers(userId))) as SQL) : visible;
   return [...found, ...(await findFoods(db, userId, words, { allowTypos: true, among }))];
 }
 
 /**
  * Finds the foods for one of the two steps of a search.
  *
- * The order is by how exact the worst match is, then foods that other users shared come last, then
- * by how exact all matches are, then foods with every word in the name, then foods that are what was
- * typed ("White rice" for "rice", not "Rice pudding"), then shorter names.
+ * The order is by how exact the worst match is, then foods from other users and Open Food Facts come
+ * last, then by how exact all matches are, then foods with every word in the name, then foods that
+ * are what was typed ("White rice" for "rice", not "Rice pudding"), then shorter names.
  *
  * @param db - The database.
  * @param userId - The user who searches.
@@ -252,12 +253,12 @@ function findFoods(
     ),
     word_matches AS (
       SELECT DISTINCT ON (food_id, text)
-        food_id, food_name, is_by_other, text, cost, in_name, is_main, name_length
+        food_id, food_name, is_from_others, text, cost, in_name, is_main, name_length
       FROM (
         SELECT
           ${foods.id} AS food_id,
           ${foods.name} AS food_name,
-          ${isSharedByOther(userId)} AS is_by_other,
+          ${isFromOthers(userId)} AS is_from_others,
           text,
           CASE
             WHEN word = ANY (forms) THEN 0
@@ -300,22 +301,22 @@ function findFoods(
       SELECT
         food_id,
         food_name,
-        is_by_other,
+        is_from_others,
         ARRAY[
           max(cost),
-          is_by_other::int,
+          is_from_others::int,
           sum(cost),
           (NOT bool_and(in_name))::int,
           (NOT bool_or(is_main))::int,
           min(name_length)
         ] AS rank
       FROM word_matches
-      GROUP BY food_id, food_name, is_by_other
+      GROUP BY food_id, food_name, is_from_others
       HAVING count(*) = ${words.length}
     )
     SELECT
       *,
-      row_number() OVER (PARTITION BY is_by_other ORDER BY rank, food_name, food_id) AS place
+      row_number() OVER (PARTITION BY is_from_others ORDER BY rank, food_name, food_id) AS place
     FROM ranked
   ) AS matches`;
   return db
@@ -324,7 +325,7 @@ function findFoods(
     .innerJoin(matches, eq(foods.id, sql`matches.food_id`))
     .where(
       sql`matches.place <= CASE
-        WHEN matches.is_by_other THEN ${MAX_RESULTS_SHARED_BY_OTHERS}::int
+        WHEN matches.is_from_others THEN ${MAX_RESULTS_FROM_OTHERS}::int
         ELSE ${MAX_RESULTS}::int
       END`,
     )
