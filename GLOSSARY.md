@@ -20,6 +20,10 @@ _Avoid_: Branded food
 Asking USDA or Open Food Facts for a food that our database lacks.
 _Avoid_: Import, sync
 
+**Import**:
+Adding the products sold in Bulgaria from the published download of Open Food Facts.
+_Avoid_: Lookup, sync
+
 **Shop barcode**:
 A barcode that a shop gives out itself, which can mean something else in another shop. A product with one can't be shared.
 _Avoid_: Internal barcode, store code

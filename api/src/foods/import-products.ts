@@ -32,8 +32,8 @@ export interface ImportReport {
   unchanged: number;
   /** A user shares a product with the barcode, so theirs stays. */
   keptFromUsers: number;
-  /** Products in the database that are not in the download, or can't be imported anymore. They stay. */
-  notInDownload: number;
+  /** Earlier products that are gone from the download, or were skipped this time. They stay. */
+  notImported: number;
   readonly bytesBefore: number;
   bytesAfter: number;
 }
@@ -68,7 +68,7 @@ export async function importProducts(
     updated: 0,
     unchanged: 0,
     keptFromUsers: 0,
-    notInDownload: 0,
+    notImported: 0,
     bytesBefore,
     bytesAfter: bytesBefore,
   };
@@ -84,7 +84,7 @@ export async function importProducts(
   // Lets the search use its index at once.
   await db.execute(sql`VACUUM (ANALYZE) foods, food_words`);
   const saved = report.added + report.updated + report.unchanged;
-  report.notInDownload = (await db.$count(foods, isSavedFromOpenFoodFacts)) - saved;
+  report.notImported = (await db.$count(foods, isSavedFromOpenFoodFacts)) - saved;
   report.bytesAfter = await readDatabaseSize(db);
   return report;
 }

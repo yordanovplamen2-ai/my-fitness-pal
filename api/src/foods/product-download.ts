@@ -20,7 +20,27 @@ export interface DownloadOptions {
 /** What we read of a line of the file. */
 interface DownloadedProduct extends ProductAnswer {
   readonly countries_tags?: unknown;
+  readonly product_quantity_unit?: unknown;
+  /** Where products that nobody changed since 2026 have their amounts. */
+  readonly nutriments?: Readonly<Record<string, unknown>>;
+  readonly no_nutrition_data?: unknown;
 }
+
+/** The older names of the nutrients that we read, with their units. */
+const OLDER_NUTRIENTS = {
+  'energy-kcal': 'kcal',
+  'energy-kj': 'kJ',
+  energy: 'kJ',
+  proteins: 'g',
+  carbohydrates: 'g',
+  fat: 'g',
+  fiber: 'g',
+  sugars: 'g',
+  'saturated-fat': 'g',
+  salt: 'g',
+  sodium: 'g',
+  alcohol: '% vol',
+} as const;
 
 /**
  * Downloads all products and keeps the ones sold in Bulgaria. The file is never stored, because it has
@@ -32,15 +52,77 @@ interface DownloadedProduct extends ProductAnswer {
  */
 export async function* downloadProducts(options: DownloadOptions): AsyncGenerator<string> {
   for await (const line of downloadLines(options)) {
-    const product = JSON.parse(line) as DownloadedProduct;
+    const product = parse(line);
+    if (!product) {
+      // The import counts it.
+      yield line;
+      continue;
+    }
     const countries = product.countries_tags;
     // Other fields can have the word, too.
     if (Array.isArray(countries) && countries.includes('en:bulgaria')) {
-      const { aggregated_set } = (product.nutrition ?? {}) as { aggregated_set?: unknown };
+      const { aggregated_set } = (product.nutrition ?? convertNutriments(product)) as {
+        aggregated_set?: unknown;
+      };
       const fields = PRODUCT_FIELDS.map((field) => [field, product[field]]);
       yield JSON.stringify({ ...Object.fromEntries(fields), nutrition: { aggregated_set } });
     }
   }
+}
+
+/** Converts the older format of the amounts as their API does. It has them per 100 g or 100 ml. */
+function convertNutriments(product: DownloadedProduct): { aggregated_set?: object } {
+  const { nutriments, no_nutrition_data } = product;
+  if (!nutriments || no_nutrition_data === 'on') {
+    return {};
+  }
+  const nutrients = Object.entries(OLDER_NUTRIENTS).flatMap(([name, unit]) => {
+    const value = nutriments[`${name}_100g`];
+    const modifier = nutriments[`${name}_modifier`];
+    // The kJ can be in "energy" only. With "-", the label does not have the nutrient.
+    const isRepeated = name === 'energy' && nutriments['energy-kj_100g'] !== undefined;
+    return value === undefined || modifier === '-' || isRepeated
+      ? []
+      : [[name === 'energy' ? 'energy-kj' : name, { value, unit, modifier, source: 'packaging' }]];
+  });
+  const isLiquid = (product.product_quantity_unit ?? product.serving_quantity_unit) === 'ml';
+  return {
+    aggregated_set: {
+      per: isLiquid ? '100ml' : '100g',
+      preparation: 'as_sold',
+      nutrients: Object.fromEntries(nutrients) as object,
+    },
+  };
+}
+
+function parse(line: string): DownloadedProduct | null {
+  try {
+    return JSON.parse(line) as DownloadedProduct;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Asks which download is there now, without reading it.
+ *
+ * @param options - How to get the file.
+ * @returns A short text that changes with every new file.
+ * @throws Error when Open Food Facts does not say.
+ */
+export async function readDownloadVersion({
+  fetch,
+  appVersion,
+}: Pick<DownloadOptions, 'fetch' | 'appVersion'>): Promise<string> {
+  const response = await fetch(DOWNLOAD_URL, {
+    method: 'HEAD',
+    headers: { 'User-Agent': `CalorieTracker/${appVersion}` },
+  });
+  const version = response.headers.get('ETag')?.replace(/[^\w-]/g, '');
+  if (!response.ok || !version) {
+    throw new Error(`Open Food Facts answered with ${response.status}`);
+  }
+  return version;
 }
 
 async function* downloadLines(options: DownloadOptions): AsyncGenerator<string> {

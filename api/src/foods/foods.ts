@@ -30,6 +30,8 @@ import { isCorrectedBy, isForEveryone, isFromOthers, isVisibleTo } from './visib
  * Each source has its own limit, so that the thousands of products push out nothing else.
  */
 const MAX_RESULTS = 25;
+/** How many products from Open Food Facts can come before our own foods. The others come last. */
+const MAX_PRODUCTS_FIRST = 10;
 /** The same for the foods that other users shared. */
 const MAX_RESULTS_FROM_USERS = 10;
 
@@ -199,17 +201,25 @@ async function searchFoods(
   if (words.length === 0) {
     return [];
   }
-  const visible = isFoundBy(userId);
+  const visible = isSearchedBy(userId);
   const found = await findFoods(db, userId, words, { allowTypos: false, among: visible });
   if (found.some((food) => !isFromVolunteers(food))) {
-    return found;
+    return limitFirstProducts(found);
   }
   const among = found.length > 0 ? (and(visible, not(isFromOthers(userId))) as SQL) : visible;
-  return [...found, ...(await findFoods(db, userId, words, { allowTypos: true, among }))];
+  const withTypos = await findFoods(db, userId, words, { allowTypos: true, among });
+  return limitFirstProducts([...found, ...withTypos]);
+}
+
+/** Moves the products after the first few to the end, so that our own foods stay near the top. */
+function limitFirstProducts(found: readonly FoundFood[]): FoundFood[] {
+  const isProduct = (food: FoundFood) => food.fromOpenFoodFacts && food.addedBy === null;
+  const last = new Set(found.filter(isProduct).slice(MAX_PRODUCTS_FIRST));
+  return [...found.filter((food) => !last.has(food)), ...last];
 }
 
 /** The foods that a search looks through: those that the user can see, without the ones they corrected. */
-function isFoundBy(userId: string): SQL {
+function isSearchedBy(userId: string): SQL {
   return and(isVisibleTo(userId), not(isCorrectedBy(userId))) as SQL;
 }
 
@@ -229,7 +239,7 @@ export async function measureSearch(
   const measure = async (allowTypos: boolean) => {
     const search = findFoods(db, userId, readQueryWords(query), {
       allowTypos,
-      among: isFoundBy(userId),
+      among: isSearchedBy(userId),
     });
     const { rows } = await db.execute<{ 'QUERY PLAN': [Record<string, number>] }>(
       sql`EXPLAIN (ANALYZE, FORMAT JSON) ${search}`,

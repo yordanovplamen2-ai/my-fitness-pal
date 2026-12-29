@@ -48,7 +48,7 @@ try {
     ['Updated', counts.updated],
     ['Unchanged', counts.unchanged],
     ["Skipped: a user's product stays", counts.keptFromUsers],
-    ['Earlier ones that stay, not in this download', counts.notInDownload],
+    ['Earlier ones that stay, gone or skipped this time', counts.notImported],
   ]) {
     console.log(`| ${name} | ${count} |`);
   }

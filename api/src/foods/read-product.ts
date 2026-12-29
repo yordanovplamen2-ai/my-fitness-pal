@@ -93,8 +93,13 @@ export function readProduct(answer: ProductAnswer): ReadProduct | null {
 export function hasCaloriesAndMacros(answer: ProductAnswer): boolean {
   const amounts = readLabel(answer);
   const isGiven = (name: string) => {
-    const { value, source } = readObject(amounts[name]);
-    return value !== undefined && value !== null && LABEL_SOURCES.includes(String(source));
+    const { value, source, modifier } = readObject(amounts[name]);
+    return (
+      value !== undefined &&
+      value !== null &&
+      LABEL_SOURCES.includes(String(source)) &&
+      USABLE_MODIFIERS.includes(modifier)
+    );
   };
   return [
     ['energy-kcal', 'energy-kj'],

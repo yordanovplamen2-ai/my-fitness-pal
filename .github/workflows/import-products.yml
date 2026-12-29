@@ -44,15 +44,13 @@ jobs:
       - name: Find the version of the download
         id: download
         run: |
-          etag=$(curl -sSfIL -A CalorieTracker/import https://static.openfoodfacts.org/data/openfoodfacts-products.jsonl.gz |
-            tr -d '\r"' | sed -n 's/^etag: *\([A-Za-z0-9-]*\)$/\1/Ip' | tail -1)
-          [ -n "$etag" ]
-          echo "etag=$etag" >> "$GITHUB_OUTPUT"
+          version=$(npm run -s products:download -w api -- --version)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - uses: actions/cache/restore@v6
         id: cache
         with:
           path: ${{ runner.temp }}/products.jsonl.gz
-          key: products-${{ steps.download.outputs.etag }}-${{ hashFiles('api/src/foods/product-download.ts', 'api/src/foods/read-product.ts') }}
+          key: products-${{ steps.download.outputs.version }}-${{ hashFiles('api/src/foods/product-download.ts', 'api/src/foods/read-product.ts') }}
       - name: Download
         if: steps.cache.outputs.cache-hit != 'true'
         run: npm run products:download -w api -- "$RUNNER_TEMP/products.jsonl.gz"
@@ -72,10 +70,10 @@ jobs:
             }
           '
         env:
-          DATABASE_URL: ${{ inputs.site == 'live' && secrets.LIVE_DATABASE_URL || secrets.TEST_DATABASE_URL }}
+          DATABASE_URL: ${{ inputs.site == 'live' && secrets.LIVE_DATABASE_URL || inputs.site == 'test' && secrets.TEST_DATABASE_URL || '' }}
       - name: Import
         run: |
           set -o pipefail
           npm run -s products:import -w api -- "$RUNNER_TEMP/products.jsonl.gz" | tee -a "$GITHUB_STEP_SUMMARY"
         env:
-          DATABASE_URL: ${{ inputs.site == 'live' && secrets.LIVE_DATABASE_URL || secrets.TEST_DATABASE_URL }}
+          DATABASE_URL: ${{ inputs.site == 'live' && secrets.LIVE_DATABASE_URL || inputs.site == 'test' && secrets.TEST_DATABASE_URL || '' }}

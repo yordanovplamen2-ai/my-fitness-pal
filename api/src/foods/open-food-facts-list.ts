@@ -3,7 +3,7 @@ import type { Database } from '../db/database';
 import { foods } from '../db/schema';
 import { isForEveryone } from './visible-foods';
 
-/** A Worker has 10 ms, and the database can send 5 GB per month. */
+/** How many products one answer has, so that it fits into the 10 ms of a Worker. */
 const PAGE_SIZE = 1000;
 
 const HEADER = {

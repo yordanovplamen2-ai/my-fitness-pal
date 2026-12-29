@@ -90,6 +90,7 @@ describe('importing products', () => {
     ['not food', BARCODE, { product_type: 'beauty' }],
     ['no calories or macros', BARCODE, { nutrients: { proteins: 2, fat: 1, carbohydrates: 3 } }],
     ['no calories or macros', BARCODE, { source: 'estimate' }],
+    ['no calories or macros', BARCODE, { per: 'serving' }],
     ['no calories or macros', BARCODE, { preparation: 'prepared' }],
     [
       'impossible values',
@@ -184,7 +185,7 @@ describe('importing products again', () => {
 
     const report = await run([BARCODE, LYUTENITSA]);
 
-    expect(report).toMatchObject({ added: 0, updated: 0, unchanged: 1, notInDownload: 0 });
+    expect(report).toMatchObject({ added: 0, updated: 0, unchanged: 1, notImported: 0 });
     expect(await readSaved()).toEqual(before);
   });
 
@@ -223,7 +224,7 @@ describe('importing products again', () => {
 
     const report = await run([BARCODE, { nutrients: {} }]);
 
-    expect(report).toMatchObject({ added: 0, unchanged: 0, notInDownload: 2 });
+    expect(report).toMatchObject({ added: 0, unchanged: 0, notImported: 2 });
     expect(await readSaved()).toHaveLength(1);
     expect(await readSaved(OTHER)).toHaveLength(1);
   });
