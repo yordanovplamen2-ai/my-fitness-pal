@@ -1,0 +1,16 @@
+<ng-container *transloco="let t">
+  <!-- Stays enabled while loading, because a disabled button loses the focus. -->
+  <button type="button" (click)="download()" data-testid="open-food-facts-list">
+    {{ t('openFoodFacts.download') }}
+  </button>
+  <span role="status" data-testid="open-food-facts-list-status">
+    @switch (state()) {
+      @case ('loading') {
+        {{ t('openFoodFacts.downloading') }}
+      }
+      @case ('failed') {
+        {{ t('openFoodFacts.downloadFailed') }}
+      }
+    }
+  </span>
+</ng-container>

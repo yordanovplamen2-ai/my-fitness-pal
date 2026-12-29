@@ -9,8 +9,6 @@
     rel="noopener noreferrer"
     >{{ t('openFoodFacts.licenceName') }}</a>.
   @if (withList()) {
-    <a href="/api/foods/open-food-facts" download data-testid="open-food-facts-list">{{
-      t('openFoodFacts.download')
-    }}</a>
+    <app-product-list-download />
   }
 </p>

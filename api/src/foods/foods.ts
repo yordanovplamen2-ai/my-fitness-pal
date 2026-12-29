@@ -14,7 +14,7 @@ import { type Context, Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import type { UserEnv } from '../auth/auth';
 import type { Database } from '../db/database';
-import { foods } from '../db/schema';
+import { foods, foodWords } from '../db/schema';
 import { readBarcode } from '../read-request';
 import { hasEveryWord, type QueryWord, readQueryWords } from './query-words';
 import { searchUsda, type Usda } from './usda';
@@ -25,9 +25,13 @@ import { exportOpenFoodFactsProducts } from './open-food-facts-list';
 import { countUsdaLookup } from './save-usda-food';
 import { isCorrectedBy, isForEveryone, isFromOthers, isVisibleTo } from './visible-foods';
 
+/**
+ * How many foods a search shows of our own with the user's, and as many products from Open Food Facts.
+ * Each source has its own limit, so that the thousands of products push out nothing else.
+ */
 const MAX_RESULTS = 25;
-/** Apart from the others, so that these never push out our own foods. */
-const MAX_RESULTS_FROM_OTHERS = 10;
+/** The same for the foods that other users shared. */
+const MAX_RESULTS_FROM_USERS = 10;
 
 /** What the app shows of a food. */
 export const shownColumns = {
@@ -94,9 +98,11 @@ export function createFoodsRoutes(
   });
 
   app.get('/foods/open-food-facts', async (c) => {
+    const after = c.req.query('after');
     c.header('Content-Type', 'application/json');
-    c.header('Content-Disposition', 'attachment; filename="open-food-facts-products.json"');
-    return c.body(await exportOpenFoodFactsProducts(db));
+    return c.body(
+      await exportOpenFoodFactsProducts(db, after === undefined ? null : readBarcode(after)),
+    );
   });
 
   app.post('/foods/search-more', async (c) => {
@@ -193,13 +199,45 @@ async function searchFoods(
   if (words.length === 0) {
     return [];
   }
-  const visible = and(isVisibleTo(userId), not(isCorrectedBy(userId))) as SQL;
+  const visible = isFoundBy(userId);
   const found = await findFoods(db, userId, words, { allowTypos: false, among: visible });
   if (found.some((food) => !isFromVolunteers(food))) {
     return found;
   }
   const among = found.length > 0 ? (and(visible, not(isFromOthers(userId))) as SQL) : visible;
   return [...found, ...(await findFoods(db, userId, words, { allowTypos: true, among }))];
+}
+
+/** The foods that a search looks through: those that the user can see, without the ones they corrected. */
+function isFoundBy(userId: string): SQL {
+  return and(isVisibleTo(userId), not(isCorrectedBy(userId))) as SQL;
+}
+
+/**
+ * Measures the two steps of a search in the database, without the way there.
+ *
+ * @param db - The database.
+ * @param userId - The user who searches.
+ * @param query - What the user typed.
+ * @returns The milliseconds without typos, and with them, which many searches don't need.
+ */
+export async function measureSearch(
+  db: Database,
+  userId: string,
+  query: string,
+): Promise<readonly [exact: number, typos: number]> {
+  const measure = async (allowTypos: boolean) => {
+    const search = findFoods(db, userId, readQueryWords(query), {
+      allowTypos,
+      among: isFoundBy(userId),
+    });
+    const { rows } = await db.execute<{ 'QUERY PLAN': [Record<string, number>] }>(
+      sql`EXPLAIN (ANALYZE, FORMAT JSON) ${search}`,
+    );
+    const [plan] = rows[0]['QUERY PLAN'];
+    return plan['Planning Time'] + plan['Execution Time'];
+  };
+  return [await measure(false), await measure(true)];
 }
 
 /**
@@ -221,27 +259,46 @@ function findFoods(
   userId: string,
   words: readonly QueryWord[],
   { allowTypos, among }: { allowTypos: boolean; among: SQL },
-): Promise<FoundFood[]> {
-  // 0 is the word itself, 1 the start of a longer word, and the rest are typos.
-  const typoCost = sql`
-    WHEN word = ANY (swapped) THEN 3
-    WHEN typos > 0 AND distance <= typos THEN 2 + distance
-    WHEN length(text) > 4 AND start_distance <= typos THEN 5 + start_distance`;
-  const distances = sql`
+) {
+  // What each word of the search can stand for, and how far it is from what was typed: 0 is the word
+  // itself, 1 the start of a longer word, and the rest are typos. The first two can use the index.
+  const exactCosts = sql`
+    SELECT text, form AS word, 0 AS cost FROM query CROSS JOIN unnest(forms) AS form
+    UNION ALL
+    SELECT text, word, 1 FROM query
     CROSS JOIN LATERAL (
-      SELECT
-        (SELECT min(levenshtein_less_equal(word, form, typos)) FROM unnest(forms) AS form)
-          AS distance,
-        least(
-          levenshtein_less_equal(left(word, length(text)), text, typos),
-          levenshtein_less_equal(left(word, length(text) + 1), text, typos)
-        ) AS start_distance
-    ) AS distances`;
-  // A user's food has its name without accents in the other names, and ranks as if it were the name.
-  const name = sql`CASE
-    WHEN (${foods.ownerId} IS NOT NULL OR ${foods.isShared}) AND ${foods.otherNames} <> ''
-      THEN ${foods.otherNames}
-    ELSE ${foods.name}
+      SELECT DISTINCT word FROM ${foodWords}
+      WHERE word > text AND word < text || chr(1114111)
+    ) AS longer`;
+  // Compares with every word once, however many foods have it. The length rules out most of them.
+  const typoCosts = sql`
+    UNION ALL
+    SELECT text, word, 3 FROM query CROSS JOIN unnest(swapped) AS word
+    UNION ALL
+    SELECT text, word, 2 + levenshtein_less_equal(word, form, typos)
+    FROM (
+      SELECT text, typos, form, length(form) - typos AS shortest, length(form) + typos AS longest
+      FROM query CROSS JOIN unnest(forms) AS form
+      WHERE typos > 0
+      OFFSET 0
+    ) AS all_forms
+    INNER JOIN all_words
+      ON size >= shortest AND size <= longest AND levenshtein_less_equal(word, form, typos) <= typos
+    UNION ALL
+    SELECT text, word, 5 + distance
+    FROM query
+    INNER JOIN all_words ON size > length(text)
+    CROSS JOIN LATERAL (
+      SELECT least(
+        levenshtein_less_equal(left(word, length(text)), text, typos),
+        levenshtein_less_equal(left(word, length(text) + 1), text, typos)
+      ) AS distance
+    ) AS starts
+    WHERE length(text) > 4 AND distance <= typos`;
+  const source = sql`CASE
+    WHEN NOT ${isFromOthers(userId)} THEN 'own'
+    WHEN ${foods.isShared} THEN 'user'
+    ELSE 'open food facts'
   END`;
   const matches = sql`(
     WITH query AS (
@@ -251,72 +308,47 @@ function findFoods(
       -- PostgreSQL would expect 100 words and compile the query first, which takes much longer.
       LIMIT ${words.length}
     ),
+    ${
+      allowTypos
+        ? sql`all_words AS MATERIALIZED (
+            SELECT word, length(word) AS size FROM (SELECT DISTINCT word FROM ${foodWords}) AS words
+          ),`
+        : sql``
+    }
+    word_costs AS MATERIALIZED (${exactCosts} ${allowTypos ? typoCosts : sql``}),
     word_matches AS (
-      SELECT DISTINCT ON (food_id, text)
-        food_id, food_name, is_from_others, text, cost, in_name, is_main, name_length
-      FROM (
-        SELECT
-          ${foods.id} AS food_id,
-          ${foods.name} AS food_name,
-          ${isFromOthers(userId)} AS is_from_others,
-          text,
-          CASE
-            WHEN word = ANY (forms) THEN 0
-            WHEN starts_with(word, text) THEN 1
-            ${allowTypos ? typoCost : sql``}
-          END AS cost,
-          position <= cardinality(name_words) AS in_name,
-          position = cardinality(main_words) AS is_main,
-          cardinality(main_words) * 100 + cardinality(name_words) AS name_length
-        FROM ${foods}
-        CROSS JOIN LATERAL (
-          SELECT
-            regexp_split_to_array(lower(${name}), '[^[:alnum:]]+') AS name_words,
-            -- "Milk" in "Milk, whole".
-            regexp_split_to_array(lower(split_part(${name}, ',', 1)), '[^[:alnum:]]+')
-              AS main_words,
-            regexp_split_to_array(lower(${foods.otherNames}), '[^[:alnum:]]+') AS other_words
-        ) AS split
-        CROSS JOIN LATERAL (
-          -- The limit of levenshtein_less_equal is 255.
-          SELECT left(word, 100) AS word, position
-          FROM (
-            SELECT word, position
-            FROM unnest(name_words || other_words) WITH ORDINALITY AS words (word, position)
-            UNION ALL
-            -- "icecream" for "ice cream".
-            SELECT lag(word) OVER (ORDER BY position) || word, position
-            FROM unnest(name_words) WITH ORDINALITY AS words (word, position)
-          ) AS words
-          WHERE word <> ''
-        ) AS food_words
-        CROSS JOIN query
-        ${allowTypos ? distances : sql``}
-        WHERE ${among}
-      ) AS costs
-      WHERE cost IS NOT NULL
+      SELECT DISTINCT ON (food_id, text) food_id, text, cost, in_name, is_main, name_length
+      FROM word_costs
+      INNER JOIN ${foodWords} USING (word)
       ORDER BY food_id, text, cost, in_name DESC, is_main DESC
     ),
-    ranked AS (
+    complete AS (
       SELECT
         food_id,
-        food_name,
-        is_from_others,
+        max(cost) AS worst_cost,
         ARRAY[
-          max(cost),
-          is_from_others::int,
           sum(cost),
           (NOT bool_and(in_name))::int,
           (NOT bool_or(is_main))::int,
           min(name_length)
-        ] AS rank
+        ] AS details
       FROM word_matches
-      GROUP BY food_id, food_name, is_from_others
+      GROUP BY food_id
       HAVING count(*) = ${words.length}
+    ),
+    ranked AS (
+      SELECT
+        ${foods.id} AS food_id,
+        ${foods.name} AS food_name,
+        ${source} AS source,
+        ARRAY[worst_cost, ${isFromOthers(userId)}::int] || details AS rank
+      FROM complete
+      INNER JOIN ${foods} ON ${foods.id} = food_id
+      WHERE ${among}
     )
     SELECT
       *,
-      row_number() OVER (PARTITION BY is_from_others ORDER BY rank, food_name, food_id) AS place
+      row_number() OVER (PARTITION BY source ORDER BY rank, food_name, food_id) AS place
     FROM ranked
   ) AS matches`;
   return db
@@ -324,8 +356,8 @@ function findFoods(
     .from(foods)
     .innerJoin(matches, eq(foods.id, sql`matches.food_id`))
     .where(
-      sql`matches.place <= CASE
-        WHEN matches.is_from_others THEN ${MAX_RESULTS_FROM_OTHERS}::int
+      sql`matches.place <= CASE matches.source
+        WHEN 'user' THEN ${MAX_RESULTS_FROM_USERS}::int
         ELSE ${MAX_RESULTS}::int
       END`,
     )

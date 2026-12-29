@@ -5,6 +5,7 @@ import {
   bigint,
   boolean,
   check,
+  customType,
   date,
   index,
   integer,
@@ -12,6 +13,7 @@ import {
   numeric,
   pgTable,
   primaryKey,
+  smallint,
   text,
   timestamp,
   uniqueIndex,
@@ -151,6 +153,30 @@ export const foods = pgTable(
 );
 
 /**
+ * The words that a food is found by, so that a search does not have to read every food. A trigger on
+ * `foods` writes them, so nothing else may.
+ *
+ * They are in lower case. Two neighbouring words of the name are also here as one, so that "icecream"
+ * finds "ice cream".
+ */
+export const foodWords = pgTable(
+  'food_words',
+  {
+    foodId: uuid('food_id')
+      .notNull()
+      .references(() => foods.id, { onDelete: 'cascade' }),
+    /** Smaller for shorter names. The part before the first comma counts most. */
+    nameLength: smallint('name_length').notNull(),
+    /** Whether the word is in the name, and not only in the other names. */
+    inName: boolean('in_name').notNull(),
+    /** Whether it says what the food is, such as "rice" in "White rice, cooked". */
+    isMain: boolean('is_main').notNull(),
+    word: byteOrderedText().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.foodId, table.word] }), index().on(table.word)],
+);
+
+/**
  * The barcodes that were looked up at Open Food Facts within the last hour, to stay within its limit
  * and not to ask again for one that it does not have. It does not say who looked.
  */
@@ -262,4 +288,9 @@ function per100Grams(name = '') {
 
 function grams() {
   return numeric({ precision: 5, scale: 1, mode: 'number' });
+}
+
+/** Text that is sorted by its bytes, so that an index can find the start of a word. */
+function byteOrderedText() {
+  return customType<{ data: string }>({ dataType: () => 'text COLLATE "C"' })();
 }

@@ -18,6 +18,7 @@ import { readSite } from '../src/site';
 import {
   add,
   BANITSA,
+  createBarcodes,
   createStart,
   DAY,
   edit,
@@ -79,10 +80,14 @@ async function scan(user: User, barcode = BARCODE): Promise<FindBarcodeResponse>
   return (await response.json()) as FindBarcodeResponse;
 }
 
-async function download(user: User) {
-  const response = await user.send('GET', '/api/foods/open-food-facts');
+async function download(user: User, after = '') {
+  const response = await user.send('GET', `/api/foods/open-food-facts${after}`);
   expect(response.status).toBe(200);
-  return (await response.json()) as { licence: string; products: Record<string, unknown>[] };
+  return (await response.json()) as {
+    licence: string;
+    products: Record<string, unknown>[];
+    next: string | null;
+  };
 }
 
 function readSaved() {
@@ -408,7 +413,29 @@ describe('the list to download', () => {
   });
 
   it('should be empty without products', async () => {
-    expect((await download(await start('ana'))).products).toEqual([]);
+    expect(await download(await start('ana'))).toMatchObject({ products: [], next: null });
+  });
+
+  it('should come in parts, with every product once', async () => {
+    const ana = await start('ana');
+    const values = { ...BANITSA, isFromOpenFoodFacts: true };
+    const all = createBarcodes(1001);
+    await db.insert(foods).values(all.map((barcode) => ({ ...values, barcode })));
+
+    const first = await download(ana);
+    const rest = await download(ana, `?after=${first.next}`);
+
+    expect(first.products.map(({ barcode }) => barcode)).toEqual(all.slice(0, 1000));
+    expect(rest.products.map(({ barcode }) => barcode)).toEqual(all.slice(1000));
+    expect(rest).toMatchObject({ licence: first.licence, next: null });
+  });
+
+  it.each(['', '380', "3800000000992'"])('should refuse to start after "%s"', async (after) => {
+    const ana = await start('ana');
+
+    const response = await ana.send('GET', `/api/foods/open-food-facts?after=${after}`);
+
+    expect(response.status).toBe(400);
   });
 });
 
@@ -429,6 +456,39 @@ describe('searching', () => {
     expect(found[0].name).toBe('Bananna');
     expect(found).toContainEqual(
       expect.objectContaining({ name: 'Banana', fromOpenFoodFacts: false }),
+    );
+  });
+
+  it('should show many products with nearly the same name, and still all other foods', async () => {
+    const [ana, boris] = [await start('ana'), await start('boris')];
+    const values = { ...BANITSA, isFromOpenFoodFacts: true };
+    const names = ['Milk', 'Milk 3%', 'Milk 3.6%', 'Fresh milk', 'Мляко Milk', 'Milk, Vereya'];
+    const before = await search(ana, 'milk');
+    await add(boris, { name: 'Milk of Boris', shared: true });
+    await add(ana, { name: 'Milk of Ana' });
+    await db.insert(foods).values(
+      createBarcodes(60).map((barcode, index) => ({
+        ...values,
+        name: names[index % names.length],
+        barcode,
+      })),
+    );
+
+    const found = await search(ana, 'milk');
+
+    const products = found.filter(({ fromOpenFoodFacts }) => fromOpenFoodFacts);
+    expect(products).toHaveLength(25);
+    // Shorter names first, in an order that does not change.
+    expect(products.slice(0, 10).map(({ name }) => name)).toEqual(Array(10).fill('Milk'));
+    expect(await search(ana, 'milk')).toEqual(found);
+    expect(new Set(found.map(({ id }) => id)).size).toBe(found.length);
+    const others = found.filter(({ fromOpenFoodFacts }) => !fromOpenFoodFacts);
+    expect(others.map(({ name }) => name).sort()).toEqual(
+      [...before.map(({ name }) => name), 'Milk of Ana', 'Milk of Boris'].sort(),
+    );
+    expect(found[0]).toEqual(before[0]);
+    expect((await search(ana, 'milk vereya')).map(({ name }) => name)).toEqual(
+      Array(10).fill('Milk, Vereya'),
     );
   });
 });

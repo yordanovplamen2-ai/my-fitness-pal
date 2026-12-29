@@ -66,7 +66,20 @@ Browsers give the camera only to `localhost` and to sites with HTTPS, so try a p
 
 Products that our database lacks are looked up by barcode at [Open Food Facts](https://openfoodfacts.github.io/openfoodfacts-server/api/) and saved. It needs no key and allows 15 products per minute and IP address, so each site asks for at most 7 per minute, and each user for 30 per hour. The app identifies itself as `CalorieTracker/<version>`. See [ADR-0008](docs/adr/0008-open-food-facts-licence.md) for what its licence asks of us.
 
-`/api/foods/open-food-facts` returns the list of these products to signed-in users.
+`/api/foods/open-food-facts` returns the list of these products to signed-in users, 1,000 at a time.
+
+### Import the Bulgarian products
+
+Products sold in Bulgaria come from the nightly [JSONL download](https://world.openfoodfacts.org/data), which has the format of the lookup. Nothing runs by itself:
+
+1. Under Actions > Import products > Run workflow, choose the site and its branch: `main` for the test site, `release` for the live site.
+2. Read the report on the run's page. It has the products that were skipped and why, the size of the database, and the time of some searches.
+
+The action reads the 14 GB as a stream and keeps only the Bulgarian products, which it caches. Another run with the same download does not read it again.
+
+Importing again updates products by barcode and keeps their IDs. Products that users added, corrected or shared stay as they are, and so do products that are gone from the download. When it stops halfway, run it again. It adds nothing above half of Neon's 1 GB.
+
+To try it locally, stay in `api` and run `npm run products:download -- <new file.jsonl.gz>`, then `DATABASE_URL=<database> npm run products:import -- <file.jsonl.gz>`.
 
 ## Live site
 
@@ -104,6 +117,8 @@ Run the same action from `release` with the earlier version and "Put this earlie
 1. Edit `api/src/db/schema.ts`.
 2. Run `npm run db:generate -w api -- --name <change>` and commit the new migration.
 3. Restart `npm start` to apply it.
+
+A trigger writes the words of each food to `food_words`, which the search reads. Its function is in `api/migrations/0016_food-words.sql`.
 
 ## Change the generic foods
 

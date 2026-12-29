@@ -38,6 +38,7 @@ export {
   MAX_FOOD_QUERY_LENGTH,
   type Nutrients,
   OPTIONAL_NUTRIENTS,
+  type ProductListResponse,
   type SearchFoodsRequest,
   type SearchFoodsResponse,
   type SearchMoreFoodsResponse,

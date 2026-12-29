@@ -1,0 +1,81 @@
+name: Import products
+run-name: Import products (${{ inputs.site }})
+
+# Only by hand. Run it for the test site from `main`, and for the live site from `release`.
+on:
+  workflow_dispatch:
+    inputs:
+      site:
+        description: The site whose database gets the products
+        default: test
+        type: choice
+        options: [test, live]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: import-products
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check the branch
+        run: |
+          if [ "$SITE $GITHUB_REF" != 'test refs/heads/main' ] && [ "$SITE $GITHUB_REF" != 'live refs/heads/release' ]; then
+            echo '::error::Run this from main for the test site, or from release for the live site.'
+            exit 1
+          fi
+        env:
+          SITE: ${{ inputs.site }}
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        env:
+          CYPRESS_INSTALL_BINARY: 0
+      # The file is replaced every night, and has 14 GB. Only the Bulgarian products are kept.
+      - name: Find the version of the download
+        id: download
+        run: |
+          etag=$(curl -sSfIL -A CalorieTracker/import https://static.openfoodfacts.org/data/openfoodfacts-products.jsonl.gz |
+            tr -d '\r"' | sed -n 's/^etag: *\([A-Za-z0-9-]*\)$/\1/Ip' | tail -1)
+          [ -n "$etag" ]
+          echo "etag=$etag" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v6
+        id: cache
+        with:
+          path: ${{ runner.temp }}/products.jsonl.gz
+          key: products-${{ steps.download.outputs.etag }}-${{ hashFiles('api/src/foods/product-download.ts', 'api/src/foods/read-product.ts') }}
+      - name: Download
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: npm run products:download -w api -- "$RUNNER_TEMP/products.jsonl.gz"
+      # Also when the import fails, so that the next try does not download it again.
+      - uses: actions/cache/save@v6
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          path: ${{ runner.temp }}/products.jsonl.gz
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+      # GitHub hides only the whole secret, but errors can name the host or the user.
+      - name: Hide the parts of the database URL
+        run: |
+          node -e '
+            const { hostname, username, password } = new URL(process.env.DATABASE_URL);
+            for (const part of [hostname, hostname.split(".")[0], username, password, decodeURIComponent(password)]) {
+              console.log(`::add-mask::${part}`);
+            }
+          '
+        env:
+          DATABASE_URL: ${{ inputs.site == 'live' && secrets.LIVE_DATABASE_URL || secrets.TEST_DATABASE_URL }}
+      - name: Import
+        run: |
+          set -o pipefail
+          npm run -s products:import -w api -- "$RUNNER_TEMP/products.jsonl.gz" | tee -a "$GITHUB_STEP_SUMMARY"
+        env:
+          DATABASE_URL: ${{ inputs.site == 'live' && secrets.LIVE_DATABASE_URL || secrets.TEST_DATABASE_URL }}
