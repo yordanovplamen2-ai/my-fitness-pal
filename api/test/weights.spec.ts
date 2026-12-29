@@ -30,10 +30,12 @@ async function saveTarget(user: User, changes: object): Promise<number> {
   return (await user.send('PUT', '/api/target-weight', body)).status;
 }
 
-async function read(user: User, from = '2026-01-01'): Promise<WeightsResponse> {
+async function read(user: User, from = '2026-01-01'): Promise<Omit<WeightsResponse, 'userId'>> {
   const response = await user.send('GET', `/api/weights?from=${from}`);
   expect(response.status).toBe(200);
-  return (await response.json()) as WeightsResponse;
+  const { userId, ...stored } = (await response.json()) as WeightsResponse;
+  expect(userId).toBe(user.userId);
+  return stored;
 }
 
 beforeEach(async () => {
@@ -51,7 +53,7 @@ afterAll(() => db.$client.end());
 describe('weights', () => {
   it('should be missing until the first one, and then be in the order of their days', async () => {
     const user = await start('ana');
-    expect(await read(user)).toEqual({ weights: [], target: null });
+    expect(await read(user)).toEqual({ weights: [], targetWeight: null });
 
     expect(await save(user, TODAY, { kilograms: 82.4 })).toBe(204);
     expect(await save(user, '2026-12-01', { kilograms: 83 })).toBe(204);
@@ -139,7 +141,7 @@ describe('weights', () => {
 
       expect(await read(user)).toEqual({
         weights: [{ day: TODAY, kilograms: 80 }],
-        target: null,
+        targetWeight: null,
       });
     },
   );
@@ -190,12 +192,34 @@ describe('removing a weight', () => {
   });
 });
 
+describe('bringing a weight back', () => {
+  const RESTORED = { kilograms: 82.4, onlyIfMissing: true };
+
+  it('should work after the removal, also when repeated', async () => {
+    const user = await start('ana');
+
+    expect(await save(user, TODAY, RESTORED)).toBe(204);
+    expect(await save(user, TODAY, RESTORED)).toBe(204);
+
+    expect((await read(user)).weights).toEqual([{ day: TODAY, kilograms: 82.4 }]);
+  });
+
+  it('should keep a weight that was logged since on another device', async () => {
+    const user = await start('ana');
+    await save(user, TODAY, { kilograms: 81 });
+
+    expect(await save(user, TODAY, RESTORED)).toBe(412);
+
+    expect((await read(user)).weights).toEqual([{ day: TODAY, kilograms: 81 }]);
+  });
+});
+
 describe('the target weight', () => {
   it('should be set, changed and removed', async () => {
     const user = await start('ana');
     for (const kilograms of [75.5, 74, null, null]) {
       expect(await saveTarget(user, { kilograms })).toBe(204);
-      expect((await read(user)).target).toBe(kilograms);
+      expect((await read(user)).targetWeight).toBe(kilograms);
     }
   });
 });
@@ -205,14 +229,14 @@ describe("another user's weights", () => {
     const [ana, boris] = [await start('ana'), await start('boris')];
     await save(ana, TODAY, { kilograms: 60 });
     await saveTarget(ana, { kilograms: 58 });
-    expect(await read(boris)).toEqual({ weights: [], target: null });
+    expect(await read(boris)).toEqual({ weights: [], targetWeight: null });
 
     expect(await save(boris, TODAY, { kilograms: null, shown: 60 })).toBe(204);
     await save(boris, TODAY, { kilograms: 90 });
     await saveTarget(boris, { kilograms: 85 });
     await saveTarget(boris, { kilograms: null });
 
-    expect(await read(ana)).toEqual({ weights: [{ day: TODAY, kilograms: 60 }], target: 58 });
+    expect(await read(ana)).toEqual({ weights: [{ day: TODAY, kilograms: 60 }], targetWeight: 58 });
   });
 
   it('should not be changed by naming that user, or from a tab that still shows them', async () => {
@@ -225,8 +249,11 @@ describe("another user's weights", () => {
       expect(await saveTarget(boris, { userId, kilograms: 90 })).toBe(409);
     }
 
-    expect(await read(ana)).toEqual({ weights: [{ day: TODAY, kilograms: 60 }], target: null });
-    expect(await read(boris)).toEqual({ weights: [], target: null });
+    expect(await read(ana)).toEqual({
+      weights: [{ day: TODAY, kilograms: 60 }],
+      targetWeight: null,
+    });
+    expect(await read(boris)).toEqual({ weights: [], targetWeight: null });
   });
 
   it('should stay when a user removes their account, and their own should go', async () => {
@@ -240,7 +267,15 @@ describe("another user's weights", () => {
     expect(await db.select().from(weights)).toEqual([
       { userId: boris.userId, day: TODAY, kilograms: 90 },
     ]);
-    expect(await read(await start('ana'))).toEqual({ weights: [], target: null });
+    expect(await read(await start('ana'))).toEqual({ weights: [], targetWeight: null });
+  });
+
+  it('should not be read or changed without consent', async () => {
+    const user = await start('ana', false);
+
+    expect((await user.send('GET', `/api/weights?from=${TODAY}`)).status).toBe(403);
+    expect(await save(user, TODAY, { kilograms: 60 })).toBe(403);
+    expect(await saveTarget(user, { kilograms: 60 })).toBe(403);
   });
 
   it('should not be read or changed without a session', async () => {

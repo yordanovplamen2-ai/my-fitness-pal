@@ -12,6 +12,7 @@ import { HTTPException } from 'hono/http-exception';
 import { requireSameUser, type UserEnv } from '../auth/auth';
 import type { Database } from '../db/database';
 import { goals } from '../db/schema';
+import { readDay } from '../read-request';
 
 /**
  * Builds the endpoints for the user's goals. They need a session and consent.
@@ -23,10 +24,7 @@ export function createGoalsRoutes(db: Database) {
   const app = new Hono<UserEnv>();
 
   app.get('/goals', async (c) => {
-    const day = c.req.query('day');
-    if (!isDay(day)) {
-      throw new HTTPException(400, { message: 'The day must be a date as YYYY-MM-DD' });
-    }
+    const day = readDay(c.req.query('day'));
     const [found] = await db
       .select({
         calories: goals.calories,

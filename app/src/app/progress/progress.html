@@ -38,17 +38,21 @@
         }
       </div>
       @if (trend.weights.length > 0) {
-        <app-weight-chart [trend]="trend" [target]="loaded.value().target" />
+        <app-weight-chart [trend]="trend" [target]="loaded.value().targetWeight" />
         <p class="hint">{{ t('progress.trend.hint') }}</p>
       }
     </p-card>
     <app-weight-form
       [weights]="loaded.value().weights"
+      [store]="store"
       (saved)="showSaved($event)"
       (removed)="showRemoved($event)"
-      (outdated)="loaded.reload()"
     />
-    <app-target-form [target]="loaded.value().target" (changed)="showTarget($event)" />
+    <app-target-form
+      [store]="store"
+      [target]="loaded.value().targetWeight"
+      (changed)="showTarget($event)"
+    />
   } @else {
     <div role="status" [attr.aria-label]="t('app.loading')">
       <p-skeleton height="24rem" />

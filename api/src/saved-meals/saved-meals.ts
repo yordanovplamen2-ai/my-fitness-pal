@@ -4,7 +4,6 @@ import {
   divideFoods,
   findNameProblem,
   FOOD_LIMITS,
-  isDay,
   isTooHeavy,
   type LoggedFoodsResponse,
   MAX_PORTIONS,
@@ -21,7 +20,7 @@ import { HTTPException } from 'hono/http-exception';
 import { requireSameUser, type UserEnv } from '../auth/auth';
 import type { Database } from '../db/database';
 import { entries, savedMeals, users } from '../db/schema';
-import { readAttempts, readId, readMeal } from '../read-request';
+import { readAttempts, readId, readMeal, readDay } from '../read-request';
 import { listFoods, readWholeFoods, updateFoods } from './meal-foods';
 import { readMealFoods, readYield } from './read-meal-foods';
 
@@ -39,10 +38,7 @@ export function createSavedMealsRoutes(db: Database) {
   });
 
   app.get('/saved-meals/from-diary', async (c) => {
-    const day = c.req.query('day');
-    if (!isDay(day)) {
-      throw new HTTPException(400, { message: 'The day must be a date as YYYY-MM-DD' });
-    }
+    const day = readDay(c.req.query('day'));
     const meal = readMeal(c.req.query('meal'));
     const userId = c.var.user.id;
     const logged = await db

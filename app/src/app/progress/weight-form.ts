@@ -6,7 +6,6 @@ import {
   type ElementRef,
   inject,
   input,
-  linkedSignal,
   output,
   signal,
   viewChild,
@@ -21,15 +20,16 @@ import { Message } from 'primeng/message';
 import { CurrentDay } from '../core/current-day';
 import { DayNames } from '../core/day-names';
 import { injectFocusIfLost } from '../core/inject-focus-if-lost';
+import { signalPerUser } from '../core/signal-per-user';
 import { UndoNotice } from '../diary/undo-notice';
 import { SessionService } from '../session/session.service';
 import { WeightField } from './weight-field';
-import { WeightsApiService } from './weights-api.service';
+import { type Store, WeightsApiService } from './weights-api.service';
 
 /** The weight that was removed last. */
 interface Removal {
   readonly weight: Weight;
-  readonly state: 'removed' | 'restored' | 'restoreFailed';
+  readonly state: 'removed' | 'restored' | 'restoreFailed' | 'replaced';
 }
 
 /**
@@ -61,19 +61,18 @@ export class WeightForm {
 
   /** The logged weights, with all from {@link firstWeightDay} on. */
   readonly weights = input.required<readonly Weight[]>();
+  readonly store = input.required<Store>();
   /** A weight was stored. */
   readonly saved = output<Weight>();
   /** The weight of a day was removed. */
   readonly removed = output<string>();
-  /** The weights are not the ones that are stored. */
-  readonly outdated = output();
 
   protected readonly names = inject(DayNames);
   protected readonly today = this.currentDay.day;
   protected readonly firstDay = computed(() => firstWeightDay(this.today()));
 
   /** The day that the user chose, or `null` for today, which moves on at midnight. */
-  private readonly chosenDay = this.forUser<string | null>(null);
+  private readonly chosenDay = signalPerUser<string | null>(null);
   /** It is empty while the date is incomplete. */
   protected readonly day = computed(() => this.chosenDay() ?? this.today());
   protected readonly possible = computed(
@@ -82,7 +81,7 @@ export class WeightForm {
   /** The weight that is stored for the day. */
   protected readonly stored = computed(() => this.weights().find(({ day }) => day === this.day()));
   /** What the user typed, or `null` when the field shows what is stored. */
-  private readonly typed = this.forUser<string | null>(null);
+  private readonly typed = signalPerUser<string | null>(null);
   protected readonly text = computed(
     () => this.typed() ?? this.stored()?.kilograms.toString() ?? '',
   );
@@ -91,10 +90,10 @@ export class WeightForm {
   );
 
   protected readonly busy = signal<'saving' | 'removing' | 'restoring' | null>(null);
-  protected readonly result = this.forUser<
+  protected readonly result = signalPerUser<
     'saved' | 'failed' | 'removeFailed' | 'changedElsewhere' | null
   >(null);
-  protected readonly removal = this.forUser<Removal | null>(null);
+  protected readonly removal = signalPerUser<Removal | null>(null);
 
   protected setText(text: string): void {
     this.typed.set(text);
@@ -103,23 +102,28 @@ export class WeightForm {
 
   protected setDay(day: string): void {
     this.chosenDay.set(day === this.today() ? null : day);
-    this.typed.set(null);
+    // A typed weight stays, because the date can be chosen after it.
+    if (this.typed()?.trim() === '') {
+      this.typed.set(null);
+    }
     this.result.set(null);
   }
 
   protected async save(): Promise<void> {
-    const [user, text] = [this.session.user.value(), this.text()];
-    const kilograms = parseWeight(text);
-    // Midnight can have passed some seconds ago.
+    // Midnight can have passed some seconds ago. Then yesterday's weight is not today's.
     this.currentDay.update();
-    const day = this.day();
+    const [user, text, day] = [this.session.user.value(), this.text(), this.day()];
+    const kilograms = parseWeight(text);
     if (!user || kilograms === null || !this.possible() || this.busy()) {
       return;
     }
     this.busy.set('saving');
     this.result.set(null);
     try {
-      await this.api.saveWeight(user, { day, kilograms });
+      await this.store()(
+        () => this.api.saveWeight(user, { day, kilograms }),
+        (stored) => findWeight(stored.weights, day) === kilograms,
+      );
       this.saved.emit({ day, kilograms });
       this.removal.set(null);
       // The fields can have changed meanwhile.
@@ -144,21 +148,15 @@ export class WeightForm {
     this.busy.set('removing');
     this.result.set(null);
     try {
-      await this.api.removeWeight(user, weight);
-      if (this.day() === weight.day) {
-        this.typed.set(null);
-      }
+      await this.store()(
+        () => this.api.removeWeight(user, weight),
+        (stored) => findWeight(stored.weights, weight.day) === undefined,
+      );
       this.removed.emit(weight.day);
       this.removal.set({ weight, state: 'removed' });
     } catch (error) {
-      if (error instanceof HttpErrorResponse && error.status === 412) {
-        this.typed.set(null);
-        this.result.set('changedElsewhere');
-        this.outdated.emit();
-      } else {
-        this.result.set('removeFailed');
-        await this.session.restartIfEnded(error);
-      }
+      this.result.set(isChangedElsewhere(error) ? 'changedElsewhere' : 'removeFailed');
+      await this.session.restartIfEnded(error);
     } finally {
       this.busy.set(null);
       this.keepFocus();
@@ -173,11 +171,14 @@ export class WeightForm {
     this.busy.set('restoring');
     this.result.set(null);
     try {
-      await this.api.saveWeight(user, weight);
+      await this.store()(
+        () => this.api.restoreWeight(user, weight),
+        (stored) => findWeight(stored.weights, weight.day) === weight.kilograms,
+      );
       this.saved.emit(weight);
       this.removal.set({ weight, state: 'restored' });
     } catch (error) {
-      this.removal.set({ weight, state: 'restoreFailed' });
+      this.removal.set({ weight, state: isChangedElsewhere(error) ? 'replaced' : 'restoreFailed' });
       await this.session.restartIfEnded(error);
     } finally {
       this.busy.set(null);
@@ -191,9 +192,13 @@ export class WeightForm {
       this.removal() && !this.result() ? this.notice()?.element : this.heading()?.nativeElement,
     );
   }
+}
 
-  /** Creates a signal that starts again when another user signs in. */
-  private forUser<T>(start: T) {
-    return linkedSignal<unknown, T>({ source: this.session.userId, computation: () => start });
-  }
+function findWeight(weights: readonly Weight[], day: string): number | undefined {
+  return weights.find((weight) => weight.day === day)?.kilograms;
+}
+
+/** Checks that the API refused to change a weight that this device has not seen. */
+function isChangedElsewhere(error: unknown): boolean {
+  return error instanceof HttpErrorResponse && error.status === 412;
 }

@@ -46,8 +46,8 @@ describe('Progress', () => {
     await settle();
   }
 
-  async function openWith(weights: Weight[], target: number | null = null): Promise<void> {
-    (await expectRequest('GET', LOAD)).flush({ weights, target });
+  async function openWith(weights: Weight[], targetWeight: number | null = null): Promise<void> {
+    (await expectRequest('GET', LOAD)).flush({ userId: 'ana-id', weights, targetWeight });
     await vi.waitFor(() => expect(find('weight')).not.toBeNull());
     await settle();
   }
@@ -116,6 +116,18 @@ describe('Progress', () => {
 
       await choosePeriod('threeMonths');
       expect(count('weight-dot')).toBe(3);
+    });
+
+    it.each([
+      [81, '80 kg on Thursday 24 December1 kg more than the 79 kg on Thursday 17 December'],
+      [79, '79 kg on Thursday 24 DecemberThe same as on Thursday 17 December'],
+    ])('should be as neutral with %s kg after 79', async (kilograms, expected) => {
+      await openWith([
+        { day: '2026-12-17', kilograms: 79 },
+        { day: '2026-12-24', kilograms },
+      ]);
+
+      expect(text('trend-summary')).toBe(expected);
     });
 
     it('should show one weight as a point, without a change', async () => {
@@ -191,6 +203,30 @@ describe('Progress', () => {
       expect(request.request.body).toMatchObject({ kilograms: 82 });
     });
 
+    it('should not log the weight of yesterday again just after midnight', async () => {
+      await openWith([{ day: '2026-12-28', kilograms: 82 }]);
+      vi.setSystemTime(new Date('2026-12-28T22:00:00Z'));
+      await click('weight-save');
+      await settle();
+
+      http.expectNone('/api/weights/2026-12-29');
+      expect(field('weight').value).toBe('');
+    });
+
+    it('should keep a typed weight when the date is chosen after it', async () => {
+      await openWith(WEIGHTS);
+      await enter('weight', '90');
+      await enter('weight-day', '2026-12-17');
+
+      expect(field('weight').value).toBe('90');
+      expect(text('weight-replaces')).toContain('82 kg');
+      await click('weight-save');
+      const request = await expectRequest('PUT', '/api/weights/2026-12-17');
+      expect(request.request.body).toMatchObject({ kilograms: 90 });
+      await settle();
+      expect(field('weight-day').disabled).toBe(true);
+    });
+
     it('should show and replace the weight of an earlier day', async () => {
       await openWith(WEIGHTS);
       await enter('weight-day', '2026-12-17');
@@ -229,13 +265,55 @@ describe('Progress', () => {
       await enter('weight', '82');
       await click('weight-save');
       (await expectRequest('PUT', TODAY)).error(new ProgressEvent('error'));
+      (await expectRequest('GET', LOAD)).flush(null, FAILED);
 
       await vi.waitFor(() => expect(text('weight-error')).toBe('Could not save. Try again.'));
       expect(field('weight').value).toBe('82');
+      expect(count('weight-dot')).toBe(0);
       await click('weight-save');
       (await expectRequest('PUT', TODAY)).flush(null);
       await vi.waitFor(() => expect(find('weight-saved')).not.toBeNull());
       expect(find('weight-error')).toBeNull();
+    });
+
+    it('should show what is stored after a lost answer, also when more is saved then', async () => {
+      const stored = (kilograms: number, targetWeight: number | null) => ({
+        userId: 'ana-id',
+        weights: [{ day: '2026-12-28', kilograms }],
+        targetWeight,
+      });
+      await openWith([]);
+      await enter('weight', '82');
+      await click('weight-save');
+      (await expectRequest('PUT', TODAY)).error(new ProgressEvent('error'));
+      const first = await expectRequest('GET', LOAD);
+      await enter('target-weight', '80');
+      await click('target-save');
+      (await expectRequest('PUT', '/api/target-weight')).flush(null);
+      await settle();
+      first.flush(stored(82, null));
+      (await expectRequest('GET', LOAD)).flush(stored(82, 80));
+
+      await vi.waitFor(() => expect(text('weight-replaces')).toContain('82 kg'));
+      expect(count('target-line')).toBe(1);
+      expect(find('weight-remove')).not.toBeNull();
+      expect(find('weight-saved')).not.toBeNull();
+      expect(find('weight-error')).toBeNull();
+    });
+
+    it('should never show the weights of a user who signed in in another tab', async () => {
+      await openWith(WEIGHTS);
+      await enter('weight', '82');
+      await click('weight-save');
+      (await expectRequest('PUT', TODAY)).flush(null, FAILED);
+      (await expectRequest('GET', LOAD)).flush({
+        userId: 'boris-id',
+        weights: [{ day: '2026-12-28', kilograms: 82 }],
+        targetWeight: 81,
+      });
+
+      await vi.waitFor(() => expect(find('weight-error')).not.toBeNull());
+      expect([count('weight-dot'), count('target-line')]).toEqual([3, 0]);
     });
 
     it('should not say that a change made while saving was saved', async () => {
@@ -257,6 +335,7 @@ describe('Progress', () => {
       await click('weight-save');
       const refused = { status: 401, statusText: 'Refused' };
       (await expectRequest('PUT', TODAY)).flush(null, refused);
+      (await expectRequest('GET', LOAD)).flush(null, refused);
       (await expectRequest('GET', '/api/session')).flush(null, refused);
 
       await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/'));
@@ -284,25 +363,64 @@ describe('Progress', () => {
 
       await click('undo');
       const undo = await expectRequest('PUT', LAST);
-      expect(undo.request.body).toEqual({ userId: 'ana-id', kilograms: 82.2 });
+      expect(undo.request.body).toEqual({
+        userId: 'ana-id',
+        kilograms: 82.2,
+        onlyIfMissing: true,
+      });
       undo.flush(null);
       await vi.waitFor(() => expect(count('weight-dot')).toBe(3));
       expect(find('undo')).toBeNull();
     });
 
+    it('should not bring it back over a weight from another device', async () => {
+      (await expectRequest('PUT', LAST)).flush(null);
+      await click('undo');
+      (await expectRequest('PUT', LAST)).flush(null, { status: 412, statusText: 'Changed' });
+      (await expectRequest('GET', LOAD)).flush({
+        userId: 'ana-id',
+        weights: [{ day: '2026-12-24', kilograms: 79 }],
+        targetWeight: null,
+      });
+
+      await vi.waitFor(() => expect(field('weight').value).toBe('79'));
+      expect(text('notice')).toBe(
+        'Thursday 24 December has another weight now, so 82.2 kg was not brought back',
+      );
+    });
+
     it('should show the weight from another device instead of removing it', async () => {
       (await expectRequest('PUT', LAST)).flush(null, { status: 412, statusText: 'Changed' });
       (await expectRequest('GET', LOAD)).flush({
+        userId: 'ana-id',
         weights: [{ day: '2026-12-24', kilograms: 79 }],
-        target: null,
+        targetWeight: null,
       });
 
       await vi.waitFor(() => expect(field('weight').value).toBe('79'));
       expect(text('weight-error')).toContain('changed on another device');
     });
 
+    it('should offer Undo when only the answer was lost', async () => {
+      (await expectRequest('PUT', LAST)).error(new ProgressEvent('error'));
+      (await expectRequest('GET', LOAD)).flush({
+        userId: 'ana-id',
+        weights: WEIGHTS.slice(0, 2),
+        targetWeight: null,
+      });
+
+      await vi.waitFor(() => expect(find('undo')).not.toBeNull());
+      expect(find('weight-error')).toBeNull();
+      expect(count('weight-dot')).toBe(2);
+    });
+
     it('should say that it failed, and keep the weight', async () => {
       (await expectRequest('PUT', LAST)).flush(null, FAILED);
+      (await expectRequest('GET', LOAD)).flush({
+        userId: 'ana-id',
+        weights: WEIGHTS,
+        targetWeight: null,
+      });
 
       await vi.waitFor(() => expect(text('weight-error')).toContain('Could not remove'));
       expect(count('weight-dot')).toBe(3);
@@ -334,6 +452,7 @@ describe('Progress', () => {
       await enter('target-weight', '80');
       await click('target-save');
       (await expectRequest('PUT', '/api/target-weight')).flush(null, FAILED);
+      (await expectRequest('GET', LOAD)).flush(null, FAILED);
 
       await vi.waitFor(() => expect(find('target-error')).not.toBeNull());
       expect(field('target-weight').value).toBe('80');
