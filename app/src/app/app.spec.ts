@@ -54,10 +54,12 @@ describe('App', () => {
       'My foods',
       'Goals',
       'Settings',
+      'Privacy',
       'Sign out',
     ]);
     expect(menuItem('goals-link')?.getAttribute('href')).toBe('/goals');
     expect(menuItem('settings-link')?.getAttribute('href')).toBe('/settings');
+    expect(menuItem('privacy-link')?.getAttribute('href')).toBe('/privacy');
     const links = [...(find('bottom-bar')?.querySelectorAll('a') ?? [])];
     expect(
       links.map((link) => [
@@ -120,11 +122,11 @@ describe('App', () => {
     expect(document.activeElement).toBe(find('log-open'));
   });
 
-  it('should only let a user without consent sign out', async () => {
+  it('should only let a user without consent read about privacy and sign out', async () => {
     await open({ email: 'ana@example.com', consented: false });
     await openMenu();
 
-    expect(menuItems().map((item) => item.textContent.trim())).toEqual(['Sign out']);
+    expect(menuItems().map((item) => item.textContent.trim())).toEqual(['Privacy', 'Sign out']);
     expect(find('bottom-bar')).toBeNull();
   });
 

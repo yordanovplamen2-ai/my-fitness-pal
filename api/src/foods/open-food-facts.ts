@@ -1,4 +1,4 @@
-import type { SiteResponse } from '@calorie-tracker/shared';
+import { CONTACT_EMAIL, type SiteResponse } from '@calorie-tracker/shared';
 import { PRODUCT_FIELDS, type ProductAnswer, readProduct, type ReadProduct } from './read-product';
 import { type Answer, requestOverSocket } from './socket-request';
 
@@ -15,6 +15,8 @@ const OTHER_SITES = /^https:\/\/([a-z-]+\.)?open(beauty|petfood|products)facts\.
 export interface OpenFoodFacts {
   /** The version of this app, which tells them who asks. */
   readonly appVersion: string;
+  /** Where they can write when a request causes trouble. It is empty without an address. */
+  readonly contactEmail: string;
   /**
    * How many products can be looked up per minute. They allow 15 per IP address, which the test site
    * and the live site can share.
@@ -48,6 +50,7 @@ export class OpenFoodFactsError extends Error {
 export function createOpenFoodFacts({ version }: SiteResponse): OpenFoodFacts {
   return {
     appVersion: version,
+    contactEmail: CONTACT_EMAIL,
     maxPerMinute: 7,
     request: (url, headers, signal) =>
       requestOverSocket(
@@ -76,9 +79,10 @@ export async function fetchProduct(
 ): Promise<ReadProduct | null> {
   const url = new URL(barcode, BASE_URL);
   url.searchParams.set('fields', PRODUCT_FIELDS.join(','));
-  // They ask for the name, the version and a contact. The contact is still missing (ADR-0008).
+  const { appVersion, contactEmail } = openFoodFacts;
+  // They ask for the name, the version and a contact (ADR-0008).
   const headers = {
-    'User-Agent': `CalorieTracker/${openFoodFacts.appVersion}`,
+    'User-Agent': `CalorieTracker/${appVersion}${contactEmail && ` (${contactEmail})`}`,
     Accept: 'application/json',
   };
   try {

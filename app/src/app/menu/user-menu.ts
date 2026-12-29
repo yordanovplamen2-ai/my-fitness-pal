@@ -3,6 +3,7 @@ import { TranslocoDirective, translateSignal } from '@jsverse/transloco';
 import type { MenuItem } from 'primeng/api';
 import { ButtonDirective } from 'primeng/button';
 import { Menu } from 'primeng/menu';
+import { OPENED_FROM_APP } from '../privacy/privacy-link';
 
 /**
  * The menu at the top right.
@@ -15,7 +16,7 @@ import { Menu } from 'primeng/menu';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UserMenu {
-  /** Whether the user can open pages. Without consent, they can only sign out. */
+  /** Whether the user gave consent. Without it, they can only read about privacy and sign out. */
   readonly pages = input.required<boolean>();
   /** Whether the user is being signed out. */
   readonly busy = input(false);
@@ -25,6 +26,7 @@ export class UserMenu {
   private readonly myFoods = translateSignal('myFoods.title');
   private readonly goals = translateSignal('goals.title');
   private readonly settings = translateSignal('settings.title');
+  private readonly privacy = translateSignal('privacy.title');
   private readonly signOutLabel = translateSignal('session.signOut');
 
   protected readonly open = signal(false);
@@ -46,6 +48,12 @@ export class UserMenu {
       routerLink: '/settings',
       visible: this.pages(),
       automationId: 'settings-link',
+    },
+    {
+      label: this.privacy(),
+      routerLink: '/privacy',
+      state: OPENED_FROM_APP,
+      automationId: 'privacy-link',
     },
     {
       label: this.signOutLabel(),

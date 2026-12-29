@@ -76,6 +76,7 @@ export function createFakeOpenFoodFacts(
 
   const openFoodFacts: OpenFoodFacts = {
     appVersion: 'test',
+    contactEmail: '',
     // The browser tests share one database.
     maxPerMinute: 1000,
     request: async (url, headers, signal) => {

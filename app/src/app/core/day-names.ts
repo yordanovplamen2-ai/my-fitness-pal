@@ -14,6 +14,11 @@ export class DayNames {
   private readonly date = this.createFormat({ weekday: 'long', day: 'numeric', month: 'long' });
   private readonly shortDate = this.createFormat({ day: 'numeric', month: 'short' });
   private readonly monthAndYear = this.createFormat({ month: 'long', year: 'numeric' });
+  private readonly dayMonthAndYear = this.createFormat({
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
   private readonly dateWithYear = this.createFormat({
     weekday: 'long',
     day: 'numeric',
@@ -72,6 +77,16 @@ export class DayNames {
    */
   shortWeekday(day: string): string {
     return format(this.weekday(), day);
+  }
+
+  /**
+   * Writes a date without its weekday, such as "28 December 2026".
+   *
+   * @param day - The date, as `YYYY-MM-DD`.
+   * @returns The date with its year.
+   */
+  withoutWeekday(day: string): string {
+    return format(this.dayMonthAndYear(), day);
   }
 
   private createFormat(options: Intl.DateTimeFormatOptions) {

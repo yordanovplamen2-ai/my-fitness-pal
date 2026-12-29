@@ -147,6 +147,14 @@ describe('a product that Open Food Facts has', () => {
     expect(headers).toEqual({ 'User-Agent': 'CalorieTracker/test', Accept: 'application/json' });
   });
 
+  it('should be asked for with the contact address once there is one', async () => {
+    use({ contactEmail: 'app@example.com' });
+    await scan(await start('ana'));
+
+    const [{ headers }] = fake.requests;
+    expect(headers['User-Agent']).toBe('CalorieTracker/test (app@example.com)');
+  });
+
   it('should be saved once when several users scan it at once', async () => {
     const all = await Promise.all(['ana', 'boris', 'vera'].map((name) => start(name)));
 

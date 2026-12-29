@@ -14,6 +14,10 @@ export const routes: Routes = [
     canMatch: [siteClosedGuard],
     loadComponent: () => import('./not-open/not-open').then((m) => m.NotOpen),
   },
+  {
+    path: 'privacy',
+    loadComponent: () => import('./privacy/privacy').then((m) => m.Privacy),
+  },
   // Pages above this open without consent. All that need a signed-in user belong below.
   {
     path: '**',

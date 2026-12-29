@@ -64,7 +64,7 @@ Browsers give the camera only to `localhost` and to sites with HTTPS, so try a p
 
 ## Open Food Facts
 
-Products that our database lacks are looked up by barcode at [Open Food Facts](https://openfoodfacts.github.io/openfoodfacts-server/api/) and saved. It needs no key and allows 15 products per minute and IP address, so each site asks for at most 7 per minute, and each user for 30 per hour. The app identifies itself as `CalorieTracker/<version>`. See [ADR-0008](docs/adr/0008-open-food-facts-licence.md) for what its licence asks of us.
+Products that our database lacks are looked up by barcode at [Open Food Facts](https://openfoodfacts.github.io/openfoodfacts-server/api/) and saved. It needs no key and allows 15 products per minute and IP address, so each site asks for at most 7 per minute, and each user for 30 per hour. The app identifies itself as `CalorieTracker/<version>`, with the [contact address](#privacy-page) once there is one. See [ADR-0008](docs/adr/0008-open-food-facts-licence.md) for what its licence asks of us.
 
 `/api/foods/open-food-facts` returns the list of these products to signed-in users, 1,000 at a time.
 
@@ -81,6 +81,15 @@ Importing again updates products by barcode and keeps their IDs. Products that u
 
 To try it locally, stay in `api` and run `npm run products:download -- <new file.jsonl.gz>`, then `DATABASE_URL=<database> npm run products:import -- <file.jsonl.gz>`.
 
+## Privacy page
+
+`/privacy` says what is stored, where, for how long and who gets it. Its texts are under `privacy` in `app/src/i18n`. When one changes, change `LAST_CHANGED` in `app/src/app/privacy/privacy.ts`, too. The privacy policies of the providers are in `POLICIES` there.
+
+- The contact address is `CONTACT_EMAIL` in `shared/src/contact.ts`, and is public. While it is empty, the page has no contact and a release of the live site fails.
+- The page says that we keep no log of visits, so `observability` in `api/wrangler.jsonc` is off. `npx wrangler tail` in `api` shows errors while it runs.
+- It says that deleted data stays in Neon's history for up to 6 hours, which is the most on the free plan. A paid plan, a snapshot or a branch with user data makes it longer.
+- The browser tests fail when the app sends a request to another host, or when a built file has the address of an unknown one. The known ones are in `no-trackers.cy.ts`.
+
 ## Live site
 
 https://calorie-tracker.pyordanov.workers.dev runs the `release` branch, with its own database in the repo secret `LIVE_DATABASE_URL`. `/api/site` returns the running version, commit and deploy date.
@@ -92,7 +101,7 @@ The site is closed: `SITE_OPEN` of the `live` environment in `api/wrangler.jsonc
 1. Open a pull request from `main` into `release`, and merge it with a merge commit when the checks pass. Squashing or rebasing makes later merges conflict.
 2. Under Actions > Release > Run workflow, choose the `release` branch and enter the version. Raise the middle number for features and the last for fixes.
 
-The action applies the migrations, loads the generic foods, deploys, checks the site and then tags the version, such as `v1.2.0`. When the site does not answer, it restores the previous version and does not tag. If only the `tag` job fails, run the failed job again, or push the tag by hand to the commit in `/api/site`.
+The action checks that there is a [contact address](#privacy-page), applies the migrations, loads the generic foods, deploys, checks the site and then tags the version, such as `v1.2.0`. When the site does not answer, it restores the previous version and does not tag. If only the `tag` job fails, run the failed job again, or push the tag by hand to the commit in `/api/site`.
 
 ### Put an earlier version back
 
