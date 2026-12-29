@@ -11,7 +11,7 @@ import { FormsModule } from '@angular/forms';
 import { InputText } from 'primeng/inputtext';
 
 /**
- * A labelled text field of the form for a food, with its problem below it.
+ * A labelled text field of a form, with its problem below it.
  */
 @Component({
   selector: 'app-food-form-field',
@@ -29,11 +29,17 @@ export class FoodFormField {
   readonly problem = input.required<string | null>();
   /** The ID of an element with a problem that several fields share. */
   readonly sharedProblemId = input<string | null>(null);
+  /** The ID of an element with a hint for this field. */
+  readonly hintId = input<string | null>(null);
   readonly maxLength = input<number>();
   readonly numeric = input(false, { transform: booleanAttribute });
   readonly required = input(false, { transform: booleanAttribute });
   /** The user left the field. */
   readonly left = output();
 
+  protected readonly describedBy = computed(() => {
+    const problemId = this.problem() ? `${this.fieldId()}-problem` : this.sharedProblemId();
+    return [problemId, this.hintId()].filter(Boolean).join(' ') || null;
+  });
   protected readonly invalid = computed(() => !!this.problem() || !!this.sharedProblemId());
 }

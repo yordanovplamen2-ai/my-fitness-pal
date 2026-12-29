@@ -13,7 +13,7 @@
   [attr.aria-required]="required()"
   [invalid]="invalid()"
   [attr.aria-invalid]="invalid()"
-  [attr.aria-describedby]="problem() ? id + '-problem' : sharedProblemId()"
+  [attr.aria-describedby]="describedBy()"
   [ngModel]="text()"
   (ngModelChange)="text.set($event)"
   (blur)="left.emit()"

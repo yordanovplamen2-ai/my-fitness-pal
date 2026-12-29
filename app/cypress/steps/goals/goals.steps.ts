@@ -7,6 +7,10 @@ export class GoalsSteps {
     ApplicationSteps.chooseInMenu('goals-link');
   }
 
+  static openWizard() {
+    cy.get('[data-testid="calculate-goals"]').click();
+  }
+
   static getField(name: Field) {
     return cy.get(`[data-testid="goal-${name}"] input`);
   }

@@ -4,13 +4,45 @@
 
 **Blocked by:** 08 Goals by hand
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] The wizard opens after consent, and Skip leads to entering goals by hand
-- [ ] It asks for goal, sex, age, height, weight, activity, and pace when losing or gaining
-- [ ] Goals are calculated by the rules in the spec, tested with a table of cases
-- [ ] The lowest suggestion is 1,200 kcal for women and 1,500 kcal for men, and carbs are never below 0
-- [ ] The result is explained briefly, is marked as a starting point and not medical advice, and can be changed before saving
-- [ ] Unlikely heights, weights and ages are caught
-- [ ] Users under 18 are led to entering goals by hand
-- [ ] The wizard can be run again from Goals
+- [x] The wizard opens after consent, and Skip leads to entering goals by hand
+- [x] It asks for goal, sex, age, height, weight, activity, and pace when losing or gaining
+- [x] Goals are calculated by the rules in the spec, tested with a table of cases
+- [x] The lowest suggestion is 1,200 kcal for women and 1,500 kcal for men, and carbs are never below 0
+- [x] The result is explained briefly, is marked as a starting point and not medical advice, and can be changed before saving
+- [x] Unlikely heights, weights and ages are caught
+- [x] Users under 18 are led to entering goals by hand
+- [x] The wizard can be run again from Goals
+
+## Comments
+
+Decisions:
+
+- The spec has no activity factors. These are the usual ones for Mifflin-St Jeor: 1.2, 1.375, 1.55, 1.725 and 1.9.
+- Only the end result is rounded: calories to whole kcal, macros to a tenth of a gram. Carbs take up the rounding, so that the macros always contain the calories.
+- The lowest suggestion also applies to maintaining and gaining. It can be more than maintenance calories. The page then says that the weight may not go down, or may go up.
+- When the carbs would be below 0, the calories go up until protein and fat (30%) fit in. Lowering protein or fat would break the spec's rules, and the higher calories are the cautious choice. Because of the rounding, up to 0.3 g of carbs can be left.
+- The formula is not changed for a low or high body weight. The spec has no rule for that, see "Left for the user".
+- The wizard asks for the age, not a birth date, as the spec and the consent text say. It is less data. `profiles` has the day of the answers, so a later age can be estimated.
+- The age comes first. Under 18, the wizard asks for nothing more and sends nothing. The API refuses calculated goals under 18, too.
+- Limits: age 14 to 100, height 100 to 250 cm, weight 30 to 300 kg. Within them, all results are within the limits of goals by hand. A logged weight can be from 20 to 500 kg. Outside 30 to 300, goals can be entered by hand.
+- The weight is not logged, and the page says so. It never replaces a logged one, and nobody logs a weight without wanting to.
+- When the wizard runs again, it starts with the last answers and the latest weight, logged or from the last calculation. It says from which day the weight is.
+- The wizard opens after consent, which each user gives once, so nothing about it is stored. Users who agreed before are not sent to it. Without goals, Today links to it and to goals by hand.
+- Only the step is in the address. The answers stay in the page, and are gone after a reload. Nothing is stored before the user saves.
+- Goals and answers are saved in one transaction, with one row per day, so a repeated request changes nothing.
+- The answers are kept when goals by hand replace the calculated ones, for the next run.
+- The consent text already names what is stored: sex, age, height, activity and what is entered to calculate goals. It is unchanged.
+
+For later tickets:
+
+- Ticket 29: `calculateGoals` and `isAdultAnswers` in `shared/src/goal-wizard.ts` are for adults. The wizard shows its view `minor` below `ADULT_AGE`, before it asks for the aim. `profiles` can hold ages from 14.
+- Ticket 30: `goals.calculation_weight` is the weight that the goals were calculated with, and null for goals by hand. `profiles` has the other answers, and `answered_on`. The user can have changed the result before saving: calculate again with the profile and that weight to find out.
+- For some seconds during a deploy, the previous version can replace calculated goals by hand on the same day and leave their `calculation_weight`.
+- Ticket 31: `goalWizard` has new texts.
+- Ticket 34: the export has to include `profiles` and `calculation_weight` in `goals`.
+
+Left for the user:
+
+- Decide whether the wizard should suggest fewer calories to users whose weight is already low for their height. The spec has no rule, so it does, down to the lowest suggestion.

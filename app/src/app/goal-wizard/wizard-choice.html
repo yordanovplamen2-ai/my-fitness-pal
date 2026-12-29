@@ -1,0 +1,30 @@
+@let id = name();
+<fieldset
+  role="radiogroup"
+  aria-required="true"
+  [attr.aria-invalid]="!!problem()"
+  [attr.aria-describedby]="describedBy()"
+  [attr.data-testid]="id"
+>
+  <legend>{{ question() }}</legend>
+  @if (hint(); as hint) {
+    <p [id]="id + '-hint'">{{ hint }}</p>
+  }
+  <div aria-live="polite">
+    @if (problem(); as problem) {
+      <small [id]="id + '-problem'" [attr.data-testid]="id + '-problem'">{{ problem }}</small>
+    }
+  </div>
+  @for (choice of choices(); track choice.value) {
+    <div class="choice" [attr.data-testid]="id + '-' + choice.value">
+      <p-radiobutton
+        [name]="id"
+        [inputId]="id + '-' + choice.value"
+        [value]="choice.value"
+        [ngModel]="chosen()"
+        (ngModelChange)="chosen.set($event)"
+      />
+      <label [for]="id + '-' + choice.value">{{ choice.label }}</label>
+    </div>
+  }
+</fieldset>

@@ -1,0 +1,190 @@
+<p-card *transloco="let t" data-testid="goal-wizard">
+  <h1 #heading tabindex="-1" data-testid="wizard-title">{{ t('goalWizard.title') }}</h1>
+  <ng-template #backButton>
+    <p-button
+      severity="secondary"
+      [label]="t('goalWizard.back')"
+      (onClick)="back()"
+      data-testid="wizard-back"
+    />
+  </ng-template>
+  @if (loaded.error()) {
+    <app-load-error
+      [text]="t('goalWizard.loadError')"
+      [retrying]="restarting() || loaded.isLoading()"
+      (retry)="retry()"
+    />
+    <div class="buttons">
+      <a pButton severity="secondary" routerLink="/goals" data-testid="wizard-skip">{{
+        t('goalWizard.skip')
+      }}</a>
+    </div>
+  } @else if (loaded.hasValue()) {
+    @let shown = view();
+    @if (shown === 'person') {
+      <p>{{ t('goalWizard.intro') }}</p>
+    }
+    <!-- Gets the focus when the step changes, so that it is read out. -->
+    <h2 tabindex="-1" data-testid="wizard-step">
+      {{ t('goalWizard.' + shown + '.title', { step: stepNumber(), steps: questionSteps }) }}
+    </h2>
+    @if (shown === 'minor') {
+      <p data-testid="wizard-minor">{{ t('goalWizard.minor.text') }}</p>
+      <div class="buttons">
+        <a pButton routerLink="/goals" data-testid="wizard-by-hand">{{
+          t('goalWizard.minor.byHand')
+        }}</a>
+        <ng-container [ngTemplateOutlet]="backButton" />
+      </div>
+    } @else if (shown !== 'result') {
+      <form novalidate (ngSubmit)="next()">
+        @switch (shown) {
+          @case ('person') {
+            <app-food-form-field
+              fieldId="age"
+              [label]="t('goalWizard.person.age')"
+              [text]="form().age"
+              (textChange)="setText('age', $event)"
+              [problem]="problem('age') ? t('goalWizard.person.ageProblem', limits.age) : null"
+              numeric
+              required
+              (left)="leave('age')"
+            />
+            <app-wizard-choice
+              name="sex"
+              [question]="t('goalWizard.person.sex')"
+              [hint]="t('goalWizard.person.sexHint')"
+              [choices]="sexes()"
+              [chosen]="form().sex"
+              (chosenChange)="choose({ sex: $event })"
+              [problem]="problem('sex') ? t('goalWizard.chooseOne') : null"
+            />
+          }
+          @case ('body') {
+            <app-food-form-field
+              fieldId="height"
+              [label]="t('goalWizard.body.height')"
+              [text]="form().height"
+              (textChange)="setText('height', $event)"
+              [problem]="
+                problem('height') ? t('goalWizard.body.heightProblem', limits.height) : null
+              "
+              numeric
+              required
+              (left)="leave('height')"
+            />
+            <div class="weight">
+              <app-food-form-field
+                fieldId="wizard-weight"
+                hintId="weight-hint"
+                [label]="t('goalWizard.body.weight')"
+                [text]="form().weight"
+                (textChange)="setText('weight', $event)"
+                [problem]="
+                  problem('weight') ? t('goalWizard.body.weightProblem', limits.weight) : null
+                "
+                numeric
+                required
+                (left)="leave('weight')"
+              />
+              <div id="weight-hint">
+                @if (loaded.value().weight; as weight) {
+                  <small data-testid="weight-from">{{
+                    t('goalWizard.body.weightFrom', {
+                      kilograms: weight.kilograms.toLocaleString(),
+                      day: names.long(weight.day),
+                    })
+                  }}</small>
+                }
+                <small>{{ t('goalWizard.body.weightHint') }}</small>
+              </div>
+            </div>
+            <app-wizard-choice
+              name="activity"
+              [question]="t('goalWizard.body.activity')"
+              [choices]="activities()"
+              [chosen]="form().activity"
+              (chosenChange)="choose({ activity: $event })"
+              [problem]="problem('activity') ? t('goalWizard.chooseOne') : null"
+            />
+          }
+          @case ('aim') {
+            <app-wizard-choice
+              name="aim"
+              [question]="t('goalWizard.aim.question')"
+              [choices]="aims()"
+              [chosen]="form().aim"
+              (chosenChange)="chooseAim($event)"
+              [problem]="problem('aim') ? t('goalWizard.chooseOne') : null"
+            />
+            @if (paces().length > 0) {
+              <app-wizard-choice
+                name="pace"
+                [question]="t('goalWizard.aim.pace')"
+                [choices]="paces()"
+                [chosen]="form().pace"
+                (chosenChange)="choose({ pace: $event })"
+                [problem]="problem('pace') ? t('goalWizard.chooseOne') : null"
+              />
+            }
+          }
+        }
+        <div class="buttons">
+          <p-button
+            type="submit"
+            [label]="t(shown === 'aim' ? 'goalWizard.calculate' : 'goalWizard.next')"
+            data-testid="wizard-next"
+          />
+          @if (shown !== 'person') {
+            <ng-container [ngTemplateOutlet]="backButton" />
+          }
+          <a pButton [text]="true" routerLink="/goals" data-testid="wizard-skip">{{
+            t('goalWizard.skip')
+          }}</a>
+        </div>
+      </form>
+    }
+    @if (hasResult() && calculated(); as result) {
+      <!-- Only hidden in other steps, so that changes to the goals and a running save are kept. -->
+      <div [hidden]="shown !== 'result'">
+        <div data-testid="wizard-explanation">
+          <p>{{ t('goalWizard.result.maintenance', { calories: kcal(result.maintenance) }) }}</p>
+          @if (result.raisedFor || form().aim !== 'maintain') {
+            <p>
+              {{
+                t('goalWizard.result.' + (result.raisedFor ?? form().aim), {
+                  pace: form().pace,
+                  wanted: kcal(result.wanted),
+                  calories: kcal(result.goals.calories),
+                })
+              }}
+              @if (effect(); as effect) {
+                {{ t('goalWizard.result.effect.' + effect) }}
+              }
+            </p>
+          }
+          <p>
+            {{
+              t('goalWizard.result.basis', {
+                protein: result.proteinPerKilogram.toLocaleString(),
+                fat: fatPercentage,
+              })
+            }}
+          </p>
+        </div>
+        <p-message severity="info" data-testid="wizard-disclaimer">{{
+          t('goalWizard.result.disclaimer')
+        }}</p-message>
+        <p>{{ t('goalWizard.result.change') }} {{ t('goals.fromToday') }}</p>
+        <app-goals-form [start]="result.goals" [answers]="completeAnswers()" (saved)="finish()" />
+        <div class="buttons">
+          <ng-container [ngTemplateOutlet]="backButton" />
+        </div>
+      </div>
+    }
+  } @else {
+    <div role="status" [attr.aria-label]="t('app.loading')">
+      <p-skeleton height="16rem" />
+    </div>
+  }
+</p-card>

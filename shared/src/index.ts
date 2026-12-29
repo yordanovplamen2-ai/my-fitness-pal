@@ -88,6 +88,7 @@ export {
   AIMS,
   type CalculatedGoals,
   calculateGoals,
+  FAT_PERCENTAGE,
   type GoalWizardResponse,
   isAdultAnswers,
   PACES,

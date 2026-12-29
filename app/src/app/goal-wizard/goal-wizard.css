@@ -1,0 +1,31 @@
+h1,
+h2 {
+  margin-top: 0;
+}
+
+h2 {
+  font-size: 1.125rem;
+}
+
+h2:focus {
+  outline: none;
+}
+
+form {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.weight,
+#weight-hint {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}

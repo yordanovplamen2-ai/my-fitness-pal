@@ -172,6 +172,7 @@ describe('Settings', () => {
         'Your email and Google account ID',
         'When you agreed to your data being stored',
         'Your goals, with all earlier ones',
+        'What you entered to calculate your goals, such as your sex, age, height and activity',
         'Your diary, with all the food you logged',
         'Your weights and your target weight',
         'The foods you added and did not share, with your corrected copies',

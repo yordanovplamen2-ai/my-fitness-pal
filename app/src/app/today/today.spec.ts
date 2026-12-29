@@ -198,6 +198,7 @@ describe('Today', () => {
     await answerGoals('2026-12-28', null);
 
     await vi.waitFor(() => expect(find('set-goals')?.getAttribute('href')).toBe('/goals'));
+    expect(find('calculate-goals')?.getAttribute('href')).toBe('/goal-wizard');
     expect(text('calories')).toBe('Calories 0 kcal eaten');
     expect(['protein', 'carbs', 'fat'].map(text)).toEqual(['Protein 0 g', 'Carbs 0 g', 'Fat 0 g']);
     expect(find('breakfast')).not.toBeNull();

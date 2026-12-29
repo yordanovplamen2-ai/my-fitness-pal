@@ -85,11 +85,14 @@ export type WizardNumber = keyof typeof WIZARD_LIMITS;
 
 const LOWEST_CALORIES: Readonly<Record<Sex, number>> = { female: 1200, male: 1500 };
 
-const FAT_SHARE = 0.3;
+/** How much of the calories is fat. */
+export const FAT_PERCENTAGE = 30;
 
 /** Goals that the goal wizard suggests, with how they came about. */
 export interface CalculatedGoals {
   readonly goals: Goals;
+  /** The grams of protein for each kg of weight. */
+  readonly proteinPerKilogram: number;
   /** The calories that keep the weight the same. */
   readonly maintenance: number;
   /** The calories for the aim and pace. The goals have more when they were raised. */
@@ -152,15 +155,17 @@ export function calculateGoals(answers: WizardAnswers): CalculatedGoals {
   const change = ((pace ?? 0) / 100) * (aim === 'lose' ? -1 : 1);
   const wanted = roundNutrient('calories', maintenance * (1 + change));
 
-  const protein = roundNutrient('protein', weight * (aim === 'maintain' ? 1.4 : 1.8));
-  const forMacros = Math.ceil(roundTo((protein * 4) / (1 - FAT_SHARE), 6));
+  const proteinPerKilogram = aim === 'maintain' ? 1.4 : 1.8;
+  const protein = roundNutrient('protein', weight * proteinPerKilogram);
+  const forMacros = Math.ceil(roundTo((protein * 4 * 100) / (100 - FAT_PERCENTAGE), 6));
   const calories = Math.max(wanted, LOWEST_CALORIES[sex], forMacros);
-  const fat = roundNutrient('fat', (calories * FAT_SHARE) / 9);
+  const fat = roundNutrient('fat', (calories * FAT_PERCENTAGE) / 100 / 9);
   // Takes up the rounding of protein and fat.
   const carbs = Math.max(0, roundNutrient('carbs', (calories - protein * 4 - fat * 9) / 4));
 
   return {
     goals: { calories, protein, carbs, fat },
+    proteinPerKilogram,
     maintenance: roundNutrient('calories', maintenance),
     wanted,
     raisedFor: calories === wanted ? null : calories === LOWEST_CALORIES[sex] ? 'lowest' : 'macros',
