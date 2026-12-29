@@ -4,6 +4,7 @@ export {
   gramsInAmount,
   maxAmount,
   parseDecimal,
+  sameAmountAgain,
   servingsOfAmount,
 } from './amount';
 export { type BarcodeProblem, isShopBarcode, parseBarcode, type ParsedBarcode } from './barcode';
@@ -33,6 +34,8 @@ export {
   type FindBarcodeResponse,
   type Food,
   type FoundFood,
+  type FrequentFood,
+  type FrequentFoodsResponse,
   type IncompleteProduct,
   isFromVolunteers,
   MAX_FOOD_QUERY_LENGTH,

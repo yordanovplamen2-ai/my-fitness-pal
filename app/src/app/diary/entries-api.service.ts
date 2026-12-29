@@ -16,15 +16,20 @@ import { RestClient } from '../core/rest-client';
 @Injectable({ providedIn: 'root' })
 export class EntriesApiService {
   private readonly client = inject(RestClient);
+  /** The entries that are being saved or removed. */
+  private readonly writes = new Set<Promise<unknown>>();
 
   /**
-   * Loads what was logged on a day.
+   * Loads what was logged on a day, after everything that is still being saved or removed.
    *
    * @param day - The day, as `YYYY-MM-DD`.
    * @returns The entries of all meals, oldest first.
    * @throws HttpErrorResponse when the request fails.
    */
   async getEntries(day: string): Promise<readonly Entry[]> {
+    if (this.writes.size > 0) {
+      await Promise.allSettled(this.writes);
+    }
     return (await this.client.get<EntriesResponse>(`entries?day=${day}`)).entries;
   }
 
@@ -43,7 +48,7 @@ export class EntriesApiService {
     entry: Omit<SaveEntryRequest, 'userId'>,
   ): Promise<Entry> {
     const body: SaveEntryRequest = { userId: user.userId, ...entry };
-    return this.client.put<Entry>(`entries/${id}`, body);
+    return this.track(this.client.put<Entry>(`entries/${id}`, body));
   }
 
   /**
@@ -86,7 +91,7 @@ export class EntriesApiService {
    * @throws HttpErrorResponse when the request fails, or another user has signed in.
    */
   async removeEntry(user: SessionResponse, id: string): Promise<void> {
-    await this.client.delete(`entries/${id}?userId=${user.userId}`);
+    await this.track(this.client.delete(`entries/${id}?userId=${user.userId}`));
   }
 
   /**
@@ -112,5 +117,14 @@ export class EntriesApiService {
    */
   async undoCopy(user: SessionResponse, id: string): Promise<void> {
     await this.client.delete(`copies/${id}?userId=${user.userId}`);
+  }
+
+  private async track<T>(write: Promise<T>): Promise<T> {
+    this.writes.add(write);
+    try {
+      return await write;
+    } finally {
+      this.writes.delete(write);
+    }
   }
 }

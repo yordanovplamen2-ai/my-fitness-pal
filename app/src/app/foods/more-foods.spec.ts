@@ -1,4 +1,4 @@
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
@@ -6,6 +6,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import type { UsdaFood } from '@calorie-tracker/shared';
 import { routes } from '../app.routes';
 import { provideI18n } from '../core/i18n';
+import { answerEmptyDiary } from './answer-empty-diary';
 
 const SEARCH = '/api/foods/search';
 const SEARCH_MORE = '/api/foods/search-more';
@@ -55,7 +56,7 @@ describe('MoreFoods', () => {
   beforeEach(async () => {
     TestBed.configureTestingModule({
       providers: [
-        provideHttpClient(),
+        provideHttpClient(withInterceptors([answerEmptyDiary])),
         provideHttpClientTesting(),
         provideI18n(),
         provideRouter(routes, withComponentInputBinding()),

@@ -1,4 +1,4 @@
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
@@ -7,6 +7,7 @@ import type { FoundFood, SaveEntryRequest } from '@calorie-tracker/shared';
 import { routes } from '../app.routes';
 import { provideI18n } from '../core/i18n';
 import { PreselectedMeal } from '../diary/preselected-meal';
+import { answerEmptyDiary } from './answer-empty-diary';
 
 const BANANA: FoundFood = {
   id: 'banana-id',
@@ -112,7 +113,7 @@ describe('AddFood', () => {
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-28T21:59:55Z') });
     TestBed.configureTestingModule({
       providers: [
-        provideHttpClient(),
+        provideHttpClient(withInterceptors([answerEmptyDiary])),
         provideHttpClientTesting(),
         provideI18n(),
         provideRouter(routes, withComponentInputBinding()),
@@ -146,7 +147,7 @@ describe('AddFood', () => {
     answer(request);
 
     await vi.waitFor(() => expect(find('entry-dialog')).toBeNull());
-    expect(text('notice')).toBe('Added to Lunch: Banana, 105 kcal Undo');
+    expect(text('notice')).toBe('Added to Lunch: Banana, 105 kcal');
     expect(document.activeElement).toBe(find('food'));
   });
 
@@ -530,7 +531,7 @@ describe('AddFood', () => {
       undo();
       (await expectRemoval()).flush(...refuse(500));
       await vi.waitFor(() =>
-        expect(text('notice')).toBe('Could not remove Banana from Lunch. Try again. Undo'),
+        expect(text('notice')).toBe('Could not remove Banana from Lunch. Try again.'),
       );
 
       undo();

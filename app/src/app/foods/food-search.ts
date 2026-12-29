@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import {
   booleanAttribute,
   ChangeDetectionStrategy,
@@ -14,13 +15,17 @@ import {
   viewChild,
 } from '@angular/core';
 import {
+  type Entry,
   type FoundFood,
+  type FrequentFood,
   isFromVolunteers,
   isMeal,
   MAX_FOOD_QUERY_LENGTH,
   type Meal,
+  MEALS,
   type MyFood,
 } from '@calorie-tracker/shared';
+import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Button } from 'primeng/button';
@@ -34,10 +39,12 @@ import { DayNote } from '../diary/day-note';
 import { PreselectedMeal } from '../diary/preselected-meal';
 import { SessionService } from '../session/session.service';
 import { AddFood } from './add-food';
-import { AddedNotice } from './added-notice';
+import { Additions } from './additions';
 import { FoodForm } from './food-form';
 import { FoodList } from './food-list';
 import { FoodsApiService } from './foods-api.service';
+import { FrequentFoods } from './frequent-foods';
+import { LogBar } from './log-bar';
 import { MoreFoods } from './more-foods';
 import { OpenFoodFactsCredit } from './open-food-facts-credit';
 import { reloadAfterSave } from './reload-after-save';
@@ -51,37 +58,44 @@ interface Results {
 }
 
 /**
- * The page to search for foods and log them. It searches while the user types.
+ * The page to search for foods and log them. It shows the frequent foods until the user types, and
+ * then searches while they do.
  */
 @Component({
   selector: 'app-food-search',
   imports: [
-    AddedNotice,
     AddFood,
     Button,
     Card,
     DayNote,
     FoodForm,
     FoodList,
+    FormsModule,
+    FrequentFoods,
     InputText,
     LoadError,
+    LogBar,
     Message,
     MoreFoods,
     OpenFoodFactsCredit,
     Skeleton,
     TranslocoDirective,
   ],
+  providers: [Additions],
   templateUrl: './food-search.html',
   styleUrl: './food-search.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FoodSearch {
+  private readonly additions = inject(Additions);
   private readonly api = inject(FoodsApiService);
+  private readonly document = inject(DOCUMENT);
   private readonly session = inject(SessionService);
   private readonly preselected = inject(PreselectedMeal);
   private readonly router = inject(Router);
   private readonly addFood = viewChild(AddFood);
   protected readonly field = viewChild<ElementRef<HTMLElement>>('field');
+  private readonly mealSelect = viewChild<ElementRef<HTMLElement>>('mealSelect');
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
   protected readonly query = signal('');
   /** What the search field starts with when it is shown again. */
@@ -111,6 +125,20 @@ export class FoodSearch {
   });
   /** The meal to add to, or `null` until the user chooses one. */
   protected readonly chosenMeal = computed(() => this.pickedMeal() ?? this.preselected.meal());
+
+  protected readonly meals = MEALS;
+  /** Whether the user tapped a food before choosing a meal. */
+  protected readonly mealMissing = linkedSignal<unknown, boolean>({
+    source: this.chosenMeal,
+    computation: () => false,
+  });
+
+  /** The frequent foods. They keep their order while the user adds some. */
+  protected readonly frequent = resource({
+    // Loads again for another user, and not while nobody is signed in.
+    params: () => (this.loggable() ? this.session.userId() : undefined),
+    loader: () => this.api.getFrequent(),
+  });
 
   protected readonly maxLength = MAX_FOOD_QUERY_LENGTH;
 
@@ -148,14 +176,20 @@ export class FoodSearch {
   constructor() {
     this.preselected.open();
     inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
-    // The button or link that opened the page is gone.
-    effect(() => this.field()?.nativeElement.focus());
+    // The button or link that opened the page is gone. On a phone, the field would open the keyboard
+    // over the frequent foods.
+    const hasTouch = this.document.defaultView?.matchMedia?.('(pointer: coarse)').matches;
+    effect(() => {
+      const field = this.field();
+      (field && hasTouch ? this.heading() : field)?.nativeElement.focus();
+    });
     effect(() => {
       if (this.adding()) {
         this.heading()?.nativeElement.focus();
       }
     });
     reloadAfterSave(this.answer, () => this.adding());
+    reloadAfterSave(this.frequent, () => this.adding());
     // Stays after the effect that moves the focus to the field, where the dialog returns it to.
     effect(() => {
       const [food, dialog] = [this.newFood(), this.addFood()];
@@ -170,6 +204,32 @@ export class FoodSearch {
     const query = (event.target as HTMLInputElement).value.trim();
     clearTimeout(this.timer);
     this.timer = setTimeout(() => this.query.set(query), query ? DEBOUNCE_MS : 0);
+  }
+
+  /** Adds the usual amount of a frequent food. */
+  protected async addUsual(food: FrequentFood): Promise<void> {
+    const meal = this.chosenMeal();
+    if (!meal) {
+      this.mealMissing.set(true);
+      this.mealSelect()?.nativeElement.focus();
+      return;
+    }
+    const addition = await this.additions.add(food, meal);
+    if (addition?.state === 'changed') {
+      this.frequent.reload();
+    }
+  }
+
+  /** Notes a food that was logged with the dialog. */
+  protected noteAdded({ entry, day }: { readonly entry: Entry; readonly day: string }): void {
+    this.additions.record(entry, day);
+    this.frequent.reload();
+  }
+
+  protected async retryFrequent(): Promise<void> {
+    if (await this.session.restartIfEnded(this.frequent.error())) {
+      this.frequent.reload();
+    }
   }
 
   /**

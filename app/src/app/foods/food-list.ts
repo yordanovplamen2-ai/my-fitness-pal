@@ -30,8 +30,13 @@ export class FoodList {
   protected readonly rows = computed(() => this.foods().map(describe));
 }
 
-/** Finds the key of the text that says who added a food, or who can see it. */
-function describeOrigin(food: LoggableFood): string | null {
+/**
+ * Finds the text that says who added a food, or who can see it.
+ *
+ * @param food - The food.
+ * @returns The key of the text, or `null` for none.
+ */
+export function describeOrigin(food: LoggableFood): string | null {
   if ('addedBy' in food) {
     if (food.addedBy) {
       return { me: 'foods.addedByMe', other: 'foods.addedByUser' }[food.addedBy];

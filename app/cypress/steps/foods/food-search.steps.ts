@@ -38,6 +38,38 @@ export class FoodSearchSteps {
     return cy.get('[data-testid="chosen-meal"]');
   }
 
+  static clear() {
+    cy.get('[data-testid="food-query"]').clear();
+  }
+
+  static getNoFrequentFoods() {
+    return cy.get('[data-testid="no-frequent-foods"]');
+  }
+
+  static getFrequentFood(name: string) {
+    return cy.contains('[data-testid="frequent-food"]', name);
+  }
+
+  static addFrequentFood(name: string) {
+    this.getFrequentFood(name).find('[data-testid="add-frequent-food"]').click();
+  }
+
+  static chooseMeal(name: string) {
+    cy.get('[data-testid="log-meal-choice"]').select(name);
+  }
+
+  static getMealMissing() {
+    return cy.get('[data-testid="meal-missing"]');
+  }
+
+  static getMealCalories() {
+    return cy.get('[data-testid="log-bar-calories"]');
+  }
+
+  static finish() {
+    cy.get('[data-testid="log-done"] button').click();
+  }
+
   static getSource() {
     return cy.get('[data-testid="food-source"]');
   }

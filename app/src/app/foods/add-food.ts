@@ -38,8 +38,8 @@ export class AddFood {
   readonly meal = model.required<Meal | null>();
   /** Gets the focus when the food that opened the dialog is gone from the page. */
   readonly fallbackFocus = input<HTMLElement>();
-  /** The food was logged. */
-  readonly added = output<Entry>();
+  /** The food was logged to a day. */
+  readonly added = output<{ readonly entry: Entry; readonly day: string }>();
   /** The user wants to correct a food that they did not add. */
   readonly correct = output<FoundFood>();
   /** The food is not anymore as it was found. */
@@ -60,6 +60,9 @@ export class AddFood {
 
   /** The food to correct once the dialog is gone. */
   private toCorrect: FoundFood | null = null;
+
+  /** The day of the last attempt. */
+  private day = '';
 
   /** The key of the text that says why the last attempt failed. */
   protected readonly problem = signal('addFood.failed');
@@ -83,6 +86,10 @@ export class AddFood {
     this.dialog()?.open(food, { amount: serving === null ? 100 : 1, serving });
   }
 
+  protected finish(entry: Entry): void {
+    this.added.emit({ entry, day: this.day });
+  }
+
   protected startCorrecting(food: FoundFood): void {
     this.toCorrect = food;
     this.dialog()?.close();
@@ -103,6 +110,7 @@ export class AddFood {
     values: EntryValues,
   ): Promise<Entry> => {
     const day = this.selected.readForLogging();
+    this.day = day;
     const id = 'id' in food ? { foodId: food.id } : { usdaId: food.usdaId };
     const entry = await this.api
       .saveEntry(user, this.entryId, { day, ...id, ...values })

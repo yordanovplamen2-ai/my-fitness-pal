@@ -259,6 +259,7 @@ describe('Other days', () => {
 
     find('log-meal')?.click();
     await vi.waitFor(() => expect(find('food-query')).not.toBeNull());
+    (await expectRequest('/api/entries?day=2026-12-30')).flush({ entries: [] });
     expect(url()).toBe('/log?meal=breakfast&day=2026-12-30');
     expect(date('day-link')).toBe('Wednesday 30 December');
 

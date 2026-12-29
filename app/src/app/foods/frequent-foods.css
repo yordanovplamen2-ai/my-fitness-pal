@@ -1,0 +1,48 @@
+.food {
+  grid-template-columns: 1fr minmax(5.5rem, auto) auto;
+  column-gap: 0.5rem;
+  /* Two quick taps are two additions, and don't zoom. */
+  touch-action: manipulation;
+}
+
+.food[aria-disabled='true'] {
+  opacity: 0.6;
+}
+
+.note {
+  color: var(--p-text-muted-color);
+  font-size: 0.875rem;
+}
+
+.calories,
+svg {
+  grid-row: 1 / span 3;
+  align-self: center;
+}
+
+.calories {
+  display: grid;
+  justify-items: end;
+}
+
+.added {
+  /* Keeps its place, as the column does, so that the rows below don't move while the user taps. */
+  min-height: 1.25rem;
+  color: var(--p-primary-color);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+svg {
+  grid-column: 3;
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: var(--p-primary-color);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.problem {
+  margin: 0 0 0.75rem;
+}

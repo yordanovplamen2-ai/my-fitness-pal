@@ -48,6 +48,10 @@ _Avoid_: Unit, portion
 A food the user logs often.
 _Avoid_: Recent food, favourite
 
+**Usual amount**:
+The amount of a frequent food that the user logged most often lately, in grams or servings.
+_Avoid_: Default amount, last amount
+
 **Saved meal**:
 A named list of foods and amounts that makes one or more portions.
 _Avoid_: Recipe

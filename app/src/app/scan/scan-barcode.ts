@@ -37,6 +37,7 @@ import { SelectedDay } from '../core/selected-day';
 import { DayNote } from '../diary/day-note';
 import { PreselectedMeal } from '../diary/preselected-meal';
 import { AddedNotice } from '../foods/added-notice';
+import { Additions } from '../foods/additions';
 import { AddFood } from '../foods/add-food';
 import { FoodForm } from '../foods/food-form';
 import type { LoggableFood } from '../foods/food-list';
@@ -83,11 +84,13 @@ const MISSING: readonly (Lookup['state'] | undefined)[] = ['unknown', 'notLooked
     Skeleton,
     TranslocoDirective,
   ],
+  providers: [Additions],
   templateUrl: './scan-barcode.html',
   styleUrl: './scan-barcode.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScanBarcode {
+  private readonly additions = inject(Additions);
   private readonly api = inject(FoodsApiService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly document = inject(DOCUMENT);
@@ -252,8 +255,8 @@ export class ScanBarcode {
     void this.router.navigate(['/my-foods'], { queryParams: { food: id } });
   }
 
-  protected finish(entry: Entry, notice: AddedNotice): void {
-    notice.show(entry);
+  protected finish(entry: Entry, day: string): void {
+    this.additions.record(entry, day);
     this.lookup.set(null);
     this.typed.set('');
   }

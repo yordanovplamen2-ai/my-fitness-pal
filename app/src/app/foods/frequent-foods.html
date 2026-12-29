@@ -1,0 +1,51 @@
+<ul *transloco="let t" data-testid="frequent-foods">
+  @for (food of rows(); track food.id) {
+    <li data-testid="frequent-food">
+      <!-- The description, and not the name, says what was added, because screen readers read a name again when it changes. -->
+      <button
+        type="button"
+        class="food"
+        [attr.aria-disabled]="meal() === null"
+        [attr.aria-describedby]="'added-' + food.id + ' problem-' + food.id"
+        (click)="tapped.emit(food.source)"
+        data-testid="add-frequent-food"
+      >
+        <span class="name" data-testid="food-name">{{ food.name }}</span>
+        <span class="serving" data-testid="food-serving">{{
+          food.serving === null
+            ? t('foods.grams', { grams: food.grams })
+            : t('frequentFoods.usual', {
+                amount: food.amount,
+                name: food.serving,
+                grams: food.grams,
+              })
+        }}</span>
+        @if (food.note) {
+          <span class="note" data-testid="food-note">{{ t(food.note) }}</span>
+        }
+        <span class="calories">
+          <span data-testid="food-calories">{{
+            t('foods.calories', { calories: food.calories })
+          }}</span>
+          <span class="added" aria-hidden="true" [id]="'added-' + food.id" data-testid="food-added">
+            @if (food.saving) {
+              {{ t('frequentFoods.saving') }}
+            } @else if (food.added; as added) {
+              {{
+                added.amount
+                  ? t('frequentFoods.addedServings', added)
+                  : t('frequentFoods.added', added)
+              }}
+            }
+          </span>
+        </span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+      </button>
+      @if (food.problem; as problem) {
+        <p class="problem" role="alert" [id]="'problem-' + food.id" data-testid="food-problem">
+          {{ t('frequentFoods.' + problem, { name: food.name }) }}
+        </p>
+      }
+    </li>
+  }
+</ul>
