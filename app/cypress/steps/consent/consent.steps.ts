@@ -1,3 +1,7 @@
+import { ApplicationSteps } from '../application.steps';
+import { GoalWizardSteps } from '../goals/goal-wizard.steps';
+import { TodaySteps } from '../today/today.steps';
+
 export class ConsentSteps {
   static getPage() {
     return cy.get('[data-testid="consent"]');
@@ -31,7 +35,15 @@ export class ConsentSteps {
     this.getSubmitButton().click();
   }
 
+  /** Agrees, and leaves the goal wizard, which opens then. */
   static agree() {
+    this.agreeAndStartWizard();
+    GoalWizardSteps.getPage().should('be.visible');
+    ApplicationSteps.followInBottomBar('today');
+    TodaySteps.getTitle().should('be.visible');
+  }
+
+  static agreeAndStartWizard() {
     this.chooseAtLeast14();
     this.tickAgree();
     this.submit();

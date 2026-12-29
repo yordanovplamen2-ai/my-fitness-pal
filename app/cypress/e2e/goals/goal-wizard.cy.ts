@@ -1,0 +1,86 @@
+import { ApplicationSteps } from '../../steps/application.steps';
+import { ConsentSteps } from '../../steps/consent/consent.steps';
+import { GoalWizardSteps } from '../../steps/goals/goal-wizard.steps';
+import { GoalsSteps } from '../../steps/goals/goals.steps';
+import { SessionSteps } from '../../steps/session/session.steps';
+import { TodaySteps } from '../../steps/today/today.steps';
+import { WelcomeSteps } from '../../steps/welcome/welcome.steps';
+
+describe('Goal wizard', { viewportWidth: 360 }, () => {
+  beforeEach(() => {
+    // Given I use the app for the first time
+    WelcomeSteps.visit();
+    SessionSteps.startSignIn();
+    SessionSteps.signInAtGoogle(SessionSteps.createEmail());
+    ConsentSteps.agreeAndStartWizard();
+    GoalWizardSteps.getStep().should('contain.text', 'Step 1 of 3');
+  });
+
+  it('should calculate goals that I can change, and start with my answers again', () => {
+    // When I go on without answers
+    GoalWizardSteps.next();
+    // Then I see what is missing
+    GoalWizardSteps.getProblem('age').should('be.visible');
+    GoalWizardSteps.getProblem('sex').should('be.visible');
+    GoalWizardSteps.getField('age').should('be.focused');
+    // When I answer the questions
+    GoalWizardSteps.enter('age', '30');
+    GoalWizardSteps.chooseSex('male');
+    GoalWizardSteps.next();
+    GoalWizardSteps.getStep().should('contain.text', 'Step 2 of 3').and('be.focused');
+    ApplicationSteps.expectNoSidewaysScrolling();
+    GoalWizardSteps.enter('height', '180');
+    GoalWizardSteps.enter('wizard-weight', '80,0');
+    GoalWizardSteps.chooseActivity('moderate');
+    GoalWizardSteps.next();
+    GoalWizardSteps.getStep().should('contain.text', 'Step 3 of 3').and('be.focused');
+    // And go back with the browser and on again
+    cy.go('back');
+    GoalWizardSteps.getStep().should('contain.text', 'Step 2 of 3').and('be.focused');
+    GoalWizardSteps.getField('height').should('have.value', '180');
+    GoalWizardSteps.next();
+    GoalWizardSteps.chooseAim('lose');
+    GoalWizardSteps.choosePace(20);
+    GoalWizardSteps.next();
+    // Then I see the goals and how they came about
+    GoalWizardSteps.getExplanation().should('contain.text', '2,759').and('contain.text', '20%');
+    GoalWizardSteps.getDisclaimer().should('contain.text', 'not medical advice');
+    GoalsSteps.expectGoals('2,207', '144', '242.2', '73.6');
+    ApplicationSteps.expectNoSidewaysScrolling();
+    // When I change them and save
+    GoalsSteps.enter('calories', '2300');
+    GoalsSteps.save();
+    // Then they are on Today
+    TodaySteps.getCard('calories').should('contain.text', '2,300');
+    // When I run the wizard again from Goals
+    GoalsSteps.open();
+    GoalsSteps.openWizard();
+    // Then it has my answers
+    GoalWizardSteps.getField('age').should('have.value', '30');
+    GoalWizardSteps.next();
+    GoalWizardSteps.getField('wizard-weight').should('have.value', '80');
+  });
+
+  it('should lead to goals by hand when I skip it, and not open again', () => {
+    // When I skip the wizard
+    GoalWizardSteps.skip();
+    // Then I can enter goals by hand
+    GoalsSteps.getField('calories').should('be.visible');
+    // And the app opens with Today
+    WelcomeSteps.visit();
+    TodaySteps.getTitle().should('be.visible');
+    TodaySteps.getSetGoals().should('be.visible');
+  });
+
+  it('should lead to goals by hand under 18', () => {
+    // When I say that I am 16
+    GoalWizardSteps.enter('age', '16');
+    GoalWizardSteps.next();
+    // Then no goals are calculated
+    GoalWizardSteps.getMinorText().should('be.visible');
+    GoalWizardSteps.getExplanation().should('not.exist');
+    // And I can enter them by hand
+    GoalWizardSteps.enterByHand();
+    GoalsSteps.getField('calories').should('be.visible');
+  });
+});

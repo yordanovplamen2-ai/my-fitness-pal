@@ -40,7 +40,14 @@
             <p>{{ t('today.noGoalsThen') }}</p>
           } @else {
             <p>{{ t('today.noGoals') }}</p>
-            <a pButton routerLink="/goals" data-testid="set-goals">{{ t('today.setGoals') }}</a>
+            <div class="set-goals">
+              <a pButton routerLink="/goal-wizard" data-testid="calculate-goals">{{
+                t('goals.calculate')
+              }}</a>
+              <a pButton severity="secondary" routerLink="/goals" data-testid="set-goals">{{
+                t('today.setGoals')
+              }}</a>
+            </div>
           }
         </p-card>
       }

@@ -2,80 +2,12 @@
   <h1 data-testid="goals-title">{{ t('goals.title') }}</h1>
   @if (loaded.hasValue()) {
     <p>{{ t('goals.fromToday') }}</p>
-    <form (ngSubmit)="save()">
-      <div class="field" data-testid="goal-calories">
-        <label for="calories">{{ t('goals.calories') }}</label>
-        <p-inputnumber
-          name="calories"
-          inputId="calories"
-          ariaDescribedBy="calories-range"
-          [fluid]="true"
-          [min]="0"
-          [max]="maxCalories"
-          [ngModel]="calories()"
-          (ngModelChange)="setCalories($event)"
-        />
-        <small id="calories-range">{{ t('goals.caloriesRange', calorieRange) }}</small>
-      </div>
-      <fieldset [attr.aria-describedby]="canSwitchUnit() ? null : 'calories-first'">
-        <legend>{{ t('goals.unit.question') }}</legend>
-        <div class="choices">
-          @for (name of units; track name) {
-            <div class="choice" [attr.data-testid]="'unit-' + name">
-              <p-radiobutton
-                name="unit"
-                [inputId]="'unit-' + name"
-                [value]="name"
-                [disabled]="!canSwitchUnit()"
-                [ngModel]="unit()"
-                (ngModelChange)="setUnit($event)"
-              />
-              <label [for]="'unit-' + name">{{ t('goals.unit.' + name) }}</label>
-            </div>
-          }
-        </div>
-        @if (!canSwitchUnit()) {
-          <small id="calories-first" data-testid="calories-first">{{
-            t('goals.unit.caloriesFirst')
-          }}</small>
-        }
-      </fieldset>
-      <div class="macros">
-        @for (macro of macroNames; track macro) {
-          <div class="field" [attr.data-testid]="'goal-' + macro">
-            <label [for]="macro">{{ t('goals.' + unit() + '.' + macro) }}</label>
-            <p-inputnumber
-              [name]="macro"
-              [inputId]="macro"
-              ariaDescribedBy="macros-total"
-              [fluid]="true"
-              [min]="0"
-              [max]="maxMacro()"
-              [maxFractionDigits]="unit() === 'grams' ? 1 : 0"
-              [ngModel]="macros()[macro]"
-              (ngModelChange)="setMacro(macro, $event)"
-            />
-          </div>
-        }
-      </div>
-      <p id="macros-total" aria-live="polite" data-testid="macros-total">
-        {{ t('goals.' + unit() + '.total', { total: total().toLocaleString() }) }}
-      </p>
-      <div aria-live="polite">
-        @if (result() === 'saved') {
-          <p-message severity="success" data-testid="goals-saved">{{ t('goals.saved') }}</p-message>
-        } @else if (result() === 'failed') {
-          <p-message severity="error" data-testid="goals-error">{{ t('goals.failed') }}</p-message>
-        }
-      </div>
-      <p-button
-        type="submit"
-        [label]="t('goals.save')"
-        [disabled]="!complete()"
-        [loading]="saving()"
-        data-testid="goals-save"
-      />
-    </form>
+    <p>
+      <a pButton severity="secondary" routerLink="/goal-wizard" data-testid="calculate-goals">{{
+        t('goals.calculate')
+      }}</a>
+    </p>
+    <app-goals-form [start]="loaded.value()" />
   } @else if (loaded.error()) {
     <p-message severity="error" data-testid="goals-load-error">{{
       t('goals.loadError')

@@ -115,6 +115,26 @@ _Avoid_: Micros
 The questions that calculate a user's goals.
 _Avoid_: Onboarding, calculator
 
+**Profile**:
+A user's answers in the goal wizard from the last time they saved its goals. The weight is kept with the goals instead.
+_Avoid_: Account, personal data
+
+**Aim**:
+What a user wants to do with their weight: lose weight, maintain it or gain muscle.
+_Avoid_: Goal, target
+
+**Pace**:
+How far the calories are below or above maintenance calories, in percent, to lose weight or gain muscle.
+_Avoid_: Speed, deficit
+
+**Maintenance calories**:
+The daily calories that keep a user's weight the same.
+_Avoid_: TDEE, burned calories
+
+**Lowest suggestion**:
+The fewest calories that the goal wizard suggests. Goals by hand can be lower.
+_Avoid_: Minimum, limit
+
 **Weight**:
 What a user weighs on a day, in kg. There is at most one per day.
 _Avoid_: Measurement, weigh-in

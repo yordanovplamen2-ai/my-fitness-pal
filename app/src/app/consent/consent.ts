@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -20,6 +21,7 @@ import { SessionService } from '../session/session.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Consent {
+  private readonly document = inject(DOCUMENT);
   private readonly router = inject(Router);
   private readonly session = inject(SessionService);
 
@@ -42,20 +44,20 @@ export class Consent {
     try {
       if (this.under14()) {
         await this.session.removeAccount(user);
-        await this.open('/?signInProblem=underAge');
+        // Reloads, because this step covers every address.
+        await this.router.navigateByUrl('/?signInProblem=underAge', {
+          onSameUrlNavigation: 'reload',
+        });
       } else {
         await this.session.giveConsent(user);
-        await this.open(this.router.url);
+        // Only new users come here, so the goal wizard opens once by itself.
+        await this.router.navigateByUrl('/goal-wizard', { onSameUrlNavigation: 'reload' });
+        this.document.querySelector('main')?.focus();
       }
     } catch {
       this.failed.set(true);
     } finally {
       this.sending.set(false);
     }
-  }
-
-  /** Opens a page, also when the address stays the same, because this step covers every address. */
-  private async open(url: string): Promise<void> {
-    await this.router.navigateByUrl(url, { onSameUrlNavigation: 'reload' });
   }
 }

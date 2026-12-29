@@ -41,6 +41,8 @@ describe('Consent', () => {
     });
     await page;
     await vi.waitFor(() => expect(find('consent')).not.toBeNull());
+    // The step is in the page before its fields are complete.
+    await harness.fixture.whenStable();
   });
 
   it('should have nothing chosen in advance', () => {
@@ -57,7 +59,7 @@ describe('Consent', () => {
     expect(submitButton()?.disabled).toBe(true);
   });
 
-  it('should send the consent and open the page that was asked for', async () => {
+  it('should send the consent and open the goal wizard', async () => {
     choose('at-least-14');
     choose('agree');
     await submit();
@@ -70,7 +72,8 @@ describe('Consent', () => {
     });
     request.flush(null);
 
-    await vi.waitFor(() => expect(find('not-found')).not.toBeNull());
+    await vi.waitFor(() => expect(find('goal-wizard')).not.toBeNull());
+    expect(TestBed.inject(Router).url).toBe('/goal-wizard');
     expect(find('consent')).toBeNull();
   });
 

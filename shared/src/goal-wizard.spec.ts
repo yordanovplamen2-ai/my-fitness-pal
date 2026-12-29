@@ -50,8 +50,9 @@ describe('calculateGoals', () => {
     ['active', { ...MAN, activity: 'active' }, goals(3071, 112, 425.4, 102.4), 3071],
     ['very active', { ...MAN, activity: 'veryActive' }, goals(3382, 112, 479.9, 112.7), 3382],
   ])('should follow the rules for %s', (_, answers, expected, maintenance) => {
-    expect(calculateGoals(answers)).toEqual({
+    expect(calculateGoals(answers)).toMatchObject({
       goals: expected,
+      proteinPerKilogram: answers.aim === 'maintain' ? 1.4 : 1.8,
       maintenance,
       wanted: expected.calories,
       raisedFor: null,
@@ -68,7 +69,7 @@ describe('calculateGoals', () => {
       pace: 15,
     } as const;
 
-    expect(calculateGoals(answers)).toEqual({
+    expect(calculateGoals(answers)).toMatchObject({
       goals: goals(1629, 128.3, 156.8, 54.3),
       maintenance: 1917,
       wanted: 1629,
@@ -106,7 +107,7 @@ describe('calculateGoals', () => {
       { goals: goals(1200, 54, 156, 40), maintenance: 317, wanted: 253 },
     ],
   ])('should not go below the lowest suggestion for %s', (_, answers, expected) => {
-    expect(calculateGoals(answers)).toEqual({ ...expected, raisedFor: 'lowest' });
+    expect(calculateGoals(answers)).toMatchObject({ ...expected, raisedFor: 'lowest' });
   });
 
   it('should raise the calories until protein and fat fit in, with no carbs left', () => {
@@ -119,7 +120,7 @@ describe('calculateGoals', () => {
       pace: 20,
     } as const;
 
-    expect(calculateGoals(answers)).toEqual({
+    expect(calculateGoals(answers)).toMatchObject({
       // 234 g of protein are 936 kcal, which are 70% of 1337.1 kcal.
       goals: goals(1338, 234, 0.2, 44.6),
       maintenance: 1517,

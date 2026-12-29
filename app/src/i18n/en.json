@@ -236,8 +236,88 @@
     "changedElsewhere": "This was changed on another device, so it was not saved here.",
     "loadError": "Could not load this."
   },
+  "goalWizard": {
+    "title": "Calculate your goals",
+    "intro": "Answer a few questions to get daily goals to start with. Nothing is saved until you confirm the result.",
+    "loadError": "Could not open the questions.",
+    "skip": "Skip and enter goals by hand",
+    "next": "Continue",
+    "back": "Back",
+    "calculate": "Show my goals",
+    "chooseOne": "Choose one.",
+    "person": {
+      "title": "Step {{ step }} of {{ steps }}: About you",
+      "age": "Age in years",
+      "ageProblem": "Enter a whole number from {{ min }} to {{ max }}.",
+      "sex": "Sex",
+      "sexHint": "The formula has one version for women and one for men. Choose the one that fits you better.",
+      "sexes": {
+        "female": "Female",
+        "male": "Male"
+      }
+    },
+    "minor": {
+      "title": "Goals by hand",
+      "text": "This calculation is made for adults, so it is not offered under 18. You can enter goals by hand, for example from a doctor or dietitian. You can also use the app without goals.",
+      "byHand": "Enter goals by hand"
+    },
+    "body": {
+      "title": "Step {{ step }} of {{ steps }}: Height, weight and activity",
+      "height": "Height (cm)",
+      "heightProblem": "Enter your height in cm, from {{ min }} to {{ max }}, with at most one digit after the decimal point.",
+      "weight": "Weight (kg)",
+      "weightProblem": "Enter your weight in kg, from {{ min }} to {{ max }}, with at most one digit after the decimal point.",
+      "weightFrom": "Your latest weight is {{ kilograms }} kg, from {{ day }}.",
+      "weightHint": "What you enter here only counts for your goals. It is not logged under Progress.",
+      "activity": "How active are you in a normal week?",
+      "activities": {
+        "sedentary": "Mostly sitting, little or no exercise",
+        "light": "Light exercise on 1 to 3 days",
+        "moderate": "Exercise on 3 to 5 days",
+        "active": "Hard exercise on 6 or 7 days",
+        "veryActive": "Very hard exercise every day, or physical work"
+      }
+    },
+    "aim": {
+      "title": "Step {{ step }} of {{ steps }}: What you want to do",
+      "question": "What do you want to do?",
+      "aims": {
+        "lose": "Lose weight",
+        "maintain": "Maintain my weight",
+        "gain": "Gain muscle"
+      },
+      "pace": "At what pace?",
+      "losePaces": {
+        "10": "Slow, with 10% fewer calories",
+        "15": "Medium, with 15% fewer calories",
+        "20": "Fast, with 20% fewer calories"
+      },
+      "gainPaces": {
+        "5": "Slow, with 5% more calories",
+        "10": "Fast, with 10% more calories"
+      }
+    },
+    "result": {
+      "title": "Your goals to start with",
+      "maintenance": "With about {{ calories }} kcal a day, your weight should stay the same.",
+      "lose": "To lose weight at the pace you chose, the goal is {{ pace }}% less.",
+      "gain": "To gain muscle at the pace you chose, the goal is {{ pace }}% more.",
+      "lowest": "Your answers lead to {{ wanted }} kcal, but this calculation never suggests less than {{ calories }} kcal.",
+      "macros": "Your answers lead to {{ wanted }} kcal, but the protein and fat need {{ calories }} kcal, which leaves almost nothing for carbs.",
+      "effect": {
+        "loseSlower": "Your weight will change more slowly than the pace you chose.",
+        "loseNothing": "Your weight may not go down with it.",
+        "maintain": "Your weight may go up with it.",
+        "gain": "Your weight may go up faster than the pace you chose."
+      },
+      "basis": "Protein is {{ protein }} g per kg of weight, fat is {{ fat }}% of the calories, and carbs are the rest.",
+      "disclaimer": "This is a starting point, not medical advice.",
+      "change": "You can change everything before you save."
+    }
+  },
   "goals": {
     "title": "Goals",
+    "calculate": "Calculate my goals",
     "fromToday": "A change applies from today. Earlier days keep the goals they had.",
     "calories": "Calories per day (kcal)",
     "caloriesRange": "From {{ min }} to {{ max }}",
@@ -261,7 +341,7 @@
     },
     "save": "Save",
     "saved": "Saved. These goals apply from today.",
-    "failed": "Could not save your goals. Reload the page and try again.",
+    "failed": "Could not save your goals. Try again.",
     "loadError": "Could not load your goals. Try again later."
   },
   "mealChoice": {
@@ -556,6 +636,7 @@
         "Your email and Google account ID",
         "When you agreed to your data being stored",
         "Your goals, with all earlier ones",
+        "What you entered to calculate your goals, such as your sex, age, height and activity",
         "Your diary, with all the food you logged",
         "Your weights and your target weight",
         "The foods you added and did not share, with your corrected copies",
