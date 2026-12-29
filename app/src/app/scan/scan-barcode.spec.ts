@@ -340,6 +340,8 @@ describe('ScanBarcode', () => {
     expect(TestBed.inject(AppUpdates).broken()).toBe(problem === 'decoder');
     click('camera-button');
     await vi.waitFor(() => expect(scans).toHaveLength(2));
+    scans[1].started();
+    expect(TestBed.inject(AppUpdates).broken()).toBe(false);
     await type('typed-barcode', ' 036000 291452 ');
     click('find-barcode');
     (await expectLookup('0036000291452')).flush(UNKNOWN);

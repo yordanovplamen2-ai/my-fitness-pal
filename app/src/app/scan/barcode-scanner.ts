@@ -89,7 +89,10 @@ export class BarcodeScanner {
     this.state.set('starting');
     this.problem.set(null);
     try {
-      const barcode = await this.camera.scan(video, signal, () => this.state.set('scanning'));
+      const barcode = await this.camera.scan(video, signal, () => {
+        this.state.set('scanning');
+        this.updates.noteMissingFile(false);
+      });
       if (!signal.aborted) {
         this.read.emit(barcode);
       }
