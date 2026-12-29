@@ -42,4 +42,9 @@ export class EntryDialogSteps {
   static submit() {
     this.getSubmitButton().click();
   }
+
+  /** Opens the page for the foods of a logged saved meal. */
+  static changeFoods() {
+    cy.get('[data-testid="change-foods"]').click();
+  }
 }

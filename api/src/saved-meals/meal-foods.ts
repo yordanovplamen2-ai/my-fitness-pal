@@ -1,4 +1,6 @@
 import {
+  addUpFoods,
+  type Amount,
   amountFromGrams,
   multiplyFoods,
   nutrientsPer100g,
@@ -7,7 +9,9 @@ import {
   type SavedMealFood,
   servingsOfAmount,
   servingsOfSavedMeal,
+  shareOf,
   type WeighedAmount,
+  type WholeSavedMeal,
 } from '@calorie-tracker/shared';
 import { and, desc, eq, or, sql } from 'drizzle-orm';
 import type { Database } from '../db/database';
@@ -60,31 +64,54 @@ export async function updateFoods(
   };
 }
 
+/** What an entry stores of a saved meal, as it was when logged. */
+export interface LoggedMeal {
+  /** The foods in all portions together. */
+  readonly foods: readonly SavedMealFood[];
+  readonly whole: WholeSavedMeal;
+  readonly amount: Amount;
+  /** Which part of the whole was logged, as in `SavedMealAmount`. */
+  readonly share: number;
+}
+
 /**
- * Finds how many portions of a saved meal an entry has.
+ * Reads the saved meal in an entry.
  *
- * @param entry - The entry. The version of the API before saved meals can have changed it to grams.
- * @param savedMealFoods - The foods of one portion.
- * @returns The portions, at least the smallest amount.
+ * @param entry - The entry.
+ * @returns The saved meal, or `null` for a food.
  */
-export function readPortions(
-  { amount, serving, grams }: WeighedAmount,
-  savedMealFoods: readonly SavedMealFood[],
-): number {
-  return serving === null
-    ? Math.max(amountFromGrams(grams, PORTION, servingsOfSavedMeal(savedMealFoods)), 0.01)
-    : amount;
+export function readLoggedMeal(entry: typeof entries.$inferSelect): LoggedMeal | null {
+  if (!entry.savedMealFoods) {
+    return null;
+  }
+  const portions = entry.savedMealPortions ?? 1;
+  const cookedGrams = entry.savedMealCookedGrams;
+  const foods = multiplyFoods(entry.savedMealFoods, portions);
+  const whole = addUpFoods(foods, { portions, cookedGrams });
+  const amount = readAmount(entry, whole);
+  return { foods, whole, amount, share: shareOf(whole, amount) };
+}
+
+/** Reads the amount. The version of the API before saved meals can have changed it to grams. */
+function readAmount({ amount, serving, grams }: WeighedAmount, whole: WholeSavedMeal): Amount {
+  return serving === null && whole.cookedGrams === null
+    ? {
+        amount: Math.max(amountFromGrams(grams, PORTION, servingsOfSavedMeal(whole)), 0.01),
+        serving: PORTION,
+      }
+    : { amount, serving };
 }
 
 /**
  * Lists the foods in an entry as they were when logged.
  *
  * @param entry - The entry.
- * @returns The food, or those of a saved meal in the portions that were logged.
+ * @returns The food, or those of a saved meal in the amount that was logged.
  */
 export function listFoods(entry: typeof entries.$inferSelect): readonly SavedMealFood[] {
-  if (entry.savedMealFoods) {
-    return multiplyFoods(entry.savedMealFoods, readPortions(entry, entry.savedMealFoods));
+  const logged = readLoggedMeal(entry);
+  if (logged) {
+    return multiplyFoods(logged.foods, logged.share);
   }
   const { foodId, name, amount, serving, grams } = entry;
   const servings = servingsOfAmount(entry, entry.servings);

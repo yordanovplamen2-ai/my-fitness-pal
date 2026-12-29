@@ -19,7 +19,9 @@
           <li>
             <a class="food" [routerLink]="['/saved-meals', savedMeal.id]" data-testid="saved-meal">
               <span class="name">{{ savedMeal.name }}</span>
-              <span class="serving">{{ savedMeal.foods }}</span>
+              <span class="serving">{{
+                savedMeal.portions > 1 ? t('savedMeals.onePortion', savedMeal) : savedMeal.foods
+              }}</span>
               <span class="calories">{{
                 t('foods.calories', { calories: savedMeal.calories })
               }}</span>

@@ -155,6 +155,7 @@ describe('ScanBarcode', () => {
       foodId: LYUTENITSA.id,
       savedMealId: null,
       isSavedMeal: false,
+      whole: null,
       name,
       amount: 100,
       serving: null,

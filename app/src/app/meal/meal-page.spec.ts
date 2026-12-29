@@ -3,7 +3,12 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { type Entry, type Food, nutrientsForAmount } from '@calorie-tracker/shared';
+import {
+  type Entry,
+  type Food,
+  nutrientsForAmount,
+  type WholeSavedMeal,
+} from '@calorie-tracker/shared';
 import { routes } from '../app.routes';
 import { provideI18n } from '../core/i18n';
 
@@ -31,6 +36,7 @@ function createEntry(id: string, changes: Partial<Entry> = {}): Entry {
     foodId: null,
     savedMealId: null,
     isSavedMeal: false,
+    whole: null,
     name: 'Banana',
     amount: 1,
     serving: 'medium',
@@ -40,6 +46,12 @@ function createEntry(id: string, changes: Partial<Entry> = {}): Entry {
     ...changes,
   };
 }
+
+/** A saved meal of 350 g for one portion. */
+const WHOLE: WholeSavedMeal = {
+  ...{ portions: 1, cookedGrams: null, grams: 350 },
+  nutrients: { ...nutrientsForAmount(BANANA, 350), calories: 767, incomplete: ['sugar'] },
+};
 
 const FIRST = createEntry('first');
 const APPLE = createEntry('apple', { name: 'Apple', amount: 50, serving: null, grams: 50 });
@@ -338,7 +350,8 @@ describe('MealPage', () => {
         ...{ name: 'Usual', isSavedMeal: true, savedMealId: 'usual-id' },
         ...{ amount: 1, serving: 'portion', grams: 350 },
         servings: [{ name: 'portion', grams: 350 }],
-        nutrients: { ...nutrientsForAmount(BANANA, 350), calories: 767 },
+        whole: WHOLE,
+        nutrients: WHOLE.nutrients,
       }),
     ]);
     expect(entries()[0]).toContain('1 × portion');
@@ -354,6 +367,37 @@ describe('MealPage', () => {
 
     const { request } = await expectRequest('PATCH', '/api/entries/usual');
     expect(request.body).toMatchObject({ amount: 0.5, serving: 'portion', meal: 'breakfast' });
+  });
+
+  it('should show and change a saved meal in grams of its cooked weight', async () => {
+    const whole = { ...WHOLE, portions: 3, cookedGrams: 250 };
+    await open([
+      createEntry('dish', {
+        ...{ name: 'Dish', isSavedMeal: true, savedMealId: 'dish-id', whole },
+        ...{ amount: 125, serving: null, grams: 125 },
+        servings: [{ name: 'portion', grams: 83.3333 }],
+        nutrients: { ...WHOLE.nutrients, calories: 383.5 },
+      }),
+    ]);
+    expect(entries()[0]).toBe('Dish 125 g 384 kcal');
+
+    await openDialog(0);
+    const units = [...(find('serving')?.querySelectorAll('option') ?? [])].map(read);
+    expect(units).toEqual(['portion (83.3 g)', 'grams']);
+    expect(text('amount-calories')).toBe('384 kcal');
+    await type('250');
+    expect(text('amount-calories')).toBe('767 kcal');
+    expect(find('change-foods')?.getAttribute('href')).toBe('/meals/breakfast/entries/dish');
+    // 5 kg before cooking.
+    await type('3571.5');
+    expect(text('amount-problem')).toContain('up to 3,571.4,');
+  });
+
+  it('should offer to change the foods only for a saved meal', async () => {
+    await open();
+    await openDialog(0);
+
+    expect(find('change-foods')).toBeNull();
   });
 
   it('should start a saved meal with the foods of the meal, when there are some', async () => {

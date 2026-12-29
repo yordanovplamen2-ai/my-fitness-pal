@@ -53,12 +53,16 @@ The amount of a frequent food that the user logged most often lately, in grams o
 _Avoid_: Default amount, last amount
 
 **Saved meal**:
-A named list of foods and amounts that makes one or more portions and is logged as one entry. Only its owner can see it. It uses its foods as they are now.
+A named list of foods and amounts that makes one or more portions and is logged as one entry. Only its owner can see it. It uses its foods as they are now, and its amounts are for all portions together.
 _Avoid_: Recipe, set
 
 **Portion**:
 An equal share of a saved meal.
 _Avoid_: Serving
+
+**Cooked weight**:
+What all portions of a saved meal weigh together once they are cooked. It differs from the weight of its foods, and only with it can the saved meal be logged in grams.
+_Avoid_: Final weight, yield
 
 ## Diary
 

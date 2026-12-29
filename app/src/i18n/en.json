@@ -7,7 +7,8 @@
     "changed": "This food was changed meanwhile. Close this and choose it again.",
     "wrong": "Are the values wrong?",
     "correct": "Save a corrected copy",
-    "unavailable": "The larger database does not answer, so this food can't be added now. Try again later, or log a similar food."
+    "unavailable": "The larger database does not answer, so this food can't be added now. Try again later, or log a similar food.",
+    "tooHeavy": "One portion now weighs more than 5 kg, so it was not added. Change it under My foods."
   },
   "app": {
     "name": "Calorie tracker",
@@ -160,7 +161,7 @@
     "failed": "Could not add {{ name }}. Tap it to try again.",
     "gone": "{{ name }} is no longer available. Search for another food.",
     "changed": "{{ name }} was changed meanwhile, so it was not added. Check the amount and tap it again.",
-    "tooHeavy": "{{ name }} now weighs more than 5 kg, so it was not added. Lower its amounts under My foods."
+    "tooHeavy": "One portion of {{ name }} now weighs more than 5 kg, so it was not added. Change it under My foods."
   },
   "logBar": {
     "meal": "{{ meal }}, {{ day }}",
@@ -171,6 +172,18 @@
     "notAdded": "Could not add to {{ meal }}: {{ name }}",
     "loadError": "Calories could not be loaded",
     "done": "Done"
+  },
+  "loggedMeal": {
+    "title": "Change the foods in {{ name }}",
+    "hint": "This changes only what you logged to {{ meal }} here. The saved meal and everything else you logged stay as they are.",
+    "addHint": "To add another food, log it to the meal.",
+    "missing": "This is no longer in your diary.",
+    "back": "Back to {{ meal }}",
+    "noFoods": "Keep at least one food. To remove all of it, remove the saved meal from {{ meal }}.",
+    "tooHeavy": "These foods weigh more than 5 kg together. Lower some amounts.",
+    "failed": "Could not save this change. Try again.",
+    "changedElsewhere": "This was changed on another device, so it was not saved here.",
+    "loadError": "Could not load this."
   },
   "goals": {
     "title": "Goals",
@@ -218,7 +231,8 @@
     "restored": "Back in {{ meal }}: {{ name }}",
     "restoreFailed": "Could not bring back {{ name }}. Try again.",
     "gone": "{{ name }} is no longer in your diary.",
-    "loadError": "Could not load this meal."
+    "loadError": "Could not load this meal.",
+    "changeFoods": "Change its foods, only here"
   },
   "menu": {
     "open": "Menu",
@@ -294,9 +308,19 @@
     "removeFood": "Remove {{ name }}",
     "addFood": "Add a food",
     "none": "No food matches \"{{ query }}\". You can add a missing food under My foods first.",
+    "severalPortions": "Makes several portions",
+    "severalPortionsHint": "Enter the foods above for all portions together. One tap in the search then adds one portion.",
+    "portions": "Portions",
+    "portionsInvalid": "Enter a whole number from 1 to {{ max }}.",
+    "cookedGrams": "Cooked weight in grams (optional)",
+    "cookedGramsInvalid": "Enter a number above 0, with at most 1 after the decimal point, and at most {{ max }} g for each portion.",
+    "cookedGramsHint": "Weigh all of it once it is cooked, without the pot. You can then also log it in grams.",
+    "portion": "One portion: {{ calories }} kcal",
+    "cookedPortion": "One portion: {{ calories }} kcal, {{ grams }} g cooked",
     "noFoods": "Add at least one food.",
     "tooManyFoods": "A saved meal can have at most {{ max }} foods. Remove some of them.",
-    "tooHeavy": "These foods weigh more than 5 kg together. Lower some amounts.",
+    "tooHeavy": "These foods weigh more than 5 kg together. Lower some amounts, or tick “Makes several portions”.",
+    "portionTooHeavy": "One portion weighs more than 5 kg. Lower some amounts, or enter more portions.",
     "failed": "Could not save it. Try again.",
     "changedElsewhere": "This saved meal was changed on another device, so it was not saved here.",
     "gone": "This saved meal was deleted, so it can't be changed anymore.",
@@ -320,7 +344,10 @@
     "showAll": "Show {{ count }} more",
     "loadError": "Could not load your saved meals.",
     "portion": "portion",
-    "portions": "{{ amount }} × portion"
+    "portions": "{{ amount }} × portion",
+    "onePortion": "1 of {{ portions }} portions: {{ foods }}",
+    "otherAmount": "Other amount",
+    "otherAmountOf": "Other amount of {{ name }}"
   },
   "scan": {
     "title": "Scan barcode",

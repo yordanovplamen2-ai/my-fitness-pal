@@ -1,9 +1,11 @@
 import { inject, Injectable } from '@angular/core';
 import type {
+  ChangeEntryFoodsRequest,
   ChangeEntryRequest,
   CopyRequest,
   EntriesResponse,
   Entry,
+  EntryFoodsResponse,
   RestoreEntryRequest,
   SaveEntryRequest,
   SessionResponse,
@@ -63,6 +65,37 @@ export class EntriesApiService {
   ): Promise<Entry> {
     const body: ChangeEntryRequest = { userId: user.userId, ...values };
     return this.client.patch<Entry>(`entries/${id}`, body);
+  }
+
+  /**
+   * Loads the foods in a logged saved meal.
+   *
+   * @param id - The ID of the entry.
+   * @returns The entry, and its foods in the amount that was logged.
+   * @throws HttpErrorResponse when the request fails. The status is 404 when the entry is gone.
+   */
+  getFoods(id: string): Promise<EntryFoodsResponse> {
+    return this.client.get<EntryFoodsResponse>(`entries/${id}/foods`);
+  }
+
+  /**
+   * Changes the amounts of the foods in a logged saved meal, only for that entry. Repeating it is
+   * safe.
+   *
+   * @param user - The user who logged it.
+   * @param id - The ID of the entry.
+   * @param change - The foods as they were loaded, and their new amounts.
+   * @returns The entry as it was stored.
+   * @throws HttpErrorResponse when the request fails, or another user has signed in. The status is
+   *   404 when the entry is gone, and 412 when it was changed elsewhere.
+   */
+  changeFoods(
+    user: SessionResponse,
+    id: string,
+    change: Omit<ChangeEntryFoodsRequest, 'userId'>,
+  ): Promise<Entry> {
+    const body: ChangeEntryFoodsRequest = { userId: user.userId, ...change };
+    return this.client.put<Entry>(`entries/${id}/foods`, body);
   }
 
   /**

@@ -1,23 +1,30 @@
 import {
+  addUpFoods,
   type Amount,
   canBeLogged,
+  type ChangeEntryFoodsRequest,
   type ChangeEntryRequest,
+  divideFoods,
   type EntriesResponse,
   type Entry,
+  type EntryFoodsResponse,
   gramsInAmount,
   isDay,
   isTooHeavy,
-  type Nutrients,
+  multiplyFoods,
+  type NamedAmount,
   nutrientsForAmount,
-  nutrientsInSavedMeal,
+  nutrientsInShare,
   nutrientsPer100g,
-  PORTION,
   type RestoreEntryRequest,
-  type SavedMealFood,
+  roundTo,
+  type SavedMealAmount,
   type SaveEntryRequest,
   type Serving,
   servingsOfAmount,
   servingsOfSavedMeal,
+  takeAmount,
+  type WholeSavedMeal,
 } from '@calorie-tracker/shared';
 import { and, eq } from 'drizzle-orm';
 import { Hono } from 'hono';
@@ -29,7 +36,7 @@ import type { Usda } from '../foods/usda';
 import { fetchMissingFood, saveUsdaFood } from '../foods/save-usda-food';
 import { isForEveryone, isVisibleTo } from '../foods/visible-foods';
 import { readId, readMeal } from '../read-request';
-import { readPortions, updateFoods } from '../saved-meals/meal-foods';
+import { readLoggedMeal, updateFoods } from '../saved-meals/meal-foods';
 
 /** The largest `integer` in PostgreSQL. */
 const MAX_INTEGER = 2 ** 31 - 1;
@@ -95,6 +102,8 @@ export function createEntriesRoutes(db: Database, usda: Usda | undefined) {
         foodId: food.id,
         savedMealId: null,
         savedMealFoods: null,
+        savedMealPortions: null,
+        savedMealCookedGrams: null,
         name: food.name,
         ...eaten,
         servings: food.servings,
@@ -114,23 +123,83 @@ export function createEntriesRoutes(db: Database, usda: Usda | undefined) {
     const knownMeal = readMeal(meal);
     requireSameUser(c, shownUserId);
     const own = and(eq(entries.id, id), eq(entries.userId, c.var.user.id));
-    const [row] = await db.select().from(entries).where(own);
-    if (!row) {
+    const changed = await db.transaction(async (transaction) => {
+      // Waits for a change of its foods, whose nutrients count.
+      const [row] = await transaction.select().from(entries).where(own).for('update');
+      if (!row) {
+        throw entryMissing();
+      }
+      const values = changeAmount(row, { amount, serving });
+      const [stored] = await transaction
+        .update(entries)
+        .set({ meal: knownMeal, ...values })
+        .where(own)
+        .returning();
+      return stored;
+    });
+    return c.json<Entry>(toEntry(changed));
+  });
+
+  app.get('/entries/:id/foods', async (c) => {
+    const id = readId(c.req.param('id'));
+    const [row] = await db
+      .select()
+      .from(entries)
+      .where(and(eq(entries.id, id), eq(entries.userId, c.var.user.id)));
+    const logged = row && readLoggedMeal(row);
+    if (!logged) {
       throw entryMissing();
     }
-    const entry = toEntry(row);
-    const eaten = readAmount(amount, serving, entry.servings);
-    const nutrients = row.savedMealFoods
-      ? nutrientsInPortions(row.savedMealFoods, eaten)
-      : nutrientsForAmount(nutrientsPer100g(entry.nutrients, entry.grams), eaten.grams);
-    const [changed] = await db
-      .update(entries)
-      .set({ meal: knownMeal, ...eaten, servings: entry.servings, ...nutrients })
-      .where(own)
-      .returning();
-    if (!changed) {
-      throw entryMissing();
-    }
+    const foods = multiplyFoods(logged.foods, logged.share);
+    return c.json<EntryFoodsResponse>({ entry: toEntry(row), foods });
+  });
+
+  // Reads neither the saved meal nor its foods, like a change of the amount.
+  app.put('/entries/:id/foods', async (c) => {
+    const id = readId(c.req.param('id'));
+    const body = await c.req.json<Partial<ChangeEntryFoodsRequest> | null>().catch(() => null);
+    const { basedOn, amounts } = readFoodChange(body);
+    requireSameUser(c, body?.userId);
+    const own = and(eq(entries.id, id), eq(entries.userId, c.var.user.id));
+    const changed = await db.transaction(async (transaction) => {
+      const [row] = await transaction.select().from(entries).where(own).for('update');
+      const logged = row && readLoggedMeal(row);
+      if (!logged) {
+        throw entryMissing();
+      }
+      const eaten = multiplyFoods(logged.foods, logged.share);
+      const wanted = amounts.flatMap((amount, index) =>
+        amount ? { ...amount, name: basedOn[index].name } : [],
+      );
+      // Nothing to change, or a repeated request.
+      if (isSameList(eaten, wanted)) {
+        return row;
+      }
+      if (!isSameList(eaten, basedOn)) {
+        throw new HTTPException(412, { message: 'The entry was changed meanwhile' });
+      }
+      const foods = eaten.flatMap((food, index) => {
+        const amount = amounts[index];
+        return amount
+          ? { ...food, ...readAmount(amount.amount, amount.serving, food.servings) }
+          : [];
+      });
+      // From now on, what was eaten is the whole. So the nutrients are the sum of these foods.
+      const portions = roundTo(logged.share * logged.whole.portions, 6);
+      const cookedGrams = logged.whole.cookedGrams === null ? null : row.grams;
+      const whole = addUpFoods(foods, { portions, cookedGrams });
+      const [stored] = await transaction
+        .update(entries)
+        .set({
+          savedMealFoods: divideFoods(foods, portions),
+          savedMealPortions: portions,
+          savedMealCookedGrams: cookedGrams,
+          ...describeAmount(whole, readSavedMealAmount(whole, logged.amount)),
+        })
+        .where(own)
+        .returning();
+      return stored;
+    });
     return c.json<Entry>(toEntry(changed));
   });
 
@@ -190,7 +259,10 @@ export function createEntriesRoutes(db: Database, usda: Usda | undefined) {
 type EntryRow = typeof entries.$inferSelect;
 type NewEntry = Omit<typeof entries.$inferInsert, 'id' | 'userId' | 'copyId'> &
   // Named, so that an entry that replaces another keeps nothing of it.
-  Pick<EntryRow, 'foodId' | 'savedMealId' | 'savedMealFoods'>;
+  Pick<
+    EntryRow,
+    'foodId' | 'savedMealId' | 'savedMealFoods' | 'savedMealPortions' | 'savedMealCookedGrams'
+  >;
 
 /** Adds an entry, or replaces the user's own with the same ID. */
 async function saveEntry(
@@ -228,51 +300,99 @@ async function readSavedMeal(
   if (!savedMeal) {
     throw new HTTPException(404, { message: 'The saved meal does not exist' });
   }
-  const savedMealFoods = savedMeal.foods.map(await updateFoods(db, userId, savedMeal.foods));
-  if (isTooHeavy(savedMealFoods)) {
+  const { name, portions, cookedGrams } = savedMeal;
+  const stored = multiplyFoods(savedMeal.foods, portions);
+  const now = stored.map(await updateFoods(db, userId, stored));
+  const whole = addUpFoods(now, { portions, cookedGrams });
+  if (isTooHeavy(whole)) {
     throw new HTTPException(422, { message: 'The saved meal weighs too much now' });
   }
-  const servings = servingsOfSavedMeal(savedMealFoods);
-  const eaten = readAmount(amount, serving, servings);
   return {
     foodId: null,
     savedMealId: id,
-    savedMealFoods,
-    name: savedMeal.name,
-    ...eaten,
-    servings,
-    ...nutrientsInPortions(savedMealFoods, eaten),
+    savedMealFoods: divideFoods(now, portions),
+    savedMealPortions: portions,
+    savedMealCookedGrams: cookedGrams,
+    name,
+    ...describeAmount(whole, readSavedMealAmount(whole, { amount, serving })),
   };
 }
 
-/** Refuses grams, because the foods can weigh something else once they are cooked. */
-function nutrientsInPortions(
-  foods: readonly SavedMealFood[],
-  { amount, serving }: Amount,
-): Nutrients {
-  if (serving === null) {
-    throw new HTTPException(400, { message: 'A saved meal is logged in portions' });
+/** Finds the columns of an entry that change with its amount. The food is not read. */
+function changeAmount(row: EntryRow, { amount, serving }: Partial<Amount>) {
+  const logged = readLoggedMeal(row);
+  if (logged) {
+    return describeAmount(logged.whole, readSavedMealAmount(logged.whole, { amount, serving }));
   }
-  return nutrientsInSavedMeal(foods, amount);
+  const servings = servingsOfAmount(row, row.servings);
+  const eaten = readAmount(amount, serving, servings);
+  const nutrients = nutrientsForAmount(nutrientsPer100g(row, row.grams), eaten.grams);
+  return { ...eaten, servings, ...nutrients };
+}
+
+function describeAmount(whole: WholeSavedMeal, { amount, serving, grams, share }: SavedMealAmount) {
+  const servings = servingsOfSavedMeal(whole);
+  return { amount, serving, grams, servings, ...nutrientsInShare(whole, share) };
 }
 
 /** Leaves out what only the database needs. */
 function toEntry(row: EntryRow): Entry {
-  const { id, meal, foodId, savedMealId, savedMealFoods, name, grams } = row;
+  const { id, meal, foodId, savedMealId, name, amount, serving, grams } = row;
   const { calories, protein, carbs, fat, fibre, sugar, saturatedFat, salt } = row;
-  const known = { calories, protein, carbs, fat, fibre, sugar, saturatedFat, salt };
-  const nutrients = savedMealFoods
-    ? { ...known, incomplete: nutrientsInSavedMeal(savedMealFoods).incomplete }
-    : known;
-  const { amount, serving } = savedMealFoods
-    ? { amount: readPortions(row, savedMealFoods), serving: PORTION }
-    : row;
-  const servings = savedMealFoods
-    ? servingsOfSavedMeal(savedMealFoods)
-    : servingsOfAmount(row, row.servings);
-  const isSavedMeal = savedMealFoods !== null;
-  const source = { foodId, savedMealId, isSavedMeal };
-  return { id, meal, ...source, name, amount, serving, grams, servings, nutrients };
+  const nutrients = { calories, protein, carbs, fat, fibre, sugar, saturatedFat, salt };
+  const shown = { id, meal, foodId, savedMealId, name, grams };
+  const logged = readLoggedMeal(row);
+  if (!logged) {
+    const servings = servingsOfAmount(row, row.servings);
+    return { ...shown, isSavedMeal: false, whole: null, amount, serving, servings, nutrients };
+  }
+  const { whole } = logged;
+  return {
+    ...{ ...shown, isSavedMeal: true, whole, ...logged.amount },
+    servings: servingsOfSavedMeal(whole),
+    nutrients: { ...nutrients, incomplete: whole.nutrients.incomplete },
+  };
+}
+
+/** Refuses grams without a cooked weight, because the foods can weigh something else once cooked. */
+function readSavedMealAmount(whole: WholeSavedMeal, amount: Partial<Amount>): SavedMealAmount {
+  const eaten = takeAmount(whole, amount);
+  if (!eaten) {
+    throw new HTTPException(400, {
+      message: 'The amount is out of range, or in grams without a cooked weight',
+    });
+  }
+  return eaten;
+}
+
+/** Reads the form of the request. Whether the amounts are possible depends on the foods. */
+function readFoodChange(
+  body: Partial<ChangeEntryFoodsRequest> | null,
+): Pick<ChangeEntryFoodsRequest, 'basedOn' | 'amounts'> {
+  const { basedOn, amounts } = body ?? {};
+  if (
+    !Array.isArray(basedOn) ||
+    !Array.isArray(amounts) ||
+    basedOn.length !== amounts.length ||
+    basedOn.some((food: unknown) => typeof food !== 'object' || food === null) ||
+    amounts.some((amount: unknown) => typeof amount !== 'object') ||
+    amounts.every((amount) => amount === null)
+  ) {
+    throw new HTTPException(400, { message: 'The foods are not valid' });
+  }
+  return { basedOn: basedOn as NamedAmount[], amounts: amounts as (Amount | null)[] };
+}
+
+function isSameList(one: readonly NamedAmount[], other: readonly NamedAmount[]): boolean {
+  return (
+    one.length === other.length &&
+    one.every(
+      ({ name, amount, serving }, index) =>
+        name === other[index].name &&
+        amount === other[index].amount &&
+        serving === other[index].serving,
+    )
+  );
 }
 
 function readAmount(

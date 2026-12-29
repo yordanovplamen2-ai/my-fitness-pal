@@ -1,0 +1,78 @@
+@if (knownMeal(); as meal) {
+  <ng-container *transloco="let t">
+    @let mealName = t('today.meal.' + meal);
+    <p-card data-testid="logged-meal-page">
+      <h1 #heading tabindex="-1" data-testid="logged-meal-title">
+        {{ t('loggedMeal.title', { name: started()?.entry?.name ?? mealName }) }}
+      </h1>
+      <app-day-note />
+      @if (loaded.error()) {
+        <div data-testid="logged-meal-load-error">
+          <app-load-error
+            [text]="t('loggedMeal.loadError')"
+            [retrying]="restarting() || loaded.isLoading()"
+            (retry)="retry()"
+          />
+        </div>
+      } @else if (started() === undefined) {
+        <div role="status" [attr.aria-label]="t('app.loading')">
+          <p-skeleton height="12rem" />
+        </div>
+      } @else if (started() === null) {
+        <p data-testid="logged-meal-missing">{{ t('loggedMeal.missing') }}</p>
+        <a [routerLink]="['/meals', meal]" [queryParams]="selected.query()">{{
+          t('loggedMeal.back', { meal: mealName })
+        }}</a>
+      } @else {
+        <p>{{ t('loggedMeal.hint', { meal: mealName }) }}</p>
+        <form novalidate (ngSubmit)="save()" data-testid="logged-meal-form">
+          <h2 tabindex="-1">{{ t('savedMealForm.foods') }}</h2>
+          <app-food-rows [(rows)]="rows" (removed)="focusFoods()" />
+          <div aria-live="polite">
+            @if (foodsProblem(); as foodsProblem) {
+              <p-message severity="error" data-testid="logged-meal-foods-problem">{{
+                t('loggedMeal.' + foodsProblem, { meal: mealName })
+              }}</p-message>
+            }
+            <p class="total" data-testid="logged-meal-total">
+              {{ t('mealPage.total', { calories: calories() }) }}
+            </p>
+          </div>
+          <p>{{ t('loggedMeal.addHint') }}</p>
+          <div class="problem" aria-live="polite">
+            @if (problem(); as problem) {
+              <p-message severity="error" data-testid="logged-meal-error">{{
+                t('loggedMeal.' + problem)
+              }}</p-message>
+              @if (problem === 'changedElsewhere') {
+                <p-button
+                  severity="secondary"
+                  [label]="t('foodForm.loadChanged')"
+                  (onClick)="reload()"
+                  data-testid="load-changed-entry"
+                />
+              }
+            }
+          </div>
+          <div class="actions">
+            <p-button
+              type="submit"
+              [label]="t('foodForm.save')"
+              [loading]="saving()"
+              data-testid="logged-meal-save"
+            />
+            <p-button
+              severity="secondary"
+              [label]="t('foodForm.cancel')"
+              [disabled]="saving()"
+              (onClick)="cancel()"
+              data-testid="logged-meal-cancel"
+            />
+          </div>
+        </form>
+      }
+    </p-card>
+  </ng-container>
+} @else {
+  <app-not-found />
+}

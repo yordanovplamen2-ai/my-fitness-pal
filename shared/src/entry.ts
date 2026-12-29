@@ -1,6 +1,7 @@
 import type { Nutrients, Serving } from './food';
 import type { Meal } from './meal';
 import type { NutrientTotals } from './nutrition';
+import type { SavedMealFood, WholeSavedMeal } from './saved-meal';
 
 /** How much of a food was eaten: grams, or a number of servings. */
 export interface Amount {
@@ -21,8 +22,10 @@ export interface Entry extends WeighedAmount {
   readonly foodId: string | null;
   /** The saved meal, or `null` for a food and after the saved meal was deleted. */
   readonly savedMealId: string | null;
-  /** Whether it is a saved meal. It can only be in portions then. */
+  /** Whether it is a saved meal. It is in portions then, or in grams of the cooked weight. */
   readonly isSavedMeal: boolean;
+  /** The whole saved meal as it was logged, or `null` for a food. */
+  readonly whole: WholeSavedMeal | null;
   readonly name: string;
   /** The servings that the food had then. */
   readonly servings: readonly Serving[];
@@ -42,8 +45,9 @@ export interface EntriesResponse {
  * repeated request never logs the food twice.
  *
  * The food is either one of ours or one from USDA, which is saved to our database with the entry. In
- * place of it, a saved meal can be logged, whose only serving is `PORTION`. The status is 422 when one
- * portion got too heavy, because its foods were changed.
+ * place of it, a saved meal can be logged, whose only serving is `PORTION`. Grams of it are refused
+ * without a cooked weight. The status is 422 when one portion got too heavy, because its foods were
+ * changed.
  */
 export interface SaveEntryRequest extends Amount {
   /** The user who logs it. Another one can have signed in since, in another tab. */
@@ -67,6 +71,34 @@ export interface ChangeEntryRequest extends Amount {
   /** The user who changes it, as in {@link SaveEntryRequest}. */
   readonly userId: string;
   readonly meal: Meal;
+}
+
+/** An amount of a food in a logged saved meal. */
+export interface NamedAmount extends Amount {
+  readonly name: string;
+}
+
+/** The body of `GET /api/entries/<id>/foods`. The status is 404 when it is not a saved meal. */
+export interface EntryFoodsResponse {
+  readonly entry: Entry;
+  /** The foods in the amount that was logged, as they were then. */
+  readonly foods: readonly SavedMealFood[];
+}
+
+/**
+ * The body of `PUT /api/entries/<id>/foods`, which is answered with the {@link Entry}.
+ *
+ * It changes the amounts of the foods in a logged saved meal, and nothing else: not the saved meal,
+ * and no other entry. The entry keeps its own amount. The status is 412 when the entry was changed
+ * elsewhere.
+ */
+export interface ChangeEntryFoodsRequest {
+  /** The user who changes it, as in {@link SaveEntryRequest}. */
+  readonly userId: string;
+  /** The foods that were edited, all of them as they were read. */
+  readonly basedOn: readonly NamedAmount[];
+  /** The new amount of each, or `null` to leave the food out. At least one stays. */
+  readonly amounts: readonly (Amount | null)[];
 }
 
 /**

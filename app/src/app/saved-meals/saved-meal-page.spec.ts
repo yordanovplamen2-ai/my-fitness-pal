@@ -35,7 +35,14 @@ const EGG: FoundFood = {
   servings: [{ name: 'medium', grams: 50 }],
   ...{ addedBy: null, barcode: null, fromOpenFoodFacts: false },
 };
-const USUAL: SavedMeal = { id: 'usual-id', name: 'Usual', revision: 'first', foods: [BREAD, JAM] };
+const USUAL: SavedMeal = {
+  id: 'usual-id',
+  name: 'Usual',
+  revision: 'first',
+  portions: 1,
+  cookedGrams: null,
+  foods: [BREAD, JAM],
+};
 
 describe('SavedMealPage', () => {
   let harness: RouterTestingHarness;
@@ -68,6 +75,10 @@ describe('SavedMealPage', () => {
     field.dispatchEvent(new Event('change'));
     await settle();
   };
+  const toggleExtra = async () => {
+    find('several-portions')?.querySelector('input')?.click();
+    await settle();
+  };
   const amounts = () => findAll('food-amount').map((field) => (field as HTMLInputElement).value);
   const expectRequest = (method: string, url: string) =>
     vi.waitFor(() => http.expectOne({ method, url }));
@@ -83,9 +94,9 @@ describe('SavedMealPage', () => {
     await opened;
   }
 
-  async function edit(): Promise<void> {
+  async function edit(savedMeal: SavedMeal = USUAL): Promise<void> {
     await openPage('/saved-meals/usual-id');
-    (await expectRequest('GET', LIST)).flush({ savedMeals: [USUAL] });
+    (await expectRequest('GET', LIST)).flush({ savedMeals: [savedMeal] });
     await vi.waitFor(() => expect(find('saved-meal-form')).not.toBeNull());
     await settle();
   }
@@ -191,6 +202,74 @@ describe('SavedMealPage', () => {
       ...{ basedOn: 'first', attempts: [], name: 'Toast' },
       foods: [{ foodId: 'bread-id', amount: 80, serving: null, grams: 80 }],
     });
+  });
+
+  it('should make one portion unless the user opens the extra', async () => {
+    await edit();
+    expect(find('saved-meal-portions')).toBeNull();
+    expect(find('saved-meal-portion')).toBeNull();
+
+    press('saved-meal-save');
+
+    expect(bodyOf(await expectSave())).toMatchObject({ portions: 1, cookedGrams: null });
+  });
+
+  it('should make several portions with a cooked weight', async () => {
+    await edit();
+    await toggleExtra();
+    press('saved-meal-save');
+    await vi.waitFor(() => expect(document.activeElement).toBe(find('saved-meal-portions')));
+    expect(text('saved-meal-portions-problem')).toBe('Enter a whole number from 1 to 100.');
+
+    await type(find('saved-meal-portions'), '4');
+    expect(text('saved-meal-portion')).toBe('One portion: 60 kcal');
+    await type(find('saved-meal-cooked'), '330,5');
+    expect(text('saved-meal-portion')).toBe('One portion: 60 kcal, 82.6 g cooked');
+    expect(text('saved-meal-total')).toBe('240 kcal in total');
+    press('saved-meal-save');
+
+    expect(bodyOf(await expectSave())).toMatchObject({ portions: 4, cookedGrams: 330.5 });
+  });
+
+  it.each([
+    ['saved-meal-portions', '0'],
+    ['saved-meal-portions', '-1'],
+    ['saved-meal-portions', '1.5'],
+    ['saved-meal-portions', '101'],
+    ['saved-meal-portions', 'two'],
+    ['saved-meal-cooked', '0'],
+    ['saved-meal-cooked', '1.55'],
+    ['saved-meal-cooked', '10000.1'],
+    ['saved-meal-cooked', 'much'],
+  ])('should not save %s with "%s"', async (field, value) => {
+    await edit({ ...USUAL, portions: 2, cookedGrams: 300 });
+
+    await type(find(field), value);
+    press('saved-meal-save');
+
+    await vi.waitFor(() => expect(document.activeElement).toBe(find(field)));
+    expect(find(`${field}-problem`)).not.toBeNull();
+    http.expectNone(({ method }) => method === 'PUT');
+  });
+
+  it('should show the extra that was saved, and remove it when it is unticked', async () => {
+    await edit({ ...USUAL, portions: 1, cookedGrams: 95.5 });
+    expect((find('saved-meal-portions') as HTMLInputElement).value).toBe('1');
+    expect((find('saved-meal-cooked') as HTMLInputElement).value).toBe('95.5');
+
+    await toggleExtra();
+    press('saved-meal-save');
+
+    expect(bodyOf(await expectSave())).toMatchObject({ portions: 1, cookedGrams: null });
+  });
+
+  it('should limit the weight of a portion', async () => {
+    await edit({ ...USUAL, portions: 2, foods: [{ ...JAM, amount: 5000, grams: 5000 }, BREAD] });
+    expect(find('saved-meal-foods-problem')).toBeNull();
+
+    await type(find('saved-meal-portions'), '1');
+
+    expect(text('saved-meal-foods-problem')).toContain('One portion weighs more than 5 kg.');
   });
 
   it('should say what is wrong before saving', async () => {

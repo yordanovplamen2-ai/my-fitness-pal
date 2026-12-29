@@ -39,4 +39,30 @@ export class SavedMealsSteps {
     cy.get('[data-testid="delete-saved-meal"] button').click();
     cy.get('[data-testid="delete-saved-meal-confirm"] button').click();
   }
+
+  static toggleSeveralPortions() {
+    cy.get('[data-testid="several-portions"] input').click();
+  }
+
+  static getPortions() {
+    return cy.get('[data-testid="saved-meal-portions"]');
+  }
+
+  static enterPortions(portions: string) {
+    this.getPortions().clear();
+    this.getPortions().type(portions);
+  }
+
+  static enterCookedWeight(grams: string) {
+    cy.get('[data-testid="saved-meal-cooked"]').type(grams);
+  }
+
+  static getPortion() {
+    return cy.get('[data-testid="saved-meal-portion"]');
+  }
+
+  /** Saves the foods of an entry. */
+  static saveLogged() {
+    cy.get('[data-testid="logged-meal-save"] button').click();
+  }
 }

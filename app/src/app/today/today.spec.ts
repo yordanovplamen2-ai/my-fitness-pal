@@ -32,6 +32,7 @@ function createEntry(
     foodId: 'egg-id',
     savedMealId: null,
     isSavedMeal: false,
+    whole: null,
     name: 'Egg',
     amount: 50,
     serving: null,

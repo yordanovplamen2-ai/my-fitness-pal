@@ -84,7 +84,7 @@ export class Additions {
     const isRepeated = state === 'added' && tally !== null && tally.count > 1;
     return {
       key: isRepeated
-        ? entry.isSavedMeal
+        ? tally.amount !== null && entry.isSavedMeal
           ? 'foods.portionAddedAgain'
           : 'foods.addedAgain'
         : `foods.${state}`,
@@ -92,7 +92,7 @@ export class Additions {
       meal: `today.meal.${meal}`,
       calories: roundNutrient('calories', entry.nutrients.calories).toLocaleString(),
       // Makes each addition a new text, which screen readers read.
-      total: (entry.isSavedMeal ? tally?.amount : tally?.grams)?.toLocaleString(),
+      total: ((entry.isSavedMeal ? tally?.amount : null) ?? tally?.grams)?.toLocaleString(),
       undoable: state !== 'undone',
     };
   });

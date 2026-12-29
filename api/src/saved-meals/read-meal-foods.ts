@@ -2,12 +2,14 @@ import {
   cleanName,
   findNameProblem,
   gramsInAmount,
+  isPortions,
   MACROS,
   MAX_SAVED_MEAL_FOODS,
   type Nutrients,
   OPTIONAL_NUTRIENTS,
   roundTo,
   type SavedMealFood,
+  type SavedMealYield,
   type Serving,
 } from '@calorie-tracker/shared';
 import { HTTPException } from 'hono/http-exception';
@@ -19,6 +21,8 @@ const MAX_NUTRIENT = 1000;
 const MAX_NAME_LENGTH = 300;
 const MAX_SERVINGS = 100;
 const MAX_SERVING_GRAMS = 10_000;
+/** Fits the database. How much a portion can weigh is less. */
+const MAX_COOKED_GRAMS = 500_000;
 
 /**
  * Reads the foods of a saved meal that the app sent.
@@ -34,6 +38,34 @@ export function readMealFoods(value: unknown): SavedMealFood[] {
     });
   }
   return value.map(readFood);
+}
+
+/**
+ * Reads what a saved meal makes, as the app sent it.
+ *
+ * @param body - The request.
+ * @returns The portions and the cooked weight. What an earlier version of the app did not send is
+ *   `undefined`.
+ * @throws HTTPException when one is not valid. Whether they fit the foods is not checked.
+ */
+export function readYield(
+  body: Partial<Record<keyof SavedMealYield, unknown>> | null,
+): Partial<SavedMealYield> {
+  const { portions, cookedGrams } = body ?? {};
+  if (portions !== undefined && !isPortions(portions)) {
+    throw new HTTPException(400, { message: 'The number of portions is not valid' });
+  }
+  if (cookedGrams === undefined || cookedGrams === null) {
+    return { portions, cookedGrams };
+  }
+  if (
+    typeof cookedGrams !== 'number' ||
+    !(cookedGrams > 0 && cookedGrams <= MAX_COOKED_GRAMS) ||
+    roundTo(cookedGrams, 1) !== cookedGrams
+  ) {
+    throw new HTTPException(400, { message: 'The cooked weight is not valid' });
+  }
+  return { portions, cookedGrams };
 }
 
 function readFood(value: Partial<Record<keyof SavedMealFood, unknown>> | null): SavedMealFood {
