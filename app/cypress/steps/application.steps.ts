@@ -2,7 +2,7 @@ import type { Language } from '@calorie-tracker/shared';
 import { setLanguage } from '../support/device-language';
 
 type ColorScheme = 'light' | 'dark';
-type MenuItem = 'my-foods-link' | 'goals-link' | 'settings-link' | 'sign-out';
+type MenuItem = 'my-foods-link' | 'goals-link' | 'settings-link' | 'privacy-link' | 'sign-out';
 
 export class ApplicationSteps {
   /**
@@ -74,6 +74,21 @@ export class ApplicationSteps {
     cy.document().should(({ documentElement }) => {
       expect(documentElement.scrollWidth).to.eq(documentElement.clientWidth);
     });
+  }
+
+  /**
+   * Opens the address of a page, and waits until its title is there.
+   *
+   * @param path - The path, such as "/goals".
+   */
+  static visitPage(path: string) {
+    cy.visit(path);
+    cy.get('main h1').should('be.visible');
+    cy.location('pathname').should('eq', path);
+  }
+
+  static findHostsInBuiltFiles() {
+    return cy.task<string[]>('findHostsInBuiltFiles');
   }
 
   static getBody() {

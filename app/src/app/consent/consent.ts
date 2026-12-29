@@ -8,25 +8,37 @@ import { Card } from 'primeng/card';
 import { Checkbox } from 'primeng/checkbox';
 import { Message } from 'primeng/message';
 import { RadioButton } from 'primeng/radiobutton';
+import { PrivacyLink } from '../privacy/privacy-link';
 import { SessionService } from '../session/session.service';
+import { ConsentAnswers } from './consent-answers';
 
 /**
  * The step before the first use: the user's age, and consent to storing health data.
  */
 @Component({
   selector: 'app-consent',
-  imports: [Button, Card, Checkbox, FormsModule, Message, RadioButton, TranslocoDirective],
+  imports: [
+    Button,
+    Card,
+    Checkbox,
+    FormsModule,
+    Message,
+    PrivacyLink,
+    RadioButton,
+    TranslocoDirective,
+  ],
   templateUrl: './consent.html',
   styleUrl: './consent.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Consent {
+  private readonly answers = inject(ConsentAnswers);
   private readonly document = inject(DOCUMENT);
   private readonly router = inject(Router);
   private readonly session = inject(SessionService);
 
-  protected readonly atLeast14 = signal<boolean | null>(null);
-  protected readonly agreed = signal(false);
+  protected readonly atLeast14 = this.answers.atLeast14;
+  protected readonly agreed = this.answers.agreed;
   protected readonly under14 = computed(() => this.atLeast14() === false);
   protected readonly complete = computed(
     () => this.under14() || (this.atLeast14() === true && this.agreed()),

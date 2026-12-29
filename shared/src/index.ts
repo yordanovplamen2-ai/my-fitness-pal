@@ -18,6 +18,7 @@ export {
 } from './averages';
 export { type BarcodeProblem, isShopBarcode, parseBarcode, type ParsedBarcode } from './barcode';
 export type { ConsentRequest } from './consent';
+export { CONTACT_EMAIL, isEmail } from './contact';
 export { type CopyRequest, type DiaryPart, MAX_COPIED_ENTRIES } from './copy';
 export {
   addDays,

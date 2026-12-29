@@ -196,5 +196,6 @@ The app says "ти" and uses the imperative, such as "Запази". It avoids f
 | Pace                                   | темпо                                             |
 | Account                                | акаунт                                            |
 | To export my data                      | изтеглям моите данни                              |
+| Privacy, consent                       | поверителност, съгласие                           |
 | Dietitian                              | диетолог                                          |
 | kcal, g, kg, cm                        | ккал, г, кг, см                                   |

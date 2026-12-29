@@ -30,6 +30,7 @@ Checked by hand before the merge:
 
 Left for the user, on the first live deploy:
 
+- [ ] First enter the contact address of ticket 35, or the action fails.
 - [ ] Merge `main` into `release` and run the Release action with `0.1.0`, as in the README.
 - [ ] The live address shows "Not open yet", and `/api/site` shows `v0.1.0`, the commit and the date.
 - [ ] The tag `v0.1.0` exists. GitHub may refuse the `tag` job when the workflow files of `release` differ from those of `main`. If so, push the tag by hand.

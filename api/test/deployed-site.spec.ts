@@ -36,6 +36,13 @@ describe.each([
 
     expect(await findFakeFiles(main ?? '')).toEqual([]);
   });
+
+  it('should keep no log of visits, as the privacy page says', () => {
+    const { observability, logpush } = readConfig({ config: configPath, env });
+
+    expect(observability).toEqual({ enabled: false });
+    expect(logpush).toBeFalsy();
+  });
 });
 
 describe('the deployed Worker', () => {

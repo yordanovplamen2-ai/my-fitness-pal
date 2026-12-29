@@ -450,6 +450,99 @@
     "downloading": "Preparing the file…",
     "downloadFailed": "The download did not work. Try again."
   },
+  "privacy": {
+    "title": "Privacy",
+    "lastChanged": "Last changed on {{ day }}",
+    "intro": "What this app stores about you, and what happens with it. The app has no ads, analytics or trackers, and your data is not sold.",
+    "stored": {
+      "title": "What is stored",
+      "items": [
+        "Your Google account ID and your email. We don’t ask Google for your name or picture.",
+        "When you agreed to your data being stored and confirmed that you are at least 14.",
+        "What you enter: your diary, weights, target weight, goals, foods and saved meals, and your answers when you calculate your goals, such as your sex, age, height and activity. This includes data about your health.",
+        "What the app needs for undo and offers: the last entry you removed, which meals and days you copied, and which offer of new goals you dismissed.",
+        "Your settings, such as the language you chose.",
+        "When each of your sign-ins ends, and a code to recognise it.",
+        "How often you looked something up in other food databases within an hour, and since when, because that is limited.",
+        "“Describe it” does not store what you write, only the foods that you then add."
+      ]
+    },
+    "purpose": {
+      "title": "What it is used for",
+      "items": [
+        "To recognise you when you sign in, to show your diary and progress, to calculate your goals, and to limit lookups in other food databases. Foods that you share are there for everyone. Your data is not used for anything else."
+      ]
+    },
+    "device": {
+      "title": "On your device",
+      "items": [
+        "A cookie keeps you signed in for up to 90 days. Another one is only there while you sign in, for at most 10 minutes. The app sets no others.",
+        "Your browser can keep the files of the app, so that it opens faster. Your diary and your other data are not in them.",
+        "Pictures from the camera are only used to read the barcode, and never leave your device."
+      ]
+    },
+    "processors": {
+      "title": "Where it is, and who processes it",
+      "items": [
+        "The database is at Neon, in Frankfurt in Germany.",
+        "The app runs at Cloudflare, on servers around the world. Everything you send and see goes through them, and they see your IP address.",
+        "When your browser can’t reach the app, it can report that to Cloudflare. Cloudflare says that it does not keep your IP address from such a report.",
+        "You sign in at Google, which therefore knows that you use this app. It tells us your account ID and email. We send it nothing from your diary.",
+        "The developer looks after the database, and can technically see what is in it. Other users only see the foods that you share."
+      ]
+    },
+    "lookups": {
+      "title": "Other food databases",
+      "items": [
+        "“Search more foods” sends the words you typed to the U.S. Department of Agriculture (USDA). When you add a food from there, its number can be sent, too.",
+        "A barcode that we don’t have can be sent to Open Food Facts, where volunteers enter products.",
+        "Both come from our server, without your account or email. The USDA also gets the address of this site.",
+        "Foods that are found this way can be saved for everyone, without who looked for them."
+      ]
+    },
+    "shared": {
+      "title": "Foods that you share",
+      "items": [
+        "Everyone who uses the app can find them, and sees that a user added them, but not who.",
+        "They stay after you delete your account, without a link to you. Nobody can change or delete them in the app then. If you don’t want that, delete them under My foods first.",
+        "What others logged, saved in a meal or corrected for themselves stays with them, also when you delete the food or stop sharing it.",
+        "If a food has values from Open Food Facts, everyone can use it under the Open Database License once you share it. Users can download a list of these foods, which does not say who added them."
+      ]
+    },
+    "duration": {
+      "title": "For how long",
+      "items": [
+        "What you enter stays until you delete it. Your goals, with all earlier ones, and your answers when you calculated them stay until you delete your account. The account is not deleted because you don’t use it.",
+        "The entry you removed last stays until you bring it back or remove another one. What you copied is remembered until you delete your account.",
+        "The number of your lookups stays until you look something up after that hour, or delete your account.",
+        "A sign-in ends when you sign out, or after 90 days. One that ran out is deleted the next time someone signs in.",
+        "A barcode that was looked up is remembered for at least an hour, without who looked. It is deleted at the first lookup after that.",
+        "What you delete can stay in Neon’s history for up to 6 hours. It is there to restore the database after a mistake.",
+        "We keep no log of your visits. How long Cloudflare keeps technical data, such as IP addresses, is up to Cloudflare."
+      ]
+    },
+    "leaving": {
+      "title": "Getting and deleting your data",
+      "items": [
+        "Settings > “Export my data” gives you a file with everything stored about you. It leaves out the codes of your sign-ins, technical values, and which foods of ours or of other users you used. Their names and nutrients are in it.",
+        "Settings > “Delete account” deletes your account and your data at once. Only what is described above stays: the foods you shared, what others made from them, and Neon’s history for up to 6 hours."
+      ]
+    },
+    "consent": {
+      "title": "Age and consent",
+      "items": [
+        "You have to be at least 14. If you say that you are younger, your account is removed.",
+        "The app stores data about your health only after you agree. You take that back by deleting your account. The app can’t be used without it.",
+        "If you sign in and don’t agree, your Google account ID, your email and your sign-in are already stored. Signing out does not delete the account. For now, it is only deleted when you choose “Under 14”, or in Settings, which opens after you agree."
+      ]
+    },
+    "policyOf": "Privacy policy of {{ name }}",
+    "contact": {
+      "title": "Contact",
+      "text": "Questions about your data? Write to"
+    },
+    "back": "Back"
+  },
   "progress": {
     "title": "Progress",
     "loadError": "Could not load your weights.",

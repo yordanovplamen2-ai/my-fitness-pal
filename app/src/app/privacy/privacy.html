@@ -1,0 +1,33 @@
+<p-card *transloco="let t" data-testid="privacy">
+  <h1 data-testid="privacy-title">{{ t('privacy.title') }}</h1>
+  <p data-testid="privacy-changed">{{ t('privacy.lastChanged', { day: lastChanged() }) }}</p>
+  <p>{{ t('privacy.intro') }}</p>
+  @for (section of sections; track section) {
+    <section [attr.data-testid]="'privacy-' + section">
+      <h2>{{ t('privacy.' + section + '.title') }}</h2>
+      <ul>
+        @for (item of t('privacy.' + section + '.items'); track item) {
+          <li>{{ item }}</li>
+        }
+        @if (section === 'processors') {
+          @for (policy of policies; track policy.name) {
+            <li>
+              <a [href]="policy.address" target="_blank" rel="noopener noreferrer">{{
+                t('privacy.policyOf', { name: policy.name })
+              }}</a>
+            </li>
+          }
+        }
+      </ul>
+    </section>
+  }
+  @if (contact) {
+    <section data-testid="privacy-contact">
+      <h2>{{ t('privacy.contact.title') }}</h2>
+      <p>
+        {{ t('privacy.contact.text') }} <a [href]="'mailto:' + contact">{{ contact }}</a>
+      </p>
+    </section>
+  }
+  <p-button [label]="t('privacy.back')" (onClick)="goBack()" data-testid="privacy-back" />
+</p-card>

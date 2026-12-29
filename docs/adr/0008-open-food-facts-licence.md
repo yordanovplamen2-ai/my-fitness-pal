@@ -11,4 +11,4 @@ We store their products in the same table as other foods, but mark each one and 
 
 Their [FAQ](https://world.openfoodfacts.org/faq) is stricter: it says that a database which combines theirs with others has to be open as a whole. If that is right, the products that users typed and shared have to be in the download too, and users have to be told before they share. This is not legal advice.
 
-They ask for a contact in the `User-Agent`, but don't require one. We send only the app's name and version until there is a public contact address. A Worker's `fetch` adds the site's address, which contains the developer's name, so the lookup uses a socket instead.
+They ask for a contact in the `User-Agent`, but don't require one. We send only the app's name and version until there is a public contact address in `shared/src/contact.ts`. A Worker's `fetch` adds the site's address, which contains the developer's name, so the lookup uses a socket instead.

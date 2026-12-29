@@ -33,7 +33,7 @@ describe('routes', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  it.each(['/', '/unknown'])(
+  it.each(['/', '/privacy', '/unknown'])(
     'should show the "not open yet" page at %s when closed',
     async (url) => {
       const harness = await RouterTestingHarness.create();
