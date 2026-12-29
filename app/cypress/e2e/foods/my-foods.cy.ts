@@ -16,15 +16,15 @@ describe('My foods', () => {
     SessionSteps.signInAtGoogle(SessionSteps.createEmail());
     ConsentSteps.agree();
     TodaySteps.log('lunch');
-    FoodSearchSteps.search('Lyutenitsa');
+    FoodSearchSteps.search('Pindzhur');
     // When I add it
     FoodSearchSteps.addMissingFood();
     // Then its name is filled in
-    MyFoodsSteps.getField('name').should('have.value', 'Lyutenitsa');
+    MyFoodsSteps.getField('name').should('have.value', 'Pindzhur');
     ApplicationSteps.expectNoSidewaysScrolling();
     // When I go back in the browser and open it again
     cy.go('back');
-    FoodSearchSteps.getNoFoods().should('contain.text', 'Lyutenitsa');
+    FoodSearchSteps.getNoFoods().should('contain.text', 'Pindzhur');
     FoodSearchSteps.addMissingFood();
     // When the macros are more than 100 g
     MyFoodsSteps.enterNutrients('615', '1,5', '99', '2');
@@ -43,10 +43,10 @@ describe('My foods', () => {
     EntryDialogSteps.getCalories().should('contain.text', '123 kcal');
     EntryDialogSteps.getMeal('lunch').should('be.checked');
     EntryDialogSteps.submit();
-    UndoNoticeSteps.getNotice().should('contain.text', 'Added to Lunch: Lyutenitsa, 123 kcal');
+    UndoNoticeSteps.getNotice().should('contain.text', 'Added to Lunch: Pindzhur, 123 kcal');
     // And my search finds it, also with a typo
-    FoodSearchSteps.search('lyutenica');
-    FoodSearchSteps.getFoods().should('have.length', 1).and('contain.text', 'Lyutenitsa');
+    FoodSearchSteps.search('pindzur');
+    FoodSearchSteps.getFoods().should('have.length', 1).and('contain.text', 'Pindzhur');
     // When I correct it under My foods
     MyFoodsSteps.open();
     FoodSearchSteps.getFoods().should('have.length', 1).click();
@@ -55,7 +55,7 @@ describe('My foods', () => {
     MyFoodsSteps.getCaloriesWarning().should('not.exist');
     MyFoodsSteps.save();
     // Then it has the new calories, and my diary the old ones
-    MyFoodsSteps.getStatus().should('have.text', 'Saved: Lyutenitsa');
+    MyFoodsSteps.getStatus().should('have.text', 'Saved: Pindzhur');
     FoodSearchSteps.getFoods().should('contain.text', '12 kcal');
     ApplicationSteps.followInBottomBar('today');
     TodaySteps.getCard('lunch').should('contain.text', '123 kcal');
@@ -64,7 +64,7 @@ describe('My foods', () => {
     FoodSearchSteps.getFoods().click();
     MyFoodsSteps.delete();
     // Then it is gone, but not from my diary
-    MyFoodsSteps.getStatus().should('have.text', 'Deleted: Lyutenitsa');
+    MyFoodsSteps.getStatus().should('have.text', 'Deleted: Pindzhur');
     FoodSearchSteps.getFoods().should('not.exist');
     ApplicationSteps.followInBottomBar('today');
     TodaySteps.getCard('lunch').should('contain.text', '123 kcal');
