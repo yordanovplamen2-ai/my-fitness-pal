@@ -22,7 +22,7 @@ Ticket 03 is first. Its branch, `feature/test-site`, already exists with commits
 2. **Implement.** The implement skill can't be called with the Skill tool. Read and follow `~/.claude/plugins/cache/claude-plugins-official/mattpocock-skills/*/skills/engineering/implement/SKILL.md`, but skip its code-review step, because step 3 covers it. Commit locally.
 3. **Review.** Call the `review` skill with base `main`. It runs three reviewers: bugs and security, standards, and spec. If you can't start subagents, stop and say so: the main agent then runs the review and sends you the findings.
 4. **Fix** every confirmed finding. If you reject one, say why in your report. Review again after a large fix.
-5. **Check.** Lint, type check, build and all tests pass locally. Then call the `verify` skill, and fix what it shows.
+5. **Check.** Lint, type check and build pass locally, and so do the tests that you added or changed, or believe are necessary. The pull request's check runs the full suite. Then call the `verify` skill, and fix what it shows.
 6. **Ticket.** Tick the criteria that are met, and record manual checks under `## Comments`. Set the status to `done`, or to `ready-for-human` when only a check by the user is left.
 7. **Pull request.** Commit, push, and open a pull request into `main` with `gh pr create`. Keep the description short.
 8. **Wait for the check** with `gh pr checks <number> --watch`. If it fails, read the log, fix the cause, and push again. Never skip, weaken or delete a test to make it pass.
