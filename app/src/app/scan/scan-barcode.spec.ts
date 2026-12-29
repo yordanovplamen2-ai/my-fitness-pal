@@ -272,7 +272,7 @@ describe('ScanBarcode', () => {
 
   it('should credit Open Food Facts for a product from there, also when correcting it', async () => {
     expect(text('open-food-facts')).toBe(
-      'Contains information from Open Food Facts, which is made available here under the Open Database License (ODbL).',
+      'This app has products from Open Food Facts, which are made available here under the Open Database License (ODbL).',
     );
     scans[0].read(BARCODE);
     const food = { ...LYUTENITSA, addedBy: null, fromOpenFoodFacts: true };

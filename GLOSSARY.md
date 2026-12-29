@@ -17,8 +17,8 @@ A packaged food identified by a barcode.
 _Avoid_: Branded food
 
 **Lookup**:
-Asking Open Food Facts for a product that our database lacks. What it finds is saved for everyone.
-_Avoid_: Fetch, import
+Asking USDA or Open Food Facts for a food that our database lacks.
+_Avoid_: Import, sync
 
 **Shop barcode**:
 A barcode that a shop gives out itself, which can mean something else in another shop. A product with one can't be shared.

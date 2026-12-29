@@ -16,6 +16,13 @@
 
 ## Comments
 
+From ticket 20:
+
+- Scanned and typed barcodes that we don't have are sent to Open Food Facts, without anything about the user. We keep them for about an hour, without who scanned them.
+- Shared products with values from there are under the Open Database License (ADR-0008).
+- Open Food Facts asks for a contact in the `User-Agent`. Add the chosen address in `fetchProduct` in `api/src/foods/open-food-facts.ts`.
+- The requests to USDA and Google are made with `fetch`, so Cloudflare adds the site's address, which contains the developer's name.
+
 Left for the user:
 
 - [ ] Choose the contact address to publish.

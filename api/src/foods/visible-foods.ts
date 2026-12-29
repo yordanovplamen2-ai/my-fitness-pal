@@ -34,11 +34,12 @@ export function isCorrectedBy(userId: string): SQL<boolean> {
 }
 
 /**
- * Finds the foods that another user shared, also when that user is gone.
+ * Finds the foods whose names nobody checked: those that another user shared, also when that user is
+ * gone, and those from Open Food Facts. A search shows them after our own.
  *
  * @param userId - The user who looks.
  * @returns The condition, which is never null.
  */
-export function isSharedByOther(userId: string): SQL<boolean> {
-  return sql<boolean>`(${foods.isShared} AND ${foods.ownerId} IS DISTINCT FROM ${userId})`;
+export function isFromOthers(userId: string): SQL<boolean> {
+  return sql<boolean>`((${foods.isShared} OR ${foods.isFromOpenFoodFacts}) AND ${foods.ownerId} IS DISTINCT FROM ${userId})`;
 }

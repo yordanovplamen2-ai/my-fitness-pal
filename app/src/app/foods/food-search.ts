@@ -15,6 +15,7 @@ import {
 } from '@angular/core';
 import {
   type FoundFood,
+  isFromVolunteers,
   isMeal,
   MAX_FOOD_QUERY_LENGTH,
   type Meal,
@@ -134,11 +135,11 @@ export class FoodSearch {
   });
 
   /**
-   * Whether to offer more than what was found. Foods that other users shared don't count, because
-   * they can have any name.
+   * Whether to offer more than what was found. Foods from other users and Open Food Facts don't
+   * count, because they can have any name.
    */
   protected readonly mayBeMissing = computed(
-    () => this.results()?.foods.every(({ addedBy }) => addedBy === 'other') ?? false,
+    () => this.results()?.foods.every(isFromVolunteers) ?? false,
   );
 
   /** Whether it is being checked again who is signed in. */

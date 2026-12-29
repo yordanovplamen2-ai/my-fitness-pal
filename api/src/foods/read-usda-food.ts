@@ -24,7 +24,9 @@ export const WANTED_NUTRIENTS = Object.values(NUTRIENT_NUMBERS).flat().map(Numbe
  */
 export const DATA_TYPES = ['SR Legacy', 'Survey (FNDDS)'];
 
-const KCAL_PER_UNIT: Readonly<Record<string, number>> = { kcal: 1, kj: 1 / 4.184 };
+export const KJ_PER_KCAL = 4.184;
+
+const KCAL_PER_UNIT: Readonly<Record<string, number>> = { kcal: 1, kj: 1 / KJ_PER_KCAL };
 const GRAMS_PER_UNIT: Readonly<Record<string, number>> = { g: 1, mg: 0.001 };
 
 /** Pure fat has the most: 902 kcal in USDA's data. */

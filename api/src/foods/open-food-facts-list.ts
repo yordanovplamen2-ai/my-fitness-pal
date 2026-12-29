@@ -19,7 +19,7 @@ const HEADER = {
  * @param db - The database.
  * @returns The list as JSON, which the database writes, because Workers have little time for it.
  */
-export async function exportSharedProducts(db: Database): Promise<string> {
+export async function exportOpenFoodFactsProducts(db: Database): Promise<string> {
   const { rows } = await db.execute<{ json: string }>(sql`
     SELECT (${JSON.stringify(HEADER)}::jsonb || jsonb_build_object('products', coalesce(
       jsonb_agg(

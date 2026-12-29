@@ -8,7 +8,7 @@ import type { UsdaFoodDetails } from './read-usda-food';
 import { isForEveryone } from './visible-foods';
 
 /** All users share USDA's limit of 1,000 requests per hour, and a search needs two of them. */
-export const MAX_LOOKUPS_PER_HOUR = 30;
+export const MAX_USDA_LOOKUPS_PER_HOUR = 30;
 
 /**
  * Counts that a user looks something up at USDA.
@@ -27,7 +27,7 @@ export async function countUsdaLookup(
   if (!usda) {
     throw new HTTPException(503, { message: 'USDA is not available' });
   }
-  if (!(await countLookup(db, userId, 'usdaLookups', MAX_LOOKUPS_PER_HOUR))) {
+  if (!(await countLookup(db, userId, 'usdaLookups', MAX_USDA_LOOKUPS_PER_HOUR))) {
     throw new HTTPException(429, { message: 'Too many foods were looked up at USDA' });
   }
   return usda;

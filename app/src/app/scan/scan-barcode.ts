@@ -58,7 +58,7 @@ type Lookup =
   | { readonly barcode: string; readonly state: 'known'; readonly name: string };
 
 /** The states in which the user adds the product. */
-const MISSING: readonly unknown[] = ['unknown', 'notLookedUp', 'incomplete'];
+const MISSING: readonly (Lookup['state'] | undefined)[] = ['unknown', 'notLookedUp', 'incomplete'];
 
 /**
  * The page to scan or type the barcode of a product, and to log it. A product that is not known yet

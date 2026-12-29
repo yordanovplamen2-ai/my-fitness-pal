@@ -129,16 +129,44 @@ describe('readProduct', () => {
     expect(Object.values(readIncomplete(product)?.nutrients ?? {})).toEqual(Array(8).fill(null));
   });
 
-  it('should not take "more than" for a value, but "less than"', () => {
+  it('should not take "more than" or a calculated value, but "less than"', () => {
     const product = createProduct('3800123456787') as {
       nutrition: { aggregated_set: { nutrients: Record<string, { modifier?: string }> } };
     };
     const { nutrients } = product.nutrition.aggregated_set;
-    nutrients['fat'].modifier = '<';
-    expect(readProduct(product)?.food?.fat).toBe(2.5);
+    for (const modifier of ['<', '≤']) {
+      nutrients['fat'].modifier = modifier;
+      expect(readProduct(product)?.food?.fat).toBe(2.5);
+    }
 
-    nutrients['fat'].modifier = '>';
+    for (const modifier of ['>', '>=', '≥', '~']) {
+      nutrients['fat'].modifier = modifier;
+      expect(readProduct(product)?.food).toBeNull();
+    }
+  });
+
+  it('should count the alcohol on the label', () => {
+    const product = createProduct('3800123456787', {
+      per: '100ml',
+      nutrients: { 'energy-kcal': 43, proteins: 0.5, carbohydrates: 3.5, fat: 0 },
+    }) as { nutrition: { aggregated_set: { nutrients: Record<string, object> } } };
     expect(readProduct(product)?.food).toBeNull();
+
+    const alcohol = { value: 5, unit: '% vol', source: 'packaging' };
+    product.nutrition.aggregated_set.nutrients['alcohol'] = alcohol;
+    expect(readProduct(product)?.food?.calories).toBe(43);
+  });
+
+  it('should read very long texts quickly', () => {
+    const long = `${'1'.repeat(400_000)}x`;
+    const start = performance.now();
+
+    readFood({
+      ...{ product_name: long, brands: long, serving_size: long },
+      ...{ serving_quantity: 30, serving_quantity_unit: 'g' },
+    });
+
+    expect(performance.now() - start).toBeLessThan(100);
   });
 
   it('should return what is known of a product without a name', () => {
