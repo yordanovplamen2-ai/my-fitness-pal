@@ -72,6 +72,27 @@ describe('Goal wizard', { viewportWidth: 360 }, () => {
     TodaySteps.getSetGoals().should('be.visible');
   });
 
+  it('should not offer losing weight when the weight is low for the height', () => {
+    // When I enter a weight below the limit
+    GoalWizardSteps.enter('age', '30');
+    GoalWizardSteps.chooseSex('male');
+    GoalWizardSteps.next();
+    GoalWizardSteps.enter('height', '200');
+    GoalWizardSteps.enter('wizard-weight', '73.9');
+    GoalWizardSteps.chooseActivity('moderate');
+    GoalWizardSteps.next();
+    // Then I see why losing weight is not offered
+    GoalWizardSteps.getNoLosingText().should('be.visible');
+    GoalWizardSteps.getAim('lose').should('not.exist');
+    ApplicationSteps.expectNoSidewaysScrolling();
+    // When I maintain my weight and save
+    GoalWizardSteps.chooseAim('maintain');
+    GoalWizardSteps.next();
+    GoalsSteps.save();
+    // Then the goals are on Today
+    TodaySteps.getCard('calories').should('contain.text', '2,858');
+  });
+
   it('should calculate maintenance calories at 16, and allow goals by hand', () => {
     // When I say that I am 16
     GoalWizardSteps.enter('age', '16');

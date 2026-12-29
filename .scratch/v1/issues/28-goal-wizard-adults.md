@@ -23,7 +23,7 @@ Decisions:
 - Only the end result is rounded: calories to whole kcal, macros to a tenth of a gram. Carbs take up the rounding, so that the macros always contain the calories.
 - The lowest suggestion also applies to maintaining and gaining. It can be more than maintenance calories. The page then says that the weight may not go down, or may go up.
 - When the carbs would be below 0, the calories go up until protein and fat (30%) fit in. Lowering protein or fat would break the spec's rules, and the higher calories are the cautious choice. Because of the rounding, up to 0.3 g of carbs can be left.
-- The formula is not changed for a low or high body weight. The spec has no rule for that, see "Left for the user".
+- The formula is not changed for a low or high body weight. At a low one, losing weight is not offered, see "Decided by the user".
 - The wizard asks for the age, not a birth date, as the spec and the consent text say. It is less data. `profiles` has the day of the answers, so a later age can be estimated.
 - The age comes first. Under 18, the wizard asks for nothing more and sends nothing. The API refuses calculated goals under 18, too.
 - Limits: age 14 to 100, height 100 to 250 cm, weight 30 to 300 kg. Within them, all results are within the limits of goals by hand. A logged weight can be from 20 to 500 kg. Outside 30 to 300, goals can be entered by hand.
@@ -47,7 +47,14 @@ For later tickets:
 - Ticket 31: `goalWizard` has new texts.
 - Ticket 34: the export has to include `profiles` and `calculation_weight` in `goals`.
 
-Left for the user:
+Decided by the user on 2026-12-29:
 
-- Decide whether the wizard should suggest fewer calories to users whose weight is already low for their height. The spec has no rule, so it does, down to the lowest suggestion.
-- Confirm that the calories go up when the carbs would be below 0. The spec only says that carbs are never below 0.
+- Adults with a BMI below 18.5, unrounded and from the answers in the wizard, are not offered losing weight. Exactly 18.5 is allowed. Maintaining, gaining and goals by hand stay available. The API refuses such goals, too.
+- When the carbs would be below 0, the calories go up, as built.
+
+Decisions for the low weight:
+
+- The wizard explains it in the step with the aim, without naming the BMI.
+- An aim of losing, chosen or stored, is dropped with its pace when the step with the aim opens, not while typing the height or weight. It is not chosen again when losing weight is offered again.
+
+Low weight checked by hand on 2026-12-29, locally in Chrome at 360 px, light and dark: 73.9 and 74 kg at 200 cm, Back and Forward after the result, a stored aim of losing with a lower logged weight, and the API on both sides of the limit.

@@ -120,7 +120,7 @@ A user's answers in the goal wizard from the last time they saved its goals. The
 _Avoid_: Account, personal data
 
 **Aim**:
-What a user wants to do with their weight: lose weight, maintain it or gain muscle. Under 18, it is always to maintain.
+What a user wants to do with their weight: lose weight, maintain it or gain muscle. Under 18, it is always to maintain. Adults whose weight is already low for their height can't choose to lose weight.
 _Avoid_: Goal, target
 
 **Teenager**:

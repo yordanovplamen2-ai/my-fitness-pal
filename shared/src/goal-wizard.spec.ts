@@ -3,6 +3,7 @@ import {
   ADULT_ACTIVITIES,
   AIMS,
   calculateGoals,
+  canLoseWeight,
   caloriesInMacros,
   gramsToPercentages,
   isWizardAnswers,
@@ -316,6 +317,38 @@ describe('isWizardAnswers', () => {
 
   it.each([null, undefined, 'answers', 30, []])('should refuse %j as a whole', (value) => {
     expect(isWizardAnswers(value)).toBe(false);
+  });
+});
+
+describe('losing weight at a low weight', () => {
+  // The limit is 74 kg at 200 cm, and 55.37 kg at 173 cm.
+  const CASES = [
+    [200, 73.9, false],
+    [200, 74, true],
+    [200, 74.1, true],
+    // Rounded, this would be 18.5.
+    [173, 55.3, false],
+    [173, 55.4, true],
+  ] as const;
+
+  it.each(CASES)('should be possible at %s cm and %s kg: %s', (height, weight, expected) => {
+    expect(canLoseWeight(height, weight)).toBe(expected);
+    for (const sex of SEXES) {
+      const answers = { ...MAN, sex, height, weight, aim: 'lose', pace: 10 };
+      expect(isWizardAnswers(answers)).toBe(expected);
+    }
+  });
+
+  it('should leave maintaining and gaining', () => {
+    const low = { ...MAN, height: 200, weight: 73.9 };
+
+    expect(isWizardAnswers(low)).toBe(true);
+    expect(isWizardAnswers({ ...low, aim: 'gain', pace: 5 })).toBe(true);
+  });
+
+  it('should not change maintenance at 14 to 17', () => {
+    expect(canLoseWeight(BOY.height, BOY.weight)).toBe(false);
+    expect(isWizardAnswers(BOY)).toBe(true);
   });
 });
 

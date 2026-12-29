@@ -12,3 +12,7 @@
 - [ ] A dismissed offer doesn't return until the trend moves about another 3 kg
 - [ ] Users who set their goals by hand don't get the offer
 - [ ] The text is neutral about the change
+
+## Comments
+
+- From ticket 28: at the new weight, a stored aim of losing may not be allowed anymore. The offer has to follow the same rule, `canLoseWeight` in `shared/src/goal-wizard.ts`, which `isWizardAnswers` includes.

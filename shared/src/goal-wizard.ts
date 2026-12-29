@@ -149,6 +149,9 @@ export type WizardLimits = Readonly<Record<WizardNumber, Limits>>;
 /** The lowest suggestion, for adults. */
 const LOWEST_CALORIES: Readonly<Record<Sex, number>> = { female: 1200, male: 1500 };
 
+/** The lowest BMI, in kg per m², at which adults can choose to lose weight. */
+const LOWEST_BMI_TO_LOSE = 18.5;
+
 /** How much of the calories is fat. */
 export const FAT_PERCENTAGE = 30;
 
@@ -186,7 +189,19 @@ export function parseWizardNumber(
 }
 
 /**
- * Checks the answers. Below {@link ADULT_AGE}, the only aim is to maintain the weight.
+ * Finds out whether an adult can choose to lose weight.
+ *
+ * @param height - In cm.
+ * @param weight - In kg.
+ * @returns `false` when the weight is already low for the height.
+ */
+export function canLoseWeight(height: number, weight: number): boolean {
+  return weight / (height / 100) ** 2 >= LOWEST_BMI_TO_LOSE;
+}
+
+/**
+ * Checks the answers. Below {@link ADULT_AGE}, the only aim is to maintain the weight. Adults can
+ * only lose weight when {@link canLoseWeight} allows it.
  *
  * @param value - Anything, such as part of a request.
  * @returns Whether goals can be calculated with it.
@@ -207,7 +222,8 @@ export function isWizardAnswers(value: unknown): value is WizardAnswers {
     includes<Aim>(isTeen ? ['maintain'] : AIMS, aim) &&
     (PACES[aim].length === 0 ? pace === null : includes(PACES[aim], pace)) &&
     isWithinLimits(limits.height, height) &&
-    isWithinLimits(limits.weight, weight)
+    isWithinLimits(limits.weight, weight) &&
+    (aim !== 'lose' || canLoseWeight(height, weight))
   );
 }
 

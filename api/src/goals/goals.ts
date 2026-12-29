@@ -60,7 +60,7 @@ export function createGoalsRoutes(db: Database) {
     }
     if (answers !== undefined && !isWizardAnswers(answers)) {
       throw new HTTPException(400, {
-        message: 'The answers are out of range, or do not fit the age',
+        message: 'The answers are out of range, or do not fit together',
       });
     }
     requireSameUser(c, shownUserId);
