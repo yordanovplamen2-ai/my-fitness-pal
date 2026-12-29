@@ -42,7 +42,7 @@ function send(user: User, body: object | undefined): Promise<Response> {
 }
 
 async function describeFoods(user: User, text: string) {
-  const response = await send(user, { text, language: 'en' });
+  const response = await send(user, { text });
   expect(response.status).toBe(200);
   return ((await response.json()) as DescribeFoodsResponse).parts;
 }
@@ -116,6 +116,13 @@ describe('describing foods', () => {
     ['egg, qwxz, , toast', ['100 g Egg, boiled', null, expect.any(String)]],
     ['200 g', [null]],
     ['', []],
+    [
+      'баница със сирене и 2 филии бял хляб',
+      ['100 g Banitsa with white cheese', '2 slice White bread'],
+    ],
+    ['чаша червено вино, 2 парчета пица със сирене', ['1 glass Red wine', '2 slice Pizza, cheese']],
+    ['200 г банани and two bananas', ['200 g Banana', '2 medium Banana']],
+    ['250 мл прясно мляко с 2% масленост', ['254.2 g Milk, 2% fat']],
   ])('should read %j', async (text, expected) => {
     expect(await read(await start('ana'), text)).toEqual(expected);
   });
@@ -212,6 +219,25 @@ describe('describing foods', () => {
     }
   });
 
+  it('should find a food and a saved meal with a Bulgarian separator in the name', async () => {
+    const ana = await start('ana');
+    await add(ana, { name: 'Капама с ориз' });
+    const toast = await create(ana, [pick(await add(ana))], { name: 'Тост с шунка и сирене' });
+
+    const parts = await describeFoods(ana, '200 г капама с ориз и два тоста с шунка и сирене');
+
+    expect(parts).toMatchObject([
+      { food: { name: 'Капама с ориз' }, amount: { amount: 200, unit: 'g' } },
+      { savedMeal: toast, amount: { amount: 2, unit: null } },
+    ]);
+  });
+
+  it('should still read a request of an earlier version, which has a language', async () => {
+    const response = await send(await start('ana'), { text: 'две яйца', language: 'en' });
+
+    expect(await response.json()).toMatchObject({ parts: [{ name: 'яйца', state: 'found' }] });
+  });
+
   it('should find a saved meal by its exact name', async () => {
     const [ana, boris] = [await start('ana'), await start('boris')];
     const foods = [pick(await add(ana))];
@@ -245,24 +271,19 @@ describe('describing foods', () => {
 
     for (const text of ['a', 'a,', 'e and ', '7 up,', "'", '%_\\', '\u0301', '😀,', 'ab cd,']) {
       const long = text.repeat(MAX_DESCRIPTION_LENGTH).slice(0, MAX_DESCRIPTION_LENGTH);
-      expect((await send(ana, { text: long, language: 'en' })).status).toBe(200);
+      expect((await send(ana, { text: long })).status).toBe(200);
     }
   });
 
-  it.each([
-    { text: 'a'.repeat(MAX_DESCRIPTION_LENGTH + 1), language: 'en' },
-    { text: ['egg'], language: 'en' },
-    { language: 'en' },
-    { text: 'egg' },
-    { text: 'egg', language: 'xx' },
-    { text: 'egg', language: 'constructor' },
-    undefined,
-  ])('should refuse %j', async (body) => {
-    expect((await send(await start('ana'), body)).status).toBe(400);
-  });
+  it.each([{ text: 'a'.repeat(MAX_DESCRIPTION_LENGTH + 1) }, { text: ['egg'] }, {}, undefined])(
+    'should refuse %j',
+    async (body) => {
+      expect((await send(await start('ana'), body)).status).toBe(400);
+    },
+  );
 
   it('should need a session and consent', async () => {
-    const body = { text: 'egg', language: 'en' };
+    const body = { text: 'egg' };
     const response = await createApp(db, readSite({ SITE_OPEN: 'true' })).request(
       '/api/foods/describe',
       { method: 'POST', body: JSON.stringify(body) },
@@ -283,7 +304,7 @@ describe('describing foods', () => {
         : query(config, values);
     vi.spyOn(db.$client, 'query').mockImplementation(fail as () => void);
 
-    expect((await send(ana, { text: '7 zucchini, egg', language: 'en' })).status).toBe(500);
+    expect((await send(ana, { text: '7 zucchini, egg' })).status).toBe(500);
 
     const text = JSON.stringify(logged.mock.calls);
     expect(text).toContain('jsonb_to_recordset');

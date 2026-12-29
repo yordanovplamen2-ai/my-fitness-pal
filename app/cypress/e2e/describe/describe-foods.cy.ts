@@ -40,6 +40,26 @@ describe('Describe it', () => {
     TodaySteps.getCard('lunch').should('contain.text', '365 kcal');
   });
 
+  it('should understand a description in Bulgarian', { viewportWidth: 360 }, () => {
+    // Given I am signed in on a device in Bulgarian
+    ApplicationSteps.setDeviceLanguage('bg-BG');
+    WelcomeSteps.visit();
+    SessionSteps.startSignIn();
+    SessionSteps.signInAtGoogle(SessionSteps.createEmail());
+    ConsentSteps.agree();
+    DescribeSteps.openDrawer();
+    DescribeSteps.getHint().should('contain.text', 'микрофона на клавиатурата');
+    DescribeSteps.open();
+    // When I describe what I ate
+    DescribeSteps.chooseMeal('Обяд');
+    DescribeSteps.describe('200 грама баница със сирене и два банана');
+    // Then I see each food with its Bulgarian name, amount and calories
+    DescribeSteps.getParts().should('have.length', 2);
+    DescribeSteps.getPart('200 грама баница').should('contain.text', 'Баница със сирене');
+    DescribeSteps.getPart('два банана').should('contain.text', '210 ккал');
+    ApplicationSteps.expectNoSidewaysScrolling();
+  });
+
   it('should remove what I added when I undo it', () => {
     // Given I added two foods at once
     WelcomeSteps.visit();

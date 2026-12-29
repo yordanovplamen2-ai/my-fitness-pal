@@ -30,7 +30,14 @@ const IGNORED = new Set([
   ...['a', 'an', 'and', 'in', 'of', 'or', 'the', 'with'],
   ...['в', 'във', 'за', 'и', 'или', 'на', 'от', 'с', 'със'],
 ]);
-const BETWEEN_FOODS = new Set(['and', 'with', 'и', 'с', 'със', ',']);
+const BETWEEN_FOODS = new Set(['and', 'with', ',']);
+/** What else can be written for the words between foods. */
+const SAME_WORDS = new Map([
+  ['&', 'and'],
+  ['и', 'and'],
+  ['с', 'with'],
+  ['със', 'with'],
+]);
 
 /**
  * Splits a search into words.
@@ -65,12 +72,13 @@ export interface ReadName {
  * Reads a name, so that it can be compared with many others.
  *
  * @param text - The name.
- * @returns Its words. "And", "with" and commas count, because "rice and milk" is not rice milk.
+ * @returns Its words. "And", "with" and commas count, because "rice and milk" is not rice milk. "И" and "&" are
+ *   the same as "and", and "с" and "със" the same as "with".
  */
 export function readName(text: string): ReadName {
   const all = removeAccents(text.toLowerCase()).match(/[\p{L}\p{N}]+|[&,]/gu) ?? [];
   const words = all
-    .map((word) => (word === '&' ? 'and' : word))
+    .map((word) => SAME_WORDS.get(word) ?? word)
     .filter((word) => BETWEEN_FOODS.has(word) || !IGNORED.has(word));
   return { words, forms: words.map(listForms) };
 }

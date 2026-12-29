@@ -3,10 +3,10 @@ import {
   type DescribedUnit,
   type DescribeFoodsRequest,
   type DescribeFoodsResponse,
-  isDescriptionLanguage,
   isSameName,
   type LastAmountResponse,
   listPossibleNames,
+  listServingUnits,
   MAX_DESCRIBED_FOODS,
   MAX_DESCRIPTION_LENGTH,
   parseDescription,
@@ -38,14 +38,11 @@ export function createDescribeRoutes(db: Database) {
 
   app.post('/foods/describe', async (c) => {
     const body = await c.req.json<Partial<DescribeFoodsRequest> | null>().catch(() => null);
-    const { text, language } = body ?? {};
+    const { text } = body ?? {};
     if (typeof text !== 'string' || text.length > MAX_DESCRIPTION_LENGTH) {
       throw new HTTPException(400, {
         message: `The text must have at most ${MAX_DESCRIPTION_LENGTH} characters`,
       });
-    }
-    if (!isDescriptionLanguage(language)) {
-      throw new HTTPException(400, { message: 'The language is unknown' });
     }
     const userId = c.var.user.id;
     const rows = await db
@@ -54,7 +51,7 @@ export function createDescribeRoutes(db: Database) {
       .where(eq(savedMeals.userId, userId));
     // Read once, because there can be many.
     const ownMeals = rows.map((meal) => ({ ...meal, name: readName(meal.name) }));
-    const possible = listPossibleNames(text, language);
+    const possible = listPossibleNames(text);
     const known = new Set([
       ...(await findKnownNames(db, userId, possible)),
       ...possible.filter((name) => {
@@ -62,7 +59,7 @@ export function createDescribeRoutes(db: Database) {
         return ownMeals.some((meal) => isSameName(read, meal.name));
       }),
     ]);
-    const all = parseDescription(text, language, (name) => known.has(name));
+    const all = parseDescription(text, (name) => known.has(name));
     const parts = all.slice(0, MAX_DESCRIBED_FOODS);
 
     const mealIds = parts.map(
@@ -110,8 +107,10 @@ function describeServing(unit: DescribedUnit): string | null {
   if (unit === 'g') {
     return null;
   }
+  const units = listServingUnits(unit);
   // The weight of a volume can come from another one.
-  return VOLUME_UNITS.includes(unit) ? `\\m(${VOLUME_UNITS.join('|')})` : `\\m${unit}`;
+  const volumes = units.some((name) => VOLUME_UNITS.includes(name)) ? VOLUME_UNITS : [];
+  return `\\m(${[...units, ...volumes].join('|')})`;
 }
 
 /** Checks that a part names a saved meal, in an amount that it can be logged with. */

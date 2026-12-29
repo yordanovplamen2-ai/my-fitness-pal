@@ -40,12 +40,12 @@ export class FoodsApiService {
   /**
    * Reads a description of foods and finds each of them. Nothing of it is stored.
    *
-   * @param text - What the user typed or dictated, in English.
+   * @param text - What the user typed or dictated, in English, Bulgarian or both.
    * @returns Every part of it, also the ones without a match.
    * @throws HttpErrorResponse when the request fails.
    */
   async describe(text: string): Promise<readonly MatchedPart[]> {
-    const body: DescribeFoodsRequest = { text, language: 'en' };
+    const body: DescribeFoodsRequest = { text };
     return (await this.client.post<DescribeFoodsResponse>('foods/describe', body)).parts;
   }
 

@@ -1,6 +1,6 @@
 import { amountDecimals } from './amount';
 import { type DescribedAmount, readDigits } from './description';
-import { DESCRIPTION_WORDS } from './description-words';
+import { DESCRIPTION_WORDS, listServingUnits } from './description-words';
 import type { WeighedAmount } from './entry';
 import type { Serving } from './food';
 import { roundTo } from './nutrition';
@@ -10,6 +10,16 @@ const VOLUMES: Readonly<Record<string, number>> = { ml: 1, tsp: 5, tbsp: 15, cup
 
 /** The units of volume. The weight in one of them can come from another one. */
 export const VOLUME_UNITS: readonly string[] = Object.keys(VOLUMES);
+
+/** The unit for each word in the names of servings, without dots. */
+const SERVING_WORDS: ReadonlyMap<string, string> = new Map(
+  Object.entries(DESCRIPTION_WORDS.units).flatMap(([word, [unit, factor]]) =>
+    unit && factor === 1 ? [[word.replaceAll(' . ', ' '), unit]] : [],
+  ),
+);
+
+/** The words for a half in the names of servings. */
+const HALVES: readonly string[] = ['half', 'половин', 'половинка'];
 
 /** What is taken when nothing is known. */
 const DEFAULT_GRAMS = 100;
@@ -83,12 +93,13 @@ export function fitAmount(
   if (unit === 'g') {
     return inGrams(1, null);
   }
-  const own = unit === null ? servings.at(0) : findServing(unit, servings);
+  const units = unit === null ? [] : listServingUnits(unit);
+  const own = unit === null ? servings.at(0) : findFirstServing(units, servings);
   if (own) {
     const isPart = (readCount(listUnits(own.name)[0]) ?? 1) !== 1;
     return count(own, unit === null && isPart ? 'partServing' : null);
   }
-  const volume = unit === null ? undefined : readVolume(unit);
+  const volume = units.map(readVolume).find((known) => known !== undefined);
   if (volume !== undefined) {
     const basis = findVolumeServing(servings);
     return basis
@@ -96,10 +107,20 @@ export function fitAmount(
       : inGrams(volume, 'asWater');
   }
   // "Slice" for "large slice".
-  const size = unit?.split(' ') ?? [];
-  const withoutSize = size.length > 1 ? findServing(size[1], servings) : undefined;
+  const withoutSize = findFirstServing(
+    units.flatMap((name) => name.split(' ').slice(1)),
+    servings,
+  );
   const first = withoutSize ?? servings.at(0);
   return first ? count(first, 'otherServing') : inGrams(DEFAULT_GRAMS, 'noServings');
+}
+
+/** Finds the serving for the first unit that has one. */
+function findFirstServing(
+  units: readonly string[],
+  servings: readonly Serving[],
+): Serving | undefined {
+  return units.map((unit) => findServing(unit, servings)).find((serving) => serving !== undefined);
 }
 
 /** Finds the serving for a unit: "cup" itself, then "cup, sliced", then "small cup". */
@@ -148,20 +169,19 @@ function readVolume(name: string): number | undefined {
 
 /** Reads the number before a unit in the name of a serving, or `null` when the word is none. */
 function readCount(word: string | undefined): number | null {
-  const count = word === undefined ? null : word === 'half' ? 1 / 2 : readDigits(word);
+  const count = word === undefined ? null : HALVES.includes(word) ? 1 / 2 : readDigits(word);
   return count !== null && count > 0 ? count : null;
 }
 
 /** Splits the name of a serving into words. Those for units are written as in the generic foods. */
 function listUnits(name: string): string[] {
   const words = name.toLowerCase().match(/\d+(?:[.,/]\d+)?|[½⅓⅔¼¾⅛⅜⅝⅞]|\p{L}+/gu) ?? [];
-  return words.map((word) => {
-    for (const { units } of Object.values(DESCRIPTION_WORDS)) {
-      const [unit, factor] = Object.hasOwn(units, word) ? units[word] : [];
-      if (unit && factor === 1) {
-        return unit;
-      }
-    }
-    return word;
-  });
+  const units: string[] = [];
+  for (let at = 0; at < words.length;) {
+    // "Супена лъжица" and "с.л." are one unit.
+    const two = SERVING_WORDS.get(words.slice(at, at + 2).join(' '));
+    units.push(two ?? SERVING_WORDS.get(words[at]) ?? words[at]);
+    at += two && at + 1 < words.length ? 2 : 1;
+  }
+  return units;
 }

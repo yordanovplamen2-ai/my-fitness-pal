@@ -1,5 +1,4 @@
 import type { DescribedPart } from './description';
-import type { DescriptionLanguage } from './description-words';
 import type { WeighedAmount } from './entry';
 import type { FoodNames } from './food-names';
 import type { Macros } from './goals';
@@ -127,9 +126,8 @@ export const MAX_DESCRIBED_FOODS = 20;
  * Nothing of it is stored.
  */
 export interface DescribeFoodsRequest {
-  /** At most `MAX_DESCRIPTION_LENGTH` characters. */
+  /** In English, Bulgarian or both, with at most `MAX_DESCRIPTION_LENGTH` characters. */
   readonly text: string;
-  readonly language: DescriptionLanguage;
 }
 
 /** A part of a description, with the food or saved meal that matches it best. */

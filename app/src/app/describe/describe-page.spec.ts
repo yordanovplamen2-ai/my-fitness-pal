@@ -73,7 +73,7 @@ describe('DescribePage', () => {
     await type('description', text);
     await click('read-description');
     const request = await expectRequest('POST', '/api/foods/describe');
-    expect(request.request.body).toEqual({ text, language: 'en' });
+    expect(request.request.body).toEqual({ text });
     request.flush({ parts });
     await vi.waitFor(() => expect(document.activeElement).toBe(find('draft-title')));
   };
