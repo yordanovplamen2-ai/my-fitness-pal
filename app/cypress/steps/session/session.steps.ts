@@ -29,6 +29,11 @@ export class SessionSteps {
     ApplicationSteps.chooseInMenu('sign-out');
   }
 
+  /** Ends the session without the app knowing. */
+  static endSession() {
+    cy.clearCookie('__Host-session');
+  }
+
   static getSessionCookie() {
     return cy.getCookie('__Host-session');
   }

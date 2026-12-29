@@ -12,7 +12,13 @@ export interface SessionResponse extends Settings {
   readonly consented: boolean;
 }
 
-/** Why a sign-in did not work. The app reads it from the address, as in `/?signInProblem=<problem>`. */
-export const SIGN_IN_PROBLEMS = ['cancelled', 'failed', 'unavailable', 'underAge'] as const;
+/** Why a sign-in did not work, or is needed again. The app reads it from the address, as in `/?signInProblem=<problem>`. */
+export const SIGN_IN_PROBLEMS = [
+  'cancelled',
+  'failed',
+  'unavailable',
+  'underAge',
+  'ended',
+] as const;
 
 export type SignInProblem = (typeof SIGN_IN_PROBLEMS)[number];

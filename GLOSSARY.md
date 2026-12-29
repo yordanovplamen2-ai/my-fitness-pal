@@ -68,6 +68,12 @@ _Avoid_: Serving
 What all portions of a saved meal weigh together once they are cooked. It differs from the weight of its foods, and only with it can the saved meal be logged in grams.
 _Avoid_: Final weight
 
+## Account
+
+**Export**:
+A file with everything stored about a user, which they download in Settings.
+_Avoid_: Backup, import
+
 ## Diary
 
 **Diary**:
@@ -189,5 +195,6 @@ The app says "ти" and uses the imperative, such as "Запази". It avoids f
 | Weight trend                           | тенденция на теглото                              |
 | Pace                                   | темпо                                             |
 | Account                                | акаунт                                            |
+| To export my data                      | изтеглям моите данни                              |
 | Dietitian                              | диетолог                                          |
 | kcal, g, kg, cm                        | ккал, г, кг, см                                   |

@@ -3,7 +3,7 @@
     @if (!user.value()) {
       @if (shownProblem(); as problem) {
         <p-message
-          [severity]="problem === 'cancelled' || problem === 'underAge' ? 'info' : 'error'"
+          [severity]="problem === 'failed' || problem === 'unavailable' ? 'error' : 'info'"
           data-testid="sign-in-problem"
           >{{ t('session.problem.' + problem) }}</p-message
         >

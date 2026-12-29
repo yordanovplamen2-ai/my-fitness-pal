@@ -16,6 +16,7 @@ import { messages } from './db/schema';
 import { createCopiesRoutes } from './entries/copies';
 import { createEntriesRoutes } from './entries/entries';
 import { logError } from './errors';
+import { createExportRoutes } from './export/export';
 import { createDescribeRoutes } from './foods/describe';
 import { createFoodsRoutes } from './foods/foods';
 import { createMyFoodsRoutes } from './foods/my-foods';
@@ -113,6 +114,7 @@ export function createApp(
   app.use('/api/*', requireConsent);
 
   app.route('/api', createSettingsRoutes(db));
+  app.route('/api', createExportRoutes(db));
   app.route('/api', createGoalsRoutes(db));
   app.route('/api', createGoalOfferRoutes(db));
   app.route('/api', createFoodsRoutes(db, usda, openFoodFacts));

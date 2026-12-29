@@ -26,6 +26,14 @@ export class SettingsSteps {
     return cy.get('[data-testid="preselect-meal"] input');
   }
 
+  static exportData() {
+    cy.get('[data-testid="export"] button').click();
+  }
+
+  static readExport() {
+    return cy.readFile('cypress/downloads/calorie-tracker-export.json');
+  }
+
   static startDeletion() {
     cy.get('[data-testid="delete-account"] button').click();
   }

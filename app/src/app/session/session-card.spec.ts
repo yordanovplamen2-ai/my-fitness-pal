@@ -45,6 +45,7 @@ describe('SessionCard', () => {
     ['failed', 'Sign-in did not work. Try again.'],
     ['unavailable', 'Sign-in is not available right now. Try again later.'],
     ['underAge', "You can't sign up, because you have to be at least 14."],
+    ['ended', 'You were signed out. Sign in again.'],
   ])('should say when the sign-in was %s', async (problem, text) => {
     fixture.componentRef.setInput('problem', problem);
     answer(401);

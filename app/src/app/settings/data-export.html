@@ -1,0 +1,31 @@
+<ng-container *transloco="let t">
+  <p>{{ t('settings.export.about') }}</p>
+  <!-- Stays enabled while loading, because a disabled button loses the focus. -->
+  <p-button
+    [outlined]="true"
+    [label]="t('settings.export.start')"
+    (onClick)="load()"
+    data-testid="export"
+  />
+  <p role="status" data-testid="export-status">
+    @if (state() === 'loading') {
+      {{ t('settings.export.loading') }}
+    } @else if (file()) {
+      {{ t('settings.export.ready') }}
+    }
+  </p>
+  @if (file(); as ready) {
+    <p-button
+      [label]="t('settings.export.save')"
+      (onClick)="share(ready)"
+      data-testid="export-save"
+    />
+  }
+  <div aria-live="polite">
+    @if (state() === 'failed') {
+      <p-message severity="error" data-testid="export-error">{{
+        t('settings.export.failed')
+      }}</p-message>
+    }
+  </div>
+</ng-container>
