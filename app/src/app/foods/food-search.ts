@@ -47,11 +47,11 @@ import { Additions, type Tappable } from './additions';
 import { FoodForm } from './food-form';
 import { FoodList } from './food-list';
 import { FoodsApiService } from './foods-api.service';
-import { FrequentFoods } from './frequent-foods';
 import { LogBar } from './log-bar';
 import { MoreFoods } from './more-foods';
 import { OpenFoodFactsCredit } from './open-food-facts-credit';
 import { reloadAfterSave } from './reload-after-save';
+import { TapList } from './tap-list';
 
 /** How long the user has to stop typing before the search starts. */
 const DEBOUNCE_MS = 250;
@@ -78,7 +78,6 @@ interface Results {
     FoodForm,
     FoodList,
     FormsModule,
-    FrequentFoods,
     InputText,
     LoadError,
     LogBar,
@@ -86,6 +85,7 @@ interface Results {
     MoreFoods,
     OpenFoodFactsCredit,
     Skeleton,
+    TapList,
     TranslocoDirective,
   ],
   providers: [Additions],
@@ -155,20 +155,35 @@ export class FoodSearch {
     loader: () => this.savedMealsApi.getSavedMeals(),
   });
   /** The ones that match what the user typed, or all. */
-  private readonly matchingMeals = computed(() => {
+  private readonly matchingSavedMeals = computed(() => {
     const words = readQueryWords(this.query());
     const all = this.savedMeals.hasValue() ? this.savedMeals.value() : [];
-    return all.filter(({ name }) => hasEveryWord(removeAccents(name.toLowerCase()), words));
+    if (words.length === 0) {
+      // Something like "%" finds nothing.
+      return this.query() ? [] : all;
+    }
+    const find = (allowTypos: boolean) =>
+      all.filter(({ name }) => hasEveryWord(removeAccents(name.toLowerCase()), words, allowTypos));
+    const exact = find(false);
+    if (exact.length > 0 || this.results()?.query !== this.query()) {
+      return exact;
+    }
+    // As for foods, similar names only count when nothing has the words themselves.
+    const foods = this.results()?.foods ?? [];
+    const isFound = foods.some(({ name }) =>
+      hasEveryWord(removeAccents(name.toLowerCase()), words),
+    );
+    return isFound ? [] : find(true);
   });
   /** Whether the user wants to see more than the first ones. */
-  protected readonly allMealsWanted = signal(false);
-  protected readonly shownMeals = computed(() =>
-    this.query() || this.allMealsWanted()
-      ? this.matchingMeals()
-      : this.matchingMeals().slice(0, FIRST_SAVED_MEALS),
+  protected readonly allSavedMealsWanted = signal(false);
+  protected readonly shownSavedMeals = computed(() =>
+    this.query() || this.allSavedMealsWanted()
+      ? this.matchingSavedMeals()
+      : this.matchingSavedMeals().slice(0, FIRST_SAVED_MEALS),
   );
-  protected readonly hiddenMeals = computed(
-    () => this.matchingMeals().length - this.shownMeals().length,
+  protected readonly hiddenSavedMeals = computed(
+    () => this.matchingSavedMeals().length - this.shownSavedMeals().length,
   );
 
   protected readonly maxLength = MAX_FOOD_QUERY_LENGTH;
@@ -250,7 +265,7 @@ export class FoodSearch {
     // It stays while the user adds several foods, also after midnight.
     this.pickedMeal.set(meal);
     const addition = await this.additions.add(source, meal);
-    if (addition?.state === 'changed') {
+    if (addition?.state === 'changed' || addition?.state === 'tooHeavy') {
       ('foods' in source ? this.savedMeals : this.frequent).reload();
     }
   }
@@ -279,9 +294,9 @@ export class FoodSearch {
     }
   }
 
-  protected showAllMeals(): void {
-    const [next] = this.matchingMeals().slice(FIRST_SAVED_MEALS);
-    this.allMealsWanted.set(true);
+  protected showAllSavedMeals(): void {
+    const [next] = this.matchingSavedMeals().slice(FIRST_SAVED_MEALS);
+    this.allSavedMealsWanted.set(true);
     // The button is gone.
     this.focusIfLost(() => this.document.getElementById(`add-${next.id}`) ?? undefined);
   }

@@ -338,6 +338,7 @@ describe('MealPage', () => {
         ...{ name: 'Usual', isSavedMeal: true, savedMealId: 'usual-id' },
         ...{ amount: 1, serving: 'portion', grams: 350 },
         servings: [{ name: 'portion', grams: 350 }],
+        nutrients: { ...nutrientsForAmount(BANANA, 350), calories: 767 },
       }),
     ]);
     expect(entries()[0]).toContain('1 × portion');
@@ -347,6 +348,8 @@ describe('MealPage', () => {
     const units = [...(find('serving')?.querySelectorAll('option') ?? [])].map(read);
     expect(units).toEqual(['portion']);
     await type('0.5');
+    // Half of 767, which is not exact per 100 g.
+    expect(text('amount-calories')).toBe('384 kcal');
     save();
 
     const { request } = await expectRequest('PATCH', '/api/entries/usual');

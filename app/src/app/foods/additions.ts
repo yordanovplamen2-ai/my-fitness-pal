@@ -20,7 +20,7 @@ import { SessionService } from '../session/session.service';
 export type Tappable = FrequentFood | SavedMeal;
 
 /** Why a food was not added. */
-const PROBLEMS = ['failed', 'gone', 'changed'] as const;
+const PROBLEMS = ['failed', 'gone', 'changed', 'tooHeavy'] as const;
 export type AdditionProblem = (typeof PROBLEMS)[number];
 
 /** One amount of a food or saved meal that the user added since the page was opened. */
@@ -341,6 +341,9 @@ function describeProblem(error: unknown): AdditionProblem {
     // Its owner removed or changed the serving.
     case 400:
       return 'changed';
+    // The foods of a saved meal got heavier.
+    case 422:
+      return 'tooHeavy';
     default:
       return 'failed';
   }

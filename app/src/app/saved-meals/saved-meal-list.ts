@@ -4,6 +4,7 @@ import {
   computed,
   type ElementRef,
   inject,
+  input,
   resource,
   viewChild,
 } from '@angular/core';
@@ -13,6 +14,7 @@ import { ButtonDirective } from 'primeng/button';
 import { Skeleton } from 'primeng/skeleton';
 import { injectRetry } from '../core/inject-retry';
 import { LoadError } from '../core/load-error';
+import { OpenFoodFactsCredit } from '../foods/open-food-facts-credit';
 import { SessionService } from '../session/session.service';
 import { describeSavedMeal } from './describe-saved-meal';
 import { SavedMealsApiService } from './saved-meals-api.service';
@@ -22,7 +24,14 @@ import { SavedMealsApiService } from './saved-meals-api.service';
  */
 @Component({
   selector: 'app-saved-meal-list',
-  imports: [ButtonDirective, LoadError, RouterLink, Skeleton, TranslocoDirective],
+  imports: [
+    ButtonDirective,
+    LoadError,
+    OpenFoodFactsCredit,
+    RouterLink,
+    Skeleton,
+    TranslocoDirective,
+  ],
   templateUrl: './saved-meal-list.html',
   styleUrls: ['../diary/food-row.css', './saved-meal-list.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -31,6 +40,9 @@ export class SavedMealList {
   private readonly api = inject(SavedMealsApiService);
   private readonly session = inject(SessionService);
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
+
+  /** Whether the page credits Open Food Facts already. */
+  readonly credited = input.required<boolean>();
 
   protected readonly loaded = resource({
     params: this.session.userId,

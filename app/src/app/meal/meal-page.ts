@@ -17,6 +17,7 @@ import {
   type Meal,
   nutrientsPer100g,
   roundNutrient,
+  scaleNutrients,
   type SessionResponse,
   totalNutrients,
 } from '@calorie-tracker/shared';
@@ -118,10 +119,11 @@ export class MealPage {
   protected readonly busy = signal<string | null>(null);
 
   protected edit(entry: Entry): void {
-    const { name, servings, isSavedMeal, amount, serving, meal } = entry;
-    const per100g = nutrientsPer100g(entry.nutrients, entry.grams);
+    const { name, servings, amount, serving, meal, nutrients } = entry;
+    const inPortion = entry.isSavedMeal ? scaleNutrients(nutrients, 1 / amount) : undefined;
+    const per100g = nutrientsPer100g(nutrients, entry.grams);
     this.dialog()?.open(
-      { entry, name, servings, isSavedMeal, ...per100g },
+      { entry, name, servings, inPortion, ...per100g },
       { amount, serving, meal },
     );
   }

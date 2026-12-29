@@ -31,10 +31,6 @@ export class SavedMealsSteps {
     cy.contains('[data-testid="saved-meal-food"]', food).find('input').type(amount);
   }
 
-  static getTotal() {
-    return cy.get('[data-testid="saved-meal-total"]');
-  }
-
   static save() {
     cy.get('[data-testid="saved-meal-save"] button').click();
   }

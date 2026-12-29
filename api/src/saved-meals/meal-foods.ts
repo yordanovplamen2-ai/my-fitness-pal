@@ -1,9 +1,13 @@
 import {
+  amountFromGrams,
   multiplyFoods,
   nutrientsPer100g,
+  PORTION,
   sameAmountAgain,
   type SavedMealFood,
   servingsOfAmount,
+  servingsOfSavedMeal,
+  type WeighedAmount,
 } from '@calorie-tracker/shared';
 import { and, desc, eq, or, sql } from 'drizzle-orm';
 import type { Database } from '../db/database';
@@ -57,6 +61,22 @@ export async function updateFoods(
 }
 
 /**
+ * Finds how many portions of a saved meal an entry has.
+ *
+ * @param entry - The entry. The version of the API before saved meals can have changed it to grams.
+ * @param savedMealFoods - The foods of one portion.
+ * @returns The portions, at least the smallest amount.
+ */
+export function readPortions(
+  { amount, serving, grams }: WeighedAmount,
+  savedMealFoods: readonly SavedMealFood[],
+): number {
+  return serving === null
+    ? Math.max(amountFromGrams(grams, PORTION, servingsOfSavedMeal(savedMealFoods)), 0.01)
+    : amount;
+}
+
+/**
  * Lists the foods in an entry as they were when logged.
  *
  * @param entry - The entry.
@@ -64,7 +84,7 @@ export async function updateFoods(
  */
 export function listFoods(entry: typeof entries.$inferSelect): readonly SavedMealFood[] {
   if (entry.savedMealFoods) {
-    return multiplyFoods(entry.savedMealFoods, entry.amount);
+    return multiplyFoods(entry.savedMealFoods, readPortions(entry, entry.savedMealFoods));
   }
   const { foodId, name, amount, serving, grams } = entry;
   const servings = servingsOfAmount(entry, entry.servings);

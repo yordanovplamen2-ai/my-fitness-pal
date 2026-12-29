@@ -108,7 +108,7 @@
       </div>
     }
     @if (!food()) {
-      <app-saved-meal-list />
+      <app-saved-meal-list [credited]="hasOpenFoodFacts() && !loaded.error()" />
     }
   </p-card>
 </ng-container>

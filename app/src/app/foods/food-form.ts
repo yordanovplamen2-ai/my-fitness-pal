@@ -1,14 +1,11 @@
 import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
-  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
-  ElementRef,
   inject,
-  Injector,
   input,
   linkedSignal,
   output,
@@ -35,6 +32,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { Button, ButtonDirective } from 'primeng/button';
 import { Checkbox } from 'primeng/checkbox';
 import { Message } from 'primeng/message';
+import { injectFocusLater } from '../core/inject-focus-later';
 import { addAttempt, type SaveAttempt, toRevisions } from '../core/save-attempts';
 import { SessionService } from '../session/session.service';
 import { FoodFormField } from './food-form-field';
@@ -82,8 +80,7 @@ export class FoodForm {
   private readonly api = inject(MyFoodsApiService);
   private readonly document = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  private readonly injector = inject(Injector);
+  private readonly focusLater = injectFocusLater();
   private readonly session = inject(SessionService);
 
   /** The food to change, or `null` for a new one. Another one fills in the form again. */
@@ -313,15 +310,6 @@ export class FoodForm {
 
   private isVisited(...fields: readonly string[]): boolean {
     return this.submitted() || fields.every((field) => this.visited().has(field));
-  }
-
-  private focusLater(selector: string): void {
-    if (this.destroyRef.destroyed) {
-      return;
-    }
-    afterNextRender(() => this.element.querySelector<HTMLElement>(selector)?.focus(), {
-      injector: this.injector,
-    });
   }
 }
 

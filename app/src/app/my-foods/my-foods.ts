@@ -28,15 +28,10 @@ import { OpenFoodFactsCredit } from '../foods/open-food-facts-credit';
 import { reloadAfterSave } from '../foods/reload-after-save';
 import { SavedMealList } from '../saved-meals/saved-meal-list';
 import { SessionService } from '../session/session.service';
+import type { LastChange } from './last-change';
 
 /** In the address in place of a food's ID, for a new food. */
 const NEW = 'new';
-
-/** What happened last to a food or a saved meal. */
-export interface LastChange {
-  readonly name: string;
-  readonly state: 'saved' | 'deleted';
-}
 
 interface UserFoods {
   readonly userId: string | undefined;
