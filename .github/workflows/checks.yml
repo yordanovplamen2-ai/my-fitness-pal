@@ -14,8 +14,28 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # The ruleset of `main` requires this job by its name.
-  checks:
+  code:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        env:
+          CYPRESS_INSTALL_BINARY: 0
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm run test:shared
+      - run: npm run test:api
+      - run: npm run test:app
+
+  browser:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -31,12 +51,6 @@ jobs:
           path: ~/.cache/Cypress
           key: cypress-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - run: npm ci
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm run build
-      - run: npm run test:shared
-      - run: npm run test:api
-      - run: npm run test:app
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v7
         if: failure()
@@ -44,6 +58,18 @@ jobs:
           name: cypress-screenshots
           path: app/cypress/screenshots/
           if-no-files-found: ignore
+
+  # The rulesets of `main` and `release` require this job by its name. It always runs, because GitHub
+  # treats a skipped job as passed.
+  checks:
+    if: always()
+    needs: [code, browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: jq -e 'all(.result == "success")' <<< "$NEEDS"
+        env:
+          NEEDS: ${{ toJSON(needs) }}
 
   deploy-test:
     if: github.event_name == 'push'
