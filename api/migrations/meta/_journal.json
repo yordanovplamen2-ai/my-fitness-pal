@@ -148,6 +148,13 @@
       "when": 1798541189757,
       "tag": "0020_goal-wizard",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1798550433254,
+      "tag": "0021_dismissed-goal-offer",
+      "breakpoints": true
     }
   ]
 }

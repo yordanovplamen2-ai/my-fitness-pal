@@ -1,0 +1,81 @@
+<ng-container *transloco="let t">
+  @let shown = offer();
+  @let outcome = result();
+  @if (shown || outcome) {
+    <p-card data-testid="goal-offer">
+      <h2 #heading tabindex="-1">{{ t('goalOffer.title') }}</h2>
+      @if (shown && texts(); as texts) {
+        <p data-testid="goal-offer-weights">{{ t('goalOffer.weights', texts.weights) }}</p>
+        @if (shown.calculated; as calculated) {
+          <table data-testid="goal-offer-table">
+            <thead>
+              <tr>
+                <th scope="col">{{ t('progress.averages.perDay') }}</th>
+                <th scope="col">{{ t('goalOffer.current') }}</th>
+                <th scope="col">{{ t('goalOffer.new') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (nutrient of nutrients; track nutrient) {
+                @let unit = 'progress.averages.' + (nutrient === 'calories' ? 'kcal' : 'grams');
+                <tr>
+                  <th scope="row">{{ t('today.' + nutrient) }}</th>
+                  <td>{{ t(unit, { amount: shown.current[nutrient].toLocaleString() }) }}</td>
+                  <td>{{ t(unit, { amount: calculated.goals[nutrient].toLocaleString() }) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          @if (shown.isChanged) {
+            <p data-testid="goal-offer-changed">{{ t('goalOffer.changed') }}</p>
+          }
+          @if (texts.raised; as raised) {
+            <p data-testid="goal-offer-raised">
+              {{ t('goalWizard.result.' + raised.reason, raised.calories) }}
+              {{ t('goalWizard.result.effect.' + raised.effect) }}
+            </p>
+          }
+          <p>{{ t('goalWizard.result.disclaimer') }} {{ t('goals.fromToday') }}</p>
+        } @else {
+          <p data-testid="goal-offer-answers">{{ t('goalOffer.answerAgain') }}</p>
+        }
+      }
+      <div class="result" aria-live="polite">
+        @if (outcome) {
+          <p-message
+            [severity]="
+              outcome === 'failed' ? 'error' : outcome === 'accepted' ? 'success' : 'info'
+            "
+            [attr.data-testid]="'goal-offer-' + outcome"
+            >{{ outcome === 'accepted' ? t('goals.saved') : t('goalOffer.' + outcome) }}</p-message
+          >
+        }
+      </div>
+      @if (shown) {
+        <div class="buttons">
+          @if (shown.calculated) {
+            <p-button
+              [label]="t('goalOffer.accept')"
+              [disabled]="busy() === 'dismissing'"
+              [loading]="busy() === 'accepting'"
+              (onClick)="answer(shown, true)"
+              data-testid="goal-offer-accept"
+            />
+          } @else {
+            <a pButton routerLink="/goal-wizard" data-testid="goal-offer-wizard">{{
+              t('goals.calculate')
+            }}</a>
+          }
+          <p-button
+            severity="secondary"
+            [label]="t('goalOffer.dismiss')"
+            [disabled]="busy() === 'accepting'"
+            [loading]="busy() === 'dismissing'"
+            (onClick)="answer(shown, false)"
+            data-testid="goal-offer-dismiss"
+          />
+        </div>
+      }
+    </p-card>
+  }
+</ng-container>

@@ -260,6 +260,23 @@ export function calculateGoals(answers: WizardAnswers): CalculatedGoals {
   };
 }
 
+/**
+ * Finds what raised calories mean for the weight.
+ *
+ * @param result - The calculated goals.
+ * @param aim - The aim that they were calculated for.
+ * @returns The meaning, or `null` when the calories are as wanted.
+ */
+export function effectOfRaise(
+  { goals, maintenance, raisedFor }: CalculatedGoals,
+  aim: Aim,
+): 'loseSlower' | 'loseNothing' | 'maintain' | 'gain' | null {
+  if (!raisedFor) {
+    return null;
+  }
+  return aim !== 'lose' ? aim : goals.calories < maintenance ? 'loseSlower' : 'loseNothing';
+}
+
 /** Uses Mifflin-St Jeor times the activity for adults, and an equation per activity for teenagers. */
 function calculateMaintenance({ sex, age, height, weight, activity }: WizardAnswers): number {
   if (isTeenActivity(activity)) {

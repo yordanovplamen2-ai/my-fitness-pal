@@ -171,7 +171,7 @@ describe('Settings', () => {
       expect([...(text?.querySelectorAll('li') ?? [])].map((item) => item.textContent)).toEqual([
         'Your email and Google account ID',
         'When you agreed to your data being stored',
-        'Your goals, with all earlier ones',
+        'Your goals, with all earlier ones, and which offer of new goals you dismissed',
         'What you entered to calculate your goals, such as your sex, age, height and activity',
         'Your diary, with all the food you logged',
         'Your weights and your target weight',

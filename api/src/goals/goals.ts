@@ -1,5 +1,6 @@
 import {
   canBeToday,
+  type Goals,
   type GoalsResponse,
   type GoalWizardResponse,
   isWizardAnswers,
@@ -13,8 +14,8 @@ import { and, desc, eq, gt, isNotNull, lte } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { requireSameUser, type UserEnv } from '../auth/auth';
-import type { Database } from '../db/database';
-import { goals, profiles, weights } from '../db/schema';
+import type { Database, Transaction } from '../db/database';
+import { goals, profiles, users, weights } from '../db/schema';
 import { readDay } from '../read-request';
 
 /**
@@ -68,12 +69,8 @@ export function createGoalsRoutes(db: Database) {
     const calculationWeight = answers?.weight ?? null;
     const values = { calories, protein, carbs, fat, calculationWeight };
     await db.transaction(async (transaction) => {
-      await transaction
-        .insert(goals)
-        .values({ userId, startsOn: day, ...values })
-        .onConflictDoUpdate({ target: [goals.userId, goals.startsOn], set: values });
-      // After flying west, today can be before the last change, which must not replace this one tomorrow.
-      await transaction.delete(goals).where(and(eq(goals.userId, userId), gt(goals.startsOn, day)));
+      await lockGoals(transaction, userId);
+      await storeGoals(transaction, userId, day, values);
       if (answers) {
         const { sex, age, height, activity, aim, pace } = answers;
         const profile = { answeredOn: day, sex, age, height, activity, aim, pace };
@@ -119,6 +116,44 @@ export function createGoalsRoutes(db: Database) {
   });
 
   return app;
+}
+
+/**
+ * Makes other changes of the user's goals wait until the transaction ends.
+ *
+ * @param transaction - The transaction.
+ * @param userId - The user.
+ */
+export async function lockGoals(transaction: Transaction, userId: string): Promise<void> {
+  // Not a full lock, which would also hold up what refers to the user, such as new entries.
+  await transaction
+    .select({ id: users.id })
+    .from(users)
+    .where(eq(users.id, userId))
+    .for('no key update');
+}
+
+/**
+ * Stores goals that apply from a day on, and ends the dismissal of an offer.
+ *
+ * @param transaction - The transaction, after {@link lockGoals}.
+ * @param userId - The user.
+ * @param day - The user's date.
+ * @param values - The goals, with the weight that they were calculated with.
+ */
+export async function storeGoals(
+  transaction: Transaction,
+  userId: string,
+  day: string,
+  values: Goals & { readonly calculationWeight: number | null },
+): Promise<void> {
+  const stored = { ...values, dismissedOfferWeight: null };
+  await transaction
+    .insert(goals)
+    .values({ userId, startsOn: day, ...stored })
+    .onConflictDoUpdate({ target: [goals.userId, goals.startsOn], set: stored });
+  // After flying west, today can be before the last change, which must not replace this one tomorrow.
+  await transaction.delete(goals).where(and(eq(goals.userId, userId), gt(goals.startsOn, day)));
 }
 
 /** Finds the weight of the latest day. On the same day, the logged one counts. */

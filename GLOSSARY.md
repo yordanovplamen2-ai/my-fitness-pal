@@ -131,6 +131,10 @@ _Avoid_: Minor, child
 How far the calories are below or above maintenance calories, in percent, to lose weight or gain muscle.
 _Avoid_: Speed, deficit
 
+**Offer**:
+The question whether to replace calculated goals, because the weight trend is at least 3 kg away from the weight they were calculated with. A dismissed offer returns once the trend has moved another 3 kg.
+_Avoid_: Reminder, suggestion
+
 **Maintenance calories**:
 The daily calories that keep a user's weight the same. For a teenager, they include a little for growing.
 _Avoid_: TDEE, burned calories

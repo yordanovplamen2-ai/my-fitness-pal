@@ -9,6 +9,7 @@ import {
   localDay,
   weekOf,
   yearAround,
+  yearsBetween,
 } from './index';
 
 describe('localDay', () => {
@@ -120,6 +121,19 @@ describe('yearAround', () => {
     ['2027-02-28', '2026-02-28', '2028-02-28'],
   ])('should go around %s from %s to %s', (today, first, last) => {
     expect(yearAround(today)).toEqual({ first, last });
+  });
+});
+
+describe('yearsBetween', () => {
+  it.each([
+    ['2026-12-28', '2026-12-28', 0],
+    ['2026-12-28', '2027-12-27', 0],
+    ['2026-12-28', '2027-12-28', 1],
+    ['2026-12-28', '2029-01-01', 2],
+    ['2028-02-29', '2029-02-28', 0],
+    ['2028-02-29', '2029-03-01', 1],
+  ])('should count from %s to %s', (from, to, years) => {
+    expect(yearsBetween(from, to)).toBe(years);
   });
 });
 

@@ -1,11 +1,15 @@
 import { inject, Injectable } from '@angular/core';
 import {
+  type AnswerGoalOfferRequest,
+  type GoalOffer,
+  type GoalOfferResponse,
   type Goals,
   type GoalsResponse,
   type GoalWizardResponse,
   localDay,
   type SaveGoalsRequest,
   type SessionResponse,
+  toShownOffer,
   type WizardAnswers,
 } from '@calorie-tracker/shared';
 import { RestClient } from '../core/rest-client';
@@ -59,5 +63,34 @@ export class GoalsApiService {
    */
   getWizardStart(): Promise<GoalWizardResponse> {
     return this.client.get<GoalWizardResponse>('goal-wizard');
+  }
+
+  /**
+   * Loads the offer to recalculate the goals.
+   *
+   * @returns The offer, or `null` when there is none.
+   * @throws HttpErrorResponse when the request fails.
+   */
+  getOffer(): Promise<GoalOfferResponse> {
+    return this.client.get<GoalOfferResponse>(`goal-offer?day=${localDay(new Date())}`);
+  }
+
+  /**
+   * Uses the new goals of an offer from today on, or dismisses it.
+   *
+   * @param user - The user who answered.
+   * @param offer - The offer that the user saw.
+   * @param accepted - Whether to use the new goals.
+   * @throws HttpErrorResponse when the request fails, or another user has signed in. The status is
+   *   412 when the goals or weights were changed meanwhile.
+   */
+  async answerOffer(user: SessionResponse, offer: GoalOffer, accepted: boolean): Promise<void> {
+    const body: AnswerGoalOfferRequest = {
+      userId: user.userId,
+      day: localDay(new Date()),
+      accepted,
+      shown: toShownOffer(offer),
+    };
+    await this.client.put('goal-offer', body);
   }
 }

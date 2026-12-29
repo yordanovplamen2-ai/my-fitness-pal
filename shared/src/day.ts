@@ -130,6 +130,18 @@ export function daysBetween(from: string, to: string): number {
   return (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / (24 * HOUR_MS);
 }
 
+/**
+ * Counts the full years from one date to another, like an age.
+ *
+ * @param from - The first date, as `YYYY-MM-DD`.
+ * @param to - The other date, as `YYYY-MM-DD`.
+ * @returns The years. A year after February 29 ends on March 1.
+ */
+export function yearsBetween(from: string, to: string): number {
+  const years = Number(to.slice(0, 4)) - Number(from.slice(0, 4));
+  return to.slice(4) < from.slice(4) ? years - 1 : years;
+}
+
 /** The date may not exist, because February 29 stays the same in every year. */
 function addYears(day: string, years: number): string {
   return String(Number(day.slice(0, 4)) + years).padStart(4, '0') + day.slice(4);

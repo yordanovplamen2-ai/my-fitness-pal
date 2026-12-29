@@ -32,7 +32,7 @@ describe('provideI18n', () => {
 
   it('should still return lists', () => {
     expect(texts.translateObject('settings.deleteAccount.removed')).toContain(
-      'Your goals, with all earlier ones',
+      'Your goals, with all earlier ones, and which offer of new goals you dismissed',
     );
   });
 });

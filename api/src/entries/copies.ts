@@ -9,11 +9,9 @@ import { and, eq, getTableColumns, type SQL, sql } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { requireSameUser, type UserEnv } from '../auth/auth';
-import type { Database } from '../db/database';
+import type { Database, Transaction } from '../db/database';
 import { copies, entries } from '../db/schema';
 import { readId, readMeal } from '../read-request';
-
-type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0];
 
 /**
  * Builds the endpoints to copy meals and days of the user's diary. They need a session and consent.

@@ -94,4 +94,22 @@ export class ProgressSteps {
   static getCalorieRows() {
     return cy.get('[data-testid="calorie-table"] tbody tr');
   }
+
+  static getOffer() {
+    return cy.get('[data-testid="goal-offer"]');
+  }
+
+  static getOfferRow(nutrient: 'Calories' | 'Protein') {
+    return cy.contains('[data-testid="goal-offer-table"] tr', nutrient);
+  }
+
+  static acceptOffer() {
+    cy.get('[data-testid="goal-offer-accept"] button').click();
+    cy.get('[data-testid="goal-offer-accepted"]').should('be.visible');
+  }
+
+  static dismissOffer() {
+    cy.get('[data-testid="goal-offer-dismiss"] button').click();
+    cy.get('[data-testid="goal-offer-dismissed"]').should('be.visible');
+  }
 }

@@ -66,3 +66,13 @@ legend {
   margin: 0.75rem 0 0;
   color: var(--p-text-muted-color);
 }
+
+/* Only for screen readers. */
+.announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
