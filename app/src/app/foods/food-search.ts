@@ -223,8 +223,9 @@ export class FoodSearch {
   }
 
   /** Waits for what is being saved, and tells whether the page can be left without losing a food. */
-  canLeave(): boolean | Promise<boolean> {
-    return this.restarting() || this.additions.settle();
+  async canLeave(): Promise<boolean> {
+    // After signing out, the page must not stay.
+    return this.restarting() || (await this.additions.settle()) || !this.session.userId();
   }
 
   /** Notes a food that was logged with the dialog. */
