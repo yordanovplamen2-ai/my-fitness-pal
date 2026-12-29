@@ -86,6 +86,19 @@ describe('Connection', () => {
     expect(connection.offline()).toBe(false);
   });
 
+  it('should not let a late failure hide a newer answer', async () => {
+    let fail = (): void => undefined;
+    fetch.mockReturnValue(
+      new Promise((_, reject) => (fail = () => reject(new TypeError('Failed to fetch')))),
+    );
+    const checked = connection.check();
+    send().flush({});
+    fail();
+
+    expect(await checked).toBe(true);
+    expect(connection.offline()).toBe(false);
+  });
+
   it('should keep requests to the API away from the service worker', () => {
     expect(send().request.headers.has('ngsw-bypass')).toBe(true);
   });

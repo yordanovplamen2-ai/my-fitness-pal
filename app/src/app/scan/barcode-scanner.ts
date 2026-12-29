@@ -13,6 +13,7 @@ import {
 import { TranslocoDirective } from '@jsverse/transloco';
 import { ButtonDirective } from 'primeng/button';
 import { Message } from 'primeng/message';
+import { AppUpdates } from '../core/app-updates';
 import { BarcodeCamera, CameraError, type CameraProblem } from './barcode-camera';
 
 /**
@@ -33,6 +34,7 @@ import { BarcodeCamera, CameraError, type CameraProblem } from './barcode-camera
 export class BarcodeScanner {
   private readonly camera = inject(BarcodeCamera);
   private readonly document = inject(DOCUMENT);
+  private readonly updates = inject(AppUpdates);
   private readonly video = viewChild<ElementRef<HTMLVideoElement>>('video');
   private readonly button = viewChild<ElementRef<HTMLElement>>('button');
 
@@ -93,7 +95,12 @@ export class BarcodeScanner {
       }
     } catch (error) {
       if (!signal.aborted) {
-        this.problem.set(error instanceof CameraError ? error.problem : 'failed');
+        const problem = error instanceof CameraError ? error.problem : 'failed';
+        this.problem.set(problem);
+        if (problem === 'decoder') {
+          // Its file can be gone from the server after a deploy.
+          this.updates.noteMissingFile();
+        }
       }
     }
   }

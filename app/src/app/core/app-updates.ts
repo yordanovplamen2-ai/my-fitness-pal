@@ -1,14 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import {
-  computed,
-  effect,
-  ErrorHandler,
-  inject,
-  Injectable,
-  Injector,
-  signal,
-  untracked,
-} from '@angular/core';
+import { computed, DestroyRef, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { SwUpdate } from '@angular/service-worker';
 import { Connection } from './connection';
 import { RUNNING_BUILD } from './running-build';
@@ -18,6 +9,8 @@ import { SiteApiService } from './site-api.service';
 const CHECK_INTERVAL_MS = 60 * 60 * 1000;
 /** How long it waits at least when the user returns to it again and again. */
 const MIN_PAUSE_MS = 60 * 1000;
+/** How long the service worker can take to load another version. A stopped one never answers. */
+const MAX_WAIT_MS = 30 * 1000;
 
 /**
  * Knows when the site has another version than the running one. It can also be an earlier one, after a
@@ -27,6 +20,7 @@ const MIN_PAUSE_MS = 60 * 1000;
 export class AppUpdates {
   private readonly build = inject(RUNNING_BUILD);
   private readonly connection = inject(Connection);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly document = inject(DOCUMENT);
   private readonly serviceWorker = inject(SwUpdate, { optional: true });
   private readonly siteApi = inject(SiteApiService);
@@ -51,23 +45,33 @@ export class AppUpdates {
 
   private checking?: Promise<void>;
   private lastCheck = 0;
+  /** Whether the service worker has the files of another version, so that loading the app brings it. */
+  private downloaded = false;
 
   /** Looks for another version now, from time to time, and when the user or the connection returns. */
   start(): void {
     this.serviceWorker?.unrecoverable.subscribe(() => this.noteMissingFile());
+    this.serviceWorker?.versionUpdates.subscribe(({ type }) => {
+      this.downloaded ||= type === 'VERSION_READY';
+    });
     effect(() => {
       if (!this.connection.offline()) {
         untracked(() => void this.check());
       }
     });
-    setInterval(() => void this.check(), CHECK_INTERVAL_MS);
-    this.document.addEventListener('visibilitychange', () => {
+    const timer = setInterval(() => void this.check(), CHECK_INTERVAL_MS);
+    const comeBack = () => {
       if (
         this.document.visibilityState === 'visible' &&
         Date.now() - this.lastCheck >= MIN_PAUSE_MS
       ) {
         void this.check();
       }
+    };
+    this.document.addEventListener('visibilitychange', comeBack);
+    this.destroyRef.onDestroy(() => {
+      clearInterval(timer);
+      this.document.removeEventListener('visibilitychange', comeBack);
     });
   }
 
@@ -83,7 +87,10 @@ export class AppUpdates {
   }
 
   /** Loads the app again, with the version that is there now. */
-  refresh(): void {
+  async refresh(): Promise<void> {
+    if (!this.downloaded && !(await this.forgetFiles())) {
+      return;
+    }
     this.document.location.reload();
   }
 
@@ -92,41 +99,43 @@ export class AppUpdates {
     this.fileMissing.set(true);
   }
 
+  /**
+   * Removes the service worker with its files, so that they all come from the site again. It can be
+   * broken, or not know a version that was put back: Angular's skips one that it still has.
+   *
+   * @returns Whether the app can be loaded. Without a connection, it keeps the files.
+   */
+  private async forgetFiles(): Promise<boolean> {
+    if (!this.serviceWorker?.isEnabled) {
+      return true;
+    }
+    if (!(await this.connection.check())) {
+      return false;
+    }
+    try {
+      const found = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(found.map((registration) => registration.unregister()));
+      const names = (await caches.keys()).filter((name) => name.startsWith('ngsw:'));
+      await Promise.all(names.map((name) => caches.delete(name)));
+    } catch {
+      // Loading the app again can still help.
+    }
+    return true;
+  }
+
   private async findSiteCommit(): Promise<void> {
     this.lastCheck = Date.now();
     try {
       // First, so that a refresh finds the new files. Without a controller, it would never answer.
       if (this.serviceWorker?.isEnabled && navigator.serviceWorker.controller) {
-        await this.serviceWorker.checkForUpdate();
+        await Promise.race([
+          this.serviceWorker.checkForUpdate(),
+          new Promise((resolve) => setTimeout(resolve, MAX_WAIT_MS)),
+        ]);
       }
       this.siteCommit.set((await this.siteApi.reloadSite()).commit);
     } catch {
       // It looks again later.
-    }
-  }
-}
-
-/** What the browsers and Angular's `@defer` say when a file of the app does not load. */
-const MISSING_FILE = /imported module|module script|JavaScript MIME type|NG0750/i;
-
-/**
- * Finds errors of files that are gone from the server, because it has another version by now. This only
- * happens before the service worker has all files, or without one.
- */
-@Injectable()
-export class MissingFileHandler extends ErrorHandler {
-  private readonly injector = inject(Injector);
-
-  /**
-   * Logs an error, and notes a missing file.
-   *
-   * @param error - The error.
-   */
-  override handleError(error: unknown): void {
-    super.handleError(error);
-    if (MISSING_FILE.test(String(error))) {
-      // Not injected at the start, because Angular needs this class first.
-      this.injector.get(AppUpdates).noteMissingFile();
     }
   }
 }

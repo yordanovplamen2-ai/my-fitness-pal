@@ -59,9 +59,7 @@ jobs:
           path: app/cypress/screenshots/
           if-no-files-found: ignore
 
-  # An open or installed app can be older than the API: the app and the browser tests of the version
-  # before run against the API of this one. It does not block, because an old test can also expect data
-  # that was changed on purpose. See the README.
+  # The app and the browser tests of the version before, with the new API. Not required, see the README.
   older-app:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest

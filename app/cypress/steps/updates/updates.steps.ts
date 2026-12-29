@@ -77,8 +77,11 @@ export class UpdatesSteps {
 
   /** Lets an hour pass in which the app was in the background. */
   static returnAfterAnHour() {
-    cy.clock().invoke('restore');
-    cy.window().then((win) => cy.clock(win.Date.now() + 60 * 60 * 1000, ['Date']));
+    cy.window().then((win) => {
+      const later = win.Date.now() + 60 * 60 * 1000;
+      cy.clock().invoke('restore');
+      cy.clock(later, ['Date']);
+    });
     cy.document().trigger('visibilitychange');
   }
 
