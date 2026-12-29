@@ -510,6 +510,23 @@ describe('GoalWizard', () => {
     expect(find('goals-save')).toBeNull();
   });
 
+  it('should not cancel a tap on a link when it corrects the address', async () => {
+    const page = harness.navigateByUrl('/goal-wizard?step=result');
+    (await expectRequest('GET', '/api/site')).flush({ open: true });
+    (await expectRequest('GET', '/api/session')).flush({ userId: 'ana-id', consented: true });
+    await page;
+    const request = await expectRequest('GET', '/api/goal-wizard');
+
+    const left = TestBed.inject(Router).navigateByUrl('/settings');
+    request.flush(RETURNING);
+    harness.fixture.detectChanges();
+    await Promise.resolve();
+    harness.fixture.detectChanges();
+
+    expect(await left).toBe(true);
+    expect(TestBed.inject(Router).url).toBe('/settings');
+  });
+
   it('should have only the step in the address', async () => {
     await openResult();
 

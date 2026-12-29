@@ -28,10 +28,10 @@ Decisions:
 - When the age crosses 18 in the wizard, in either direction, the activity, aim, pace and result are dropped. A user who turned 18 is asked for them again. Other answers stay.
 - Protein (1.4 g per kg), fat (30%) and carbs follow the spec's rules, which are not limited to adults.
 - The lowest suggestion does not apply. The spec gives it for women and men, and says "maintenance only" for ages 14 to 17. The calories are always the maintenance calories, never less or more.
-- The API accepts only the aim to maintain, without a pace, and only the 4 activities.
 - The wizard has 2 steps instead of 3. The second one explains why losing weight and gaining muscle are not offered, and names goals by hand.
 - The weight is limited to 250 kg instead of 300. Above it, the formula can give more than the 10,000 kcal that goals allow.
 - The result does not say that the weight stays the same, because teenagers grow and the formula includes that.
+- An address with an unknown step is corrected. The correction no longer cancels a tap on a link, which could happen before this ticket, too.
 
 For later tickets:
 

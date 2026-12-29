@@ -24,7 +24,7 @@ const ACTIVITY_FACTORS = {
 
 export type AdultActivity = keyof typeof ACTIVITY_FACTORS;
 
-export const ACTIVITIES = Object.keys(ACTIVITY_FACTORS) as readonly AdultActivity[];
+export const ADULT_ACTIVITIES = Object.keys(ACTIVITY_FACTORS) as readonly AdultActivity[];
 
 /**
  * What a user under {@link ADULT_AGE} can answer, from the least to the most active. The names differ
@@ -41,7 +41,7 @@ export type TeenActivity = (typeof TEEN_ACTIVITIES)[number];
 
 export type Activity = AdultActivity | TeenActivity;
 
-/** Maintenance calories are the sum of these, each times its answer. */
+/** The constant, and what each year, cm and kg adds to it. */
 interface Equation {
   readonly constant: number;
   readonly age: number;
@@ -157,7 +157,7 @@ export interface CalculatedGoals {
   readonly goals: Goals;
   /** The grams of protein for each kg of weight. */
   readonly proteinPerKilogram: number;
-  /** The calories that keep the weight the same. */
+  /** The calories that keep the weight the same, and below {@link ADULT_AGE} also allow growing. */
   readonly maintenance: number;
   /** The calories for the aim and pace. The goals have more when they were raised. */
   readonly wanted: number;
@@ -203,7 +203,7 @@ export function isWizardAnswers(value: unknown): value is WizardAnswers {
   const limits = isTeen ? TEEN_LIMITS : WIZARD_LIMITS;
   return (
     includes(SEXES, sex) &&
-    includes<Activity>(isTeen ? TEEN_ACTIVITIES : ACTIVITIES, activity) &&
+    includes<Activity>(isTeen ? TEEN_ACTIVITIES : ADULT_ACTIVITIES, activity) &&
     includes<Aim>(isTeen ? ['maintain'] : AIMS, aim) &&
     (PACES[aim].length === 0 ? pace === null : includes(PACES[aim], pace)) &&
     isWithinLimits(limits.height, height) &&

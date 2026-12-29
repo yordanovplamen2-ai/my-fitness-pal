@@ -82,7 +82,7 @@ export {
 } from './food';
 export {
   type Activity,
-  ACTIVITIES,
+  ADULT_ACTIVITIES,
   ADULT_AGE,
   type Aim,
   AIMS,
