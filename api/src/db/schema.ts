@@ -82,6 +82,11 @@ export const goals = pgTable(
      * Null for goals by hand.
      */
     calculationWeight: kilograms('calculation_weight'),
+    /**
+     * The weight trend in the offer of new goals that the user dismissed last. Null without one. It
+     * is here so that new goals end the dismissal.
+     */
+    dismissedOfferWeight: kilograms('dismissed_offer_weight'),
   },
   (table) => [primaryKey({ columns: [table.userId, table.startsOn] })],
 );

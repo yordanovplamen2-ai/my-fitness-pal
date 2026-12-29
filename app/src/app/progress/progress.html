@@ -44,9 +44,18 @@
     </p-card>
     <app-weight-form
       [weights]="loaded.value().weights"
-      [store]="store"
+      [store]="storeWeight"
       (saved)="showSaved($event)"
       (removed)="showRemoved($event)"
+    />
+    <!-- After the form, so that it does not move the form when a new weight leads to an offer. -->
+    <p class="announcement" role="status" data-testid="goal-offer-announcement">
+      {{ announcesOffer() ? t('goalOffer.available') : '' }}
+    </p>
+    <app-goal-offer-card
+      [offer]="loaded.value().offer"
+      (answered)="removeOffer()"
+      (outdated)="refresh()"
     />
     <app-target-form
       [store]="store"

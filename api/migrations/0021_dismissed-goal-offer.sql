@@ -1,0 +1,1 @@
+ALTER TABLE "goals" ADD COLUMN "dismissed_offer_weight" numeric(4, 1);

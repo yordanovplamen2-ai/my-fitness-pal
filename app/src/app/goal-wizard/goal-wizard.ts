@@ -23,6 +23,7 @@ import {
   AIMS,
   calculateGoals,
   canLoseWeight,
+  effectOfRaise,
   FAT_PERCENTAGE,
   type GoalWizardResponse,
   isWizardAnswers,
@@ -206,11 +207,7 @@ export class GoalWizard {
   /** What the raised calories mean for the weight, or `null` when they are as wanted. */
   protected readonly effect = computed(() => {
     const [result, { aim }] = [this.calculated(), this.form()];
-    if (!result?.raisedFor) {
-      return null;
-    }
-    const isLess = result.goals.calories < result.maintenance;
-    return aim !== 'lose' ? aim : isLess ? 'loseSlower' : 'loseNothing';
+    return result && aim && effectOfRaise(result, aim);
   });
 
   private readonly wantedStep = computed(() =>

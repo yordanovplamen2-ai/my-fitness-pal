@@ -1,9 +1,10 @@
-import { provideHttpClient } from '@angular/common/http';
+import { HttpResponse, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { addDays, type DayTotals, type Weight } from '@calorie-tracker/shared';
+import { addDays, type DayTotals, type GoalOffer, type Weight } from '@calorie-tracker/shared';
+import { defer } from 'rxjs';
 import { routes } from '../app.routes';
 import { provideI18n } from '../core/i18n';
 
@@ -19,6 +20,21 @@ const WEIGHTS: Weight[] = [
 ];
 const GOALS = { calories: 2000, protein: 120, carbs: 200.5, fat: 70 };
 const FAILED = { status: 500, statusText: 'Failed' };
+
+const OFFER: GoalOffer = {
+  weight: 80.9,
+  calculationWeight: 84,
+  current: { calories: 2262, protein: 151.2, carbs: 244.7, fat: 75.4 },
+  isChanged: false,
+  aim: 'lose',
+  calculated: {
+    goals: { calories: 2223, protein: 145.6, carbs: 243.4, fat: 74.1 },
+    proteinPerKilogram: 1.8,
+    maintenance: 2779,
+    wanted: 2223,
+    raisedFor: null,
+  },
+};
 
 /** The days up to today, with some that have entries. */
 function createDays(
@@ -37,6 +53,11 @@ function createDays(
 describe('Progress', () => {
   let harness: RouterTestingHarness;
   let http: HttpTestingController;
+  /** Answers the requests for the offer, which most tests don't need. */
+  let loadOffer: () => Promise<{ userId: string; offer: GoalOffer | null }>;
+  /** Lets the first of them wait until the test has chosen its answer. */
+  let offerReady: Promise<void>;
+  let allowOffer: () => void;
 
   const root = () => harness.fixture.nativeElement as HTMLElement;
   const find = (testId: string) => root().querySelector<HTMLElement>(`[data-testid="${testId}"]`);
@@ -44,8 +65,12 @@ describe('Progress', () => {
   const text = (testId: string) => find(testId)?.textContent.replace(/\s+/g, ' ').trim();
   const field = (testId: string) => find(testId) as HTMLInputElement;
   const button = (testId: string) => find(testId)?.querySelector('button');
-  const expectRequest = (method: string, url: string) =>
-    vi.waitFor(() => http.expectOne({ method, url }));
+  const expectRequest = (method: string, url: string) => {
+    if (url === LOAD) {
+      allowOffer();
+    }
+    return vi.waitFor(() => http.expectOne({ method, url }));
+  };
   const settle = () => harness.fixture.whenStable();
 
   async function enter(testId: string, value: string): Promise<void> {
@@ -72,11 +97,26 @@ describe('Progress', () => {
   }
 
   beforeEach(async () => {
+    loadOffer = () => Promise.resolve({ userId: 'ana-id', offer: null });
+    offerReady = new Promise((resolve) => {
+      allowOffer = resolve;
+    });
     vi.stubEnv('TZ', 'Europe/Sofia');
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-28T12:00:00Z') });
     TestBed.configureTestingModule({
       providers: [
-        provideHttpClient(),
+        provideHttpClient(
+          withInterceptors([
+            (request, next) =>
+              request.method === 'GET' && request.url.startsWith('/api/goal-offer')
+                ? defer(async () => {
+                    expect(request.url).toBe('/api/goal-offer?day=2026-12-28');
+                    await offerReady;
+                    return new HttpResponse({ body: await loadOffer() });
+                  })
+                : next(request),
+          ]),
+        ),
         provideHttpClientTesting(),
         provideI18n(),
         provideRouter(routes, withComponentInputBinding()),
@@ -445,6 +485,177 @@ describe('Progress', () => {
 
       await vi.waitFor(() => expect(text('weight-error')).toContain('Could not remove'));
       expect(count('weight-dot')).toBe(3);
+    });
+  });
+
+  describe('the goal offer', () => {
+    const ANSWER = '/api/goal-offer';
+    const offerNow = (offer: GoalOffer | null, userId = 'ana-id') => {
+      loadOffer = () => Promise.resolve({ userId, offer });
+    };
+    const rows = () =>
+      [...(find('goal-offer-table')?.querySelectorAll('tr') ?? [])].map((row) =>
+        [...row.children].map((cell) => cell.textContent),
+      );
+
+    it('should show the current and the new goals side by side', async () => {
+      offerNow(OFFER);
+      await openWith(WEIGHTS);
+
+      expect(text('goal-offer-weights')).toBe(
+        'Your goals were calculated with 84 kg. Your weight trend is now 80.9 kg.',
+      );
+      expect(rows()).toEqual([
+        ['Per day', 'Current', 'New'],
+        ['Calories', '2,262 kcal', '2,223 kcal'],
+        ['Protein', '151.2 g', '145.6 g'],
+        ['Carbs', '244.7 g', '243.4 g'],
+        ['Fat', '75.4 g', '74.1 g'],
+      ]);
+      expect(text('goal-offer')).toContain('This is a starting point, not medical advice.');
+      expect([find('goal-offer-changed'), find('goal-offer-raised')]).toEqual([null, null]);
+      // It was there from the start.
+      expect(text('goal-offer-announcement')).toBe('');
+    });
+
+    it('should say that the new goals leave out a change by the user', async () => {
+      offerNow({ ...OFFER, isChanged: true });
+      await openWith(WEIGHTS);
+
+      expect(text('goal-offer-changed')).toContain("don't include such a change");
+    });
+
+    it('should explain raised calories like the goal wizard', async () => {
+      const goals = { calories: 1500, protein: 90, carbs: 172.5, fat: 50 };
+      offerNow({
+        ...OFFER,
+        calculated: { ...OFFER.calculated!, goals, wanted: 1400, raisedFor: 'lowest' },
+      });
+      await openWith(WEIGHTS);
+
+      expect(text('goal-offer-raised')).toBe(
+        'Your answers lead to 1,400 kcal, but this calculation never suggests less than 1,500 kcal. Your weight will change more slowly than the pace you chose.',
+      );
+    });
+
+    it('should lead to the goal wizard when the answers do not fit anymore', async () => {
+      offerNow({ ...OFFER, calculated: null });
+      await openWith(WEIGHTS);
+
+      expect(find('goal-offer-wizard')?.getAttribute('href')).toBe('/goal-wizard');
+      expect(text('goal-offer-answers')).toContain('answer the questions again');
+      expect([find('goal-offer-table'), find('goal-offer-accept')]).toEqual([null, null]);
+      expect(find('goal-offer-dismiss')).not.toBeNull();
+    });
+
+    it.each([
+      ['accept', true, 'accepted', 'Saved. These goals apply from today.'],
+      ['dismiss', false, 'dismissed', 'Your goals stay the same.'],
+    ])('should %s it once, and keep the focus', async (name, accepted, outcome, message) => {
+      offerNow(OFFER);
+      await openWith(WEIGHTS);
+      await click(`goal-offer-${name}`);
+      button(`goal-offer-${name}`)?.click();
+      const request = await expectRequest('PUT', ANSWER);
+      expect(request.request.body).toEqual({
+        userId: 'ana-id',
+        day: '2026-12-28',
+        accepted,
+        shown: {
+          weight: 80.9,
+          calculationWeight: 84,
+          current: OFFER.current,
+          goals: OFFER.calculated?.goals,
+        },
+      });
+      request.flush(null);
+
+      await vi.waitFor(() => expect(text(`goal-offer-${outcome}`)).toContain(message));
+      http.expectNone(ANSWER);
+      expect([find('goal-offer-table'), find('goal-offer-accept')]).toEqual([null, null]);
+      await vi.waitFor(() =>
+        expect(document.activeElement?.textContent).toBe('Update your goals?'),
+      );
+    });
+
+    it('should say that it failed, and answer again', async () => {
+      offerNow(OFFER);
+      await openWith(WEIGHTS);
+      await click('goal-offer-accept');
+      (await expectRequest('PUT', ANSWER)).flush(null, FAILED);
+      await vi.waitFor(() => expect(text('goal-offer-failed')).toContain('Try again'));
+      expect(rows()).toHaveLength(5);
+      await click('goal-offer-accept');
+      (await expectRequest('PUT', ANSWER)).flush(null);
+
+      await vi.waitFor(() => expect(find('goal-offer-accepted')).not.toBeNull());
+      expect(find('goal-offer-failed')).toBeNull();
+    });
+
+    it.each([
+      [{ ...OFFER, weight: 80.5 }, 5],
+      [null, 0],
+    ])('should show what is stored now when it is outdated', async (offer, shownRows) => {
+      offerNow(OFFER);
+      await openWith(WEIGHTS);
+      await click('goal-offer-accept');
+      offerNow(offer);
+      (await expectRequest('PUT', ANSWER)).flush(null, { status: 412, statusText: 'Changed' });
+      (await expectRequest('GET', LOAD)).flush({
+        userId: 'ana-id',
+        weights: WEIGHTS.slice(0, 2),
+        targetWeight: null,
+      });
+
+      await vi.waitFor(() => expect(count('weight-dot')).toBe(2));
+      expect(text('goal-offer-outdated')).toContain('nothing was saved');
+      expect(rows()).toHaveLength(shownRows);
+    });
+
+    it('should appear together with the saved weight, and be announced', async () => {
+      await openWith(WEIGHTS);
+      expect(find('goal-offer')).toBeNull();
+      let answer: (offer: GoalOffer) => void = () => {};
+      loadOffer = () =>
+        new Promise((resolve) => {
+          answer = (offer) => resolve({ userId: 'ana-id', offer });
+        });
+      await enter('weight', '78');
+      await click('weight-save');
+      (await expectRequest('PUT', TODAY)).flush(null);
+      await new Promise((resolve) => setTimeout(resolve));
+      expect([find('weight-saved'), find('goal-offer')]).toEqual([null, null]);
+      answer(OFFER);
+
+      await vi.waitFor(() => expect(find('weight-saved')).not.toBeNull());
+      expect(find('goal-offer')).not.toBeNull();
+      expect(text('goal-offer-announcement')).toBe('There is an offer to update your goals below.');
+    });
+
+    it('should go when the weight is removed', async () => {
+      offerNow(OFFER);
+      await openWith(WEIGHTS);
+      await enter('weight-day', '2026-12-24');
+      offerNow(null);
+      await click('weight-remove');
+      (await expectRequest('PUT', '/api/weights/2026-12-24')).flush(null);
+
+      await vi.waitFor(() => expect(find('goal-offer')).toBeNull());
+    });
+
+    it('should not hide the page when it cannot be loaded', async () => {
+      loadOffer = () => Promise.reject(new Error('Failed'));
+      await openWith(WEIGHTS);
+
+      expect(count('weight-dot')).toBe(3);
+      expect(find('goal-offer')).toBeNull();
+    });
+
+    it('should not be the one of a user who signed in in another tab', async () => {
+      offerNow(OFFER, 'boris-id');
+      await openWith(WEIGHTS);
+
+      expect(find('goal-offer')).toBeNull();
     });
   });
 

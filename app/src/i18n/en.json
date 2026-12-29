@@ -236,6 +236,20 @@
     "changedElsewhere": "This was changed on another device, so it was not saved here.",
     "loadError": "Could not load this."
   },
+  "goalOffer": {
+    "title": "Update your goals?",
+    "available": "There is an offer to update your goals below.",
+    "weights": "Your goals were calculated with {{ before }} kg. Your weight trend is now {{ now }} kg.",
+    "current": "Current",
+    "new": "New",
+    "changed": "Your current goals are not the calculated ones, for example because you changed them. The new goals don't include such a change.",
+    "answerAgain": "Some of your earlier answers may not fit anymore. If you want new goals, answer the questions again.",
+    "accept": "Use the new goals",
+    "dismiss": "Keep my goals",
+    "dismissed": "Your goals stay the same. You can change them at any time under Goals.",
+    "outdated": "Your goals or weights were changed meanwhile, so nothing was saved.",
+    "failed": "That did not work. Try again."
+  },
   "goalWizard": {
     "title": "Calculate your goals",
     "intro": "Answer a few questions to get daily goals to start with. Nothing is saved until you confirm the result.",
@@ -639,7 +653,7 @@
       "removed": [
         "Your email and Google account ID",
         "When you agreed to your data being stored",
-        "Your goals, with all earlier ones",
+        "Your goals, with all earlier ones, and which offer of new goals you dismissed",
         "What you entered to calculate your goals, such as your sex, age, height and activity",
         "Your diary, with all the food you logged",
         "Your weights and your target weight",

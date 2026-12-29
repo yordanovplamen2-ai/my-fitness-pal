@@ -83,7 +83,13 @@ describe('the goal wizard', () => {
     expect(await save(user, ANSWERS)).toBe(204);
 
     expect(await db.select().from(goals)).toEqual([
-      { userId: user.userId, startsOn: TODAY, ...GOALS, calculationWeight: 80.4 },
+      {
+        userId: user.userId,
+        startsOn: TODAY,
+        ...GOALS,
+        calculationWeight: 80.4,
+        dismissedOfferWeight: null,
+      },
     ]);
     expect(await db.select().from(profiles)).toEqual([
       { userId: user.userId, answeredOn: TODAY, ...PROFILE },

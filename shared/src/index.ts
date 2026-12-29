@@ -29,6 +29,7 @@ export {
   localDay,
   weekOf,
   yearAround,
+  yearsBetween,
 } from './day';
 export { type Assumption, type DraftAmount, fitAmount, VOLUME_UNITS } from './described-amount';
 export {
@@ -81,6 +82,17 @@ export {
   type UsdaFood,
 } from './food';
 export {
+  type AnswerGoalOfferRequest,
+  type CalculatedBefore,
+  findGoalOffer,
+  type GoalOffer,
+  type GoalOfferResponse,
+  isOfferDismissed,
+  isSameGoals,
+  type ShownOffer,
+  toShownOffer,
+} from './goal-offer';
+export {
   type Activity,
   ADULT_ACTIVITIES,
   ADULT_AGE,
@@ -89,6 +101,7 @@ export {
   type CalculatedGoals,
   calculateGoals,
   canLoseWeight,
+  effectOfRaise,
   FAT_PERCENTAGE,
   type GoalWizardResponse,
   isWizardAnswers,

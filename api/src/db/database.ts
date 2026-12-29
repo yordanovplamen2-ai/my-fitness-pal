@@ -23,3 +23,5 @@ export function openDatabase(url: string) {
 }
 
 export type Database = ReturnType<typeof openDatabase>;
+
+export type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0];

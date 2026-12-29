@@ -11,6 +11,7 @@ import {
 import { FormsModule } from '@angular/forms';
 import {
   firstTrendDay,
+  type GoalOffer,
   localDay,
   type Period,
   PERIODS,
@@ -27,12 +28,20 @@ import { CurrentDay } from '../core/current-day';
 import { DayNames } from '../core/day-names';
 import { injectRetry } from '../core/inject-retry';
 import { LoadError } from '../core/load-error';
+import { signalPerUser } from '../core/signal-per-user';
+import { GoalsApiService } from '../goals/goals-api.service';
 import { SessionService } from '../session/session.service';
 import { Averages } from './averages';
+import { GoalOfferCard } from './goal-offer-card';
 import { TargetForm } from './target-form';
 import { WeightChart } from './weight-chart';
 import { WeightForm } from './weight-form';
 import { type Store, WeightsApiService } from './weights-api.service';
+
+/** The weights, and the offer to recalculate the goals because of them. */
+interface Loaded extends WeightsResponse {
+  readonly offer: GoalOffer | null;
+}
 
 /**
  * Shows the user's weight trend and averages in a period, and logs weights.
@@ -43,6 +52,7 @@ import { type Store, WeightsApiService } from './weights-api.service';
     Averages,
     Card,
     FormsModule,
+    GoalOfferCard,
     LoadError,
     RadioButton,
     Skeleton,
@@ -57,6 +67,7 @@ import { type Store, WeightsApiService } from './weights-api.service';
 })
 export class Progress {
   private readonly api = inject(WeightsApiService);
+  private readonly goalsApi = inject(GoalsApiService);
   private readonly session = inject(SessionService);
   private readonly today = inject(CurrentDay).day;
   private readonly title = viewChild<ElementRef<HTMLElement>>('heading');
@@ -112,6 +123,15 @@ export class Progress {
     }
   };
 
+  /** Like {@link store}, and finds out whether there is an offer now, so that both show together. */
+  protected readonly storeWeight: Store = async (send, isDone) => {
+    await this.store(send, isDone);
+    await this.refreshOffer();
+  };
+
+  /** Tells a screen reader about an offer that appeared after a weight was saved. */
+  protected readonly announcesOffer = signalPerUser(false);
+
   protected showSaved(weight: Weight): void {
     this.replaceDay(weight.day, weight);
   }
@@ -124,8 +144,13 @@ export class Progress {
     this.loaded.update((loaded) => loaded && { ...loaded, targetWeight });
   }
 
+  protected removeOffer(): void {
+    this.loaded.update((loaded) => loaded && { ...loaded, offer: null });
+    this.announcesOffer.set(false);
+  }
+
   /** Loads what is stored without hiding the page. When that fails, the page stays as it is. */
-  private async refresh(): Promise<WeightsResponse | null> {
+  protected async refresh(): Promise<Loaded | null> {
     const shown = this.loaded.value();
     const stored = await this.load().catch(() => null);
     // Another user can have signed in meanwhile, here or in another tab.
@@ -140,8 +165,28 @@ export class Progress {
     return stored;
   }
 
-  private load(): Promise<WeightsResponse> {
-    return this.api.getWeights(firstTrendDay(localDay(new Date())));
+  private async load(): Promise<Loaded> {
+    const [weights, offer] = await Promise.all([
+      this.api.getWeights(firstTrendDay(localDay(new Date()))),
+      this.loadOffer(),
+    ]);
+    return { ...weights, offer };
+  }
+
+  /** Loads the offer. When that fails, there is none, because the rest of the page works without. */
+  private async loadOffer(): Promise<GoalOffer | null> {
+    const response = await this.goalsApi.getOffer().catch(() => null);
+    return response?.userId === this.session.userId() ? (response?.offer ?? null) : null;
+  }
+
+  private async refreshOffer(): Promise<void> {
+    const shown = this.loaded.value()?.offer;
+    const offer = await this.loadOffer();
+    // The user can have answered it meanwhile, or another one can have signed in.
+    if (this.loaded.hasValue() && this.loaded.value().offer === shown) {
+      this.loaded.set({ ...this.loaded.value(), offer });
+      this.announcesOffer.set(offer !== null);
+    }
   }
 
   /** Shows the weights without the one of a day, or with another one instead. */
