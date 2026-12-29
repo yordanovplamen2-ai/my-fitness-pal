@@ -175,7 +175,7 @@ describe('Settings', () => {
         'Your diary, with all the food you logged',
         'The foods you added and did not share, with your corrected copies',
         'Your settings',
-        'How often you used the larger food database within an hour',
+        'How often you looked something up in other food databases within an hour',
         'Your sign-ins on all devices',
       ]);
       expect(text?.textContent).toContain('Foods that you shared with everyone stay for others');

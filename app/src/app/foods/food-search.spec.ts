@@ -15,6 +15,7 @@ function createFood(name: string, changes: Partial<FoundFood> = {}): FoundFood {
     id: name,
     addedBy: null,
     barcode: null,
+    fromOpenFoodFacts: false,
     name,
     calories: 89,
     protein: 1.09,

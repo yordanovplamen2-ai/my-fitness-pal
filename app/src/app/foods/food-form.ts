@@ -22,6 +22,7 @@ import {
   FOOD_LIMITS,
   type FoodDetails,
   type FoundFood,
+  type IncompleteProduct,
   isShopBarcode,
   MACROS,
   MAX_MY_FOODS,
@@ -37,6 +38,7 @@ import { Checkbox } from 'primeng/checkbox';
 import { Message } from 'primeng/message';
 import { SessionService } from '../session/session.service';
 import { FoodFormField } from './food-form-field';
+import { OpenFoodFactsCredit } from './open-food-facts-credit';
 import { MyFoodsApiService } from './my-foods-api.service';
 
 const REQUIRED_NUTRIENTS = ['calories', ...MACROS] as const;
@@ -59,6 +61,9 @@ interface Attempt {
   readonly content: string;
 }
 
+/** What the form can start with. */
+type Start = Pick<FoodDetails, 'name' | 'servings'> & IncompleteProduct['nutrients'];
+
 type Problem = 'failed' | 'changedElsewhere' | 'gone' | 'tooMany' | 'barcodeTaken';
 
 /**
@@ -73,6 +78,7 @@ type Problem = 'failed' | 'changedElsewhere' | 'gone' | 'tooMany' | 'barcodeTake
     FoodFormField,
     FormsModule,
     Message,
+    OpenFoodFactsCredit,
     TranslocoDirective,
   ],
   templateUrl: './food-form.html',
@@ -98,6 +104,8 @@ export class FoodForm {
   readonly startName = input('');
   /** The barcode of a new product, which is shared unless the user unticks it. */
   readonly barcode = input<string | null>(null);
+  /** What Open Food Facts knows of the new product with {@link barcode}, to start with. */
+  readonly product = input<IncompleteProduct | null>(null);
 
   readonly saved = output<MyFood>();
   readonly cancelled = output();
@@ -120,9 +128,13 @@ export class FoodForm {
   });
 
   /** What the form starts with, or `null` for an empty one. */
-  private readonly start = computed<FoodDetails | null>(() => {
-    const original = this.original();
-    return this.food() ?? (original && fitFood(original));
+  private readonly start = computed<Start | null>(() => {
+    const [original, product] = [this.original(), this.product()];
+    return (
+      this.food() ??
+      (original && fitFood(original)) ??
+      (product && { name: product.name, servings: product.servings, ...product.nutrients })
+    );
   });
   protected readonly name = linkedSignal(() => this.start()?.name ?? this.startName());
   /** What was typed for each nutrient. */
@@ -150,6 +162,11 @@ export class FoodForm {
   protected readonly hasShopBarcode = computed(() => {
     const barcode = this.foodBarcode();
     return barcode !== null && isShopBarcode(barcode);
+  });
+  /** Whether some values come from Open Food Facts, also when the user changed them. */
+  protected readonly fromOpenFoodFacts = computed(() => {
+    const known = this.food() ?? this.original();
+    return known ? known.fromOpenFoodFacts : this.product() !== null;
   });
   protected readonly shared = linkedSignal(
     () =>
@@ -264,6 +281,7 @@ export class FoodForm {
         shared: this.shared(),
         copyOf: this.original()?.id ?? null,
         barcode: this.foodBarcode(),
+        fromOpenFoodFacts: this.fromOpenFoodFacts(),
       };
       const stored = await this.api.saveFood(
         user,

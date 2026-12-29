@@ -17,13 +17,14 @@ import { SelectedDay } from '../core/selected-day';
 import { EntriesApiService } from '../diary/entries-api.service';
 import { EntryDialog, type EntryValues } from '../diary/entry-dialog';
 import type { LoggableFood } from './food-list';
+import { OpenFoodFactsCredit } from './open-food-facts-credit';
 
 /**
  * Asks for the amount and the meal of a food, and logs it.
  */
 @Component({
   selector: 'app-add-food',
-  imports: [Button, EntryDialog, TranslocoDirective],
+  imports: [Button, EntryDialog, OpenFoodFactsCredit, TranslocoDirective],
   templateUrl: './add-food.html',
   styleUrl: './add-food.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -49,6 +50,11 @@ export class AddFood {
     const food = this.dialog()?.food();
     const isGone = this.problem() === 'addFood.gone';
     return food && !isGone && 'addedBy' in food && food.addedBy !== 'me' ? food : null;
+  });
+  /** The food in the dialog, when some of its values come from Open Food Facts. */
+  protected readonly fromOpenFoodFacts = computed(() => {
+    const food = this.dialog()?.food();
+    return food && 'fromOpenFoodFacts' in food && food.fromOpenFoodFacts ? food : null;
   });
   protected readonly saving = computed(() => !!this.dialog()?.saving());
 

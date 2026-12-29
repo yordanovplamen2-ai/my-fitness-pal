@@ -6,7 +6,7 @@ import { requireEnv } from '../src/env';
 const db = openDatabase(requireEnv('DATABASE_URL'));
 
 // Only add a table here if none of its rows say anything about a user.
-const WITHOUT_USER_DATA = ['messages'];
+const WITHOUT_USER_DATA = ['messages', 'product_lookups'];
 
 /**
  * Finds the tables whose rows can stay behind when their user is deleted.

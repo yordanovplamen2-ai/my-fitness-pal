@@ -1,0 +1,241 @@
+import {
+  checkFood,
+  cleanName,
+  expectedCalories,
+  FOOD_LIMITS,
+  type FoodDetails,
+  type IncompleteProduct,
+  MACROS,
+  type Nutrients,
+  roundTo,
+  type Serving,
+} from '@calorie-tracker/shared';
+import { removeAccents } from './query-words';
+import { saltInSodium } from './read-usda-food';
+
+const KJ_PER_KCAL = 4.184;
+const MAX_OTHER_NAMES_LENGTH = 500;
+
+/** Values from a label. The others are estimates, and we don't take an estimate for a fact. */
+const LABEL_SOURCES = ['packaging', 'manufacturer'];
+
+/** An amount with its unit at the end of a serving's name, such as "(30 g)". */
+const AMOUNT_AT_END =
+  /[\s([]*\d+(?:[.,]\d+)?\s*(?:g|gr|gram|grams|ml|cl|l|г|гр|грама|мл|л)[.)\]\s]*$/i;
+
+/** The fields that we ask Open Food Facts for. */
+export const PRODUCT_FIELDS = [
+  'code',
+  'product_type',
+  'product_name_bg',
+  'product_name_en',
+  'product_name',
+  'brands',
+  'serving_size',
+  'serving_quantity',
+  'serving_quantity_unit',
+  'nutrition',
+] as const;
+
+/**
+ * What we read of a product at Open Food Facts (product schema 1004). Volunteers enter it, so that
+ * anything can be missing or be of another type.
+ */
+export type ProductAnswer = Readonly<Partial<Record<(typeof PRODUCT_FIELDS)[number], unknown>>>;
+
+/** A product from Open Food Facts: one to save, or what is known of it. */
+export type ReadProduct =
+  | { readonly food: FoodDetails; readonly otherNames: string }
+  | { readonly food: null; readonly incomplete: IncompleteProduct };
+
+/** Nutrients that can each be unknown. */
+type KnownNutrients = Record<keyof Nutrients, number | null>;
+
+/**
+ * Converts a product from Open Food Facts to ours, per 100 g.
+ *
+ * Drinks have their values per 100 ml. We count 1 ml as 1 g, so that they are right when the user
+ * enters millilitres as grams.
+ *
+ * @param answer - The product.
+ * @returns The product to save, or what is known when it has no name, calories or macros, or when
+ *   its calories don't fit its macros. It is `null` when nothing is known. A nutrient that is
+ *   missing, estimated or not possible is `null`.
+ */
+export function readProduct(answer: ProductAnswer): ReadProduct | null {
+  const name = readName(answer);
+  const nutrients = readNutrients(answer);
+  const servings = readServings(answer);
+  if (!name && Object.values(nutrients).every((amount) => amount === null)) {
+    return null;
+  }
+  const { food } = checkFood({ name, ...nutrients, servings });
+  // Everyone would find it, so a user checks values that don't fit together.
+  return food && expectedCalories(food) === null
+    ? { food, otherNames: readOtherNames(answer, food.name) }
+    : { food: null, incomplete: { name, nutrients, servings } };
+}
+
+/** Prefers Bulgarian, then English, then the product's own language. The brand comes last. */
+function readName(answer: ProductAnswer): string {
+  const names = readNames(answer);
+  const brands = readBrands(answer);
+  const max = FOOD_LIMITS.nameLength;
+  const name = names.at(0) ?? brands.at(0) ?? '';
+  const isNamed = brands.some((brand) => name.toLowerCase().includes(brand.toLowerCase()));
+  const full = isNamed || brands.length === 0 ? name : `${name}, ${brands[0]}`;
+  return cut(full.length > max ? name : full, max);
+}
+
+/** More words to find it by: its names in other languages, and all without accents. */
+function readOtherNames(answer: ProductAnswer, name: string): string {
+  const others = [...readNames(answer), ...readBrands(answer)].filter(
+    (other) => !name.includes(other),
+  );
+  const plain = [name, ...others]
+    .map((other) => other.toLowerCase())
+    .filter((lower) => removeAccents(lower) !== lower)
+    .map(removeAccents);
+  return cut([...new Set([...others, ...plain])].join('; '), MAX_OTHER_NAMES_LENGTH);
+}
+
+function readNames({ product_name_bg, product_name_en, product_name }: ProductAnswer): string[] {
+  return [product_name_bg, product_name_en, product_name].map(readText).filter(hasWord);
+}
+
+function readBrands({ brands }: ProductAnswer): string[] {
+  return readText(brands)
+    .split(',')
+    .map((brand) => brand.trim())
+    .filter(hasWord);
+}
+
+function readNutrients({ nutrition }: ProductAnswer): KnownNutrients {
+  // It has the values of all sources in g, kcal and kJ, also those that are given per serving.
+  const set = readObject(readObject(nutrition).aggregated_set);
+  // Those of a prepared product, such as a soup, don't fit what is in the package.
+  const isUsable =
+    (set.per === '100g' || set.per === '100ml') &&
+    (set.preparation === undefined || set.preparation === 'as_sold');
+  const known = isUsable ? readObject(set.nutrients) : {};
+  const grams = (name: string, max: number = FOOD_LIMITS.nutrientGrams) =>
+    readAmount(known[name], 'g', max);
+  const sodium = grams('sodium');
+  const nutrients: KnownNutrients = {
+    calories: null,
+    protein: grams('proteins'),
+    carbs: grams('carbohydrates') ?? grams('carbohydrates-total'),
+    fat: grams('fat'),
+    fibre: grams('fiber'),
+    sugar: grams('sugars'),
+    saturatedFat: grams('saturated-fat'),
+    salt: grams('salt') ?? (sodium === null ? null : round(saltInSodium(sodium))),
+  };
+  nutrients.calories = readCalories(known, nutrients);
+  // The name and servings are checked elsewhere.
+  const { problems } = checkFood({ name: 'any', ...nutrients, servings: [] });
+  for (const name of Object.keys(nutrients) as (keyof Nutrients)[]) {
+    const isMacro = (MACROS as readonly string[]).includes(name);
+    if (problems[name] || (isMacro && problems.macros)) {
+      nutrients[name] = null;
+    }
+  }
+  return nutrients;
+}
+
+/** Takes the kcal, or the kJ when only these are given or only these fit the macros. */
+function readCalories(
+  known: Readonly<Record<string, unknown>>,
+  { protein, carbs, fat, fibre }: KnownNutrients,
+): number | null {
+  const kcal = readAmount(known['energy-kcal'], 'kcal', FOOD_LIMITS.calories);
+  const kj = readAmount(known['energy-kj'], 'kJ', FOOD_LIMITS.calories * KJ_PER_KCAL);
+  const inKcal = kj === null ? null : Math.round(kj / KJ_PER_KCAL);
+  const all = [kcal, inKcal].filter((calories) => calories !== null);
+  const fitting =
+    protein === null || carbs === null || fat === null
+      ? undefined
+      : all.find((calories) => expectedCalories({ calories, protein, carbs, fat, fibre }) === null);
+  return fitting ?? all.at(0) ?? null;
+}
+
+/** Reads an amount from a label. Ones that they calculated or estimated are unknown. */
+function readAmount(nutrient: unknown, wantedUnit: string, max: number): number | null {
+  const { value, unit, source, modifier } = readObject(nutrient);
+  const amount = readNumber(value);
+  const isKnown =
+    amount !== null &&
+    unit === wantedUnit &&
+    LABEL_SOURCES.includes(String(source)) &&
+    // "< 0.5" is close enough, and "> 5" could be anything.
+    !String(modifier).startsWith('>') &&
+    amount <= max;
+  return isKnown ? round(amount) : null;
+}
+
+function readServings(answer: ProductAnswer): Serving[] {
+  const { serving_size, serving_quantity, serving_quantity_unit, nutrition } = answer;
+  const servings: Serving[] = [];
+  const isLiquid = readObject(readObject(nutrition).aggregated_set).per === '100ml';
+  const grams = roundTo(readNumber(serving_quantity) ?? 0, FOOD_LIMITS.servingDecimals);
+  if (
+    grams >= FOOD_LIMITS.minServingGrams &&
+    grams <= FOOD_LIMITS.maxServingGrams &&
+    (serving_quantity_unit === 'g' || serving_quantity_unit === 'ml')
+  ) {
+    const text = readText(serving_size)
+      .replace(AMOUNT_AT_END, '')
+      .replace(/^1 (?=\p{L})/u, '');
+    const name = cut(text, FOOD_LIMITS.servingNameLength);
+    servings.push({ name: /\p{L}/u.test(name) ? name : 'serving', grams });
+  }
+  // Shows that 1 ml counts as 1 g.
+  if (isLiquid && servings.every(({ name }) => name !== '100 ml')) {
+    servings.push({ name: '100 ml', grams: 100 });
+  }
+  return servings;
+}
+
+/** Reads a number that is not negative, also from a text. */
+function readNumber(value: unknown): number | null {
+  const number =
+    typeof value === 'string' && /^\s*\d+([.,]\d+)?\s*$/.test(value)
+      ? Number(value.replace(',', '.'))
+      : value;
+  return typeof number === 'number' && Number.isFinite(number) && number >= 0 ? number : null;
+}
+
+function readObject(value: unknown): Readonly<Record<string, unknown>> {
+  return typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {};
+}
+
+/** Reads a text on one line. Open Food Facts stores some characters as HTML does. */
+function readText(value: unknown): string {
+  if (typeof value !== 'string') {
+    return '';
+  }
+  const text = value
+    .replace(/&(quot|lt|gt|apos|#0?39);/g, (_, code: string) => HTML_CHARACTERS[code] ?? "'")
+    .replace(/&amp;/g, '&')
+    .replace(/[\p{Cc}\p{Cs}]/gu, ' ');
+  return cleanName(text);
+}
+
+const HTML_CHARACTERS: Readonly<Record<string, string>> = { quot: '"', lt: '<', gt: '>' };
+
+/** Without a letter or digit, no search finds it. */
+function hasWord(text: string): boolean {
+  return /[\p{L}\p{N}]/u.test(text);
+}
+
+/** Shortens a text without leaving half a character at the end. */
+function cut(text: string, maxLength: number): string {
+  return text
+    .slice(0, maxLength)
+    .replace(/\p{Cs}$/u, '')
+    .trim();
+}
+
+function round(amount: number): number {
+  return roundTo(amount, FOOD_LIMITS.nutrientDecimals);
+}

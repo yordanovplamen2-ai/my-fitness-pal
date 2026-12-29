@@ -3,6 +3,9 @@
   @if (foodBarcode(); as barcode) {
     <p data-testid="food-barcode">{{ t('foodForm.barcode', { barcode }) }}</p>
   }
+  @if (fromOpenFoodFacts()) {
+    <app-open-food-facts-credit class="credit" [barcode]="foodBarcode()" />
+  }
   <app-food-form-field
     fieldId="food-name"
     [label]="t('foodForm.name')"
@@ -165,7 +168,12 @@
         <p-checkbox name="food-shared" inputId="food-shared" [binary]="true" [(ngModel)]="shared" />
         <label for="food-shared">{{ t('foodForm.shared') }}</label>
       </div>
-      <p id="share-hint">{{ t('foodForm.sharedHint') }}</p>
+      <div id="share-hint">
+        <p>{{ t('foodForm.sharedHint') }}</p>
+        @if (fromOpenFoodFacts()) {
+          <p data-testid="shared-licence">{{ t('foodForm.sharedLicence') }}</p>
+        }
+      </div>
     </fieldset>
   }
   <div class="result" aria-live="polite">

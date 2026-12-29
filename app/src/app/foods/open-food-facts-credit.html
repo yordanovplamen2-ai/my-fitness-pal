@@ -1,0 +1,16 @@
+<p *transloco="let t" data-testid="open-food-facts">
+  {{ t('openFoodFacts.from') }}
+  <!-- Without the referrer, so that they don't learn which page it was. -->
+  <a [href]="address()" target="_blank" rel="noopener noreferrer">Open Food Facts</a
+  >{{ t('openFoodFacts.licence') }}
+  <a
+    href="https://opendatacommons.org/licenses/odbl/1-0/"
+    target="_blank"
+    rel="noopener noreferrer"
+    >{{ t('openFoodFacts.licenceName') }}</a>.
+  @if (withList()) {
+    <a href="/api/foods/open-food-facts" download data-testid="open-food-facts-list">{{
+      t('openFoodFacts.download')
+    }}</a>
+  }
+</p>

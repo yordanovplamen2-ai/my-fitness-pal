@@ -39,6 +39,16 @@ export interface FoundFood extends Food {
   readonly addedBy: 'me' | 'other' | null;
   /** As `parseBarcode` returns it, or `null` for a food without one. */
   readonly barcode: string | null;
+  /** Whether some of its values come from Open Food Facts, which has to be credited then. */
+  readonly fromOpenFoodFacts: boolean;
+}
+
+/** What Open Food Facts knows of a product that can't be saved without the user, per 100 g. */
+export interface IncompleteProduct extends Pick<Food, 'servings'> {
+  /** Empty when unknown. */
+  readonly name: string;
+  /** Each one is `null` when it is unknown or not possible. */
+  readonly nutrients: Readonly<Record<keyof Nutrients, number | null>>;
 }
 
 /** The answer to `POST /api/foods/search`: the best matches first. */
@@ -57,8 +67,15 @@ export interface FindBarcodeRequest {
 
 /** The answer to `POST /api/foods/find-barcode`. */
 export interface FindBarcodeResponse {
-  /** The product, the user's own before a shared one, or `null` when the user can see none. */
+  /**
+   * The product: the user's own before one for everyone, or one that was just found at Open Food
+   * Facts. It is `null` when there is none.
+   */
   readonly food: FoundFood | null;
+  /** What Open Food Facts knows of the product, when it lacks something or its values don't fit. */
+  readonly incomplete: IncompleteProduct | null;
+  /** Whether Open Food Facts could not be asked, so that it may have the product. */
+  readonly lookupFailed: boolean;
 }
 
 /** A food from USDA FoodData Central, which our database may not have yet. */

@@ -54,6 +54,7 @@ describe('searching foods', () => {
       id: expect.any(String) as string,
       addedBy: null,
       barcode: null,
+      fromOpenFoodFacts: false,
       name: 'Banana',
       calories: 89,
       protein: 1.09,

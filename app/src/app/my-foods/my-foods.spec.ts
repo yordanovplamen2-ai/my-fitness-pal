@@ -24,6 +24,7 @@ const BANITSA: MyFood = {
   shared: false,
   copyOf: null,
   barcode: null,
+  fromOpenFoodFacts: false,
 };
 
 describe('MyFoods', () => {
@@ -187,6 +188,7 @@ describe('MyFoods', () => {
         servings: [{ name: 'spoon', grams: 15.5 }],
         shared: false,
         copyOf: null,
+        fromOpenFoodFacts: false,
         barcode: null,
       });
       answer(request);

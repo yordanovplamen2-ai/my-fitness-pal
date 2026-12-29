@@ -21,4 +21,7 @@
       />
     </div>
   }
+  @if (fromOpenFoodFacts(); as food) {
+    <app-open-food-facts-credit [barcode]="food.barcode" />
+  }
 </app-entry-dialog>

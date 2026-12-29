@@ -90,6 +90,8 @@ describe('signing in', () => {
         preselect_meal: true,
         usda_lookups: 0,
         usda_lookups_since: null,
+        product_lookups: 0,
+        product_lookups_since: null,
       },
     ]);
   });

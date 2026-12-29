@@ -16,6 +16,10 @@ _Avoid_: Basic food, common food
 A packaged food identified by a barcode.
 _Avoid_: Branded food
 
+**Lookup**:
+Asking Open Food Facts for a product that our database lacks. What it finds is saved for everyone.
+_Avoid_: Fetch, import
+
 **Shop barcode**:
 A barcode that a shop gives out itself, which can mean something else in another shop. A product with one can't be shared.
 _Avoid_: Internal barcode, store code

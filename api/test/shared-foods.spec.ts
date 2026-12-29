@@ -83,7 +83,7 @@ describe('a shared food', () => {
     expect(food.shared).toBe(true);
     for (const query of ['banitsa', 'banits', 'banitza']) {
       expect(await search(boris, query)).toEqual([
-        { id: food.id, addedBy: 'other', barcode: null, ...BANITSA },
+        { id: food.id, addedBy: 'other', barcode: null, fromOpenFoodFacts: false, ...BANITSA },
       ]);
     }
     expect((await search(ana, 'banitsa'))[0].addedBy).toBe('me');
@@ -189,7 +189,9 @@ describe('a shared food', () => {
       )
     ).rows;
 
-    expect(definition).toMatch(/WHERE \(+is_generic OR is_from_usda OR is_shared\)+$/);
+    expect(definition).toMatch(
+      /WHERE \(+is_generic OR is_from_usda OR is_shared OR \(+is_from_open_food_facts AND \(owner_id IS NULL\)+$/,
+    );
   });
 });
 
@@ -406,7 +408,7 @@ describe('deleting an account', () => {
     const again = await start('ana');
     expect(await list(again)).toEqual([]);
     expect(await search(again, 'banitsa')).toEqual([
-      { id: shared.id, addedBy: 'other', barcode: null, ...BANITSA },
+      { id: shared.id, addedBy: 'other', barcode: null, fromOpenFoodFacts: false, ...BANITSA },
     ]);
   });
 

@@ -83,6 +83,9 @@
             </button>
           }
         </div>
+        @if (shown.entries.length > 0) {
+          <app-open-food-facts-credit />
+        }
       } @else {
         <div role="status" [attr.aria-label]="t('app.loading')">
           <p-skeleton height="12rem" />

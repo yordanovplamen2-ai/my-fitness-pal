@@ -76,6 +76,39 @@ describe('Scan a barcode', () => {
     TodaySteps.getCard('dinner').should('contain.text', '80 kcal');
   });
 
+  it('should find a product at Open Food Facts', { viewportWidth: 360 }, () => {
+    const [known, halfKnown] = [ScanSteps.createBarcode('381'), ScanSteps.createBarcode('382')];
+    // Given a product that only Open Food Facts has
+    WelcomeSteps.visit();
+    SessionSteps.startSignIn();
+    SessionSteps.signInAtGoogle(SessionSteps.createEmail());
+    ConsentSteps.agree();
+    TodaySteps.getTitle().should('be.visible');
+    ScanSteps.showToCamera(ScanSteps.drawEan13(known));
+    // When I scan it
+    ScanSteps.open();
+    // Then I can log it right away, and see where it comes from
+    ScanSteps.getStatus().should('have.text', `Barcode ${known}: Looked up ${known}`);
+    EntryDialogSteps.getCalories().should('contain.text', '80 kcal');
+    ScanSteps.getProductCredit().should('contain.text', 'Open Food Facts');
+    ApplicationSteps.expectNoSidewaysScrolling();
+    EntryDialogSteps.chooseMeal('lunch');
+    EntryDialogSteps.submit();
+    UndoNoticeSteps.getNotice().should('contain.text', `Added to Lunch: Looked up ${known}`);
+    // When it has a product without calories and fat
+    ScanSteps.type(halfKnown);
+    // Then the form starts with what it knows
+    ScanSteps.getStatus().should('contain.text', `Open Food Facts knows barcode ${halfKnown}`);
+    ScanSteps.getProductCredit().should('be.visible');
+    MyFoodsSteps.getField('name').should('have.value', `Half known ${halfKnown}`);
+    MyFoodsSteps.getField('protein').should('have.value', '2');
+    MyFoodsSteps.getField('calories').should('have.value', '');
+    ApplicationSteps.expectNoSidewaysScrolling();
+    MyFoodsSteps.enterNutrients('80', '2', '12', '2.5');
+    MyFoodsSteps.save();
+    EntryDialogSteps.getCalories().should('contain.text', '80 kcal');
+  });
+
   it('should read all types of barcodes', () => {
     WelcomeSteps.visit();
     SessionSteps.startSignIn();

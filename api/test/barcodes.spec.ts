@@ -62,6 +62,7 @@ describe('finding a barcode', () => {
       id: food.id,
       addedBy: 'other',
       barcode: BARCODE,
+      fromOpenFoodFacts: false,
       ...BANITSA,
     });
     expect((await log(boris, food.id)).status).toBe(200);
