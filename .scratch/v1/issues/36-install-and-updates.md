@@ -68,7 +68,14 @@ Checked on the test site on 2026-12-29, after the merge of pull request 48 (2c34
 - The privacy page opened offline with the notice, and the notice went away with the connection.
 - `/api/auth/google` leads to Google. The commit is in the app. The log of the run shows no address of the database.
 
-A browser test can fail because Chrome downloads its spelling dictionary from `gvt1.com`. It happened once in `older-app`, and passed when run again.
+The spelling dictionary, which made a browser test fail once in `older-app`:
+
+- Electron, the browser of the tests, downloads it from `gvt1.com` a few seconds after it starts with a new profile, also without any typing.
+- `spellcheck: false` in Cypress's launch options, another locale and `--disable-spell-checking` did not stop it. So the check for foreign requests overlooks exactly this file, and still blocks it. The server's name changes, so any one of `gvt1.com` counts.
+- Tried: another address of `gvt1.com`, and the same path on another host, still fail the check.
+- A new version of the dictionary fails the check again. Its name is in `app/cypress/support/foreign-requests.ts`.
+
+With the app open and the database stopped, Today and Progress say that they could not be loaded, and nothing says "You're offline", also after 13 seconds and after opening the app again. "Try again" works once the database is back. Checked locally on 2026-12-29.
 
 For ticket 37:
 

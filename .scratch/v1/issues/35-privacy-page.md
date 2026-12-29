@@ -88,7 +88,16 @@ Checked by hand on 2026-12-29, locally with the fake Google in desktop Chrome at
 
 Found while checking:
 
-- Someone who signs in but does not agree has an account with their Google account ID and email, and can only sign out. To delete it, they have to agree first, or say that they are under 14. The page says so.
+- Someone who signs in but does not agree has an account with their Google account ID and email, and could only sign out. The consent step now has "Delete account", see below.
+
+"Delete account" in the consent step, approved by the user:
+
+- **Place:** a plain button below "Continue", under a line and a sentence of its own.
+- **Confirmation:** the one of Settings, in `app/src/app/account`. Without consent it lists only the email, the Google account ID and the sign-ins. Data that is stored before consent has to be added to `settings.deleteAccount.removedWithoutConsent`, too.
+- **"Under 14":** hides the button, because that answer has its own.
+- **Users who agreed:** they don't see the step again, because nothing takes back the consent but deleting the account. A tab that still shows it can't delete the account: the app sends whether the user had agreed, and the API answers 409.
+- **While deleting:** the rest of the step is locked, because Escape can close the confirmation.
+- **Checked by hand** on 2026-12-29, locally with the fake Google in desktop Chrome at 360 px: in English in light and Bulgarian in dark, with Escape and Enter, and with the database stopped, which kept the account and the answers. The first page afterwards is the same as after deleting in Settings.
 
 For later tickets:
 
@@ -105,7 +114,7 @@ Left for the user:
 - [ ] Enter the address as `CONTACT_EMAIL` in `shared/src/contact.ts`. Then tick the criterion about the contact.
 - [ ] If a service reads or answers the messages, the page has to name it, and say what it gets. Add it under `privacy.processors` in `app/src/i18n/en.json` and `bg.json`. The same goes for the provider of the mailbox.
 - [ ] Decide whether the page should name who runs the app. It only says "the developer".
-- [ ] Decide whether the consent step should get a button that deletes the account.
+- [x] Decide whether the consent step should get a button that deletes the account. It has one.
 - [ ] In the Neon console, check that both projects are still on the free plan, in Frankfurt and without snapshots. The live one was only checked in ticket 04's notes.
 - [ ] Read the Bulgarian texts under `privacy` in `app/src/i18n/bg.json`. The least certain ones:
   - "анализи на поведението и проследяване" for "analytics or trackers"
