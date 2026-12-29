@@ -12,6 +12,7 @@ const BANANA: FoundFood = {
   id: 'banana-id',
   addedBy: null,
   barcode: null,
+  fromOpenFoodFacts: false,
   name: 'Banana',
   calories: 89,
   protein: 1.09,

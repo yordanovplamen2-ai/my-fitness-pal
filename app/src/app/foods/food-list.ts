@@ -33,7 +33,10 @@ export class FoodList {
 /** Finds the key of the text that says who added a food, or who can see it. */
 function describeOrigin(food: LoggableFood): string | null {
   if ('addedBy' in food) {
-    return food.addedBy && { me: 'foods.addedByMe', other: 'foods.addedByUser' }[food.addedBy];
+    if (food.addedBy) {
+      return { me: 'foods.addedByMe', other: 'foods.addedByUser' }[food.addedBy];
+    }
+    return food.fromOpenFoodFacts ? 'foods.fromOpenFoodFacts' : null;
   }
   if ('copyOf' in food && food.copyOf) {
     return 'foods.copy';

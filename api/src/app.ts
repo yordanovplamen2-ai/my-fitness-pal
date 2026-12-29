@@ -17,6 +17,7 @@ import { createEntriesRoutes } from './entries/entries';
 import { logError } from './errors';
 import { createFoodsRoutes } from './foods/foods';
 import { createMyFoodsRoutes } from './foods/my-foods';
+import type { OpenFoodFacts } from './foods/open-food-facts';
 import { type Usda, UsdaError } from './foods/usda';
 import { createGoalsRoutes } from './goals/goals';
 import { createSettingsRoutes } from './settings/settings';
@@ -30,9 +31,16 @@ import { createSettingsRoutes } from './settings/settings';
  * @param site - The running site. When it is closed, only its description and its health can be read.
  * @param google - Google, or `undefined` without credentials. Nobody can sign in then.
  * @param usda - USDA's food database, or `undefined` without a key. Only our own foods are found then.
+ * @param openFoodFacts - Open Food Facts, or `undefined` when unknown barcodes can't be looked up.
  * @returns The Hono app.
  */
-export function createApp(db: Database, site: SiteResponse, google?: Google, usda?: Usda) {
+export function createApp(
+  db: Database,
+  site: SiteResponse,
+  google?: Google,
+  usda?: Usda,
+  openFoodFacts?: OpenFoodFacts,
+) {
   const app = new Hono<UserEnv>();
 
   app.notFound((c) => c.json<ErrorResponse>({ error: 'Not found' }, 404));
@@ -100,7 +108,7 @@ export function createApp(db: Database, site: SiteResponse, google?: Google, usd
 
   app.route('/api', createSettingsRoutes(db));
   app.route('/api', createGoalsRoutes(db));
-  app.route('/api', createFoodsRoutes(db, usda));
+  app.route('/api', createFoodsRoutes(db, usda, openFoodFacts));
   app.route('/api', createMyFoodsRoutes(db));
   app.route('/api', createEntriesRoutes(db, usda));
   app.route('/api', createCopiesRoutes(db));

@@ -97,6 +97,9 @@
         >
         @if (list.length > 0) {
           <app-food-list [foods]="list" [busy]="loaded.isLoading()" (chosen)="open($event)" />
+          @if (hasOpenFoodFacts()) {
+            <app-open-food-facts-credit />
+          }
         }
       }
     } @else {

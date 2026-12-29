@@ -32,6 +32,7 @@ import { DayNote } from '../diary/day-note';
 import { EntriesApiService } from '../diary/entries-api.service';
 import { type DialogFood, EntryDialog, type EntryValues } from '../diary/entry-dialog';
 import { UndoNotice } from '../diary/undo-notice';
+import { OpenFoodFactsCredit } from '../foods/open-food-facts-credit';
 import { NotFound } from '../not-found/not-found';
 import { SessionService } from '../session/session.service';
 
@@ -59,6 +60,7 @@ interface LastChange {
     DayNote,
     EntryDialog,
     LoadError,
+    OpenFoodFactsCredit,
     NotFound,
     RouterLink,
     Skeleton,

@@ -5,6 +5,7 @@ import { provideRouter, Router, withComponentInputBinding } from '@angular/route
 import { RouterTestingHarness } from '@angular/router/testing';
 import type {
   Entry,
+  FindBarcodeResponse,
   FoundFood,
   SaveEntryRequest,
   SaveMyFoodRequest,
@@ -19,6 +20,7 @@ const LYUTENITSA: FoundFood = {
   id: 'lyutenitsa-id',
   addedBy: 'other',
   barcode: BARCODE,
+  fromOpenFoodFacts: false,
   name: 'Lyutenitsa',
   calories: 80,
   protein: 2,
@@ -30,6 +32,9 @@ const LYUTENITSA: FoundFood = {
   salt: null,
   servings: [],
 };
+
+const KNOWN: FindBarcodeResponse = { food: LYUTENITSA, incomplete: null, lookupFailed: false };
+const UNKNOWN: FindBarcodeResponse = { food: null, incomplete: null, lookupFailed: false };
 
 /** A scan that the page started. */
 interface Scan {
@@ -124,9 +129,11 @@ describe('ScanBarcode', () => {
     const request = await expectLookup(BARCODE);
     await settle();
     expect(find('scan-status')?.closest('[role="status"]')).not.toBeNull();
-    expect(text('scan-status')).toBe(`Barcode read: ${BARCODE}. Looking for the product.`);
+    expect(text('scan-status')).toBe(
+      `Barcode read: ${BARCODE}. Looking for the product. This can take a few seconds.`,
+    );
     expect(find('camera')).toBeNull();
-    request.flush({ food: LYUTENITSA });
+    request.flush(KNOWN);
 
     await show('entry-dialog');
     expect(text('amount-calories')).toBe('80 kcal');
@@ -161,7 +168,7 @@ describe('ScanBarcode', () => {
 
   it('should open the form for an unknown barcode, shared unless the user unticks it', async () => {
     scans[0].read(BARCODE);
-    (await expectLookup(BARCODE)).flush({ food: null });
+    (await expectLookup(BARCODE)).flush(UNKNOWN);
 
     await fillForm();
     expect(TestBed.inject(Router).url).toBe('/scan?adding=true');
@@ -190,7 +197,7 @@ describe('ScanBarcode', () => {
 
   it('should keep what was typed when another user shared the product first', async () => {
     scans[0].read(BARCODE);
-    (await expectLookup(BARCODE)).flush({ food: null });
+    (await expectLookup(BARCODE)).flush(UNKNOWN);
     await fillForm();
     click('food-save');
     const first = await expectSave(/my-foods/);
@@ -206,13 +213,87 @@ describe('ScanBarcode', () => {
 
     await show('use-shared');
     click('use-shared');
-    (await expectLookup(BARCODE)).flush({ food: LYUTENITSA });
+    (await expectLookup(BARCODE)).flush(KNOWN);
     await show('entry-dialog');
+  });
+
+  it('should start the form with what Open Food Facts knows', async () => {
+    const [protein, salt] = [14.5, 3];
+    const unknown = { calories: null, carbs: null, fat: null, fibre: null, sugar: null };
+    scans[0].read(BARCODE);
+    (await expectLookup(BARCODE)).flush({
+      ...UNKNOWN,
+      incomplete: {
+        name: 'Sirene',
+        nutrients: { ...unknown, protein, saturatedFat: null, salt },
+        servings: [{ name: 'slice', grams: 50 }],
+      },
+    } satisfies FindBarcodeResponse);
+    await show('food-form');
+
+    const value = (id: string) => (document.getElementById(id) as HTMLInputElement).value;
+    expect(text('scan-status')).toContain('Open Food Facts knows barcode');
+    expect(find('open-food-facts')?.querySelector('a')?.href).toBe(
+      `https://world.openfoodfacts.org/product/${BARCODE}`,
+    );
+    expect(value('food-name')).toBe('Sirene');
+    expect(value('food-protein')).toBe('14.5');
+    expect(value('food-salt')).toBe('3');
+    expect(value('food-calories')).toBe('');
+    expect(value('food-fibre')).toBe('');
+    expect(text('shared-licence')).toContain('Open Database License');
+
+    for (const [name, typed] of Object.entries({ calories: '270', carbs: '2', fat: '22' })) {
+      await type(`food-${name}`, typed);
+    }
+    click('food-save');
+    expect((await expectSave(/my-foods/)).request.body).toMatchObject({
+      name: 'Sirene',
+      calories: 270,
+      fibre: null,
+      salt: 3,
+      servings: [{ name: 'slice', grams: 50 }],
+      barcode: BARCODE,
+      shared: true,
+      fromOpenFoodFacts: true,
+    });
+  });
+
+  it('should open the empty form when Open Food Facts did not answer', async () => {
+    scans[0].read(BARCODE);
+    (await expectLookup(BARCODE)).flush({ ...UNKNOWN, lookupFailed: true });
+    await show('food-form');
+
+    expect(text('scan-status')).toContain("Open Food Facts can't be asked right now");
+    expect(text('food-barcode')).toBe(`Barcode: ${BARCODE}`);
+    expect(find('open-food-facts')).toBeNull();
+    expect(find('shared-licence')).toBeNull();
+  });
+
+  it('should credit Open Food Facts for a product from there, also when correcting it', async () => {
+    expect(text('open-food-facts')).toBe(
+      'Contains information from Open Food Facts, which is made available here under the Open Database License (ODbL).',
+    );
+    scans[0].read(BARCODE);
+    const food = { ...LYUTENITSA, addedBy: null, fromOpenFoodFacts: true };
+    (await expectLookup(BARCODE)).flush({ ...KNOWN, food });
+    await show('entry-dialog');
+
+    const credit = document.querySelector('app-entry-dialog [data-testid="open-food-facts"] a');
+    expect((credit as HTMLAnchorElement).href).toContain(`/product/${BARCODE}`);
+    click('correct-food');
+    await show('food-form');
+    expect(find('open-food-facts')).not.toBeNull();
+    click('food-save');
+    expect((await expectSave(/my-foods/)).request.body).toMatchObject({
+      copyOf: LYUTENITSA.id,
+      fromOpenFoodFacts: true,
+    });
   });
 
   it("should not offer to share a product with a shop's own barcode", async () => {
     scans[0].read('20123451');
-    (await expectLookup('20123451')).flush({ food: null });
+    (await expectLookup('20123451')).flush(UNKNOWN);
     await fillForm();
 
     expect(find('food-shared')).toBeNull();
@@ -226,7 +307,7 @@ describe('ScanBarcode', () => {
 
   it('should start a corrected copy with the barcode of the original', async () => {
     scans[0].read(BARCODE);
-    (await expectLookup(BARCODE)).flush({ food: LYUTENITSA });
+    (await expectLookup(BARCODE)).flush(KNOWN);
     await show('correct-food');
     click('correct-food');
 
@@ -256,7 +337,7 @@ describe('ScanBarcode', () => {
     await vi.waitFor(() => expect(scans).toHaveLength(2));
     await type('typed-barcode', ' 036000 291452 ');
     click('find-barcode');
-    (await expectLookup('0036000291452')).flush({ food: null });
+    (await expectLookup('0036000291452')).flush(UNKNOWN);
     await show('food-form');
     expect(scans[1].signal.aborted).toBe(true);
   });
@@ -317,7 +398,7 @@ describe('ScanBarcode', () => {
 
     click('try-again');
 
-    (await expectLookup(BARCODE)).flush({ food: LYUTENITSA });
+    (await expectLookup(BARCODE)).flush(KNOWN);
     await show('entry-dialog');
   });
 
@@ -327,7 +408,7 @@ describe('ScanBarcode', () => {
     click('start-camera');
     await vi.waitFor(() => expect(scans).toHaveLength(2));
 
-    late.flush({ food: LYUTENITSA });
+    late.flush(KNOWN);
     await settle();
 
     expect(find('entry-dialog')).toBeNull();
@@ -341,11 +422,11 @@ describe('ScanBarcode', () => {
     click('find-barcode');
     const current = await expectLookup('96385074');
 
-    late.flush({ food: LYUTENITSA });
+    late.flush(KNOWN);
     await settle();
     expect(find('entry-dialog')).toBeNull();
 
-    current.flush({ food: null });
+    current.flush(UNKNOWN);
     await show('food-form');
     expect(text('food-barcode')).toBe('Barcode: 96385074');
   });

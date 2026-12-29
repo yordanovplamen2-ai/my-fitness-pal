@@ -1,14 +1,14 @@
-import { and, eq, not, sql } from 'drizzle-orm';
+import { and, eq, not } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import type { Database } from '../db/database';
-import { foods, users } from '../db/schema';
+import { foods } from '../db/schema';
+import { countLookup } from './count-lookup';
 import { fetchUsdaFood, type Usda } from './usda';
 import type { UsdaFoodDetails } from './read-usda-food';
 import { isForEveryone } from './visible-foods';
 
 /** All users share USDA's limit of 1,000 requests per hour, and a search needs two of them. */
 export const MAX_LOOKUPS_PER_HOUR = 30;
-const HOUR_MS = 60 * 60 * 1000;
 
 /**
  * Counts that a user looks something up at USDA.
@@ -19,7 +19,7 @@ const HOUR_MS = 60 * 60 * 1000;
  * @returns USDA.
  * @throws HTTPException without a key, or when the user has looked up too much within an hour.
  */
-export async function countLookup(
+export async function countUsdaLookup(
   db: Database,
   usda: Usda | undefined,
   userId: string,
@@ -27,23 +27,7 @@ export async function countLookup(
   if (!usda) {
     throw new HTTPException(503, { message: 'USDA is not available' });
   }
-  const now = new Date();
-  const hourAgo = new Date(now.getTime() - HOUR_MS).toISOString();
-  const isSameHour = sql`coalesce(${users.usdaLookupsSince} > ${hourAgo}, false)`;
-  // One statement, so that requests at the same time can't pass the limit together.
-  const { rowCount } = await db
-    .update(users)
-    .set({
-      usdaLookups: sql`CASE WHEN ${isSameHour} THEN ${users.usdaLookups} + 1 ELSE 1 END`,
-      usdaLookupsSince: sql`CASE WHEN ${isSameHour} THEN ${users.usdaLookupsSince} ELSE ${now.toISOString()} END`,
-    })
-    .where(
-      and(
-        eq(users.id, userId),
-        sql`(NOT ${isSameHour} OR ${users.usdaLookups} < ${MAX_LOOKUPS_PER_HOUR})`,
-      ),
-    );
-  if (rowCount === 0) {
+  if (!(await countLookup(db, userId, 'usdaLookups', MAX_LOOKUPS_PER_HOUR))) {
     throw new HTTPException(429, { message: 'Too many foods were looked up at USDA' });
   }
   return usda;
@@ -57,7 +41,7 @@ export async function countLookup(
  * @param userId - The user who logs it.
  * @param usdaId - The food's ID in FoodData Central.
  * @returns The food to save, or `undefined` when there is nothing to save.
- * @throws HTTPException when it can't be looked up, as {@link countLookup}.
+ * @throws HTTPException when it can't be looked up, as {@link countUsdaLookup}.
  * @throws UsdaError when USDA does not answer as it should.
  */
 export async function fetchMissingFood(
@@ -70,7 +54,7 @@ export async function fetchMissingFood(
     .select({ id: foods.id })
     .from(foods)
     .where(and(eq(foods.usdaId, usdaId), isForEveryone));
-  return known ? undefined : fetchUsdaFood(await countLookup(db, usda, userId), usdaId);
+  return known ? undefined : fetchUsdaFood(await countUsdaLookup(db, usda, userId), usdaId);
 }
 
 /**

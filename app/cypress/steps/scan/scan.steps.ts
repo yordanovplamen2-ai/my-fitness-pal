@@ -28,9 +28,14 @@ const EVEN = [
 ];
 
 export class ScanSteps {
-  /** Creates an EAN-13 that no earlier run used, because the database stays between runs. */
-  static createBarcode(): string {
-    const digits = `380${Cypress._.random(1e8, 1e9 - 1)}`;
+  /**
+   * Creates an EAN-13 that no earlier run used, because the database stays between runs.
+   *
+   * @param prefix - Its first digits, which tell the fake Open Food Facts what to answer. It does
+   *   not have the ones with 380.
+   */
+  static createBarcode(prefix = '380'): string {
+    const digits = `${prefix}${Cypress._.random(1e8, 1e9 - 1)}`;
     const sum = [...digits].reduce((total, digit, i) => total + Number(digit) * (i % 2 ? 3 : 1), 0);
     return `${digits}${(10 - (sum % 10)) % 10}`;
   }
@@ -106,6 +111,12 @@ export class ScanSteps {
 
   static getStatus() {
     return cy.get('[data-testid="scan-status"]');
+  }
+
+  static getProductCredit() {
+    return cy.get(
+      'app-entry-dialog [data-testid="open-food-facts"], app-food-form [data-testid="open-food-facts"]',
+    );
   }
 
   static getFormBarcode() {

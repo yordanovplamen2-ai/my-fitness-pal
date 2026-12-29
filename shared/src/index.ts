@@ -33,6 +33,7 @@ export {
   type FindBarcodeResponse,
   type Food,
   type FoundFood,
+  type IncompleteProduct,
   MAX_FOOD_QUERY_LENGTH,
   type Nutrients,
   OPTIONAL_NUTRIENTS,
@@ -62,6 +63,7 @@ export { isMeal, type Meal, mealAt, MEALS } from './meal';
 export {
   checkFood,
   type CheckedFood,
+  cleanName,
   expectedCalories,
   fitFood,
   FOOD_LIMITS,

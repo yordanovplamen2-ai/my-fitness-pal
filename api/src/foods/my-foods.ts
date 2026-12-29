@@ -25,6 +25,7 @@ const myFoodColumns = {
   shared: foods.isShared,
   copyOf: foods.copyOf,
   barcode: foods.barcode,
+  fromOpenFoodFacts: foods.isFromOpenFoodFacts,
 };
 
 /**
@@ -59,6 +60,10 @@ export function createMyFoodsRoutes(db: Database) {
     const shared = readShared(body?.shared);
     const copyOf = body?.copyOf == null ? null : readId(body.copyOf);
     const barcode = body?.barcode == null ? null : readBarcode(body.barcode);
+    const isFromOpenFoodFacts = body?.fromOpenFoodFacts === true;
+    if (isFromOpenFoodFacts && barcode === null) {
+      throw new HTTPException(400, { message: 'A product from Open Food Facts needs a barcode' });
+    }
     requireSameUser(c, body?.userId);
     const userId = c.var.user.id;
     const values = { ...food, otherNames: listPlainWords(food.name), revision, isShared: shared };
@@ -90,8 +95,12 @@ export function createMyFoodsRoutes(db: Database) {
       }
       const original = copyOf && (await findOriginal(transaction, copyOf, userId));
       const origin = original
-        ? { copyOf: original.id, barcode: original.barcode }
-        : { copyOf: null, barcode };
+        ? {
+            copyOf: original.id,
+            barcode: original.barcode,
+            isFromOpenFoodFacts: original.isFromOpenFoodFacts,
+          }
+        : { copyOf: null, barcode, isFromOpenFoodFacts };
       refuseSharing(shared, origin);
       return transaction
         .insert(foods)
@@ -138,9 +147,13 @@ async function findOriginal(
   transaction: Pick<Database, 'select'>,
   id: string,
   userId: string,
-): Promise<{ id: string; barcode: string | null } | undefined> {
+): Promise<Pick<typeof foods.$inferSelect, 'id' | 'barcode' | 'isFromOpenFoodFacts'> | undefined> {
   const [original] = await transaction
-    .select({ id: foods.id, barcode: foods.barcode })
+    .select({
+      id: foods.id,
+      barcode: foods.barcode,
+      isFromOpenFoodFacts: foods.isFromOpenFoodFacts,
+    })
     .from(foods)
     .where(and(eq(foods.id, id), isForEveryone, sql`${foods.ownerId} IS DISTINCT FROM ${userId}`))
     // It can't be deleted until the copy refers to it.

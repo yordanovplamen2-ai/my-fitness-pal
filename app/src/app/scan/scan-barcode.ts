@@ -21,6 +21,7 @@ import {
   type BarcodeProblem,
   type Entry,
   type FoundFood,
+  type IncompleteProduct,
   type Meal,
   type MyFood,
   parseBarcode,
@@ -40,14 +41,24 @@ import { AddFood } from '../foods/add-food';
 import { FoodForm } from '../foods/food-form';
 import type { LoggableFood } from '../foods/food-list';
 import { FoodsApiService } from '../foods/foods-api.service';
+import { OpenFoodFactsCredit } from '../foods/open-food-facts-credit';
 import { SessionService } from '../session/session.service';
 import { BarcodeScanner } from './barcode-scanner';
 
 /** A barcode that was scanned or typed, and what is known about it. */
 type Lookup =
-  | { readonly barcode: string; readonly state: 'read' | 'unknown' | 'failed' }
+  | { readonly barcode: string; readonly state: 'read' | 'failed' | 'unknown' | 'notLookedUp' }
+  /** Open Food Facts knows a part of it. */
+  | {
+      readonly barcode: string;
+      readonly state: 'incomplete';
+      readonly product: IncompleteProduct;
+    }
   /** With the name of the product. */
   | { readonly barcode: string; readonly state: 'known'; readonly name: string };
+
+/** The states in which the user adds the product. */
+const MISSING: readonly unknown[] = ['unknown', 'notLookedUp', 'incomplete'];
 
 /**
  * The page to scan or type the barcode of a product, and to log it. A product that is not known yet
@@ -68,6 +79,7 @@ type Lookup =
     InputText,
     LoadError,
     Message,
+    OpenFoodFactsCredit,
     Skeleton,
     TranslocoDirective,
   ],
@@ -116,10 +128,17 @@ export class ScanBarcode {
   protected readonly original = signal<FoundFood | null>(null);
   /** The name of a corrected copy whose original was gone when it was saved. */
   protected readonly withoutOriginal = signal<string | null>(null);
+  /** Whether the last barcode belongs to no product that the user can log. */
+  protected readonly isMissing = computed(() => MISSING.includes(this.lookup()?.state));
   /** After a reload, the address says that a product is being added, but not which one. */
   protected readonly formOpen = computed(
-    () => this.adding() && (this.original() !== null || this.lookup()?.state === 'unknown'),
+    () => this.adding() && (this.original() !== null || this.isMissing()),
   );
+  /** What is known of the product that the form adds. */
+  protected readonly incomplete = computed(() => {
+    const lookup = this.lookup();
+    return lookup?.state === 'incomplete' ? lookup.product : null;
+  });
   /** A product to log once the form is gone. */
   private readonly toLog = signal<LoggableFood | null>(null);
 
@@ -179,7 +198,7 @@ export class ScanBarcode {
     // The user can have scanned something else or left the page before the answer.
     const isCurrent = () => this.lookup() === lookup && !this.destroyRef.destroyed;
     try {
-      const food = await this.api.findByBarcode(barcode);
+      const { food, incomplete, lookupFailed } = await this.api.findByBarcode(barcode);
       if (!isCurrent()) {
         return;
       }
@@ -187,7 +206,11 @@ export class ScanBarcode {
         this.lookup.set({ barcode, state: 'known', name: food.name });
         this.toLog.set(food);
       } else {
-        this.lookup.set({ barcode, state: 'unknown' });
+        this.lookup.set(
+          incomplete
+            ? { barcode, state: 'incomplete', product: incomplete }
+            : { barcode, state: lookupFailed ? 'notLookedUp' : 'unknown' },
+        );
         await this.openForm();
       }
     } catch (error) {

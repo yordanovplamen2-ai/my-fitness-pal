@@ -45,6 +45,8 @@ export interface MyFood extends Food {
   readonly copyOf: string | null;
   /** As `parseBarcode` returns it, or `null` for a food without one. */
   readonly barcode: string | null;
+  /** Whether it started with values from Open Food Facts, which has to be credited then. */
+  readonly fromOpenFoodFacts: boolean;
 }
 
 /** The body of `GET /api/my-foods`: the foods that the user added, by name. */
@@ -89,6 +91,11 @@ export interface SaveMyFoodRequest extends FoodDetails {
    * shared.
    */
   readonly barcode?: string | null;
+  /**
+   * Whether a new food starts with values from Open Food Facts. It needs a barcode then, and it can't
+   * be changed later.
+   */
+  readonly fromOpenFoodFacts?: boolean;
 }
 
 /** Anything in place of what a user enters, such as part of a request. */
@@ -131,7 +138,7 @@ export function checkFood(input: FoodInput): CheckedFood {
     }
   };
 
-  const name = cleanName(input.name);
+  const name = typeof input.name === 'string' ? cleanName(input.name) : input.name;
   note('name', findNameProblem(name, FOOD_LIMITS.nameLength));
 
   note('calories', findNutrientProblem(input.calories, FOOD_LIMITS.calories));
@@ -197,7 +204,7 @@ function readServings(
   }
   const taken = new Set<string>();
   return (value as (Partial<Record<keyof Serving, unknown>> | null)[]).map((serving, index) => {
-    const name = cleanName(serving?.name);
+    const name = typeof serving?.name === 'string' ? cleanName(serving.name) : serving?.name;
     const key = String(name).toLowerCase();
     note(
       `serving-${index}-name`,
@@ -266,15 +273,16 @@ export function fitFood(food: Food): FoodDetails {
 /**
  * Writes a name on one line, with every letter as one character. Marks that change the direction of
  * text are removed, because they could garble what is shown to others next to the name.
+ *
+ * @param name - The name.
+ * @returns The clean name.
  */
-function cleanName(value: unknown): unknown {
-  return typeof value === 'string'
-    ? value
-        .normalize('NFC')
-        .replace(/\p{Bidi_Control}/gu, '')
-        .replace(/\s+/g, ' ')
-        .trim()
-    : value;
+export function cleanName(name: string): string {
+  return name
+    .normalize('NFC')
+    .replace(/\p{Bidi_Control}/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 function findNameProblem(name: unknown, maxLength: number): FoodProblem | null {

@@ -18,7 +18,10 @@ import { readBarcode } from '../read-request';
 import { hasEveryWord, type QueryWord, readQueryWords } from './query-words';
 import { searchUsda, type Usda } from './usda';
 import type { UsdaFoodDetails } from './read-usda-food';
-import { countLookup } from './save-usda-food';
+import { lookUpProduct } from './look-up-product';
+import type { OpenFoodFacts } from './open-food-facts';
+import { countUsdaLookup } from './save-usda-food';
+import { exportSharedProducts } from './shared-products';
 import { isCorrectedBy, isForEveryone, isSharedByOther, isVisibleTo } from './visible-foods';
 
 const MAX_RESULTS = 25;
@@ -45,6 +48,7 @@ function foundColumns(userId: string) {
     id: foods.id,
     ...shownColumns,
     barcode: foods.barcode,
+    fromOpenFoodFacts: foods.isFromOpenFoodFacts,
     addedBy: sql<FoundFood['addedBy']>`CASE
       WHEN ${foods.ownerId} = ${userId} THEN 'me'
       WHEN ${foods.isShared} THEN 'other'
@@ -57,9 +61,14 @@ function foundColumns(userId: string) {
  *
  * @param db - The database.
  * @param usda - USDA, or `undefined` without a key.
+ * @param openFoodFacts - Open Food Facts, or `undefined` when it is not available.
  * @returns The endpoints, relative to `/api`.
  */
-export function createFoodsRoutes(db: Database, usda: Usda | undefined) {
+export function createFoodsRoutes(
+  db: Database,
+  usda: Usda | undefined,
+  openFoodFacts: OpenFoodFacts | undefined,
+) {
   const app = new Hono<UserEnv>();
 
   app.post('/foods/search', async (c) => {
@@ -70,8 +79,23 @@ export function createFoodsRoutes(db: Database, usda: Usda | undefined) {
 
   app.post('/foods/find-barcode', async (c) => {
     const body = await c.req.json<Partial<FindBarcodeRequest> | null>().catch(() => null);
-    const food = await findByBarcode(db, c.var.user.id, readBarcode(body?.barcode));
-    return c.json<FindBarcodeResponse>({ food });
+    const [userId, barcode] = [c.var.user.id, readBarcode(body?.barcode)];
+    const known = await findByBarcode(db, userId, barcode);
+    if (known) {
+      return c.json<FindBarcodeResponse>({ food: known, incomplete: null, lookupFailed: false });
+    }
+    const result = await lookUpProduct(db, openFoodFacts, userId, barcode);
+    return c.json<FindBarcodeResponse>({
+      food: result.state === 'saved' ? await findByBarcode(db, userId, barcode) : null,
+      incomplete: result.state === 'incomplete' ? result.incomplete : null,
+      lookupFailed: result.state === 'failed',
+    });
+  });
+
+  app.get('/foods/open-food-facts', async (c) => {
+    c.header('Content-Type', 'application/json');
+    c.header('Content-Disposition', 'attachment; filename="open-food-facts-products.json"');
+    return c.body(await exportSharedProducts(db));
   });
 
   app.post('/foods/search-more', async (c) => {
@@ -79,7 +103,7 @@ export function createFoodsRoutes(db: Database, usda: Usda | undefined) {
     if (words.length === 0) {
       return c.json<SearchMoreFoodsResponse>({ foods: [] });
     }
-    const found = await searchUsda(await countLookup(db, usda, c.var.user.id), words);
+    const found = await searchUsda(await countUsdaLookup(db, usda, c.var.user.id), words);
     return c.json<SearchMoreFoodsResponse>({
       foods: await preferOwn(db, c.var.user.id, words, found),
     });
@@ -88,7 +112,7 @@ export function createFoodsRoutes(db: Database, usda: Usda | undefined) {
   return app;
 }
 
-/** Finds the product with a barcode. The user's own comes first, and a corrected copy before all. */
+/** Finds the product with a barcode in our database. The user's own comes first, and a corrected copy before all. */
 async function findByBarcode(
   db: Database,
   userId: string,

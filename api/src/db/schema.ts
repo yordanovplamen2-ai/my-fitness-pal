@@ -35,6 +35,9 @@ export const users = pgTable('users', {
   /** How many searches and foods the user looked up at USDA since `usdaLookupsSince`. */
   usdaLookups: integer('usda_lookups').notNull().default(0),
   usdaLookupsSince: timestamp('usda_lookups_since', { withTimezone: true }),
+  /** How many barcodes the user looked up at Open Food Facts since `productLookupsSince`. */
+  productLookups: integer('product_lookups').notNull().default(0),
+  productLookupsSince: timestamp('product_lookups_since', { withTimezone: true }),
 });
 
 /** Holds only a hash of each session's token, so the database can't be used to sign in. */
@@ -95,6 +98,11 @@ export const foods = pgTable(
     isGeneric: boolean('is_generic').notNull().default(false),
     /** Whether a user logged it from USDA. It stays true when the food is added to our list. */
     isFromUsda: boolean('is_from_usda').notNull().default(false),
+    /**
+     * Whether it has values from Open Food Facts, whose licence applies then (ADR-0008). Without an
+     * owner and not shared, we saved it. Otherwise a user completed or corrected it.
+     */
+    isFromOpenFoodFacts: boolean('is_from_open_food_facts').notNull().default(false),
     name: text().notNull(),
     /** More words to find it by, which are not shown. */
     otherNames: text('other_names').notNull().default(''),
@@ -119,7 +127,9 @@ export const foods = pgTable(
     // Lets a search skip the foods of other users.
     index('foods_for_everyone_index')
       .on(table.id)
-      .where(sql`${table.isGeneric} OR ${table.isFromUsda} OR ${table.isShared}`),
+      .where(
+        sql`${table.isGeneric} OR ${table.isFromUsda} OR ${table.isShared} OR (${table.isFromOpenFoodFacts} AND ${table.ownerId} IS NULL)`,
+      ),
     // Otherwise everyone could find it, or the next deploy could replace it.
     check(
       'foods_owned_only_by_user',
@@ -130,9 +140,30 @@ export const foods = pgTable(
       'foods_shared_only_from_user',
       sql`NOT ${table.isShared} OR (${table.copyOf} IS NULL AND ${table.usdaId} IS NULL AND NOT ${table.isGeneric} AND NOT ${table.isFromUsda})`,
     ),
+    // Keeps their data apart from USDA's and our own.
+    check(
+      'foods_open_food_facts_is_product',
+      sql`NOT ${table.isFromOpenFoodFacts} OR (${table.barcode} IS NOT NULL AND ${table.usdaId} IS NULL AND NOT ${table.isGeneric} AND NOT ${table.isFromUsda})`,
+    ),
     check('foods_barcode_digits', sql`${table.barcode} ~ '^([0-9]{8}|[0-9]{13})$'`),
     check('foods_copy_has_owner', sql`${table.copyOf} IS NULL OR ${table.ownerId} IS NOT NULL`),
   ],
+);
+
+/**
+ * The barcodes that were looked up at Open Food Facts within the last hour, to stay within its limit
+ * and not to ask again for one that it does not have. It does not say who looked.
+ */
+export const productLookups = pgTable(
+  'product_lookups',
+  {
+    id: bigint({ mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+    barcode: text().notNull(),
+    lookedUpAt: timestamp('looked_up_at', { withTimezone: true }).notNull(),
+    /** Whether Open Food Facts answered that it does not have the product. */
+    isUnknown: boolean('is_unknown').notNull().default(false),
+  },
+  (table) => [index().on(table.lookedUpAt)],
 );
 
 /** What users copied in their diary. It stays after undo, so that a late request adds nothing. */

@@ -24,6 +24,7 @@ import { LoadError } from '../core/load-error';
 import { FoodForm } from '../foods/food-form';
 import { FoodList, type LoggableFood } from '../foods/food-list';
 import { MyFoodsApiService } from '../foods/my-foods-api.service';
+import { OpenFoodFactsCredit } from '../foods/open-food-facts-credit';
 import { reloadAfterSave } from '../foods/reload-after-save';
 import { SessionService } from '../session/session.service';
 
@@ -55,6 +56,7 @@ interface UserFoods {
     FoodList,
     LoadError,
     Message,
+    OpenFoodFactsCredit,
     RouterLink,
     Skeleton,
     TranslocoDirective,
@@ -91,6 +93,10 @@ export class MyFoods {
     computation: ({ userId, foods }, previous) =>
       foods ?? (previous?.source.userId === userId ? previous?.value : undefined),
   });
+  /** Whether Open Food Facts has to be credited for a food in the list. */
+  protected readonly hasOpenFoodFacts = computed(
+    () => this.foods()?.some(({ fromOpenFoodFacts }) => fromOpenFoodFacts) ?? false,
+  );
   protected readonly adding = computed(() => this.food() === NEW);
   /**
    * The food to change. It is `undefined` when it does not exist. Loading it again without a change

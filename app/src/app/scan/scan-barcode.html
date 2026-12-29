@@ -17,7 +17,7 @@
     </div>
     <!-- Stays on the page, so that screen readers say it. -->
     <div role="status">
-      @if (found && found.state !== 'failed' && (found.state !== 'unknown' || formOpen())) {
+      @if (found && found.state !== 'failed' && (!isMissing() || formOpen())) {
         <p data-testid="scan-status">{{ t('scan.' + found.state, found) }}</p>
       }
       @if (withoutOriginal(); as name) {
@@ -33,6 +33,7 @@
         <app-food-form
           [original]="original()"
           [barcode]="found && found.barcode"
+          [product]="incomplete()"
           (saved)="logNewFood($event)"
           (cancelled)="cancel()"
           (reload)="showChanged($event)"
@@ -100,6 +101,8 @@
         </div>
         <small id="typed-barcode-hint">{{ t('scan.typed.hint') }}</small>
       </form>
+      <p class="lookup-hint">{{ t('scan.lookupHint') }}</p>
+      <app-open-food-facts-credit />
     }
   </p-card>
   <app-added-notice #notice />

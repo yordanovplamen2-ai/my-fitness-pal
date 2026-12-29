@@ -21,6 +21,8 @@ async function findFakeFiles(entryPoint: string): Promise<string[]> {
     platform: 'node',
     format: 'esm',
     logLevel: 'silent',
+    // Part of the Worker's runtime.
+    external: ['cloudflare:*'],
   });
   return Object.keys(metafile.inputs).filter((path) => path.startsWith('dev/'));
 }

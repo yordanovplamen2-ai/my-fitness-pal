@@ -38,6 +38,7 @@ import { FoodForm } from './food-form';
 import { FoodList } from './food-list';
 import { FoodsApiService } from './foods-api.service';
 import { MoreFoods } from './more-foods';
+import { OpenFoodFactsCredit } from './open-food-facts-credit';
 import { reloadAfterSave } from './reload-after-save';
 
 /** How long the user has to stop typing before the search starts. */
@@ -65,6 +66,7 @@ interface Results {
     LoadError,
     Message,
     MoreFoods,
+    OpenFoodFactsCredit,
     Skeleton,
     TranslocoDirective,
   ],

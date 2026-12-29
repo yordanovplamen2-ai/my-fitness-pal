@@ -30,15 +30,16 @@ export class FoodsApiService {
   }
 
   /**
-   * Finds the product with a barcode, the user's own before a shared one.
+   * Finds the product with a barcode, the user's own before a shared one. One that we don't have is
+   * looked up at Open Food Facts, which can take a few seconds.
    *
    * @param barcode - The barcode, as `parseBarcode` returns it.
-   * @returns The product, or `null` when the user can see none.
+   * @returns The product, or what is known of it.
    * @throws HttpErrorResponse when the request fails.
    */
-  async findByBarcode(barcode: string): Promise<FoundFood | null> {
+  findByBarcode(barcode: string): Promise<FindBarcodeResponse> {
     const body: FindBarcodeRequest = { barcode };
-    return (await this.client.post<FindBarcodeResponse>('foods/find-barcode', body)).food;
+    return this.client.post<FindBarcodeResponse>('foods/find-barcode', body);
   }
 
   /**

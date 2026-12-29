@@ -14,6 +14,7 @@ const KEPT = [
   'revision',
   'usdaId',
   'isFromUsda',
+  'isFromOpenFoodFacts',
 ] satisfies (keyof typeof foods.$inferSelect)[];
 
 const LIST = new URL('../../foods/generic-foods.json', import.meta.url);

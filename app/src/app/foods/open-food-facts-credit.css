@@ -1,0 +1,9 @@
+p {
+  margin: 1rem 0 0;
+  color: var(--p-text-muted-color);
+  font-size: 0.875rem;
+}
+
+a {
+  color: inherit;
+}

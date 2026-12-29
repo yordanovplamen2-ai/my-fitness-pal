@@ -2,6 +2,11 @@ form > p {
   overflow-wrap: anywhere;
 }
 
+.credit {
+  display: block;
+  margin-bottom: 1rem;
+}
+
 fieldset {
   min-width: 0;
   margin: 1.5rem 0 0;

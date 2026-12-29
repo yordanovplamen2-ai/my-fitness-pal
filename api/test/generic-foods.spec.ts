@@ -44,6 +44,7 @@ describe('loading the generic foods', () => {
           revision: '',
           isGeneric: true,
           isFromUsda: false,
+          isFromOpenFoodFacts: false,
         })),
     );
     expect(stored.some((food) => food.sugar === null)).toBe(true);

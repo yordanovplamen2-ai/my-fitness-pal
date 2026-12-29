@@ -1,8 +1,14 @@
-import { eq, or, type SQL, sql } from 'drizzle-orm';
+import { and, eq, isNull, or, type SQL, sql } from 'drizzle-orm';
 import { foods } from '../db/schema';
 
 /** The foods that everyone can find. `foods_for_everyone_index` has the same condition. */
-export const isForEveryone = or(foods.isGeneric, foods.isFromUsda, foods.isShared) as SQL;
+export const isForEveryone = or(
+  foods.isGeneric,
+  foods.isFromUsda,
+  foods.isShared,
+  // A user's own can have values from there, too.
+  and(foods.isFromOpenFoodFacts, isNull(foods.ownerId)),
+) as SQL;
 
 /**
  * Limits foods to those that a user can see and log: everyone's and their own.

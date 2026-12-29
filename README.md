@@ -15,6 +15,8 @@ npm start
 
 "Search more foods" uses a fake USDA. It has "dragon fruit", "guava" and "novelty" with any 9 digits. "usda down", "usda limit" and "usda slow" fail.
 
+Unknown barcodes use a fake Open Food Facts. It has every product whose barcode starts with 381, and those with 382 without calories. 3840 fails and 3841 is slow.
+
 ## Test
 
 | Command               | Covers                                                           |
@@ -59,6 +61,12 @@ After adding or changing the secret, run the site's last deploy again. A site th
 The scanner reads EAN-13, EAN-8, UPC-A and UPC-E on the device with [zxing-wasm](https://github.com/Sec-ant/zxing-wasm) (MIT), a build of [ZXing-C++](https://github.com/zxing-cpp/zxing-cpp) (Apache 2.0). The app loads it from our own site when the scanner opens. `app/public/_headers` allows the camera.
 
 Browsers give the camera only to `localhost` and to sites with HTTPS, so try a phone on the test site.
+
+## Open Food Facts
+
+Products that our database lacks are looked up by barcode at [Open Food Facts](https://openfoodfacts.github.io/openfoodfacts-server/api/) and saved. It needs no key and allows 15 products per minute and IP address, so each site asks for at most 7 per minute, and each user for 30 per hour. The app identifies itself as `CalorieTracker/<version>`. See [ADR-0008](docs/adr/0008-open-food-facts-licence.md) for what its licence asks of us.
+
+`/api/foods/open-food-facts` returns the list of these products to signed-in users.
 
 ## Live site
 
