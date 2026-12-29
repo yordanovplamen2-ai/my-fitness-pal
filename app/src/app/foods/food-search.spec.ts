@@ -240,7 +240,7 @@ describe('FoodSearch', () => {
     (await search('ban')).flush({
       foods: [
         createFood('Banana'),
-        createFood('Banitsa', { addedBy: 'user' }),
+        createFood('Banitsa', { addedBy: 'other' }),
         createFood('Bandy pie', { addedBy: 'me' }),
       ],
     });
@@ -254,14 +254,14 @@ describe('FoodSearch', () => {
 
   it('should show a name as text, never as HTML', async () => {
     const name = '<img src="x" data-testid="injected">';
-    (await search('img')).flush({ foods: [createFood(name, { addedBy: 'user' })] });
+    (await search('img')).flush({ foods: [createFood(name, { addedBy: 'other' })] });
 
     await vi.waitFor(() => expect(names()).toEqual([name]));
     expect(find('injected')).toBeNull();
   });
 
   it('should still offer more foods when only other users have added matches', async () => {
-    (await search('guava')).flush({ foods: [createFood('Guava', { addedBy: 'user' })] });
+    (await search('guava')).flush({ foods: [createFood('Guava', { addedBy: 'other' })] });
 
     await vi.waitFor(() => expect(names()).toEqual(['Guava']));
     expect(find('search-more')).not.toBeNull();
@@ -269,7 +269,7 @@ describe('FoodSearch', () => {
     expect(find('no-foods')).toBeNull();
 
     (await search('ban')).flush({
-      foods: [createFood('Banana'), createFood('Ban', { addedBy: 'user' })],
+      foods: [createFood('Banana'), createFood('Ban', { addedBy: 'other' })],
     });
     await vi.waitFor(() => expect(names()).toEqual(['Banana', 'Ban']));
     expect(find('search-more')).toBeNull();

@@ -132,7 +132,8 @@
     "shared": "Shared with everyone",
     "copy": "Your corrected copy",
     "correctTitle": "Correct a food",
-    "correctHint": "This saves a copy that only you can see. Your search then shows it instead of the original, which stays the same for others.",
+    "correctHint": "This saves a corrected copy that only you can see. Your search then shows it instead of the original, which stays the same for others.",
+    "withoutOriginal": "The original of {{ name }} is no longer available. What you entered was saved as a food of your own.",
     "formError": "Could not open the form. Reload the page and try again."
   },
   "goals": {

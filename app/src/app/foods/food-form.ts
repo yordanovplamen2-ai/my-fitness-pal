@@ -134,7 +134,7 @@ export class FoodForm {
     })),
   );
 
-  /** Whether it is a copy, which only its owner can see. */
+  /** Whether it is a corrected copy, which can't be shared. */
   protected readonly isCopy = computed(() => !!(this.original() ?? this.food()?.copyOf));
   protected readonly shared = linkedSignal(() => this.food()?.shared ?? false);
 

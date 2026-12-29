@@ -129,7 +129,7 @@ async function searchFoods(
   }
   const visible = and(isVisibleTo(userId), not(isCorrectedBy(userId))) as SQL;
   const found = await findFoods(db, userId, words, { allowTypos: false, among: visible });
-  if (found.some(({ addedBy }) => addedBy !== 'user')) {
+  if (found.some(({ addedBy }) => addedBy !== 'other')) {
     return found;
   }
   const among = found.length > 0 ? (and(visible, not(isSharedByOther(userId))) as SQL) : visible;
@@ -259,7 +259,7 @@ function findFoods(
       ...shownColumns,
       addedBy: sql<FoundFood['addedBy']>`CASE
         WHEN ${foods.ownerId} = ${userId} THEN 'me'
-        WHEN ${foods.isShared} THEN 'user'
+        WHEN ${foods.isShared} THEN 'other'
       END`,
     })
     .from(foods)

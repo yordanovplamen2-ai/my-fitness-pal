@@ -51,6 +51,9 @@
       <small id="food-example">{{ t('foods.example') }}</small>
       @let found = results();
       <div role="status">
+        @if (withoutOriginal(); as name) {
+          <p data-testid="without-original">{{ t('foods.withoutOriginal', { name }) }}</p>
+        }
         @if (found && !answer.isLoading()) {
           @if (found.foods.length > 0) {
             <p class="p-hidden-accessible">

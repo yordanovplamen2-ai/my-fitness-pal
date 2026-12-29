@@ -36,7 +36,7 @@ export interface SearchFoodsRequest {
 /** A food that a search found. */
 export interface FoundFood extends Food {
   /** Whether the user who searches added it, or another one, who is never named. */
-  readonly addedBy: 'me' | 'user' | null;
+  readonly addedBy: 'me' | 'other' | null;
 }
 
 /** The answer to `POST /api/foods/search`: the best matches first. */

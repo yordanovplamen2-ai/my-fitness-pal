@@ -40,7 +40,7 @@ export interface MyFood extends Food {
   readonly shared: boolean;
   /**
    * The ID of the food that this one corrects, and replaces in the user's search. It is `null` for
-   * other foods, and after that food was deleted. A copy can't be shared.
+   * other foods, and after that food was deleted. A corrected copy can't be shared.
    */
   readonly copyOf: string | null;
 }

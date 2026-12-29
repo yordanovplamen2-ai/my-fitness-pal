@@ -82,7 +82,7 @@ describe('a shared food', () => {
 
     expect(food.shared).toBe(true);
     for (const query of ['banitsa', 'banits', 'banitza']) {
-      expect(await search(boris, query)).toEqual([{ id: food.id, addedBy: 'user', ...BANITSA }]);
+      expect(await search(boris, query)).toEqual([{ id: food.id, addedBy: 'other', ...BANITSA }]);
     }
     expect((await search(ana, 'banitsa'))[0].addedBy).toBe('me');
     expect((await log(boris, food.id)).status).toBe(200);
@@ -297,7 +297,7 @@ describe('a corrected copy', () => {
 
     await remove(boris, copy.id);
 
-    expect(await search(boris, 'banitsa')).toMatchObject([{ id: original.id, addedBy: 'user' }]);
+    expect(await search(boris, 'banitsa')).toMatchObject([{ id: original.id, addedBy: 'other' }]);
   });
 
   it('should not be shared, and keep its original when it is edited', async () => {
@@ -404,7 +404,7 @@ describe('deleting an account', () => {
     const again = await start('ana');
     expect(await list(again)).toEqual([]);
     expect(await search(again, 'banitsa')).toEqual([
-      { id: shared.id, addedBy: 'user', ...BANITSA },
+      { id: shared.id, addedBy: 'other', ...BANITSA },
     ]);
   });
 
@@ -470,7 +470,7 @@ describe('ranking the foods of others', () => {
 
     expect(found.filter(isOurs)).toEqual(before);
     expect(found[0]).toEqual(before[0]);
-    expect(found.filter(({ addedBy }) => addedBy === 'user')).toHaveLength(10);
+    expect(found.filter(({ addedBy }) => addedBy === 'other')).toHaveLength(10);
   });
 
   it('should come after our foods that match as well, and before those that match less', async () => {
@@ -492,7 +492,7 @@ describe('ranking the foods of others', () => {
 
     const found = await search(boris, 'bananna');
 
-    expect(found[0]).toMatchObject({ name: 'Bananna', addedBy: 'user' });
+    expect(found[0]).toMatchObject({ name: 'Bananna', addedBy: 'other' });
     expect(found.slice(1)).toEqual(before);
   });
 });

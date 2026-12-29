@@ -100,6 +100,8 @@ export class FoodSearch {
   private readonly newFood = signal<MyFood | null>(null);
   /** The food that the form corrects, or `null` when it adds a missing one. */
   protected readonly original = signal<Food | null>(null);
+  /** The name of a corrected copy whose original was gone when it was saved. */
+  protected readonly withoutOriginal = signal<string | null>(null);
   private timer?: ReturnType<typeof setTimeout>;
 
   /** Whether food can be logged to the selected day. */
@@ -149,7 +151,7 @@ export class FoodSearch {
    * they can have any name.
    */
   protected readonly mayBeMissing = computed(
-    () => this.results()?.foods.every(({ addedBy }) => addedBy === 'user') ?? false,
+    () => this.results()?.foods.every(({ addedBy }) => addedBy === 'other') ?? false,
   );
 
   /** Whether it is being checked again who is signed in. */
@@ -189,6 +191,7 @@ export class FoodSearch {
    */
   protected openForm(original: Food | null = null): void {
     this.original.set(original);
+    this.withoutOriginal.set(null);
     this.startText.set(this.query());
     void this.router.navigate([], {
       queryParams: { adding: true },
@@ -206,6 +209,7 @@ export class FoodSearch {
 
   /** Searches for a food that was just added, and asks for its amount. */
   protected async showNewFood(food: MyFood): Promise<void> {
+    this.withoutOriginal.set(this.original() && !food.copyOf ? food.name : null);
     this.startText.set(food.name);
     this.query.set(food.name);
     this.newFood.set(food);
