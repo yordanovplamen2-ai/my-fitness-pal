@@ -1,4 +1,11 @@
-import { MEALS, type SavedMealFood, type Serving } from '@calorie-tracker/shared';
+import {
+  type Activity,
+  type Aim,
+  MEALS,
+  type SavedMealFood,
+  type Serving,
+  type Sex,
+} from '@calorie-tracker/shared';
 import { sql } from 'drizzle-orm';
 import {
   type AnyPgColumn,
@@ -70,9 +77,35 @@ export const goals = pgTable(
     protein: grams().notNull(),
     carbs: grams().notNull(),
     fat: grams().notNull(),
+    /**
+     * The weight that the goal wizard calculated them with, also when the user changed the result.
+     * Null for goals by hand.
+     */
+    calculationWeight: kilograms('calculation_weight'),
   },
   (table) => [primaryKey({ columns: [table.userId, table.startsOn] })],
 );
+
+/**
+ * What users answered in the goal wizard when they last saved its goals. The weight is with the
+ * goals.
+ */
+export const profiles = pgTable('profiles', {
+  userId: uuid('user_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  /** A date in the user's time zone. */
+  answeredOn: date('answered_on').notNull(),
+  sex: text().$type<Sex>().notNull(),
+  /** In years, on that day. */
+  age: smallint().notNull(),
+  /** In cm. */
+  height: numeric({ precision: 4, scale: 1, mode: 'number' }).notNull(),
+  activity: text().$type<Activity>().notNull(),
+  aim: text().$type<Aim>().notNull(),
+  /** In percent below or above maintenance. Null for maintaining. */
+  pace: smallint(),
+});
 
 /** What users weighed, at most once a day. */
 export const weights = pgTable(

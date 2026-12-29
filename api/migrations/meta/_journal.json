@@ -141,6 +141,13 @@
       "when": 1798534704731,
       "tag": "0019_weights",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1798541189757,
+      "tag": "0020_goal-wizard",
+      "breakpoints": true
     }
   ]
 }
