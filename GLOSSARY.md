@@ -130,3 +130,7 @@ _Avoid_: Goal weight
 **Period**:
 The time that Progress shows: a week, a month or 3 months, up to today.
 _Avoid_: Range
+
+**Average**:
+What a user ate per day over the days with entries in a period, without today. Its goal is the one of the same days.
+_Avoid_: Mean, score

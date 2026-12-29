@@ -1,7 +1,7 @@
 <ng-container *transloco="let t">
   <div class="chart">
     <span class="unit" aria-hidden="true">{{ t('progress.trend.kilograms') }}</span>
-    <div class="weights" aria-hidden="true">
+    <div class="ticks" aria-hidden="true">
       @for (tick of ticks(); track tick.kilograms) {
         <span [style.top.%]="tick.y" data-testid="weight-tick">{{ tick.kilograms }}</span>
       }

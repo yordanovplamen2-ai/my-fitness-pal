@@ -404,6 +404,43 @@
       "saved": "Target weight saved.",
       "removed": "Target weight removed.",
       "failed": "Could not save. Try again."
+    },
+    "averages": {
+      "title": "Averages",
+      "loadError": "Could not load your averages.",
+      "basis": {
+        "none": "There are no entries before today in this period, and today isn’t counted.",
+        "one": "Based on 1 day with entries. Today isn’t counted.",
+        "several": "Based on {{ days }} days with entries. Today isn’t counted."
+      },
+      "perDay": "Per day",
+      "average": "Average",
+      "goal": "Goal",
+      "kcal": "{{ amount }} kcal",
+      "grams": "{{ amount }} g",
+      "goalsChanged": "Your goals changed in this period, so the goal is the average for the same days.",
+      "goalsMissing": "On {{ days }} of these days you had no goals yet, so the goal is based on the others.",
+      "noGoalsThen": "You had no goals yet on these days.",
+      "daily": {
+        "title": "Calories per day",
+        "chart": "Bar chart of calories per day from {{ from }} to {{ to }}. “Show as a table” below has all values.",
+        "bar": "Calories",
+        "column": "Day",
+        "calories": "Calories (kcal)"
+      },
+      "weekly": {
+        "title": "Average calories per day, by week",
+        "chart": "Bar chart of the average calories per day in each week from {{ from }} to {{ to }}. “Show as a table” below has all values.",
+        "bar": "Weekly average",
+        "hint": "Weeks start on Monday. The first and the last one can be shorter.",
+        "column": "Week",
+        "calories": "Average (kcal)"
+      },
+      "unit": "kcal",
+      "today": "Today, not counted",
+      "goalColumn": "Goal (kcal)",
+      "noEntries": "No entries",
+      "noGoal": "None"
     }
   },
   "savedMealForm": {

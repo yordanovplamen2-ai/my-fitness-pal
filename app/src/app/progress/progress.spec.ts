@@ -3,18 +3,36 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import type { Weight } from '@calorie-tracker/shared';
+import { addDays, type DayTotals, type Weight } from '@calorie-tracker/shared';
 import { routes } from '../app.routes';
 import { provideI18n } from '../core/i18n';
 
 const LOAD = '/api/weights?from=2026-07-01';
+const LOAD_DAYS = '/api/day-totals?from=2026-09-29&to=2026-12-28';
+/** After midnight. */
+const LOAD_NEXT_DAYS = '/api/day-totals?from=2026-09-30&to=2026-12-29';
 const TODAY = '/api/weights/2026-12-28';
 const WEIGHTS: Weight[] = [
   { day: '2026-12-10', kilograms: 84 },
   { day: '2026-12-17', kilograms: 82 },
   { day: '2026-12-24', kilograms: 82.2 },
 ];
+const GOALS = { calories: 2000, protein: 120, carbs: 200.5, fat: 70 };
 const FAILED = { status: 500, statusText: 'Failed' };
+
+/** The days up to today, with some that have entries. */
+function createDays(
+  calories: Readonly<Record<string, number>> = {},
+  goalsOn: (day: string) => DayTotals['goals'] = () => null,
+  today = '2026-12-28',
+): DayTotals[] {
+  return Array.from({ length: 91 }, (_, index) => {
+    const day = addDays(today, index - 90);
+    const eaten =
+      day in calories ? { calories: calories[day], protein: 80, carbs: 9, fat: 5 } : null;
+    return { day, eaten, goals: goalsOn(day) };
+  });
+}
 
 describe('Progress', () => {
   let harness: RouterTestingHarness;
@@ -49,6 +67,7 @@ describe('Progress', () => {
   async function openWith(weights: Weight[], targetWeight: number | null = null): Promise<void> {
     (await expectRequest('GET', LOAD)).flush({ userId: 'ana-id', weights, targetWeight });
     await vi.waitFor(() => expect(find('weight')).not.toBeNull());
+    (await expectRequest('GET', LOAD_DAYS)).flush({ days: createDays() });
     await settle();
   }
 
@@ -207,6 +226,8 @@ describe('Progress', () => {
       await openWith([{ day: '2026-12-28', kilograms: 82 }]);
       vi.setSystemTime(new Date('2026-12-28T22:00:00Z'));
       await click('weight-save');
+      const days = createDays({}, undefined, '2026-12-29');
+      (await expectRequest('GET', LOAD_NEXT_DAYS)).flush({ days });
       await settle();
 
       http.expectNone('/api/weights/2026-12-29');
@@ -457,6 +478,165 @@ describe('Progress', () => {
       await vi.waitFor(() => expect(find('target-error')).not.toBeNull());
       expect(field('target-weight').value).toBe('80');
       expect(count('target-line')).toBe(0);
+    });
+  });
+
+  describe('the averages', () => {
+    const rowsOf = (testId: string) =>
+      [...(find(testId)?.querySelectorAll('tbody tr') ?? [])].map((row) =>
+        [...row.children].map((cell) => cell.textContent),
+      );
+
+    async function openWithDays(days: DayTotals[]): Promise<void> {
+      const page = { userId: 'ana-id', weights: [], targetWeight: null };
+      (await expectRequest('GET', LOAD)).flush(page);
+      (await expectRequest('GET', LOAD_DAYS)).flush({ days });
+      await settle();
+    }
+
+    it('should be next to the goals, and say how many days they are based on', async () => {
+      await openWithDays(
+        createDays({ '2026-12-20': 1500, '2026-12-27': 2501, '2026-12-28': 9000 }, () => GOALS),
+      );
+
+      expect(text('averages-basis')).toBe('Based on 2 days with entries. Today isn’t counted.');
+      expect(rowsOf('averages-table')).toEqual([
+        ['Calories', '2,001 kcal', '2,000 kcal'],
+        ['Protein', '80 g', '120 g'],
+        ['Carbs', '9 g', '200.5 g'],
+        ['Fat', '5 g', '70 g'],
+      ]);
+      expect(find('averages-goals-note')).toBeNull();
+      expect(find('averages-goals-missing')).toBeNull();
+    });
+
+    it('should follow the period without loading again', async () => {
+      await openWithDays(createDays({ '2026-12-20': 1500, '2026-12-27': 2500 }));
+      await choosePeriod('week');
+
+      expect(text('averages-basis')).toBe('Based on 1 day with entries. Today isn’t counted.');
+      expect(rowsOf('averages-table')[0]).toEqual(['Calories', '2,500 kcal']);
+    });
+
+    it('should show a bar for each day with entries, and today apart', async () => {
+      await openWithDays(
+        createDays({ '2026-12-25': 0, '2026-12-27': 1000, '2026-12-28': 500 }, () => GOALS),
+      );
+      await choosePeriod('week');
+
+      expect([count('calorie-bar'), count('zero-bar'), count('today-bar')]).toEqual([2, 1, 1]);
+      expect([count('goal-line'), count('today-key')]).toEqual([1, 1]);
+      expect([...root().querySelectorAll('[data-testid="calorie-tick"]')].at(0)?.textContent).toBe(
+        '0',
+      );
+      expect(find('calorie-chart')?.getAttribute('aria-label')).toContain(
+        'from Tuesday 22 December to Monday 28 December',
+      );
+      expect(rowsOf('calorie-table')).toEqual([
+        ['Today, not counted', '500', '2,000'],
+        ['Sunday 27 December', '1,000', '2,000'],
+        ['Saturday 26 December', 'No entries', '2,000'],
+        ['Friday 25 December', '0', '2,000'],
+        ['Thursday 24 December', 'No entries', '2,000'],
+        ['Wednesday 23 December', 'No entries', '2,000'],
+        ['Tuesday 22 December', 'No entries', '2,000'],
+      ]);
+    });
+
+    it('should show weekly averages for 3 months', async () => {
+      await openWithDays(
+        createDays({ '2026-12-14': 1000, '2026-12-20': 2000, '2026-12-22': 1800, '2026-12-28': 9 }),
+      );
+      await choosePeriod('threeMonths');
+
+      expect([count('calorie-bar'), count('today-bar'), count('goal-line')]).toEqual([2, 0, 0]);
+      expect(rowsOf('calorie-table').slice(0, 3)).toEqual([
+        ['21 Dec – 27 Dec', '1,800'],
+        ['14 Dec – 20 Dec', '1,500'],
+        ['7 Dec – 13 Dec', 'No entries'],
+      ]);
+      expect(rowsOf('averages-table')[0]).toEqual(['Calories', '1,600 kcal']);
+    });
+
+    it('should say that the goals changed, and show the step in the line', async () => {
+      await openWithDays(
+        createDays({ '2026-12-20': 1500, '2026-12-27': 2500 }, (day) =>
+          day < '2026-12-25' ? GOALS : { ...GOALS, calories: 2400 },
+        ),
+      );
+
+      expect(rowsOf('averages-table')[0].at(-1)).toBe('2,200 kcal');
+      expect(text('averages-goals-note')).toContain('Your goals changed in this period');
+      // Two levels and the step between them.
+      expect(count('goal-line')).toBe(3);
+    });
+
+    it('should say when some or all days were before the first goals', async () => {
+      await openWithDays(
+        createDays({ '2026-12-20': 1500, '2026-12-27': 2500 }, (day) =>
+          day < '2026-12-25' ? null : GOALS,
+        ),
+      );
+      expect(text('averages-goals-missing')).toContain('On 1 of these days you had no goals yet');
+      expect(rowsOf('averages-table')[0].at(-1)).toBe('2,000 kcal');
+    });
+
+    it('should not show goals that were set only today as if they had applied earlier', async () => {
+      await openWithDays(
+        createDays({ '2026-12-27': 2500 }, (day) => (day === '2026-12-28' ? GOALS : null)),
+      );
+
+      expect(rowsOf('averages-table')[0]).toEqual(['Calories', '2,500 kcal']);
+      expect(text('averages-goals-note')).toBe('You had no goals yet on these days.');
+    });
+
+    it('should say that there are no entries, without a chart', async () => {
+      await openWithDays(createDays({}, () => GOALS));
+
+      expect(text('averages-basis')).toContain('no entries before today');
+      expect(find('averages-table')).toBeNull();
+      expect(find('calorie-chart')).toBeNull();
+    });
+
+    it('should fail alone, and try again', async () => {
+      (await expectRequest('GET', LOAD)).flush({
+        userId: 'ana-id',
+        weights: [],
+        targetWeight: null,
+      });
+      (await expectRequest('GET', LOAD_DAYS)).flush(null, FAILED);
+      await vi.waitFor(() => expect(find('averages-error')).not.toBeNull());
+      expect(find('weight')).not.toBeNull();
+      await click('try-again');
+      (await expectRequest('GET', LOAD_DAYS)).flush({ days: createDays({ '2026-12-27': 2500 }) });
+
+      await vi.waitFor(() => expect(find('averages-table')).not.toBeNull());
+      expect(document.activeElement?.textContent).toBe('Averages');
+    });
+
+    it('should show the chosen period when it was changed while loading', async () => {
+      (await expectRequest('GET', LOAD)).flush({
+        userId: 'ana-id',
+        weights: [],
+        targetWeight: null,
+      });
+      const request = await expectRequest('GET', LOAD_DAYS);
+      find('period-week')?.querySelector('input')?.click();
+      request.flush({ days: createDays({ '2026-12-10': 1000, '2026-12-27': 2500 }) });
+
+      await vi.waitFor(() => expect(text('averages-basis')).toContain('Based on 1 day'));
+    });
+
+    it('should count yesterday after midnight', async () => {
+      await openWithDays(createDays({ '2026-12-28': 700 }));
+      expect(find('averages-table')).toBeNull();
+      // Midnight in Sofia has passed, and in UTC it has not.
+      vi.setSystemTime(new Date('2026-12-28T22:00:00Z'));
+      document.dispatchEvent(new Event('visibilitychange'));
+
+      const days = createDays({ '2026-12-28': 700 }, undefined, '2026-12-29');
+      (await expectRequest('GET', LOAD_NEXT_DAYS)).flush({ days });
+      await vi.waitFor(() => expect(rowsOf('averages-table')[0]).toContain('700 kcal'));
     });
   });
 });

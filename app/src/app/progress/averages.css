@@ -1,0 +1,56 @@
+h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.125rem;
+}
+
+h2:focus {
+  outline: none;
+}
+
+p {
+  margin: 0.5rem 0;
+  color: var(--p-text-muted-color);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.5rem 0;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+th:not(:first-child),
+td {
+  padding-inline-start: 0.75rem;
+}
+
+th:first-child {
+  text-align: start;
+}
+
+thead th {
+  color: var(--p-text-muted-color);
+  font-weight: normal;
+}
+
+tbody tr {
+  border-top: 1px solid var(--p-content-border-color);
+}
+
+tbody th {
+  font-weight: normal;
+}
+
+.average {
+  font-weight: 600;
+}
+
+app-calorie-chart {
+  display: block;
+  margin-top: 1.5rem;
+}
