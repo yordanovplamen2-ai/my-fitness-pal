@@ -80,13 +80,13 @@
         <svg class="key" aria-hidden="true">
           <line class="target" x1="0" x2="100%" y1="50%" y2="50%" />
         </svg>
-        {{ t('progress.trend.target', { kilograms: target()?.toLocaleString() }) }}
+        {{ t('progress.trend.target', { kilograms: target() }) }}
       </li>
     }
   </ul>
   @if (target() !== null && targetY() === null) {
     <p data-testid="target-outside">
-      {{ t('progress.trend.targetOutside', { kilograms: target()?.toLocaleString() }) }}
+      {{ t('progress.trend.targetOutside', { kilograms: target() }) }}
     </p>
   }
   <details data-testid="weight-table">
@@ -102,7 +102,7 @@
       <tbody>
         @for (row of rows(); track row.day) {
           <tr>
-            <th scope="row">{{ names.long(row.day) }}</th>
+            <th scope="row">{{ names.title(row.day) }}</th>
             <td>{{ row.kilograms }}</td>
             <td>{{ row.trend }}</td>
           </tr>

@@ -94,16 +94,58 @@ describe('settings', () => {
     expect(await read(boris)).toMatchObject({ preselectMeal: true });
   });
 
-  it.each([{}, { preselectMeal: null }, { preselectMeal: 'false' }, { preselectMeal: 0 }])(
-    'should be refused with %j',
-    async (wrong) => {
-      const browser = await start();
+  it('should have no language until one is chosen, and keep it on every device', async () => {
+    const [phone, laptop, boris] = [await start(), await start(), await start(BORIS)];
+    expect(await read(phone)).toMatchObject({ language: null });
 
-      expect(await save(browser, wrong)).toBe(400);
+    expect(await save(phone, { language: 'bg' })).toBe(204);
 
-      expect(await read(browser)).toMatchObject({ preselectMeal: true });
-    },
-  );
+    expect(await read(laptop)).toMatchObject({ language: 'bg' });
+    expect(await read(await signIn())).toMatchObject({ language: 'bg' });
+    expect(await read(boris)).toMatchObject({ language: null });
+
+    expect(await save(laptop, { language: 'en' })).toBe(204);
+    expect(await read(phone)).toMatchObject({ language: 'en' });
+  });
+
+  it('should change only the settings in the request', async () => {
+    const browser = await start();
+
+    await save(browser, { language: 'bg' });
+    await save(browser, { preselectMeal: false });
+    expect(await read(browser)).toMatchObject({ language: 'bg', preselectMeal: false });
+
+    await save(browser, { language: 'en' });
+    expect(await read(browser)).toMatchObject({ language: 'en', preselectMeal: false });
+  });
+
+  it('should forget the language with the account', async () => {
+    const browser = await start();
+    await save(browser, { language: 'bg' });
+
+    await browser.request(`/api/account?userId=${(await read(browser)).userId}`, {
+      method: 'DELETE',
+    });
+
+    expect(await read(await signIn())).toMatchObject({ language: null });
+  });
+
+  it.each([
+    {},
+    { preselectMeal: null },
+    { preselectMeal: 'false' },
+    { preselectMeal: 0 },
+    { preselectMeal: true, language: null },
+    { language: 'de' },
+    { language: 'BG' },
+    { language: ['bg'] },
+  ])('should be refused with %j', async (wrong) => {
+    const browser = await start();
+
+    expect(await save(browser, wrong)).toBe(400);
+
+    expect(await read(browser)).toMatchObject({ preselectMeal: true, language: null });
+  });
 
   it.each(['null', '[]', 'settings'])('should be refused with the body %s', async (body) => {
     const browser = await start();

@@ -199,7 +199,14 @@ export {
   type WholeSavedMeal,
 } from './saved-meal';
 export { SIGN_IN_PROBLEMS, type SessionResponse, type SignInProblem } from './session';
-export type { SaveSettingsRequest, Settings } from './settings';
+export {
+  isLanguage,
+  type Language,
+  LANGUAGES,
+  type SaveSettingsRequest,
+  type Settings,
+  type SettingsChanges,
+} from './settings';
 export type { SiteResponse } from './site';
 export type { WelcomeResponse } from './welcome';
 export {

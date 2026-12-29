@@ -13,8 +13,14 @@ export class CopyDialogSteps {
     return cy.get('[data-testid="copy-dialog"]');
   }
 
-  static getDate() {
-    return cy.get('[data-testid="copy-date"]');
+  /**
+   * Chooses the day to copy to.
+   *
+   * @param day - The date, as `YYYY-MM-DD`.
+   */
+  static chooseDate(day: string) {
+    cy.get('[data-testid="copy-date-month"]').select(day.slice(0, 7));
+    cy.get('[data-testid="copy-date-day"]').select(day);
   }
 
   static chooseMeal(meal: Meal) {

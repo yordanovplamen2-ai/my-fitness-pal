@@ -21,7 +21,7 @@ export function describeSavedMeal(savedMeal: SavedMeal) {
     /** The key of the text about its foods. */
     text: portions > 1 ? 'savedMeals.onePortion' : 'savedMeals.foods',
     portions,
-    calories: roundNutrient('calories', calories).toLocaleString(),
+    calories: roundNutrient('calories', calories),
   };
 }
 

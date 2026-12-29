@@ -49,6 +49,7 @@ describe('signing in', () => {
       userId: expect.any(String) as string,
       email: 'ana@example.com',
       consented: false,
+      language: null,
       preselectMeal: true,
     });
   });
@@ -87,6 +88,7 @@ describe('signing in', () => {
         google_id: '1001',
         email: 'ana@example.com',
         consented_at: null,
+        language: null,
         preselect_meal: true,
         target_weight: null,
         usda_lookups: 0,

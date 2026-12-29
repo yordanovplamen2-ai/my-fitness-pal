@@ -20,8 +20,8 @@
                 @let unit = 'progress.averages.' + (nutrient === 'calories' ? 'kcal' : 'grams');
                 <tr>
                   <th scope="row">{{ t('today.' + nutrient) }}</th>
-                  <td>{{ t(unit, { amount: shown.current[nutrient].toLocaleString() }) }}</td>
-                  <td>{{ t(unit, { amount: calculated.goals[nutrient].toLocaleString() }) }}</td>
+                  <td>{{ t(unit, { amount: shown.current[nutrient] }) }}</td>
+                  <td>{{ t(unit, { amount: calculated.goals[nutrient] }) }}</td>
                 </tr>
               }
             </tbody>

@@ -48,6 +48,7 @@ import { Skeleton } from 'primeng/skeleton';
 import { injectFocusLater } from '../core/inject-focus-later';
 import { injectRetry } from '../core/inject-retry';
 import { LoadError } from '../core/load-error';
+import { Numbers } from '../core/numbers';
 import { addAttempt, type SaveAttempt, toRevisions } from '../core/save-attempts';
 import { SelectedDay } from '../core/selected-day';
 import { FoodFormField } from '../foods/food-form-field';
@@ -102,6 +103,7 @@ export class SavedMealPage {
   private readonly destroyRef = inject(DestroyRef);
   private readonly document = inject(DOCUMENT);
   private readonly focusLater = injectFocusLater();
+  private readonly numbers = inject(Numbers);
   private readonly router = inject(Router);
   private readonly selected = inject(SelectedDay);
   private readonly session = inject(SessionService);
@@ -166,15 +168,17 @@ export class SavedMealPage {
   protected readonly name = linkedSignal(() => this.savedMeal()?.name ?? '');
   private nextKey = 0;
   protected readonly rows = linkedSignal<readonly Row[]>(() =>
-    (this.started()?.foods ?? []).map((food) => toRow(food, this.nextKey++)),
+    (this.started()?.foods ?? []).map((food) => toRow(food, this.nextKey++, this.numbers)),
   );
 
   /** Whether the user opened the extra for the portions and the cooked weight. */
   protected readonly severalPortions = linkedSignal(() => usesExtra(this.savedMeal()));
   protected readonly portionsText = linkedSignal(() =>
-    usesExtra(this.savedMeal()) ? String(this.savedMeal()?.portions) : '',
+    usesExtra(this.savedMeal()) ? this.numbers.writeField(this.savedMeal()?.portions) : '',
   );
-  protected readonly cookedText = linkedSignal(() => String(this.savedMeal()?.cookedGrams ?? ''));
+  protected readonly cookedText = linkedSignal(() =>
+    this.numbers.writeField(this.savedMeal()?.cookedGrams),
+  );
 
   /** Whether the user left the field for the name. */
   protected readonly nameVisited = linkedSignal<unknown, boolean>({
@@ -242,7 +246,7 @@ export class SavedMealPage {
           : 'tooHeavy'
         : null;
   });
-  protected readonly calories = computed(() => this.whole().nutrients.calories.toLocaleString());
+  protected readonly calories = computed(() => this.whole().nutrients.calories);
   /** What to say about one portion, with its weight when it is known. */
   protected readonly portion = computed(() => {
     const whole = this.whole();
@@ -251,8 +255,8 @@ export class SavedMealPage {
     }
     const [{ grams }] = servingsOfSavedMeal(whole);
     return {
-      calories: roundNutrient('calories', nutrientsInShare(whole).calories).toLocaleString(),
-      grams: whole.cookedGrams === null ? null : roundTo(grams, 1).toLocaleString(),
+      calories: roundNutrient('calories', nutrientsInShare(whole).calories),
+      grams: whole.cookedGrams === null ? null : roundTo(grams, 1),
     };
   });
 
@@ -280,7 +284,7 @@ export class SavedMealPage {
       serving: serving?.name ?? null,
       grams: serving?.grams ?? 100,
     };
-    const row = toRow({ ...food, foodId: food.id, ...amount }, this.nextKey++);
+    const row = toRow({ ...food, foodId: food.id, ...amount }, this.nextKey++, this.numbers);
     this.rows.update((rows) => [...rows, row]);
     this.focusLater(`#amount-${row.key}`);
   }

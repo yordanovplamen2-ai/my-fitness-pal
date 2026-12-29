@@ -1,3 +1,28 @@
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  /* Like the other titles of the page. */
+  padding: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.choice label {
+  /* Large enough to tap. */
+  padding: 0.5rem 0;
+}
+
 .switch {
   display: flex;
   align-items: center;

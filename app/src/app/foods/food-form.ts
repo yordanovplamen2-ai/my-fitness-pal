@@ -34,6 +34,7 @@ import { Button, ButtonDirective } from 'primeng/button';
 import { Checkbox } from 'primeng/checkbox';
 import { Message } from 'primeng/message';
 import { injectFocusLater } from '../core/inject-focus-later';
+import { Numbers } from '../core/numbers';
 import { addAttempt, type SaveAttempt, toRevisions } from '../core/save-attempts';
 import { SessionService } from '../session/session.service';
 import { FoodFormField } from './food-form-field';
@@ -81,6 +82,7 @@ export class FoodForm {
   private readonly document = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
   private readonly focusLater = injectFocusLater();
+  private readonly numbers = inject(Numbers);
   private readonly session = inject(SessionService);
 
   /** The food to change, or `null` for a new one. Another one fills in the form again. */
@@ -130,14 +132,14 @@ export class FoodForm {
   /** What was typed for each nutrient. */
   protected readonly nutrients = linkedSignal(() => {
     const start = this.start();
-    return mapNutrients((name) => String(start?.[name] ?? ''));
+    return mapNutrients((name) => this.numbers.writeField(start?.[name]));
   });
   private nextKey = 0;
   protected readonly servings = linkedSignal<readonly ServingTexts[]>(() =>
     (this.start()?.servings ?? []).map(({ name, grams }) => ({
       key: this.nextKey++,
       name,
-      grams: String(grams),
+      grams: this.numbers.writeField(grams),
     })),
   );
 
@@ -213,9 +215,7 @@ export class FoodForm {
     // Calories and macros are never empty here.
     const values = this.values() as Nutrients;
     const expected = expectedCalories(values);
-    return expected === null
-      ? null
-      : { calories: values.calories.toLocaleString(), expected: expected.toLocaleString() };
+    return expected === null ? null : { calories: values.calories, expected: expected };
   });
 
   protected setNutrient(name: keyof Nutrients, text: string): void {

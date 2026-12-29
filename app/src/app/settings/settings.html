@@ -2,17 +2,41 @@
   @if (user.value(); as user) {
     <p-card data-testid="settings">
       <h1 data-testid="settings-title">{{ t('settings.title') }}</h1>
+      <fieldset data-testid="language">
+        <legend>{{ t('settings.language.label') }}</legend>
+        @for (option of languages; track option.value) {
+          <div class="choice" [attr.data-testid]="'language-' + option.value">
+            <p-radiobutton
+              name="language"
+              [inputId]="'language-' + option.value"
+              [value]="option.value"
+              [ngModel]="language()"
+              (ngModelChange)="change({ language: $event })"
+            />
+            <label [for]="'language-' + option.value" [lang]="option.value">{{
+              option.name
+            }}</label>
+          </div>
+        }
+      </fieldset>
+      <div aria-live="polite">
+        @if (notSaved().includes('language')) {
+          <p-message severity="error" data-testid="language-error">{{
+            t('settings.language.failed')
+          }}</p-message>
+        }
+      </div>
       <h2>{{ t('settings.logging') }}</h2>
       <div class="switch" data-testid="preselect-meal">
         <label for="preselect-meal">{{ t('settings.preselectMeal.label') }}</label>
         <p-toggleswitch
           inputId="preselect-meal"
           [ngModel]="preselectMeal()"
-          (ngModelChange)="setPreselectMeal($event)"
+          (ngModelChange)="change({ preselectMeal: $event })"
         />
       </div>
       <div aria-live="polite">
-        @if (preselectMealFailed()) {
+        @if (notSaved().includes('preselectMeal')) {
           <p-message severity="error" data-testid="preselect-meal-error">{{
             t('settings.preselectMeal.failed')
           }}</p-message>

@@ -18,15 +18,14 @@ describe('Goals', () => {
   const expectRequest = (method: string, url: string) =>
     vi.waitFor(() => http.expectOne({ method, url }));
 
-  /** Replaces a field's value, as pasting over it does. */
+  /** Replaces a field's value. */
   async function enter(name: string, value: string): Promise<void> {
     const input = field(name);
     if (!input) {
       throw new Error(`No field for ${name}`);
     }
-    input.focus();
     input.value = value;
-    input.dispatchEvent(new Event('blur'));
+    input.dispatchEvent(new Event('input'));
     await harness.fixture.whenStable();
   }
 
@@ -196,7 +195,7 @@ describe('Goals', () => {
 
     await vi.waitFor(() => expect(find(shown)).not.toBeNull());
     expect(find(hidden)).toBeNull();
-    expect(field('calories')?.value).toBe('2,000');
+    expect(field('calories')?.value).toBe('2000');
 
     await enter('calories', '1900');
     expect(find(shown)).toBeNull();
@@ -212,6 +211,27 @@ describe('Goals', () => {
     await vi.waitFor(() => expect(saveButton()?.disabled).toBe(false));
 
     expect(find('goals-saved')).toBeNull();
+  });
+
+  it.each([
+    ['calories', '2,000', 'from 500 to 10,000, without a comma'],
+    ['calories', '12000', 'from 500 to 10,000'],
+    ['fat', '66.75', 'From 0 to 2,500, such as 66.5'],
+    ['fat', '2501', 'From 0 to 2,500, such as 66.5'],
+  ])('should refuse the %s "%s"', async (name, value, problem) => {
+    await openWith({ calories: 2000, protein: 150, carbs: 200, fat: 66.7 });
+    await enter(name, value);
+
+    expect(find(`goal-${name}`)?.textContent).toContain(problem);
+    expect(field(name)?.getAttribute('aria-invalid')).toBe('true');
+    expect(saveButton()?.disabled).toBe(true);
+  });
+
+  it('should accept a decimal comma', async () => {
+    await openWith({ calories: 2000, protein: 150, carbs: 200, fat: 66.5 });
+    await enter('fat', '66,7');
+
+    expect(await save()).toMatchObject({ fat: 66.7 });
   });
 
   it('should say so when the goals cannot be loaded, without a form', async () => {

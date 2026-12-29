@@ -45,7 +45,8 @@ h3 {
 
 .macros {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* Not narrower than their longest word. */
+  grid-template-columns: repeat(3, minmax(min-content, 1fr));
   gap: 1rem;
   margin-top: 0.75rem;
 }

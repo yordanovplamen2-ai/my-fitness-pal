@@ -18,25 +18,16 @@
     (onHide)="finish()"
   >
     <form (ngSubmit)="submit()" data-testid="copy-dialog">
-      <label for="copy-date">{{ t('copy.date') }}</label>
-      <!-- The browser's own date picker, which works with every keyboard, phone and screen reader. -->
-      <input
-        pInputText
-        id="copy-date"
-        name="day"
-        type="date"
-        required
-        aria-describedby="copy-day"
-        [fluid]="true"
-        [min]="year().first"
-        [max]="year().last"
-        [attr.aria-invalid]="!!day() && !loggable()"
-        [ngModel]="day()"
-        (ngModelChange)="day.set($event)"
-        data-testid="copy-date"
+      <app-day-field
+        fieldId="copy-date"
+        describedBy="copy-day"
+        [label]="t('copy.date')"
+        [first]="year().first"
+        [last]="year().last"
+        [(day)]="day"
       />
       <p id="copy-day" class="day" aria-live="polite" data-testid="copy-day-name">
-        {{ loggable() ? names.long(day()) : day() ? t('days.notLoggable') : t('copy.chooseDate') }}
+        {{ loggable() ? names.title(day()) : t('days.notLoggable') }}
       </p>
       @if (source?.meal) {
         <app-meal-choice [(meal)]="meal" />

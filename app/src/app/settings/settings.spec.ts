@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../app.routes';
+import { AppLanguage } from '../core/app-language';
 import { provideI18n } from '../core/i18n';
 
 describe('Settings', () => {
@@ -156,6 +157,92 @@ describe('Settings', () => {
     });
   });
 
+  describe('Language', () => {
+    const user = { userId: 'ana-id', email: 'ana@example.com', consented: true };
+    const radio = (language: string) =>
+      find(`language-${language}`)?.querySelector('input') as HTMLInputElement;
+    const chosen = () => ['en', 'bg'].filter((language) => radio(language).checked);
+    const openWith = async (language: string | null) => {
+      await open({ ...user, language });
+      await vi.waitFor(() => expect(chosen()).toHaveLength(1));
+    };
+    const expectSave = async (language: string) => {
+      const request = await expectRequest('PUT', '/api/settings');
+      expect(request.request.body).toEqual({ userId: 'ana-id', language });
+      return request;
+    };
+
+    afterEach(() => (document.documentElement.lang = 'en'));
+
+    it('should show the page in the chosen language once it is stored', async () => {
+      await openWith('en');
+      radio('bg').click();
+      const request = await expectSave('bg');
+      expect(find('language')?.textContent).toContain('Language');
+      request.flush(null);
+
+      await vi.waitFor(() => expect(find('language')?.textContent).toContain('Език'));
+      expect(chosen()).toEqual(['bg']);
+      expect(document.documentElement.lang).toBe('bg');
+      expect(document.title).toBe('Калориен дневник');
+    });
+
+    it('should keep the language and say so when it was not stored', async () => {
+      await openWith('en');
+      radio('bg').click();
+      (await expectSave('bg')).error(new ProgressEvent('error'));
+      (await expectRequest('GET', '/api/session')).error(new ProgressEvent('error'));
+
+      await vi.waitFor(() => expect(find('language-error')).not.toBeNull());
+      expect(find('language-error')?.textContent).toContain('Could not change the language');
+      expect(find('preselect-meal-error')).toBeNull();
+      await vi.waitFor(() => expect(chosen()).toEqual(['en']));
+    });
+
+    it('should show a stored language whose texts did not load at the start', async () => {
+      await openWith('bg');
+      await TestBed.inject(AppLanguage).use('en');
+      await vi.waitFor(() => expect(chosen()).toEqual(['en']));
+      radio('bg').click();
+
+      await vi.waitFor(() => expect(find('language')?.textContent).toContain('Език'));
+      http.expectNone('/api/settings');
+    });
+
+    it('should show that only the language failed when the other setting was stored', async () => {
+      await openWith('en');
+      find('preselect-meal')?.querySelector('input')?.click();
+      const first = await expectRequest('PUT', '/api/settings');
+      radio('bg').click();
+      await harness.fixture.whenStable();
+      first.flush(null);
+      (await expectRequest('PUT', '/api/settings')).flush(null, {
+        status: 500,
+        statusText: 'Failed',
+      });
+      (await expectRequest('GET', '/api/session')).flush(null, {
+        status: 500,
+        statusText: 'Failed',
+      });
+
+      await vi.waitFor(() => expect(find('language-error')).not.toBeNull());
+      expect(find('preselect-meal-error')).toBeNull();
+    });
+
+    it('should store the last of several quick changes', async () => {
+      await openWith('en');
+      radio('bg').click();
+      const first = await expectSave('bg');
+      radio('en').click();
+      await harness.fixture.whenStable();
+      first.flush(null);
+      (await expectSave('en')).flush(null);
+
+      await vi.waitFor(() => expect(document.documentElement.lang).toBe('en'));
+      expect(chosen()).toEqual(['en']);
+    });
+  });
+
   describe('Delete account', () => {
     beforeEach(async () => {
       await open({ userId: 'ana-id', email: 'ana@example.com', consented: true });
@@ -177,7 +264,7 @@ describe('Settings', () => {
         'Your weights and your target weight',
         'The foods you added and did not share, with your corrected copies',
         'Your saved meals',
-        'Your settings',
+        'Your settings, such as the language you chose',
         'How often you looked something up in other food databases within an hour',
         'Your sign-ins on all devices',
       ]);

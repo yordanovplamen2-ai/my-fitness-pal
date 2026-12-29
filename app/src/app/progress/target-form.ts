@@ -16,6 +16,7 @@ import { Button } from 'primeng/button';
 import { Card } from 'primeng/card';
 import { Message } from 'primeng/message';
 import { injectFocusIfLost } from '../core/inject-focus-if-lost';
+import { Numbers } from '../core/numbers';
 import { signalPerUser } from '../core/signal-per-user';
 import { SessionService } from '../session/session.service';
 import { WeightField } from './weight-field';
@@ -33,6 +34,7 @@ import { type Store, WeightsApiService } from './weights-api.service';
 })
 export class TargetForm {
   private readonly api = inject(WeightsApiService);
+  private readonly numbers = inject(Numbers);
   private readonly session = inject(SessionService);
   private readonly focusIfLost = injectFocusIfLost();
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
@@ -45,7 +47,7 @@ export class TargetForm {
 
   /** What the user typed, or `null` when the field shows what is stored. */
   private readonly typed = signalPerUser<string | null>(null);
-  protected readonly text = computed(() => this.typed() ?? this.target()?.toString() ?? '');
+  protected readonly text = computed(() => this.typed() ?? this.numbers.writeField(this.target()));
   protected readonly complete = computed(() => parseWeight(this.text()) !== null);
   protected readonly busy = signal<'saving' | 'removing' | null>(null);
   protected readonly result = signalPerUser<'saved' | 'removed' | 'failed' | null>(null);

@@ -67,15 +67,15 @@ export class GoalOfferCard {
     const { weight, calculationWeight, calculated, aim } = offer;
     return {
       weights: {
-        before: calculationWeight.toLocaleString(),
-        now: weight.toLocaleString(),
+        before: calculationWeight,
+        now: weight,
       },
       raised: calculated?.raisedFor && {
         reason: calculated.raisedFor,
         effect: effectOfRaise(calculated, aim),
         calories: {
-          wanted: calculated.wanted.toLocaleString(),
-          calories: calculated.goals.calories.toLocaleString(),
+          wanted: calculated.wanted,
+          calories: calculated.goals.calories,
         },
       },
     };

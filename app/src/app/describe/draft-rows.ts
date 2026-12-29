@@ -77,15 +77,15 @@ function describe(row: DraftRow) {
     isSavedMeal: match?.kind === 'savedMeal',
     servings: (units?.servings ?? []).map((own) => ({
       name: own.name,
-      grams: own.grams.toLocaleString(),
+      grams: own.grams,
     })),
     inGrams: units?.inGrams,
     /** `null` when the amount is not valid. */
-    calories: readAmount(row)?.calories.toLocaleString() ?? null,
+    calories: readAmount(row)?.calories ?? null,
     limits: match && limitsOf(match, serving),
     note: note && {
       key: `describe.note.${note.kind}`,
-      values: { name: note.serving?.name, grams: note.serving?.grams.toLocaleString() },
+      values: { name: note.serving?.name, grams: note.serving?.grams },
     },
   };
 }

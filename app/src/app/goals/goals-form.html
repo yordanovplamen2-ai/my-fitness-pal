@@ -1,17 +1,18 @@
 <form *transloco="let t" (ngSubmit)="save()">
   <div class="field" data-testid="goal-calories">
-    <label for="calories">{{ t('goals.calories') }}</label>
-    <p-inputnumber
-      name="calories"
-      inputId="calories"
-      ariaDescribedBy="calories-range"
-      [fluid]="true"
-      [min]="0"
-      [max]="maxCalories"
-      [ngModel]="calories()"
-      (ngModelChange)="setCalories($event)"
+    <app-food-form-field
+      fieldId="calories"
+      hintId="calories-range"
+      [label]="t('goals.calories')"
+      [text]="caloriesText()"
+      (textChange)="setCalories($event)"
+      [problem]="caloriesWrong() ? t('goals.caloriesProblem', calorieRange) : null"
+      numeric
+      required
     />
-    <small id="calories-range">{{ t('goals.caloriesRange', calorieRange) }}</small>
+    @if (!caloriesWrong()) {
+      <small id="calories-range">{{ t('goals.caloriesRange', calorieRange) }}</small>
+    }
   </div>
   <fieldset [attr.aria-describedby]="canSwitchUnit() ? null : 'calories-first'">
     <legend>{{ t('goals.unit.question') }}</legend>
@@ -38,24 +39,24 @@
   </fieldset>
   <div class="macros">
     @for (macro of macroNames; track macro) {
-      <div class="field" [attr.data-testid]="'goal-' + macro">
-        <label [for]="macro">{{ t('goals.' + unit() + '.' + macro) }}</label>
-        <p-inputnumber
-          [name]="macro"
-          [inputId]="macro"
-          ariaDescribedBy="macros-total"
-          [fluid]="true"
-          [min]="0"
-          [max]="maxMacro()"
-          [maxFractionDigits]="unit() === 'grams' ? 1 : 0"
-          [ngModel]="macros()[macro]"
-          (ngModelChange)="setMacro(macro, $event)"
-        />
-      </div>
+      <app-food-form-field
+        class="field"
+        [fieldId]="macro"
+        hintId="macros-total"
+        [label]="t('goals.' + unit() + '.' + macro)"
+        [text]="macroTexts()[macro]"
+        (textChange)="setMacro(macro, $event)"
+        [problem]="
+          macroProblem(macro) && t('goals.' + macroProblem(macro), { max: maxGrams, example: 66.5 })
+        "
+        numeric
+        required
+        [attr.data-testid]="'goal-' + macro"
+      />
     }
   </div>
   <p id="macros-total" aria-live="polite" data-testid="macros-total">
-    {{ t('goals.' + unit() + '.total', { total: total().toLocaleString() }) }}
+    {{ t('goals.' + unit() + '.total', { total: total() }) }}
   </p>
   <div aria-live="polite">
     @if (result() === 'saved') {

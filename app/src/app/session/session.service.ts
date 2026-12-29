@@ -3,9 +3,34 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, resource, signal } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import type { ConsentRequest, SaveSettingsRequest, SessionResponse } from '@calorie-tracker/shared';
+import type {
+  ConsentRequest,
+  SaveSettingsRequest,
+  SessionResponse,
+  SettingsChanges,
+} from '@calorie-tracker/shared';
 import { filter, firstValueFrom } from 'rxjs';
+import { AppLanguage } from '../core/app-language';
 import { RestClient } from '../core/rest-client';
+
+/** How long the page waits for the user's language before it takes the one of the device. */
+const MAX_WAIT_MS = 5000;
+
+/**
+ * Finds the settings that are not stored.
+ *
+ * @param changes - The settings to store.
+ * @param stored - The user, as stored.
+ * @returns Their names.
+ */
+export function findUnsaved(
+  changes: SettingsChanges,
+  stored: SessionResponse,
+): (keyof SettingsChanges)[] {
+  return (Object.keys(changes) as (keyof SettingsChanges)[]).filter(
+    (name) => changes[name] !== stored[name],
+  );
+}
 
 /**
  * Knows who is signed in.
@@ -14,10 +39,11 @@ import { RestClient } from '../core/rest-client';
 export class SessionService {
   private readonly client = inject(RestClient);
   private readonly document = inject(DOCUMENT);
+  private readonly language = inject(AppLanguage);
   private readonly router = inject(Router);
 
   /** The signed-in user, or `null` when nobody is. */
-  readonly user = resource({ loader: () => this.loadUser() });
+  readonly user = resource({ loader: () => this.start() });
 
   /** The ID of the signed-in user. A page can stay open while another user signs in. */
   readonly userId = computed(() => (this.user.hasValue() ? this.user.value()?.userId : undefined));
@@ -51,7 +77,7 @@ export class SessionService {
    * @throws HttpErrorResponse when the request fails.
    */
   async restart(): Promise<void> {
-    this.user.set(await this.loadUser());
+    await this.setUser(await this.loadUser());
     // Reloads, because every kind of user has another page at the same address.
     await this.router.navigateByUrl('/', { onSameUrlNavigation: 'reload' });
     this.document.querySelector('main')?.focus();
@@ -92,27 +118,35 @@ export class SessionService {
   }
 
   /**
-   * Turns the preselection of the meal on or off.
+   * Saves settings. Another language is shown once it is stored.
    *
-   * @param user - The user who was asked.
-   * @param preselectMeal - Whether "+" selects the meal that fits the time of day.
-   * @throws HttpErrorResponse when it was not stored, or another user has signed in.
+   * @param user - The user who changes them.
+   * @param changes - The settings to change.
+   * @throws Error when they were not stored, another user has signed in, or the texts of the language
+   *   can't be loaded.
    */
-  async savePreselectMeal(user: SessionResponse, preselectMeal: boolean): Promise<void> {
-    const body: SaveSettingsRequest = { userId: user.userId, preselectMeal };
+  async saveSettings(user: SessionResponse, changes: SettingsChanges): Promise<void> {
+    if (changes.language) {
+      await this.language.load(changes.language);
+    }
+    const body: SaveSettingsRequest = { userId: user.userId, ...changes };
     try {
       await this.client.put('settings', body);
     } catch (error) {
-      // The answer can be lost after the setting was stored.
+      // The answer can be lost after they were stored.
       const stored = await this.loadUser().catch(() => null);
-      if (stored?.userId !== user.userId || stored.preselectMeal !== preselectMeal) {
+      if (stored?.userId !== user.userId || findUnsaved(changes, stored).length) {
         throw error;
       }
     }
     // The user can have signed out meanwhile.
-    this.user.update((current) =>
-      current?.userId === user.userId ? { ...current, preselectMeal } : current,
-    );
+    if (this.userId() !== user.userId) {
+      return;
+    }
+    this.user.update((current) => current && { ...current, ...changes });
+    if (changes.language) {
+      await this.language.use(changes.language);
+    }
   }
 
   /**
@@ -123,7 +157,7 @@ export class SessionService {
    */
   async removeAccount(user: SessionResponse): Promise<void> {
     await this.client.delete(`account?userId=${user.userId}`);
-    this.user.set(null);
+    await this.setUser(null);
   }
 
   /**
@@ -133,13 +167,33 @@ export class SessionService {
    */
   async signOut(): Promise<void> {
     await this.client.delete('session');
-    this.user.set(null);
+    await this.setUser(null);
   }
 
   /** Waits for the signed-in user. It is `null` when nobody is, or when the API does not answer. */
   private async waitForUser(): Promise<SessionResponse | null> {
     await firstValueFrom(this.loaded);
     return this.user.hasValue() ? this.user.value() : null;
+  }
+
+  /** Finds the user and the language, so that no page opens in another one. */
+  private async start(): Promise<SessionResponse | null> {
+    // So that the page is not empty for as long as a bad connection takes.
+    const timer = setTimeout(() => void this.language.use(null), MAX_WAIT_MS);
+    let user: SessionResponse | null = null;
+    try {
+      user = await this.loadUser();
+    } finally {
+      clearTimeout(timer);
+      await this.language.use(user?.language ?? null);
+    }
+    return user;
+  }
+
+  /** Changes the user, with their language first. A visitor gets the one of the device. */
+  private async setUser(user: SessionResponse | null): Promise<void> {
+    await this.language.use(user?.language ?? null);
+    this.user.set(user);
   }
 
   private async loadUser(): Promise<SessionResponse | null> {

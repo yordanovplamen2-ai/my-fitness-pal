@@ -58,7 +58,7 @@ function describe(food: LoggableFood) {
     name: food.name,
     note: describeOrigin(food),
     serving: serving?.name,
-    grams: grams.toLocaleString(),
-    calories: caloriesInFood(food, grams).toLocaleString(),
+    grams,
+    calories: caloriesInFood(food, grams),
   };
 }

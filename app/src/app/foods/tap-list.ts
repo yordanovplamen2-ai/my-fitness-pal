@@ -42,8 +42,8 @@ export class TapList {
         .some((addition) => addition.sourceId === sourceId && addition.state === 'saving'),
       problem: this.additions.findFailed(sourceId, day, meal)?.state,
       added: tally && {
-        amount: tally.amount?.toLocaleString(),
-        grams: tally.grams.toLocaleString(),
+        amount: tally.amount,
+        grams: tally.grams,
       },
     };
   }
@@ -69,9 +69,9 @@ function describe(food: Tappable) {
     savedMeal: null,
     name: food.name,
     note: describeOrigin(food),
-    amount: amount.toLocaleString(),
+    amount,
     serving,
-    grams: grams.toLocaleString(),
-    calories: caloriesInFood(food, grams).toLocaleString(),
+    grams,
+    calories: caloriesInFood(food, grams),
   };
 }

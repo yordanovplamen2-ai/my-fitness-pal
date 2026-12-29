@@ -13,7 +13,6 @@ import { FormsModule } from '@angular/forms';
 import {
   addDays,
   type DiaryPart,
-  isDay,
   MAX_COPIED_ENTRIES,
   type Meal,
   yearAround,
@@ -21,9 +20,9 @@ import {
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Button } from 'primeng/button';
 import { Dialog } from 'primeng/dialog';
-import { InputText } from 'primeng/inputtext';
 import { Message } from 'primeng/message';
 import { CurrentDay } from '../core/current-day';
+import { DayField } from '../core/day-field';
 import { DayNames } from '../core/day-names';
 import { SelectedDay } from '../core/selected-day';
 import { SessionService } from '../session/session.service';
@@ -41,7 +40,7 @@ export interface Copy {
  */
 @Component({
   selector: 'app-copy-dialog',
-  imports: [Button, Dialog, FormsModule, InputText, MealChoice, Message, TranslocoDirective],
+  imports: [Button, DayField, Dialog, FormsModule, MealChoice, Message, TranslocoDirective],
   templateUrl: './copy-dialog.html',
   styleUrl: './copy-dialog.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -74,16 +73,13 @@ export class CopyDialog {
     computation: () => false,
   });
   protected readonly from = signal<DiaryPart | null>(null);
-  /** The chosen date, which is empty while it is incomplete. */
-  protected readonly day = signal('');
+  protected readonly day = signal(this.today());
   protected readonly meal = signal<Meal | null>(null);
   protected readonly saving = signal(false);
   protected readonly problem = signal<'failed' | 'nothing' | 'tooMany' | null>(null);
 
   protected readonly year = computed(() => yearAround(this.today()));
-  protected readonly loggable = computed(
-    () => isDay(this.day()) && this.selected.isLoggable(this.day()),
-  );
+  protected readonly loggable = computed(() => this.selected.isLoggable(this.day()));
 
   /**
    * Asks where to copy to. It suggests today, or tomorrow for what is from today.

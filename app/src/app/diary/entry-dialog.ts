@@ -35,6 +35,7 @@ import { Button } from 'primeng/button';
 import { Dialog } from 'primeng/dialog';
 import { InputText } from 'primeng/inputtext';
 import { Message } from 'primeng/message';
+import { Numbers } from '../core/numbers';
 import { SessionService } from '../session/session.service';
 import { MealChoice } from './meal-choice';
 
@@ -73,6 +74,7 @@ export interface EntryValues extends Amount {
 })
 export class EntryDialog<T extends DialogFood> {
   private readonly document = inject(DOCUMENT);
+  private readonly numbers = inject(Numbers);
   private readonly session = inject(SessionService);
 
   /** The meal, or `null` until the user chooses one. */
@@ -130,11 +132,11 @@ export class EntryDialog<T extends DialogFood> {
     const calories = food.whole
       ? roundNutrient('calories', nutrientsInShare(food.whole, taken?.share).calories)
       : caloriesInFood(food, grams);
-    return calories.toLocaleString();
+    return calories;
   });
   /** The weight of a cooked portion, to show it. */
   protected readonly cookedPortion = computed(() =>
-    this.food()?.whole?.cookedGrams ? roundTo(this.servings()[0].grams, 1).toLocaleString() : null,
+    this.food()?.whole?.cookedGrams ? roundTo(this.servings()[0].grams, 1) : null,
   );
   /** Whether grams can be chosen. The foods of a saved meal weigh something else once cooked. */
   protected readonly hasGrams = computed(
@@ -144,7 +146,7 @@ export class EntryDialog<T extends DialogFood> {
   protected readonly limits = computed(() => {
     const [whole, serving] = [this.food()?.whole, this.serving()];
     const max = whole ? maxSavedMealAmount(whole, serving) : maxAmount(serving, this.servings());
-    return { max: max.toLocaleString(), decimals: amountDecimals(serving) };
+    return { max, decimals: amountDecimals(serving) };
   });
   protected readonly complete = computed(() => this.grams() !== null && this.meal() !== null);
 
@@ -163,7 +165,7 @@ export class EntryDialog<T extends DialogFood> {
     }
     this.food.set(food);
     this.serving.set(start.serving);
-    this.text.set(String(start.amount));
+    this.text.set(this.numbers.writeField(start.amount));
     if (start.meal) {
       this.meal.set(start.meal);
     }
@@ -186,7 +188,9 @@ export class EntryDialog<T extends DialogFood> {
     const grams = this.grams();
     this.serving.set(serving);
     if (grams !== null) {
-      this.text.set(String(amountFromGrams(grams, serving, this.servings()) || ''));
+      this.text.set(
+        this.numbers.writeField(amountFromGrams(grams, serving, this.servings()) || null),
+      );
     }
   }
 

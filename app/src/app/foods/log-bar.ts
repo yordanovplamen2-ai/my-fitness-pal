@@ -66,7 +66,7 @@ export class LogBar {
       .filter((addition) => addition.day === day && isStored(addition))
       .flatMap(({ entry }) => entry ?? []);
     const entries = [...others, ...added].filter((entry) => entry.meal === meal);
-    return totalNutrients(entries.map(({ nutrients }) => nutrients)).calories.toLocaleString();
+    return totalNutrients(entries.map(({ nutrients }) => nutrients)).calories;
   });
 
   /** What was not added and no row says so. */

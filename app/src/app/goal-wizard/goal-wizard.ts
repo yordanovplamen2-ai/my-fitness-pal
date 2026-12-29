@@ -46,6 +46,7 @@ import { DayNames } from '../core/day-names';
 import { injectFocusLater } from '../core/inject-focus-later';
 import { injectRetry } from '../core/inject-retry';
 import { LoadError } from '../core/load-error';
+import { Numbers } from '../core/numbers';
 import { signalPerUser } from '../core/signal-per-user';
 import { FoodFormField } from '../foods/food-form-field';
 import { GoalsApiService } from '../goals/goals-api.service';
@@ -118,6 +119,7 @@ export class GoalWizard {
   private readonly api = inject(GoalsApiService);
   private readonly document = inject(DOCUMENT);
   private readonly focusLater = injectFocusLater();
+  private readonly numbers = inject(Numbers);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly session = inject(SessionService);
@@ -138,7 +140,7 @@ export class GoalWizard {
   protected readonly restarting = this.session.restarting;
 
   protected readonly form = linkedSignal(() =>
-    toForm(this.loaded.hasValue() ? this.loaded.value() : null),
+    toForm(this.loaded.hasValue() ? this.loaded.value() : null, this.numbers),
   );
   /** Whether the last age that could be read is below 18. It is kept while another one is typed. */
   protected readonly isTeen = linkedSignal(() => {
@@ -260,10 +262,6 @@ export class GoalWizard {
         untracked(() => void this.openStep(index, true));
       }
     });
-  }
-
-  protected kcal(calories: number): string {
-    return calories.toLocaleString();
   }
 
   protected setText(field: 'height' | 'weight', text: string): void {
@@ -395,7 +393,7 @@ export class GoalWizard {
   }
 }
 
-function toForm(start: GoalWizardResponse | null): Form {
+function toForm(start: GoalWizardResponse | null, numbers: Numbers): Form {
   const { profile = null, weight = null } = start ?? {};
   // A user who has turned 18 since then is asked for the activity and aim again.
   const activities: readonly Activity[] =
@@ -403,9 +401,9 @@ function toForm(start: GoalWizardResponse | null): Form {
   const fits = profile !== null && activities.includes(profile.activity);
   return {
     sex: profile?.sex ?? null,
-    age: String(profile?.age ?? ''),
-    height: String(profile?.height ?? ''),
-    weight: String(weight?.kilograms ?? ''),
+    age: numbers.writeField(profile?.age),
+    height: numbers.writeField(profile?.height),
+    weight: numbers.writeField(weight?.kilograms),
     activity: fits ? profile.activity : null,
     aim: fits ? profile.aim : null,
     pace: fits ? profile.pace : null,

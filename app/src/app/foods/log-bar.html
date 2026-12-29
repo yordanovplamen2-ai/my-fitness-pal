@@ -22,8 +22,8 @@
           })
         }}</span>
         <span class="calories" data-testid="log-bar-calories">
-          @if (calories(); as calories) {
-            {{ t('logBar.calories', { calories }) }}
+          @if (calories() !== null) {
+            {{ t('logBar.calories', { calories: calories() }) }}
           } @else if (logged.error()) {
             {{ t('logBar.loadError') }}
           } @else {

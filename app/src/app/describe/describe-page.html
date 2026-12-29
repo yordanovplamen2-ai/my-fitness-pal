@@ -81,7 +81,7 @@
         <p class="total" aria-live="polite" data-testid="draft-total">
           {{
             count > 0
-              ? t('describe.total', { calories: draft.calories().toLocaleString() })
+              ? t('describe.total', { calories: draft.calories() })
               : t('describe.nothingReady')
           }}
         </p>
@@ -126,7 +126,7 @@
       t('describe.' + batch.state, {
         meal: t('today.meal.' + batch.meal),
         count: batch.ids.length,
-        calories: batch.calories.toLocaleString(),
+        calories: batch.calories,
       })
     "
     [undoable]="!!batch && batch.state !== 'undone'"

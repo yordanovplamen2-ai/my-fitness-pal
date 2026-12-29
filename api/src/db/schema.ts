@@ -1,6 +1,7 @@
 import {
   type Activity,
   type Aim,
+  LANGUAGES,
   MEALS,
   type SavedMealFood,
   type Serving,
@@ -41,6 +42,8 @@ export const users = pgTable('users', {
   consentedAt: timestamp('consented_at', { withTimezone: true }),
   /** Whether "+" selects the meal that fits the time of day. */
   preselectMeal: boolean('preselect_meal').notNull().default(true),
+  /** Null until the user chooses one. The app uses the language of each device then. */
+  language: text({ enum: LANGUAGES }),
   /** In kg, or null when the user has none. */
   targetWeight: kilograms('target_weight'),
   /** How many searches and foods the user looked up at USDA since `usdaLookupsSince`. */

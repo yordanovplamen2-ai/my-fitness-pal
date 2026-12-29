@@ -19,23 +19,8 @@ h2:focus {
 
 .fields {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   gap: 1rem;
-}
-
-.field {
-  display: grid;
-  align-content: start;
-  gap: 0.25rem;
-}
-
-label {
-  font-weight: 600;
-}
-
-input {
-  /* Safari makes a date field as wide as its text. */
-  min-width: 0;
 }
 
 .about {

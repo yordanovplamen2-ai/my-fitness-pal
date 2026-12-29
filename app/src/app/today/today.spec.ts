@@ -115,6 +115,7 @@ describe('Today', () => {
     await answerGoals('2026-12-28', GOALS);
     await vi.waitFor(() => expect(find('snacks')).not.toBeNull());
 
+    await vi.waitFor(() => expect(text('snacks')).toContain('0 kcal'));
     const meals = ['breakfast', 'lunch', 'dinner', 'snacks'].map((meal) => {
       const link = find(meal)?.querySelector('[data-testid="log-meal"]');
       return [text(meal), link?.getAttribute('aria-label'), link?.getAttribute('href')];

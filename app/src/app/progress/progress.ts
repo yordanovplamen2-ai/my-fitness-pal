@@ -101,12 +101,12 @@ export class Progress {
     const direction =
       change === null ? 'single' : change < 0 ? 'less' : change > 0 ? 'more' : 'same';
     return {
-      kilograms: roundWeight(end.trend).toLocaleString(),
+      kilograms: roundWeight(end.trend),
       day: this.names.long(end.day),
       direction,
       from: {
-        change: Math.abs(change ?? 0).toLocaleString(),
-        start: roundWeight(start.trend).toLocaleString(),
+        change: Math.abs(change ?? 0),
+        start: roundWeight(start.trend),
         day: this.names.long(start.day),
       },
     };

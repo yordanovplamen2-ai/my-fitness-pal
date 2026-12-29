@@ -86,9 +86,9 @@ export class Additions {
         : `foods.${state}`,
       name: entry.name,
       meal: `today.meal.${meal}`,
-      calories: roundNutrient('calories', entry.nutrients.calories).toLocaleString(),
+      calories: roundNutrient('calories', entry.nutrients.calories),
       // Makes each addition a new text, which screen readers read.
-      total: ((entry.isSavedMeal ? tally?.amount : null) ?? tally?.grams)?.toLocaleString(),
+      total: (entry.isSavedMeal ? tally?.amount : null) ?? tally?.grams,
       undoable: state !== 'undone',
     };
   });

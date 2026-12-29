@@ -47,7 +47,7 @@ describe('CopyToDay', () => {
       .replace(/\s+/g, ' ')
       .replace(/(day),(?= \d)/, '$1')
       .trim();
-  const date = () => find('copy-date') as HTMLInputElement;
+  const date = () => find('copy-date-day') as HTMLSelectElement;
   const press = (testId: string) => {
     const element = find(testId);
     const button = element?.querySelector('button') ?? element;
@@ -93,9 +93,15 @@ describe('CopyToDay', () => {
   }
 
   async function chooseDate(value: string): Promise<void> {
-    date().value = value;
-    date().dispatchEvent(new Event('input'));
-    await harness.fixture.whenStable();
+    for (const [part, chosen] of [
+      ['month', value.slice(0, 7)],
+      ['day', value],
+    ]) {
+      const list = find(`copy-date-${part}`) as HTMLSelectElement;
+      list.value = chosen;
+      list.dispatchEvent(new Event('change'));
+      await harness.fixture.whenStable();
+    }
   }
 
   async function chooseMeal(meal: string): Promise<void> {
@@ -200,17 +206,17 @@ describe('CopyToDay', () => {
     expect(date().value).toBe(TODAY);
   });
 
-  it.each([
-    ['', 'Choose a date.'],
-    ['2025-12-27', 'Food can only be logged up to a year before or after today.'],
-    ['2027-12-29', 'Food can only be logged up to a year before or after today.'],
-  ])('should not copy to the date "%s"', async (value, message) => {
+  it('should offer only the days that food can be logged to', async () => {
+    const offered = (part: string) =>
+      [...(find(`copy-date-${part}`) as HTMLSelectElement).options].map(({ value }) => value);
     await openBreakfast();
     await openDialog('copy-meal');
-    await chooseDate(value);
 
-    expect(text('copy-day-name')).toBe(message);
-    expect(find('copy-submit')?.querySelector('button')?.disabled).toBe(true);
+    expect(offered('month')).toHaveLength(25);
+    await chooseDate('2025-12-28');
+    expect(offered('day')).toEqual(['2025-12-28', '2025-12-29', '2025-12-30', '2025-12-31']);
+    await chooseDate('2027-12-28');
+    expect(offered('day')).toHaveLength(28);
   });
 
   it('should not offer to copy an empty meal or day', async () => {

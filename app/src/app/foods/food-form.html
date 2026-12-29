@@ -125,8 +125,8 @@
               ? t('foodForm.gramsMissing')
               : gramsProblem
                 ? t('foodForm.numberInvalid', {
-                    min: limits.minServingGrams.toLocaleString(),
-                    max: limits.maxServingGrams.toLocaleString(),
+                    min: limits.minServingGrams,
+                    max: limits.maxServingGrams,
                     decimals: limits.servingDecimals,
                   })
                 : null

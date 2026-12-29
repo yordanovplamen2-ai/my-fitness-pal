@@ -25,7 +25,7 @@ describe('Copy a meal or day', () => {
     // When I copy breakfast to dinner of the same day
     TodaySteps.open('breakfast');
     CopyDialogSteps.openForMeal();
-    CopyDialogSteps.getDate().type(localDay(new Date()));
+    CopyDialogSteps.chooseDate(localDay(new Date()));
     CopyDialogSteps.chooseMeal('dinner');
     ApplicationSteps.expectNoSidewaysScrolling();
     CopyDialogSteps.submit();
@@ -38,7 +38,7 @@ describe('Copy a meal or day', () => {
     const nextWeek = addDays(localDay(new Date()), 7);
     for (let count = 0; count < 2; count++) {
       CopyDialogSteps.openForDay();
-      CopyDialogSteps.getDate().type(nextWeek);
+      CopyDialogSteps.chooseDate(nextWeek);
       CopyDialogSteps.submit();
       UndoNoticeSteps.getNotice().should('contain.text', 'Copied to');
     }

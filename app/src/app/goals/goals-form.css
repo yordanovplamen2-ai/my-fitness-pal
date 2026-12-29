@@ -6,15 +6,7 @@ fieldset {
 
 legend {
   padding: 0;
-}
-
-label,
-legend {
   font-weight: 600;
-}
-
-.choice label {
-  font-weight: normal;
 }
 
 .field {
@@ -37,6 +29,7 @@ legend {
 
 .macros {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* Not narrower than their longest word. */
+  grid-template-columns: repeat(3, minmax(min-content, 1fr));
   gap: 1rem;
 }

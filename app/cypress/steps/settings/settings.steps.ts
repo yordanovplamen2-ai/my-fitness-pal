@@ -1,3 +1,4 @@
+import type { Language } from '@calorie-tracker/shared';
 import { ApplicationSteps } from '../application.steps';
 
 export class SettingsSteps {
@@ -11,6 +12,10 @@ export class SettingsSteps {
 
   static getEmail() {
     return cy.get('[data-testid="settings-email"]');
+  }
+
+  static chooseLanguage(language: Language) {
+    cy.get(`[data-testid="language-${language}"] label`).click();
   }
 
   static togglePreselectMeal() {

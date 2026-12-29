@@ -79,6 +79,18 @@ describe('Progress', () => {
     await settle();
   }
 
+  async function chooseDay(value: string): Promise<void> {
+    for (const [part, chosen] of [
+      ['month', value.slice(0, 7)],
+      ['day', value],
+    ]) {
+      const list = find(`weight-date-${part}`) as HTMLSelectElement;
+      list.value = chosen;
+      list.dispatchEvent(new Event('change'));
+      await settle();
+    }
+  }
+
   async function click(testId: string): Promise<void> {
     await vi.waitFor(() => expect(button(testId)?.disabled).toBe(false));
     button(testId)?.click();
@@ -278,7 +290,7 @@ describe('Progress', () => {
     it('should keep a typed weight when the date is chosen after it', async () => {
       await openWith(WEIGHTS);
       await enter('weight', '90');
-      await enter('weight-day', '2026-12-17');
+      await chooseDay('2026-12-17');
 
       expect(field('weight').value).toBe('90');
       expect(text('weight-replaces')).toContain('82 kg');
@@ -286,12 +298,12 @@ describe('Progress', () => {
       const request = await expectRequest('PUT', '/api/weights/2026-12-17');
       expect(request.request.body).toMatchObject({ kilograms: 90 });
       await settle();
-      expect(field('weight-day').disabled).toBe(true);
+      expect(field('weight-date-day').disabled).toBe(true);
     });
 
     it('should show and replace the weight of an earlier day', async () => {
       await openWith(WEIGHTS);
-      await enter('weight-day', '2026-12-17');
+      await chooseDay('2026-12-17');
 
       expect(field('weight').value).toBe('82');
       expect(text('weight-day-name')).toBe('Thursday 17 December');
@@ -303,14 +315,15 @@ describe('Progress', () => {
       expect(count('weight-dot')).toBe(3);
     });
 
-    it.each(['2026-12-29', '2026-09-28', ''])('should refuse the day "%s"', async (day) => {
+    it('should offer only today and the days of the last 3 months', async () => {
+      const offered = (part: string) =>
+        [...(find(`weight-date-${part}`) as HTMLSelectElement).options].map(({ value }) => value);
       await openWith(WEIGHTS);
-      await enter('weight', '82');
-      await enter('weight-day', day);
-      await enter('weight', '82');
 
-      expect(text('weight-day-name')).toBe('Choose today or a day in the last 3 months.');
-      expect(button('weight-save')?.disabled).toBe(true);
+      expect(offered('month')).toEqual(['2026-09', '2026-10', '2026-11', '2026-12']);
+      expect(offered('day').at(-1)).toBe('2026-12-28');
+      await chooseDay('2026-09-29');
+      expect(offered('day')).toEqual(['2026-09-29', '2026-09-30']);
     });
 
     it.each(['0', '-82', '9999', '82.45', 'heavy'])('should refuse "%s"', async (wrong) => {
@@ -409,7 +422,7 @@ describe('Progress', () => {
 
     beforeEach(async () => {
       await openWith(WEIGHTS);
-      await enter('weight-day', '2026-12-24');
+      await chooseDay('2026-12-24');
       await click('weight-remove');
     });
 
@@ -691,7 +704,7 @@ describe('Progress', () => {
     it('should go when the weight is removed', async () => {
       offerNow(OFFER);
       await openWith(WEIGHTS);
-      await enter('weight-day', '2026-12-24');
+      await chooseDay('2026-12-24');
       offerNow(null);
       await click('weight-remove');
       (await expectRequest('PUT', '/api/weights/2026-12-24')).flush(null);

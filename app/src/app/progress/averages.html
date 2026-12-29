@@ -12,11 +12,9 @@
     <div aria-live="polite">
       <p data-testid="averages-basis">
         {{
-          t(
-            'progress.averages.basis.' +
-              (averages.loggedDays === 0 ? 'none' : averages.loggedDays === 1 ? 'one' : 'several'),
-            { days: averages.loggedDays }
-          )
+          t('progress.averages.basis.' + (averages.loggedDays === 0 ? 'none' : 'some'), {
+            days: averages.loggedDays,
+          })
         }}
       </p>
       @if (averages.eaten; as eaten) {
@@ -35,9 +33,9 @@
               @let unit = 'progress.averages.' + (nutrient === 'calories' ? 'kcal' : 'grams');
               <tr>
                 <th scope="row">{{ t('today.' + nutrient) }}</th>
-                <td class="average">{{ t(unit, { amount: eaten[nutrient].toLocaleString() }) }}</td>
+                <td class="average">{{ t(unit, { amount: eaten[nutrient] }) }}</td>
                 @if (averages.goals; as goals) {
-                  <td>{{ t(unit, { amount: goals[nutrient].toLocaleString() }) }}</td>
+                  <td>{{ t(unit, { amount: goals[nutrient] }) }}</td>
                 }
               </tr>
             }

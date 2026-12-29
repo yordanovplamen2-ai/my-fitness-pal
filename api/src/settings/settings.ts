@@ -1,4 +1,4 @@
-import type { SaveSettingsRequest } from '@calorie-tracker/shared';
+import { isLanguage, type SaveSettingsRequest } from '@calorie-tracker/shared';
 import { eq } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
@@ -19,12 +19,19 @@ export function createSettingsRoutes(db: Database) {
 
   app.put('/settings', async (c) => {
     const body = await c.req.json<Partial<SaveSettingsRequest> | null>().catch(() => null);
-    const { userId, preselectMeal } = body ?? {};
-    if (typeof preselectMeal !== 'boolean') {
+    const { userId, preselectMeal, language } = body ?? {};
+    if (preselectMeal === undefined && language === undefined) {
+      throw new HTTPException(400, { message: 'Name a setting to change' });
+    }
+    if (preselectMeal !== undefined && typeof preselectMeal !== 'boolean') {
       throw new HTTPException(400, { message: 'preselectMeal must be true or false' });
     }
+    if (language !== undefined && !isLanguage(language)) {
+      throw new HTTPException(400, { message: 'The app does not have this language' });
+    }
     requireSameUser(c, userId);
-    await db.update(users).set({ preselectMeal }).where(eq(users.id, c.var.user.id));
+    // The ones that are undefined stay as they are.
+    await db.update(users).set({ preselectMeal, language }).where(eq(users.id, c.var.user.id));
     return c.body(null, 204);
   });
 

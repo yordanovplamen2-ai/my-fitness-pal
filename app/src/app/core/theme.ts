@@ -5,7 +5,6 @@ import card from '@primeuix/themes/aura/card';
 import checkbox from '@primeuix/themes/aura/checkbox';
 import dialog from '@primeuix/themes/aura/dialog';
 import drawer from '@primeuix/themes/aura/drawer';
-import inputnumber from '@primeuix/themes/aura/inputnumber';
 import inputtext from '@primeuix/themes/aura/inputtext';
 import menu from '@primeuix/themes/aura/menu';
 import message from '@primeuix/themes/aura/message';
@@ -27,7 +26,6 @@ const Aura = {
     checkbox,
     dialog,
     drawer,
-    inputnumber,
     inputtext,
     menu,
     message,
