@@ -11,3 +11,7 @@
 - [ ] It contains nothing about other users
 - [ ] The download works on Android and iPhone, also when the app is installed
 - [ ] A test fails if a table with user data isn't covered by the export
+
+## Comments
+
+From ticket 32: entries, removed entries and foods have a `name_bg` next to `name`, and their servings can have `bg`. The export needs both names.
