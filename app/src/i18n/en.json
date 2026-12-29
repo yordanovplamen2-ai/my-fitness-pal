@@ -250,7 +250,9 @@
     "licence": ", which is made available here under the",
     "someLicence": ", which are made available here under the",
     "licenceName": "Open Database License (ODbL)",
-    "download": "Download all products that we have from there"
+    "download": "Download all products that we have from there",
+    "downloading": "Preparing the file…",
+    "downloadFailed": "The download did not work. Try again."
   },
   "scan": {
     "title": "Scan barcode",

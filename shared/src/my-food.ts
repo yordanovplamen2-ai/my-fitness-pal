@@ -2,7 +2,7 @@ import { type Food, type Nutrients, OPTIONAL_NUTRIENTS, type Serving } from './f
 import { caloriesInMacros, MACROS } from './goals';
 import { roundTo } from './nutrition';
 
-/** How many foods a user can have, because each search reads all of them. */
+/** How many foods a user can have, so that one user cannot fill the database. */
 export const MAX_MY_FOODS = 500;
 
 /** How many unanswered attempts a request can name. */

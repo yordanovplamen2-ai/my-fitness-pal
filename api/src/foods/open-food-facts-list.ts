@@ -1,7 +1,10 @@
-import { and, eq, type SQL, sql } from 'drizzle-orm';
+import { and, eq, gt, type SQL, sql } from 'drizzle-orm';
 import type { Database } from '../db/database';
 import { foods } from '../db/schema';
 import { isForEveryone } from './visible-foods';
+
+/** A Worker has 10 ms, and the database can send 5 GB per month. */
+const PAGE_SIZE = 1000;
 
 const HEADER = {
   notice:
@@ -17,12 +20,18 @@ const HEADER = {
  * to offer this list to everyone who uses it (ADR-0008). Private foods are not in it.
  *
  * @param db - The database.
- * @returns The list as JSON, which the database writes, because Workers have little time for it.
+ * @param after - The barcode after which this part starts, or `null` for the first part.
+ * @returns A {@link ProductListResponse} as JSON, which the database writes, because Workers have
+ *   little time for it.
  */
-export async function exportOpenFoodFactsProducts(db: Database): Promise<string> {
+export async function exportOpenFoodFactsProducts(
+  db: Database,
+  after: string | null,
+): Promise<string> {
   const { rows } = await db.execute<{ json: string }>(sql`
-    SELECT (${JSON.stringify(HEADER)}::jsonb || jsonb_build_object('products', coalesce(
-      jsonb_agg(
+    WITH page AS (
+      SELECT
+        ${foods.barcode} AS barcode,
         jsonb_build_object(
           'barcode', ${foods.barcode},
           'name', ${foods.name},
@@ -37,13 +46,23 @@ export async function exportOpenFoodFactsProducts(db: Database): Promise<string>
           'saturatedFat', ${foods.saturatedFat},
           'salt', ${foods.salt},
           'servings', ${foods.servings}
-        )
-        ORDER BY ${foods.barcode}
-      ),
-      '[]'
-    )))::text AS json
-    FROM ${foods}
-    WHERE ${and(eq(foods.isFromOpenFoodFacts, true), isForEveryone) as SQL}
+        ) AS product
+      FROM ${foods}
+      WHERE ${
+        and(
+          eq(foods.isFromOpenFoodFacts, true),
+          isForEveryone,
+          after === null ? undefined : gt(foods.barcode, after),
+        ) as SQL
+      }
+      ORDER BY ${foods.barcode}
+      LIMIT ${PAGE_SIZE}
+    )
+    SELECT (${JSON.stringify(HEADER)}::jsonb || jsonb_build_object(
+      'products', coalesce(jsonb_agg(product ORDER BY barcode), '[]'),
+      'next', CASE WHEN count(*) = ${PAGE_SIZE} THEN max(barcode) END
+    ))::text AS json
+    FROM page
   `);
   return rows[0].json;
 }

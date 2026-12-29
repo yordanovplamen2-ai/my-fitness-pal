@@ -6,6 +6,7 @@ import {
   input,
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { ProductListDownload } from './product-list-download';
 
 const SITE = 'https://world.openfoodfacts.org';
 
@@ -14,7 +15,7 @@ const SITE = 'https://world.openfoodfacts.org';
  */
 @Component({
   selector: 'app-open-food-facts-credit',
-  imports: [TranslocoDirective],
+  imports: [ProductListDownload, TranslocoDirective],
   templateUrl: './open-food-facts-credit.html',
   styleUrl: './open-food-facts-credit.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -3,6 +3,7 @@ import type {
   FindBarcodeRequest,
   FindBarcodeResponse,
   FoundFood,
+  ProductListResponse,
   SearchFoodsRequest,
   SearchFoodsResponse,
   SearchMoreFoodsResponse,
@@ -40,6 +41,27 @@ export class FoodsApiService {
   findByBarcode(barcode: string): Promise<FindBarcodeResponse> {
     const body: FindBarcodeRequest = { barcode };
     return this.client.post<FindBarcodeResponse>('foods/find-barcode', body);
+  }
+
+  /**
+   * Reads all products that we have from Open Food Facts, one part after the other.
+   *
+   * @returns The products, with the credit and the licence.
+   * @throws HttpErrorResponse when a request fails.
+   */
+  async listOpenFoodFactsProducts(): Promise<Omit<ProductListResponse, 'next'>> {
+    const products: object[] = [];
+    let after = '';
+    for (;;) {
+      const { next, ...part } = await this.client.get<ProductListResponse>(
+        `foods/open-food-facts${after}`,
+      );
+      products.push(...part.products);
+      if (next === null) {
+        return { ...part, products };
+      }
+      after = `?after=${next}`;
+    }
   }
 
   /**

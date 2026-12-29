@@ -84,6 +84,26 @@ export function readProduct(answer: ProductAnswer): ReadProduct | null {
     : { food: null, incomplete: { name, nutrients, servings } };
 }
 
+/**
+ * Checks whether a label gives the calories and all macros, also when the values are not possible.
+ *
+ * @param answer - The product.
+ * @returns Whether `readProduct` had all of them to read.
+ */
+export function hasCaloriesAndMacros(answer: ProductAnswer): boolean {
+  const amounts = readLabel(answer);
+  const isGiven = (name: string) => {
+    const { value, source } = readObject(amounts[name]);
+    return value !== undefined && value !== null && LABEL_SOURCES.includes(String(source));
+  };
+  return [
+    ['energy-kcal', 'energy-kj'],
+    ['proteins'],
+    ['carbohydrates', 'carbohydrates-total'],
+    ['fat'],
+  ].every((names) => names.some(isGiven));
+}
+
 /** Prefers Bulgarian, then English, then the product's own language. The brand comes last. */
 function readName(answer: ProductAnswer): string {
   const names = readNames(answer);

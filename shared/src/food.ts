@@ -33,6 +33,18 @@ export interface SearchFoodsRequest {
   readonly query: string;
 }
 
+/**
+ * The body of `GET /api/foods/open-food-facts`: a part of the products that we have from there. The
+ * next part is at `?after=<next>`.
+ */
+export interface ProductListResponse {
+  readonly products: readonly object[];
+  /** The last barcode of this part, or `null` when it is the last part. */
+  readonly next: string | null;
+  /** The credit, the licence and the units. */
+  readonly [about: string]: unknown;
+}
+
 /** A food that a search found. */
 export interface FoundFood extends Food {
   /** Whether the user who searches added it, or another one, who is never named. */
