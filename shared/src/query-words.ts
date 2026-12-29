@@ -46,17 +46,54 @@ export function removeAccents(text: string): string {
 }
 
 /**
- * Checks whether our search would find a text without allowing typos.
+ * Checks whether a search finds a text.
  *
  * @param text - A food's name and other names.
  * @param words - The words of a search.
+ * @param allowTypos - Whether words can have as many wrong letters as {@link QueryWord.typos}.
  * @returns Whether the text has every word in singular or plural, or as the start of a longer one.
  */
-export function hasEveryWord(text: string, words: readonly QueryWord[]): boolean {
+export function hasEveryWord(
+  text: string,
+  words: readonly QueryWord[],
+  allowTypos = false,
+): boolean {
   const inText = text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
   return words.every((word) =>
-    inText.some((other) => word.forms.includes(other) || other.startsWith(word.text)),
+    inText.some(
+      (other) =>
+        word.forms.includes(other) ||
+        other.startsWith(word.text) ||
+        (allowTypos && isMisspelled(other, word)),
+    ),
   );
+}
+
+function isMisspelled(other: string, { text, forms, swapped, typos }: QueryWord): boolean {
+  if (swapped.includes(other)) {
+    return true;
+  }
+  // The start of a longer word, which can have a letter more. Short words would match too much.
+  const starts = text.length > 4 ? [0, 1].map((more) => other.slice(0, text.length + more)) : [];
+  return (
+    typos > 0 &&
+    (forms.some((form) => countWrongLetters(form, other) <= typos) ||
+      starts.some((start) => countWrongLetters(text, start) <= typos))
+  );
+}
+
+/** Counts the letters to add, remove or replace (Levenshtein distance). */
+function countWrongLetters(one: string, other: string): number {
+  let row = Array.from({ length: other.length + 1 }, (_, index) => index);
+  for (let i = 1; i <= one.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= other.length; j++) {
+      const replaced = row[j - 1] + (one[i - 1] === other[j - 1] ? 0 : 1);
+      next.push(Math.min(replaced, row[j] + 1, next[j - 1] + 1));
+    }
+    row = next;
+  }
+  return row[other.length];
 }
 
 function listForms(word: string): string[] {

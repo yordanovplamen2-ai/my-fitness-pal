@@ -159,7 +159,8 @@
     "addedServings": "Added: {{ amount }}",
     "failed": "Could not add {{ name }}. Tap it to try again.",
     "gone": "{{ name }} is no longer available. Search for another food.",
-    "changed": "{{ name }} was changed meanwhile, so it was not added. Check the amount and tap it again."
+    "changed": "{{ name }} was changed meanwhile, so it was not added. Check the amount and tap it again.",
+    "tooHeavy": "{{ name }} now weighs more than 5 kg, so it was not added. Lower its amounts under My foods."
   },
   "logBar": {
     "meal": "{{ meal }}, {{ day }}",
@@ -289,14 +290,14 @@
     "name": "Name",
     "foods": "Foods",
     "foodsHint": "When you change a food under My foods, it changes here, too.",
-    "foodGone": "This can no longer be found in the search. It stays here with the values it had.",
+    "foodGone": "This can no longer be found in the search. It stays here with the values from when it was last saved or logged.",
     "removeFood": "Remove {{ name }}",
     "addFood": "Add a food",
     "none": "No food matches \"{{ query }}\". You can add a missing food under My foods first.",
     "noFoods": "Add at least one food.",
     "tooManyFoods": "A saved meal can have at most {{ max }} foods. Remove some of them.",
     "tooHeavy": "These foods weigh more than 5 kg together. Lower some amounts.",
-    "failed": "Could not save this meal. Try again.",
+    "failed": "Could not save it. Try again.",
     "changedElsewhere": "This saved meal was changed on another device, so it was not saved here.",
     "gone": "This saved meal was deleted, so it can't be changed anymore.",
     "tooMany": "You have {{ max }} saved meals, and more can't be added. Delete one first.",

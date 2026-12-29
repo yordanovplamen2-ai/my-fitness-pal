@@ -82,9 +82,9 @@
         @if (withoutOriginal(); as name) {
           <p data-testid="without-original">{{ t('foods.withoutOriginal', { name }) }}</p>
         }
-        @if (query() && shownMeals().length > 0) {
+        @if (query() && shownSavedMeals().length > 0) {
           <p class="p-hidden-accessible">
-            {{ t('savedMeals.found', { count: shownMeals().length }) }}
+            {{ t('savedMeals.found', { count: shownSavedMeals().length }) }}
           </p>
         }
         @if (found && !answer.isLoading()) {
@@ -105,20 +105,20 @@
             (retry)="retrySavedMeals()"
           />
         </div>
-      } @else if (shownMeals().length > 0) {
+      } @else if (shownSavedMeals().length > 0) {
         <section data-testid="saved-meals">
           <h2>{{ t('savedMeals.title') }}</h2>
-          <app-frequent-foods
-            [foods]="shownMeals()"
+          <app-tap-list
+            [foods]="shownSavedMeals()"
             [meal]="chosenMeal()"
             (tapped)="addOnce($event)"
           />
-          @if (hiddenMeals() > 0) {
+          @if (hiddenSavedMeals() > 0) {
             <p-button
               severity="secondary"
               [text]="true"
-              [label]="t('savedMeals.showAll', { count: hiddenMeals() })"
-              (onClick)="showAllMeals()"
+              [label]="t('savedMeals.showAll', { count: hiddenSavedMeals() })"
+              (onClick)="showAllSavedMeals()"
               data-testid="show-all-saved-meals"
             />
           }
@@ -137,7 +137,7 @@
         } @else if (frequent.hasValue()) {
           @if (frequent.value().length > 0) {
             <p>{{ t(chosenMeal() ? 'frequentFoods.hint' : 'foods.chooseMealFirst') }}</p>
-            <app-frequent-foods
+            <app-tap-list
               [foods]="frequent.value()"
               [meal]="chosenMeal()"
               (tapped)="addOnce($event)"

@@ -279,6 +279,19 @@ describe('saving a saved meal', () => {
     expect((await save(ana, [{ ...pick(await add(ana)), ...wrong }])).status).toBe(400);
   });
 
+  it('should store only the serving in use of a food without an ID', async () => {
+    const ana = await start('ana');
+    const food = { ...pick(await add(ana)), foodId: null };
+    const others = Array.from({ length: 99 }, (_, index) => ({ name: `Bowl ${index}`, grams: 9 }));
+
+    const { foods: stored } = await create(ana, [
+      { ...food, servings: [...others, ...food.servings] },
+      { ...food, servings: others, amount: 5, serving: null, grams: 5 },
+    ]);
+
+    expect(stored.map(({ servings }) => servings)).toEqual([[{ name: 'slice', grams: 120 }], []]);
+  });
+
   it('should be refused with too many foods, or when they weigh too much together', async () => {
     const ana = await start('ana');
     const banitsa = await add(ana);
@@ -463,6 +476,13 @@ describe('logging a saved meal', () => {
     expect(await readDiary(user)).toEqual([entry]);
   });
 
+  it('should be refused when its foods got too heavy', async () => {
+    const { user, banitsa, breakfast } = await startWithBreakfast();
+    await edit(user, banitsa, { servings: [{ name: 'slice', grams: 2500 }] });
+
+    expect((await logMeal(user, breakfast.id)).status).toBe(422);
+  });
+
   it('should list new ones first, then the ones that were logged last', async () => {
     const { user, banitsa, breakfast } = await startWithBreakfast();
     const lunch = await create(user, [pick(banitsa)], { name: 'Lunch' });
@@ -531,6 +551,21 @@ describe('creating a saved meal from the diary', () => {
     expect(others).toEqual([]);
     expect(food).toMatchObject({ foodId: null, name: 'Breakfast', serving: 'portion', grams: 440 });
     expect((await create(user, [food])).foods).toEqual([food]);
+  });
+
+  it('should read an entry in portions that an earlier version of the API changed to grams', async () => {
+    const { user, banitsa, ayran, breakfast } = await startWithBreakfast();
+    const { id } = await logged(user, breakfast.id);
+    await db
+      .update(entries)
+      .set({ amount: 220, serving: null, grams: 220, calories: 384 })
+      .where(eq(entries.id, id));
+
+    expect((await readDiary(user))[0]).toMatchObject({
+      ...{ amount: 0.5, serving: 'portion', grams: 220 },
+      servings: [{ name: 'portion', grams: 440 }],
+    });
+    expect(await readFromDiary(user)).toEqual([pick(banitsa, 1), pick(ayran, 100, null)]);
   });
 
   it.each(['', '?day=2026-12-28', '?day=2026-02-30&meal=lunch', '?day=2026-12-28&meal=brunch'])(

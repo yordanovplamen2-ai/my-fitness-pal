@@ -21,6 +21,8 @@ import {
   type Meal,
   type Nutrients,
   parseDecimal,
+  roundNutrient,
+  scaleNutrients,
   type Serving,
   type SessionResponse,
 } from '@calorie-tracker/shared';
@@ -36,8 +38,8 @@ import { MealChoice } from './meal-choice';
 export interface DialogFood extends Nutrients {
   readonly name: string;
   readonly servings: readonly Serving[];
-  /** Whether it is a saved meal, which can only be in portions. */
-  readonly isSavedMeal?: boolean;
+  /** The nutrients in one portion of a saved meal, which can only be in portions. */
+  readonly inPortion?: Nutrients;
 }
 
 /** What the user entered. */
@@ -95,8 +97,14 @@ export class EntryDialog<T extends DialogFood> {
     gramsInAmount(this.amount(), this.serving(), this.servings()),
   );
   protected readonly calories = computed(() => {
-    const [food, grams] = [this.food(), this.grams()];
-    return food && grams !== null ? caloriesInFood(food, grams).toLocaleString() : null;
+    const [food, amount, grams] = [this.food(), this.amount(), this.grams()];
+    if (!food || amount === null || grams === null) {
+      return null;
+    }
+    const calories = food.inPortion
+      ? roundNutrient('calories', scaleNutrients(food.inPortion, amount).calories)
+      : caloriesInFood(food, grams);
+    return calories.toLocaleString();
   });
   protected readonly invalid = computed(() => this.text().trim() !== '' && this.grams() === null);
   protected readonly limits = computed(() => ({

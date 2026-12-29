@@ -1,7 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
-  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -9,7 +8,6 @@ import {
   effect,
   ElementRef,
   inject,
-  Injector,
   input,
   linkedSignal,
   resource,
@@ -45,13 +43,14 @@ import { Dialog } from 'primeng/dialog';
 import { InputText } from 'primeng/inputtext';
 import { Message } from 'primeng/message';
 import { Skeleton } from 'primeng/skeleton';
+import { injectFocusLater } from '../core/inject-focus-later';
 import { injectRetry } from '../core/inject-retry';
 import { LoadError } from '../core/load-error';
 import { addAttempt, type SaveAttempt, toRevisions } from '../core/save-attempts';
 import { SelectedDay } from '../core/selected-day';
 import { FoodFormField } from '../foods/food-form-field';
 import { OpenFoodFactsCredit } from '../foods/open-food-facts-credit';
-import type { LastChange } from '../my-foods/my-foods';
+import type { LastChange } from '../my-foods/last-change';
 import { SessionService } from '../session/session.service';
 import { FoodPicker } from './food-picker';
 import { SavedMealsApiService } from './saved-meals-api.service';
@@ -106,8 +105,7 @@ export class SavedMealPage {
   private readonly api = inject(SavedMealsApiService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly document = inject(DOCUMENT);
-  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  private readonly injector = inject(Injector);
+  private readonly focusLater = injectFocusLater();
   private readonly router = inject(Router);
   private readonly selected = inject(SelectedDay);
   private readonly session = inject(SessionService);
@@ -376,15 +374,6 @@ export class SavedMealPage {
     this.rows.update((rows) =>
       rows.map((row) => (row.key === key ? { ...row, ...change(row) } : row)),
     );
-  }
-
-  private focusLater(selector: string): void {
-    if (this.destroyRef.destroyed) {
-      return;
-    }
-    afterNextRender(() => this.element.querySelector<HTMLElement>(selector)?.focus(), {
-      injector: this.injector,
-    });
   }
 }
 

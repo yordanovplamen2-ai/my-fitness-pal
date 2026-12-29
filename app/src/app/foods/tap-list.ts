@@ -11,13 +11,13 @@ import { describeOrigin } from './food-list';
  * the row shows how much was added to the meal.
  */
 @Component({
-  selector: 'app-frequent-foods',
+  selector: 'app-tap-list',
   imports: [TranslocoDirective],
-  templateUrl: './frequent-foods.html',
-  styleUrls: ['../diary/food-row.css', './frequent-foods.css'],
+  templateUrl: './tap-list.html',
+  styleUrls: ['../diary/food-row.css', './tap-list.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class FrequentFoods {
+export class TapList {
   private readonly additions = inject(Additions);
   private readonly day = inject(SelectedDay).day;
 

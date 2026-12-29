@@ -47,10 +47,12 @@ function readFood(value: Partial<Record<keyof SavedMealFood, unknown>> | null): 
   if (grams === null) {
     throw invalid();
   }
+  const foodId = value.foodId === null ? null : readId(value.foodId);
   return {
-    foodId: value.foodId === null ? null : readId(value.foodId),
+    foodId,
     name,
-    servings,
+    // Without an ID they are stored as sent, so only the one in use, to keep the food small.
+    servings: foodId ? servings : servings.filter((one) => one.name === serving).slice(0, 1),
     // It has such an amount, because it has a weight.
     amount: amount as number,
     serving: serving as string | null,

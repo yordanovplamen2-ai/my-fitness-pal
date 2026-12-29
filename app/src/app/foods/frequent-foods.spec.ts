@@ -698,8 +698,30 @@ describe('Frequent foods', () => {
       await vi.waitFor(() => expect(rowsIn('saved-meals')).toEqual(['Crème omelette']));
       search('заку');
       await vi.waitFor(() => expect(rowsIn('saved-meals')).toEqual(['Закуска']));
+      search('%');
+      await vi.waitFor(() => expect(find('saved-meals')).toBeNull());
+      search('');
+      await vi.waitFor(() => expect(rowsIn('saved-meals')).toHaveLength(3));
       search('soup');
       await vi.waitFor(() => expect(find('saved-meals')).toBeNull());
+    });
+
+    it('should be found with a typo, unless a food has the words themselves', async () => {
+      await open(undefined, {}, [createMeal('Omelette'), createMeal('Ice cream')]);
+      const answerSearch = async (query: string, name: string) => {
+        search(query);
+        const { flush } = await vi.waitFor(() => {
+          const request = http.expectOne(({ url }) => url === '/api/foods/search');
+          return { flush: request.flush.bind(request) };
+        });
+        flush({ foods: [{ ...BANANA, id: `${name}-id`, name }] });
+        await vi.waitFor(() => expect(text('food')).toContain(name));
+      };
+
+      await answerSearch('omlette', 'Omelet');
+      await vi.waitFor(() => expect(rowsIn('saved-meals')).toEqual(['Omelette']));
+      await answerSearch('rice', 'Brown rice');
+      expect(find('saved-meals')).toBeNull();
     });
 
     it('should say when one was deleted meanwhile', async () => {
@@ -714,6 +736,18 @@ describe('Frequent foods', () => {
         'Usual is no longer available. Search for another food.',
         row('Usual'),
       );
+    });
+
+    it('should say when one got too heavy', async () => {
+      await open(undefined, {}, [createMeal('Usual')]);
+
+      tap('Usual');
+      (await expectSaves(1))[0].flush(...refuse(422));
+      (await expectDiary()).flush({ entries: [] });
+
+      await vi.waitFor(() => expect(text('food-problem', row('Usual'))).toContain('5 kg'));
+      // To show its new values.
+      await expectRequest('GET', '/api/saved-meals');
     });
 
     it('should not stop the search when they could not be loaded, and try again', async () => {

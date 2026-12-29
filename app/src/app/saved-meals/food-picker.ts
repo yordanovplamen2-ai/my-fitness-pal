@@ -53,7 +53,7 @@ export class FoodPicker {
   }
 
   protected type(event: Event): void {
-    this.search((event.target as HTMLInputElement).value.trim(), DEBOUNCE_MS);
+    this.search((event.target as HTMLInputElement).value.trim());
   }
 
   protected choose(food: LoggableFood): void {
@@ -63,7 +63,7 @@ export class FoodPicker {
     if (field) {
       field.value = '';
     }
-    this.search('', 0);
+    this.search('');
   }
 
   protected async retry(): Promise<void> {
@@ -73,8 +73,8 @@ export class FoodPicker {
     }
   }
 
-  private search(query: string, delay: number): void {
+  private search(query: string): void {
     clearTimeout(this.timer);
-    this.timer = setTimeout(() => this.query.set(query), query ? delay : 0);
+    this.timer = setTimeout(() => this.query.set(query), query ? DEBOUNCE_MS : 0);
   }
 }

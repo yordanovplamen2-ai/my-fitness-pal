@@ -6,10 +6,12 @@ import {
   type Entry,
   gramsInAmount,
   isDay,
+  isTooHeavy,
   type Nutrients,
   nutrientsForAmount,
   nutrientsInSavedMeal,
   nutrientsPer100g,
+  PORTION,
   type RestoreEntryRequest,
   type SavedMealFood,
   type SaveEntryRequest,
@@ -27,7 +29,7 @@ import type { Usda } from '../foods/usda';
 import { fetchMissingFood, saveUsdaFood } from '../foods/save-usda-food';
 import { isForEveryone, isVisibleTo } from '../foods/visible-foods';
 import { readId, readMeal } from '../read-request';
-import { updateFoods } from '../saved-meals/meal-foods';
+import { readPortions, updateFoods } from '../saved-meals/meal-foods';
 
 /** The largest `integer` in PostgreSQL. */
 const MAX_INTEGER = 2 ** 31 - 1;
@@ -67,7 +69,7 @@ export function createEntriesRoutes(db: Database, usda: Usda | undefined) {
     if (savedMealId !== undefined) {
       const wantedId = readId(savedMealId);
       requireSameUser(c, shownUserId);
-      const eaten = await readSavedMeal(db, c.var.user.id, wantedId, amount, serving);
+      const eaten = await readSavedMeal(db, c.var.user.id, wantedId, { amount, serving });
       const values = { day, meal: knownMeal, ...eaten };
       return c.json<Entry>(toEntry(await saveEntry(db, id, c.var.user.id, values)));
     }
@@ -217,8 +219,7 @@ async function readSavedMeal(
   db: Database,
   userId: string,
   id: string,
-  amount: number | undefined,
-  serving: string | null | undefined,
+  { amount, serving }: Partial<Amount>,
 ) {
   const [savedMeal] = await db
     .select()
@@ -228,6 +229,9 @@ async function readSavedMeal(
     throw new HTTPException(404, { message: 'The saved meal does not exist' });
   }
   const savedMealFoods = savedMeal.foods.map(await updateFoods(db, userId, savedMeal.foods));
+  if (isTooHeavy(savedMealFoods)) {
+    throw new HTTPException(422, { message: 'The saved meal weighs too much now' });
+  }
   const servings = servingsOfSavedMeal(savedMealFoods);
   const eaten = readAmount(amount, serving, servings);
   return {
@@ -254,13 +258,18 @@ function nutrientsInPortions(
 
 /** Leaves out what only the database needs. */
 function toEntry(row: EntryRow): Entry {
-  const { id, meal, foodId, savedMealId, savedMealFoods, name, amount, serving, grams } = row;
+  const { id, meal, foodId, savedMealId, savedMealFoods, name, grams } = row;
   const { calories, protein, carbs, fat, fibre, sugar, saturatedFat, salt } = row;
   const known = { calories, protein, carbs, fat, fibre, sugar, saturatedFat, salt };
   const nutrients = savedMealFoods
     ? { ...known, incomplete: nutrientsInSavedMeal(savedMealFoods).incomplete }
     : known;
-  const servings = servingsOfAmount(row, row.servings);
+  const { amount, serving } = savedMealFoods
+    ? { amount: readPortions(row, savedMealFoods), serving: PORTION }
+    : row;
+  const servings = savedMealFoods
+    ? servingsOfSavedMeal(savedMealFoods)
+    : servingsOfAmount(row, row.servings);
   const isSavedMeal = savedMealFoods !== null;
   const source = { foodId, savedMealId, isSavedMeal };
   return { id, meal, ...source, name, amount, serving, grams, servings, nutrients };

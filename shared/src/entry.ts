@@ -42,7 +42,8 @@ export interface EntriesResponse {
  * repeated request never logs the food twice.
  *
  * The food is either one of ours or one from USDA, which is saved to our database with the entry. In
- * place of it, a saved meal can be logged, whose only serving is `PORTION`.
+ * place of it, a saved meal can be logged, whose only serving is `PORTION`. The status is 422 when one
+ * portion got too heavy, because its foods were changed.
  */
 export interface SaveEntryRequest extends Amount {
   /** The user who logs it. Another one can have signed in since, in another tab. */
