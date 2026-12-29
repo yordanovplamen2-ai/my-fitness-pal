@@ -98,7 +98,7 @@ export async function search(user: User, query: string): Promise<readonly FoundF
   return ((await response.json()) as SearchFoodsResponse).foods;
 }
 
-export async function findBarcode(user: User, barcode: string): Promise<FoundFood | null> {
+export async function findByBarcode(user: User, barcode: string): Promise<FoundFood | null> {
   const response = await user.send('POST', '/api/foods/find-barcode', { barcode });
   expect(response.status).toBe(200);
   return ((await response.json()) as FindBarcodeResponse).food;

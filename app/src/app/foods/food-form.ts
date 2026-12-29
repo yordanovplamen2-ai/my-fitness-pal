@@ -146,13 +146,14 @@ export class FoodForm {
     const known = this.food() ?? this.original();
     return known ? known.barcode : this.barcode();
   });
-  /** Whether the food has a barcode of a shop, which means something else in another one. */
-  protected readonly isFromShop = computed(() => {
+  /** Whether it is a shop barcode, which can mean something else in another shop. */
+  protected readonly hasShopBarcode = computed(() => {
     const barcode = this.foodBarcode();
     return barcode !== null && isShopBarcode(barcode);
   });
   protected readonly shared = linkedSignal(
-    () => this.food()?.shared ?? (this.barcode() !== null && !this.isCopy() && !this.isFromShop()),
+    () =>
+      this.food()?.shared ?? (this.barcode() !== null && !this.isCopy() && !this.hasShopBarcode()),
   );
 
   /** The fields that the user left, whose problems are shown. */

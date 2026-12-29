@@ -85,8 +85,8 @@ export interface SaveMyFoodRequest extends FoodDetails {
   readonly copyOf?: string | null;
   /**
    * The barcode of a new food, in any form that `parseBarcode` reads. It can't be changed later. A
-   * corrected copy gets the one of its original instead. A product with a barcode of a shop, as in
-   * `isShopBarcode`, can't be shared.
+   * corrected copy gets the one of its original instead. A product with a shop barcode can't be
+   * shared.
    */
   readonly barcode?: string | null;
 }

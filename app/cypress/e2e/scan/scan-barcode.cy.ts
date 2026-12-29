@@ -8,6 +8,26 @@ import { SessionSteps } from '../../steps/session/session.steps';
 import { TodaySteps } from '../../steps/today/today.steps';
 import { WelcomeSteps } from '../../steps/welcome/welcome.steps';
 
+/** Barcodes of the other types, with what is stored for them. */
+const OTHER_TYPES = [
+  {
+    type: 'EAN-8',
+    stored: '96385074',
+    bars: '1010001011010111101111010110111010101001110111001010001001011100101',
+  },
+  {
+    type: 'EAN-8 of a shop',
+    stored: '0000001234572',
+    bars: '1010001101001100100100110111101010101011100100111010001001101100101',
+  },
+  { type: 'UPC-A', stored: '0036000291452', bars: ScanSteps.drawEan13('0036000291452') },
+  {
+    type: 'UPC-E',
+    stored: '0042100005264',
+    bars: '101001110100100110111001001101101011110011001010101',
+  },
+];
+
 describe('Scan a barcode', () => {
   it('should add an unknown product, which others then find', { viewportWidth: 360 }, () => {
     const barcode = ScanSteps.createBarcode();
@@ -18,7 +38,7 @@ describe('Scan a barcode', () => {
     SessionSteps.signInAtGoogle(email);
     ConsentSteps.agree();
     TodaySteps.getTitle().should('be.visible');
-    ScanSteps.showToCamera(barcode);
+    ScanSteps.showToCamera(ScanSteps.drawEan13(barcode));
     // When I scan it
     ScanSteps.open();
     // Then I can add it with its barcode, for everyone
@@ -54,6 +74,24 @@ describe('Scan a barcode', () => {
     EntryDialogSteps.submit();
     ApplicationSteps.followInBottomBar('today');
     TodaySteps.getCard('dinner').should('contain.text', '80 kcal');
+  });
+
+  it('should read all types of barcodes', () => {
+    WelcomeSteps.visit();
+    SessionSteps.startSignIn();
+    SessionSteps.signInAtGoogle(SessionSteps.createEmail());
+    ConsentSteps.agree();
+    TodaySteps.getTitle().should('be.visible');
+    for (const { type, stored, bars } of OTHER_TYPES) {
+      cy.log(type);
+      // Brings back the browser's own camera.
+      cy.reload();
+      TodaySteps.getTitle().should('be.visible');
+      ScanSteps.showToCamera(bars);
+      ScanSteps.open();
+      ScanSteps.getFormBarcode().should('have.text', `Barcode: ${stored}`);
+      ApplicationSteps.followInBottomBar('today');
+    }
   });
 
   it('should be allowed to use the camera', () => {

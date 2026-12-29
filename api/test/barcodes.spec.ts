@@ -15,7 +15,7 @@ import {
   createStart,
   DAY,
   edit,
-  findBarcode,
+  findByBarcode,
   list,
   log,
   remove,
@@ -58,7 +58,7 @@ describe('finding a barcode', () => {
     const food = await add(ana, { barcode: BARCODE, shared: true });
 
     expect(food.barcode).toBe(BARCODE);
-    expect(await findBarcode(boris, BARCODE)).toEqual({
+    expect(await findByBarcode(boris, BARCODE)).toEqual({
       id: food.id,
       addedBy: 'other',
       barcode: BARCODE,
@@ -71,7 +71,7 @@ describe('finding a barcode', () => {
     const ana = await start('ana');
     await add(ana);
 
-    expect(await findBarcode(ana, BARCODE)).toBeNull();
+    expect(await findByBarcode(ana, BARCODE)).toBeNull();
   });
 
   it('should find UPC-E, UPC-A and EAN-13 of one product, whichever was saved', async () => {
@@ -83,7 +83,7 @@ describe('finding a barcode', () => {
 
       expect(barcode).toBe('0042100005264');
       for (const form of forms) {
-        expect((await findBarcode(boris, form))?.id).toBe(id);
+        expect((await findByBarcode(boris, form))?.id).toBe(id);
       }
       await remove(owner, id);
     }
@@ -122,10 +122,10 @@ describe('a private product', () => {
     const [ana, boris, vera] = [await start('ana'), await start('boris'), await start('vera')];
     await add(ana, { name: 'Secret', barcode: BARCODE });
 
-    expect(await findBarcode(boris, BARCODE)).toBeNull();
+    expect(await findByBarcode(boris, BARCODE)).toBeNull();
     expect((await add(boris, { barcode: BARCODE })).barcode).toBe(BARCODE);
     expect((await add(vera, { barcode: BARCODE, shared: true })).shared).toBe(true);
-    expect((await findBarcode(ana, BARCODE))?.name).toBe('Secret');
+    expect((await findByBarcode(ana, BARCODE))?.name).toBe('Secret');
   });
 
   it('should win over the shared one, for its owner only', async () => {
@@ -133,12 +133,12 @@ describe('a private product', () => {
     const shared = await add(ana, { barcode: BARCODE, shared: true });
     const own = await add(boris, { barcode: BARCODE });
 
-    expect(await findBarcode(boris, BARCODE)).toMatchObject({ id: own.id, addedBy: 'me' });
-    expect((await findBarcode(vera, BARCODE))?.id).toBe(shared.id);
-    expect((await findBarcode(ana, BARCODE))?.id).toBe(shared.id);
+    expect(await findByBarcode(boris, BARCODE)).toMatchObject({ id: own.id, addedBy: 'me' });
+    expect((await findByBarcode(vera, BARCODE))?.id).toBe(shared.id);
+    expect((await findByBarcode(ana, BARCODE))?.id).toBe(shared.id);
 
     await remove(boris, own.id);
-    expect((await findBarcode(boris, BARCODE))?.id).toBe(shared.id);
+    expect((await findByBarcode(boris, BARCODE))?.id).toBe(shared.id);
   });
 });
 
@@ -152,8 +152,8 @@ describe('a corrected copy', () => {
       const copy = await add(boris, { copyOf: original.id, barcode });
 
       expect(copy).toMatchObject({ copyOf: original.id, barcode: BARCODE, shared: false });
-      expect(await findBarcode(boris, BARCODE)).toMatchObject({ id: copy.id, addedBy: 'me' });
-      expect((await findBarcode(ana, BARCODE))?.id).toBe(original.id);
+      expect(await findByBarcode(boris, BARCODE)).toMatchObject({ id: copy.id, addedBy: 'me' });
+      expect((await findByBarcode(ana, BARCODE))?.id).toBe(original.id);
       await remove(boris, copy.id);
     }
   });
@@ -165,7 +165,7 @@ describe('a corrected copy', () => {
     const copy = await add(boris, { copyOf: original.id });
     await add(boris, { barcode: BARCODE });
 
-    expect((await findBarcode(boris, BARCODE))?.id).toBe(copy.id);
+    expect((await findByBarcode(boris, BARCODE))?.id).toBe(copy.id);
   });
 
   it('should keep the barcode when the original is gone, also before it was saved', async () => {
@@ -196,10 +196,10 @@ describe('sharing a product', () => {
       const { error } = (await responses[loser].json()) as { error: string };
       expect(error).toBe('A product with this barcode is already shared');
       expect(await list(pair[loser])).toEqual([]);
-      expect((await findBarcode(pair[loser], BARCODE))?.id).toBe(ids[1 - loser]);
+      expect((await findByBarcode(pair[loser], BARCODE))?.id).toBe(ids[1 - loser]);
       // What they entered can still be saved for themselves.
       expect((await save(pair[loser], { barcode: BARCODE }, ids[loser])).status).toBe(200);
-      expect((await findBarcode(pair[loser], BARCODE))?.id).toBe(ids[loser]);
+      expect((await findByBarcode(pair[loser], BARCODE))?.id).toBe(ids[loser]);
       await removeFoods();
     }
   });
@@ -214,7 +214,7 @@ describe('sharing a product', () => {
 
     await edit(ana, shared, { shared: false });
     expect((await edit(boris, own, { shared: true })).status).toBe(200);
-    expect((await findBarcode(await start('vera'), BARCODE))?.id).toBe(own.id);
+    expect((await findByBarcode(await start('vera'), BARCODE))?.id).toBe(own.id);
   });
 
   it('should still be refused after the owner of the shared one deleted their account', async () => {
@@ -223,8 +223,8 @@ describe('sharing a product', () => {
     await add(ana, { barcode: '96385074' });
     await deleteAccount(ana);
 
-    expect(await findBarcode(boris, BARCODE)).toMatchObject({ id: shared.id, addedBy: 'other' });
-    expect(await findBarcode(boris, '96385074')).toBeNull();
+    expect(await findByBarcode(boris, BARCODE)).toMatchObject({ id: shared.id, addedBy: 'other' });
+    expect(await findByBarcode(boris, '96385074')).toBeNull();
     expect((await save(boris, { barcode: BARCODE, shared: true })).status).toBe(423);
     expect((await add(boris, { copyOf: shared.id })).barcode).toBe(BARCODE);
   });
@@ -235,8 +235,8 @@ describe('sharing a product', () => {
 
     expect((await save(ana, { barcode: SHOP_BARCODE, shared: true })).status).toBe(400);
     expect((await edit(ana, own, { shared: true })).status).toBe(400);
-    expect((await findBarcode(ana, SHOP_BARCODE))?.id).toBe(own.id);
-    expect(await findBarcode(boris, SHOP_BARCODE)).toBeNull();
+    expect((await findByBarcode(ana, SHOP_BARCODE))?.id).toBe(own.id);
+    expect(await findByBarcode(boris, SHOP_BARCODE)).toBeNull();
   });
 
   it('should have no limit for foods without a barcode', async () => {
@@ -282,7 +282,7 @@ describe('the barcode of a food', () => {
 
     await loadGenericFoods(db);
 
-    expect(await findBarcode(await start('boris'), BARCODE)).not.toBeNull();
+    expect(await findByBarcode(await start('boris'), BARCODE)).not.toBeNull();
   });
 
   it('should be refused by the database in any other form', async () => {

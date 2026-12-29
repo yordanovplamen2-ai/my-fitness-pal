@@ -70,7 +70,7 @@ export function createFoodsRoutes(db: Database, usda: Usda | undefined) {
 
   app.post('/foods/find-barcode', async (c) => {
     const body = await c.req.json<Partial<FindBarcodeRequest> | null>().catch(() => null);
-    const food = await findBarcode(db, c.var.user.id, readBarcode(body?.barcode));
+    const food = await findByBarcode(db, c.var.user.id, readBarcode(body?.barcode));
     return c.json<FindBarcodeResponse>({ food });
   });
 
@@ -89,7 +89,7 @@ export function createFoodsRoutes(db: Database, usda: Usda | undefined) {
 }
 
 /** Finds the product with a barcode. The user's own comes first, and a corrected copy before all. */
-async function findBarcode(
+async function findByBarcode(
   db: Database,
   userId: string,
   barcode: string,

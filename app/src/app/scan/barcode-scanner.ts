@@ -27,7 +27,7 @@ import { BarcodeCamera, CameraError, type CameraProblem } from './barcode-camera
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '(document:visibilitychange)': 'updateVisible()',
-    '(document:keydown.escape)': 'closed.emit()',
+    '(document:keydown.escape)': 'escape()',
   },
 })
 export class BarcodeScanner {
@@ -66,6 +66,13 @@ export class BarcodeScanner {
 
   protected updateVisible(): void {
     this.visible.set(!this.document.hidden);
+  }
+
+  /** Closes the camera, unless Escape closes something in front of it, such as the "+" drawer. */
+  protected escape(): void {
+    if (!this.document.querySelector('.p-overlay-mask')) {
+      this.closed.emit();
+    }
   }
 
   protected press(): void {

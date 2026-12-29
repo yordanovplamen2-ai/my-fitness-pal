@@ -15,7 +15,9 @@ describe('parseBarcode', () => {
     ['UPC-E that ends in 3', '01234531', '0012300000451'],
     ['UPC-E that ends in 4', '01234543', '0012340000053'],
     ['UPC-E that ends in 6', '01234565', '0012345000065'],
-    ['EAN-8 of a shop that starts with 0', '01234503', '01234503'],
+    ['EAN-8 of a shop that starts with 0', '01234503', '0000001234503'],
+    ['EAN-8 of a shop as it was scanned', '0000001234572', '0000001234572'],
+    ['EAN-8 with zeros before it', '0000096385074', '96385074'],
   ])('should read %s', (_, text, barcode) => {
     expect(parseBarcode(text)).toEqual({ barcode, problem: null });
   });
@@ -26,6 +28,13 @@ describe('parseBarcode', () => {
     expect(new Set(forms.map((form) => parseBarcode(form).barcode))).toEqual(
       new Set(['0042100005264']),
     );
+  });
+
+  it('should read what it returned in the same way', () => {
+    for (const text of ['96385074', '01234503', '01234572', '036000291452', '3800123456787']) {
+      const { barcode } = parseBarcode(text);
+      expect(parseBarcode(barcode ?? '').barcode).toBe(barcode);
+    }
   });
 
   it('should refuse every other last digit', () => {
@@ -61,7 +70,7 @@ describe('isShopBarcode', () => {
     '2000000000015',
     '2912345678900',
     '20123451',
-    '01234503',
+    '0000001234503',
   ])('should be true for %s', (barcode) => expect(isShopBarcode(barcode)).toBe(true));
 
   it.each(['3800123456787', '0036000291452', '0312345678906', '96385074', '5000000000005'])(

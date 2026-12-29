@@ -156,7 +156,7 @@
       />
     }
   </fieldset>
-  @if (isFromShop()) {
+  @if (hasShopBarcode()) {
     <p data-testid="shop-barcode">{{ t('foodForm.shopBarcode') }}</p>
   } @else if (!isCopy()) {
     <fieldset aria-describedby="share-hint">

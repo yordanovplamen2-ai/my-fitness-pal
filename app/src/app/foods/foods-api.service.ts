@@ -36,7 +36,7 @@ export class FoodsApiService {
    * @returns The product, or `null` when the user can see none.
    * @throws HttpErrorResponse when the request fails.
    */
-  async findBarcode(barcode: string): Promise<FoundFood | null> {
+  async findByBarcode(barcode: string): Promise<FoundFood | null> {
     const body: FindBarcodeRequest = { barcode };
     return (await this.client.post<FindBarcodeResponse>('foods/find-barcode', body)).food;
   }

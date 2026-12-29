@@ -38,9 +38,9 @@ export class ScanSteps {
   /**
    * Replaces the camera with a picture of a barcode. The app's own decoder reads it.
    *
-   * @param barcode - The digits of an EAN-13.
+   * @param bars - Its narrowest parts from left to right: 1 for a bar and 0 for a space.
    */
-  static showToCamera(barcode: string) {
+  static showToCamera(bars: string) {
     cy.window().then((window) => {
       cy.stub(window.navigator.mediaDevices, 'getUserMedia')
         .as('camera')
@@ -49,7 +49,7 @@ export class ScanSteps {
           canvas.width = 1280;
           canvas.height = 720;
           // The video gets a picture only when something is drawn.
-          const timer = window.setInterval(() => drawBarcode(canvas, barcode), 50);
+          const timer = window.setInterval(() => drawBarcode(canvas, bars), 50);
           const stream = canvas.captureStream();
           const [track] = stream.getTracks();
           const stop = track.stop.bind(track);
@@ -60,6 +60,21 @@ export class ScanSteps {
           return Promise.resolve(stream);
         });
     });
+  }
+
+  /**
+   * Finds the bars of an EAN-13.
+   *
+   * @param barcode - Its digits.
+   * @returns The bars, for {@link showToCamera}.
+   */
+  static drawEan13(barcode: string): string {
+    const [first, ...digits] = [...barcode].map(Number);
+    const left = digits
+      .slice(0, 6)
+      .map((digit, i) => (EVEN[first][i] === '1' ? reverse(invert(LEFT[digit])) : LEFT[digit]));
+    const right = digits.slice(6).map((digit) => invert(LEFT[digit]));
+    return `101${left.join('')}01010${right.join('')}101`;
   }
 
   static refuseCamera() {
@@ -98,15 +113,15 @@ export class ScanSteps {
   }
 }
 
-function drawBarcode(canvas: HTMLCanvasElement, barcode: string) {
-  const invert = (bars: string) => [...bars].map((bar) => (bar === '1' ? '0' : '1')).join('');
-  const reverse = (bars: string) => [...bars].reverse().join('');
-  const [first, ...digits] = [...barcode].map(Number);
-  const left = digits
-    .slice(0, 6)
-    .map((digit, i) => (EVEN[first][i] === '1' ? reverse(invert(LEFT[digit])) : LEFT[digit]));
-  const right = digits.slice(6).map((digit) => invert(LEFT[digit]));
-  const bars = `101${left.join('')}01010${right.join('')}101`;
+function invert(bars: string): string {
+  return [...bars].map((bar) => (bar === '1' ? '0' : '1')).join('');
+}
+
+function reverse(bars: string): string {
+  return [...bars].reverse().join('');
+}
+
+function drawBarcode(canvas: HTMLCanvasElement, bars: string) {
   const context = canvas.getContext('2d') as CanvasRenderingContext2D;
   context.fillStyle = 'white';
   context.fillRect(0, 0, canvas.width, canvas.height);

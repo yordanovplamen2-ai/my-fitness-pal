@@ -156,7 +156,7 @@ function refuseSharing(
     throw new HTTPException(400, { message: "A corrected copy can't be shared" });
   }
   if (shared && barcode && isShopBarcode(barcode)) {
-    throw new HTTPException(400, { message: "A product with a shop's barcode can't be shared" });
+    throw new HTTPException(400, { message: "A product with a shop barcode can't be shared" });
   }
 }
 

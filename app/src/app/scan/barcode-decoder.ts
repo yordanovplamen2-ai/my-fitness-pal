@@ -23,6 +23,7 @@ export async function loadDecoder(): Promise<Decode> {
       maxNumberOfSymbols: 1,
       tryInvert: false,
     });
-    return found?.text;
+    // The decoder returns 13 digits for UPC-E, so this is an EAN-8, which can't be told apart later.
+    return found?.text.replace(/^0\d{7}$/, '00000$&');
   };
 }
