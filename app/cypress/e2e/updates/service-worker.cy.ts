@@ -75,7 +75,7 @@ describe('Offline and updates', () => {
     // Then I have the new version
     UpdatesSteps.getVersion().should('contain.text', UpdatesSteps.NEW);
     UpdatesSteps.getRefreshInSettings().should('not.exist');
-    // When the earlier version is put back
+    // When the earlier version is put back as it was, which the service worker still knows
     UpdatesSteps.deployBuiltVersion();
     UpdatesSteps.returnAfterAnHour();
     UpdatesSteps.getOffer().should('be.visible');

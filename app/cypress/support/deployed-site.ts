@@ -1,12 +1,12 @@
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { createServer, type IncomingMessage, request, type Server } from 'node:http';
 import type { Socket } from 'node:net';
 import { extname, join } from 'node:path';
 import { BUILT_COMMIT } from './built-commit';
+import { BUILT_FILES, listBuiltFiles } from './built-files';
 import { DEPLOYED_SITE_PORT } from './service-worker';
 
-const BUILT_FILES = join(import.meta.dirname, '../../dist/app/browser');
 const API_PORT = 4201;
 const TYPES: Readonly<Record<string, string>> = {
   '.css': 'text/css',
@@ -43,20 +43,14 @@ function createVersion(commit: string): Deployed {
           .replaceAll(BUILT_COMMIT, commit)
           .replace(/\b(chunk|main|styles)-(?=[A-Z0-9]{8}\.)/g, `$1-${commit.slice(0, 4)}`);
   const files = new Map<string, Buffer>();
-  for (const name of readdirSync(BUILT_FILES, { recursive: true, encoding: 'utf8' })) {
-    const path = join(BUILT_FILES, name);
-    if (statSync(path).isFile()) {
-      const content = readFileSync(path);
-      const isText = /\.(js|css|html|json)$/.test(name);
-      files.set(`/${rename(name)}`, isText ? Buffer.from(rename(content.toString())) : content);
-    }
+  for (const name of listBuiltFiles()) {
+    const content = readFileSync(join(BUILT_FILES, name));
+    const isText = /\.(js|css|html|json)$/.test(name);
+    files.set(`/${rename(name)}`, isText ? Buffer.from(rename(content.toString())) : content);
   }
   const list = JSON.parse(String(files.get('/ngsw.json'))) as {
-    timestamp: number;
     hashTable: Record<string, string>;
   };
-  // As every build has, also one of an earlier commit.
-  list.timestamp = Date.now();
   for (const name of Object.keys(list.hashTable)) {
     list.hashTable[name] = createHash('sha1')
       .update(files.get(name) ?? '')

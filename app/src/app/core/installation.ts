@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 
 /** What Chrome and Edge send when the app can be installed. TypeScript does not have it. */
 interface BeforeInstallPromptEvent extends Event {
@@ -22,8 +22,8 @@ export class Installation {
   readonly installed = this.isInstalled.asReadonly();
 
   private readonly prompt = signal<BeforeInstallPromptEvent | null>(null);
-  /** The browser's question whether to install the app, when it has one. */
-  readonly canPrompt = this.prompt.asReadonly();
+  /** Whether the browser can ask the user to install the app. */
+  readonly canAsk = computed(() => this.prompt() !== null);
 
   /** Waits for the browser's question. It comes once, soon after the app has opened. */
   start(): void {

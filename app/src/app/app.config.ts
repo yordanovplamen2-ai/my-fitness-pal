@@ -13,10 +13,11 @@ import { providePrimeNG } from 'primeng/config';
 import { catchError, defer, EMPTY, filter } from 'rxjs';
 
 import { routes } from './app.routes';
-import { AppUpdates, MissingFileHandler } from './core/app-updates';
+import { AppUpdates } from './core/app-updates';
 import { Connection, watchConnection } from './core/connection';
 import { provideI18n } from './core/i18n';
 import { Installation } from './core/installation';
+import { MissingFileHandler } from './core/missing-file-handler';
 import { SiteApiService } from './core/site-api.service';
 import { theme } from './core/theme';
 

@@ -29,9 +29,9 @@ Unknown barcodes use a fake Open Food Facts. It has every product whose barcode 
 
 The API and browser tests start PostgreSQL and use their own databases. `npm run typecheck` checks the types and `npm run lint` checks the code style.
 
-GitHub Actions runs all of this and the build on every pull request, and one that fails can't be merged. When a browser test fails, its screenshots are under Artifacts on the run's page.
+GitHub Actions runs all of this and the build on every pull request, and all but `older-app` have to pass before a merge. When a browser test fails, its screenshots are under Artifacts on the run's page.
 
-`older-app` runs the app and the browser tests of the version before with the new API. It does not block a merge, because an old test can also expect data that was changed on purpose. When it fails, find out why before merging.
+`older-app` runs the app and the browser tests of the version before with the new API. It is not required, because an old test can also expect data that was changed on purpose. When it fails, find out why before merging.
 
 ## Test site
 
@@ -46,6 +46,7 @@ The app is installable. Its name, colours and icons are in `app/public/manifest.
 A [service worker](https://angular.dev/ecosystem/service-workers) keeps the files of the app on the device, as listed in `app/ngsw-config.json`. It never keeps anything from `/api`. It only runs in the production build, and not while the site is closed. `/ngsw/state` shows its state.
 
 - The app looks for another version when it opens, when the user returns to it, when the connection returns, and every hour. It compares its own commit with the one in `/api/site`, so an earlier version that is put back counts, too.
+- "Refresh" loads the app again. When the service worker could not get the other version, such as after a rollback or when it is broken, it is removed with its files first, and then installed again.
 - An installed app opens the version it has, however old it is, and then offers the new one. So the API may only drop or change something once no released app uses it anymore, and at least one release after the app stopped using it. What is older sees errors next to the offer to refresh.
 - `ngsw-worker.js`, `ngsw.json`, `index.html` and the manifest have to be checked with the server each time. That is Cloudflare's default, and a browser test checks it. Don't add a longer `Cache-Control` for them in `_headers`.
 

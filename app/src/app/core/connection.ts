@@ -1,6 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { type HttpErrorResponse, type HttpInterceptorFn, HttpResponse } from '@angular/common/http';
-import { inject, Injectable, signal } from '@angular/core';
+import { DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { tap } from 'rxjs';
 
 const RETRY_MS = 10_000;
@@ -12,6 +12,7 @@ const MAX_WAIT_MS = 8_000;
  */
 @Injectable({ providedIn: 'root' })
 export class Connection {
+  private readonly destroyRef = inject(DestroyRef);
   private readonly document = inject(DOCUMENT);
 
   private readonly lost = signal(false);
@@ -19,14 +20,24 @@ export class Connection {
   readonly offline = this.lost.asReadonly();
 
   private checking?: Promise<boolean>;
+  /** How many requests were answered. */
+  private answers = 0;
   private retry?: ReturnType<typeof setTimeout>;
 
   /** Starts to watch for a connection that is lost or returns. */
   start(): void {
     const window = this.document.defaultView;
-    window?.addEventListener('offline', () => void this.check());
-    window?.addEventListener('online', () => void this.check());
-    this.document.addEventListener('visibilitychange', () => this.checkAgain());
+    const check = () => void this.check();
+    const checkAgain = () => this.checkAgain();
+    window?.addEventListener('offline', check);
+    window?.addEventListener('online', check);
+    this.document.addEventListener('visibilitychange', checkAgain);
+    this.destroyRef.onDestroy(() => {
+      clearTimeout(this.retry);
+      window?.removeEventListener('offline', check);
+      window?.removeEventListener('online', check);
+      this.document.removeEventListener('visibilitychange', checkAgain);
+    });
   }
 
   /**
@@ -52,7 +63,9 @@ export class Connection {
   note(reachable: boolean): void {
     this.lost.set(!reachable);
     clearTimeout(this.retry);
-    if (!reachable) {
+    if (reachable) {
+      this.answers++;
+    } else {
       this.retry = setTimeout(() => this.checkAgain(), RETRY_MS);
     }
   }
@@ -65,6 +78,7 @@ export class Connection {
   }
 
   private async isReachable(): Promise<boolean> {
+    const { answers } = this;
     try {
       await fetch('/api/site?ngsw-bypass', {
         cache: 'no-store',
@@ -72,7 +86,8 @@ export class Connection {
       });
       return true;
     } catch {
-      return false;
+      // Another request can have been answered meanwhile.
+      return this.answers > answers;
     }
   }
 }

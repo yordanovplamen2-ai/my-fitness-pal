@@ -11,6 +11,7 @@ import type {
   SaveMyFoodRequest,
 } from '@calorie-tracker/shared';
 import { routes } from '../app.routes';
+import { AppUpdates } from '../core/app-updates';
 import { provideI18n } from '../core/i18n';
 import { BarcodeCamera, CameraError } from './barcode-camera';
 
@@ -336,6 +337,7 @@ describe('ScanBarcode', () => {
 
     await vi.waitFor(() => expect(text('camera-problem')).toContain(why));
     expect(text('camera-problem')).toContain('the barcode below');
+    expect(TestBed.inject(AppUpdates).broken()).toBe(problem === 'decoder');
     click('camera-button');
     await vi.waitFor(() => expect(scans).toHaveLength(2));
     await type('typed-barcode', ' 036000 291452 ');

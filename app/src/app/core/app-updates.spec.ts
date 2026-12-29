@@ -2,7 +2,9 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ErrorHandler } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { AppUpdates, MissingFileHandler } from './app-updates';
+import { SwUpdate } from '@angular/service-worker';
+import { AppUpdates } from './app-updates';
+import { MissingFileHandler } from './missing-file-handler';
 import { RUNNING_BUILD } from './running-build';
 
 describe('AppUpdates', () => {
@@ -20,6 +22,7 @@ describe('AppUpdates', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        { provide: SwUpdate, useValue: null },
         { provide: ErrorHandler, useClass: MissingFileHandler },
         { provide: RUNNING_BUILD, useValue: { version: 'v1.0.0', commit, builtAt: null } },
       ],
@@ -27,6 +30,11 @@ describe('AppUpdates', () => {
     http = TestBed.inject(HttpTestingController);
     updates = TestBed.inject(AppUpdates);
   }
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
 
   it('should offer another version of the site, also an earlier one, until it is gone', async () => {
     create();
@@ -52,6 +60,21 @@ describe('AppUpdates', () => {
     expect(updates.offered()).toBe(true);
   });
 
+  it('should not wait forever for a service worker that was stopped', async () => {
+    vi.useFakeTimers();
+    const checkForUpdate = vi.fn(() => new Promise<boolean>(() => undefined));
+    TestBed.overrideProvider(SwUpdate, { useValue: { isEnabled: true, checkForUpdate } });
+    create();
+    vi.stubGlobal('navigator', { serviceWorker: { controller: {} } });
+    const checked = updates.check();
+    await vi.advanceTimersByTimeAsync(30_000);
+    http.expectOne('/api/site').flush({ open: true, commit: 'bbb' });
+    await checked;
+
+    expect(checkForUpdate).toHaveBeenCalledOnce();
+    expect(updates.offered()).toBe(true);
+  });
+
   it('should keep what it knows when there is no answer', async () => {
     create();
     await check('bbb');
@@ -72,7 +95,7 @@ describe('AppUpdates', () => {
     expect(updates.ready()).toBe(false);
   });
 
-  it('should look again after an hour, and at most once a minute when the user returns', () => {
+  it('should look again after an hour, and at most once a minute when the user returns', async () => {
     vi.useFakeTimers();
     create();
     TestBed.runInInjectionContext(() => updates.start());
@@ -83,16 +106,14 @@ describe('AppUpdates', () => {
     };
     const comeBack = () => document.dispatchEvent(new Event('visibilitychange'));
 
-    return (async () => {
-      await answer();
-      comeBack();
-      http.expectNone('/api/site');
-      await vi.advanceTimersByTimeAsync(60_000);
-      comeBack();
-      await answer();
-      await vi.advanceTimersByTimeAsync(60 * 60_000);
-      await answer();
-    })().finally(() => vi.useRealTimers());
+    await answer();
+    comeBack();
+    http.expectNone('/api/site');
+    await vi.advanceTimersByTimeAsync(60_000);
+    comeBack();
+    await answer();
+    await vi.advanceTimersByTimeAsync(60 * 60_000);
+    await answer();
   });
 
   it.each([

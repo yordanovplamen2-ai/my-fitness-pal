@@ -2,7 +2,7 @@
   <section *transloco="let t" data-testid="install-help">
     <h2>{{ t('settings.install.title') }}</h2>
     <p>{{ t('settings.install.about') }}</p>
-    @if (installation.canPrompt()) {
+    @if (installation.canAsk()) {
       <p-button
         [outlined]="true"
         [label]="t('settings.install.start')"
