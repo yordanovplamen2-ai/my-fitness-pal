@@ -36,7 +36,7 @@ import { entries, foods, removedEntries, savedMeals } from '../db/schema';
 import type { Usda } from '../foods/usda';
 import { fetchMissingFood, saveUsdaFood } from '../foods/save-usda-food';
 import { isForEveryone, isVisibleTo } from '../foods/visible-foods';
-import { readId, readMeal } from '../read-request';
+import { readId, readMeal, readDay } from '../read-request';
 import { readLoggedSavedMeal, readWholeFoods, updateFoods } from '../saved-meals/meal-foods';
 
 /** The largest `integer` in PostgreSQL. */
@@ -53,10 +53,7 @@ export function createEntriesRoutes(db: Database, usda: Usda | undefined) {
   const app = new Hono<UserEnv>();
 
   app.get('/entries', async (c) => {
-    const day = c.req.query('day');
-    if (!isDay(day)) {
-      throw new HTTPException(400, { message: 'The day must be a date as YYYY-MM-DD' });
-    }
+    const day = readDay(c.req.query('day'));
     const found = await db
       .select()
       .from(entries)

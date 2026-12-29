@@ -9,6 +9,19 @@ import type {
 import { RestClient } from '../core/rest-client';
 
 /**
+ * Sends a change of the weights or the target weight. When the answer is lost, it looks up what is
+ * stored, and succeeds when the change is there.
+ *
+ * @param send - Sends the change.
+ * @param isDone - Whether the change is in what is stored.
+ * @throws HttpErrorResponse when the change was not stored, or it is not known.
+ */
+export type Store = (
+  send: () => Promise<void>,
+  isDone: (stored: WeightsResponse) => boolean,
+) => Promise<void>;
+
+/**
  * Reads and changes the signed-in user's weights and target weight.
  */
 @Injectable({ providedIn: 'root' })
@@ -53,6 +66,19 @@ export class WeightsApiService {
       shown: shown.kilograms,
     };
     await this.client.put(`weights/${shown.day}`, body);
+  }
+
+  /**
+   * Brings a removed weight back.
+   *
+   * @param user - The user who removed it.
+   * @param weight - The weight.
+   * @throws HttpErrorResponse when the request fails, or another user has signed in. The status is
+   *   412 when that day has another weight now.
+   */
+  async restoreWeight(user: SessionResponse, { day, kilograms }: Weight): Promise<void> {
+    const body: SaveWeightRequest = { userId: user.userId, kilograms, onlyIfMissing: true };
+    await this.client.put(`weights/${day}`, body);
   }
 
   /**

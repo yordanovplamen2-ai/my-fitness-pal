@@ -30,7 +30,7 @@
           severity="secondary"
           [label]="t('progress.target.remove')"
           [loading]="busy() === 'removing'"
-          (onClick)="store(null)"
+          (onClick)="change(null)"
           data-testid="target-remove"
         />
       }

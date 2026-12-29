@@ -17,6 +17,7 @@ import {
   roundWeight,
   trendInPeriod,
   type Weight,
+  type WeightsResponse,
 } from '@calorie-tracker/shared';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Card } from 'primeng/card';
@@ -30,7 +31,7 @@ import { SessionService } from '../session/session.service';
 import { TargetForm } from './target-form';
 import { WeightChart } from './weight-chart';
 import { WeightForm } from './weight-form';
-import { WeightsApiService } from './weights-api.service';
+import { type Store, WeightsApiService } from './weights-api.service';
 
 /**
  * Shows the user's weight trend in a period, and logs weights.
@@ -66,7 +67,7 @@ export class Progress {
   protected readonly loaded = resource({
     // Loads again for another user, and not while nobody is signed in.
     params: () => this.session.userId(),
-    loader: () => this.api.getWeights(firstTrendDay(localDay(new Date()))),
+    loader: () => this.load(),
   });
   protected readonly trend = computed(() =>
     this.loaded.hasValue()
@@ -98,20 +99,51 @@ export class Progress {
   /** Whether it is being checked again who is signed in. */
   protected readonly restarting = this.session.restarting;
 
+  protected readonly store: Store = async (send, isDone) => {
+    try {
+      await send();
+    } catch (error) {
+      const stored = await this.refresh();
+      if (!stored || !isDone(stored)) {
+        throw error;
+      }
+    }
+  };
+
   protected showSaved(weight: Weight): void {
-    this.showWithout(weight.day, weight);
+    this.replaceDay(weight.day, weight);
   }
 
   protected showRemoved(day: string): void {
-    this.showWithout(day);
+    this.replaceDay(day);
   }
 
-  protected showTarget(target: number | null): void {
-    this.loaded.update((loaded) => loaded && { ...loaded, target });
+  protected showTarget(targetWeight: number | null): void {
+    this.loaded.update((loaded) => loaded && { ...loaded, targetWeight });
   }
 
-  /** Shows the weights without the one of a day, and with another one. */
-  private showWithout(day: string, ...added: Weight[]): void {
+  /** Loads what is stored without hiding the page. When that fails, the page stays as it is. */
+  private async refresh(): Promise<WeightsResponse | null> {
+    const shown = this.loaded.value();
+    const stored = await this.load().catch(() => null);
+    // Another user can have signed in meanwhile, here or in another tab.
+    if (!stored || stored.userId !== this.session.userId() || !this.loaded.hasValue()) {
+      return null;
+    }
+    if (this.loaded.value() !== shown) {
+      // Something was saved meanwhile, which the answer may not have.
+      return this.refresh();
+    }
+    this.loaded.set(stored);
+    return stored;
+  }
+
+  private load(): Promise<WeightsResponse> {
+    return this.api.getWeights(firstTrendDay(localDay(new Date())));
+  }
+
+  /** Shows the weights without the one of a day, or with another one instead. */
+  private replaceDay(day: string, ...added: Weight[]): void {
     this.loaded.update(
       (loaded) =>
         loaded && {

@@ -5,7 +5,6 @@ import {
   ElementRef,
   inject,
   input,
-  linkedSignal,
   output,
   signal,
   viewChild,
@@ -17,9 +16,10 @@ import { Button } from 'primeng/button';
 import { Card } from 'primeng/card';
 import { Message } from 'primeng/message';
 import { injectFocusIfLost } from '../core/inject-focus-if-lost';
+import { signalPerUser } from '../core/signal-per-user';
 import { SessionService } from '../session/session.service';
 import { WeightField } from './weight-field';
-import { WeightsApiService } from './weights-api.service';
+import { type Store, WeightsApiService } from './weights-api.service';
 
 /**
  * The form that sets and removes the optional target weight.
@@ -39,15 +39,16 @@ export class TargetForm {
 
   /** The stored target weight in kg, or `null` when there is none. */
   readonly target = input.required<number | null>();
+  readonly store = input.required<Store>();
   /** The target weight was stored, or removed with `null`. */
   readonly changed = output<number | null>();
 
   /** What the user typed, or `null` when the field shows what is stored. */
-  private readonly typed = this.forUser<string | null>(null);
+  private readonly typed = signalPerUser<string | null>(null);
   protected readonly text = computed(() => this.typed() ?? this.target()?.toString() ?? '');
   protected readonly complete = computed(() => parseWeight(this.text()) !== null);
   protected readonly busy = signal<'saving' | 'removing' | null>(null);
-  protected readonly result = this.forUser<'saved' | 'removed' | 'failed' | null>(null);
+  protected readonly result = signalPerUser<'saved' | 'removed' | 'failed' | null>(null);
 
   protected setText(text: string): void {
     this.typed.set(text);
@@ -57,12 +58,12 @@ export class TargetForm {
   protected async submit(): Promise<void> {
     const kilograms = parseWeight(this.text());
     if (kilograms !== null) {
-      await this.store(kilograms);
+      await this.change(kilograms);
     }
   }
 
   /** Stores a target weight, or removes it with `null`. */
-  protected async store(kilograms: number | null): Promise<void> {
+  protected async change(kilograms: number | null): Promise<void> {
     const [user, text] = [this.session.user.value(), this.text()];
     if (!user || this.busy()) {
       return;
@@ -70,7 +71,10 @@ export class TargetForm {
     this.busy.set(kilograms === null ? 'removing' : 'saving');
     this.result.set(null);
     try {
-      await this.api.saveTarget(user, kilograms);
+      await this.store()(
+        () => this.api.saveTarget(user, kilograms),
+        ({ targetWeight }) => targetWeight === kilograms,
+      );
       this.changed.emit(kilograms);
       // The field can have changed meanwhile.
       if (this.text() === text) {
@@ -85,10 +89,5 @@ export class TargetForm {
       // A button is gone, or was disabled while it was busy.
       this.focusIfLost(() => this.heading()?.nativeElement);
     }
-  }
-
-  /** Creates a signal that starts again when another user signs in. */
-  private forUser<T>(start: T) {
-    return linkedSignal<unknown, T>({ source: this.session.userId, computation: () => start });
   }
 }

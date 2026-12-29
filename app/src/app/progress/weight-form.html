@@ -22,6 +22,7 @@
             [fluid]="true"
             [min]="firstDay()"
             [max]="today()"
+            [disabled]="busy() === 'saving'"
             [attr.aria-invalid]="!possible()"
             [ngModel]="day()"
             (ngModelChange)="setDay($event)"
@@ -84,7 +85,7 @@
         day: names.long(last.weight.day),
       })
     "
-    [undoable]="last?.state !== 'restored'"
+    [undoable]="last?.state === 'removed' || last?.state === 'restoreFailed'"
     [undoing]="busy() === 'restoring'"
     (undo)="last && restore(last.weight)"
   />

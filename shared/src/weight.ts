@@ -12,10 +12,12 @@ export interface Weight {
 
 /** The body of `GET /api/weights?from=<day>`. */
 export interface WeightsResponse {
+  /** The user whose weights these are. Another one can have signed in since, in another tab. */
+  readonly userId: string;
   /** The weights from that day on, oldest first. */
   readonly weights: readonly Weight[];
   /** The target weight in kg, or `null` when there is none. */
-  readonly target: number | null;
+  readonly targetWeight: number | null;
 }
 
 /**
@@ -28,6 +30,8 @@ export type SaveWeightRequest =
       readonly userId: string;
       /** The weight. It replaces the one of that day. */
       readonly kilograms: number;
+      /** Undoes a removal: another weight of that day stays, and the answer is 412. */
+      readonly onlyIfMissing?: boolean;
     }
   | {
       readonly userId: string;
@@ -205,7 +209,7 @@ export function trendInPeriod(
   const change =
     line.length < 2
       ? null
-      : roundTo(roundWeight(line[line.length - 1].trend) - roundWeight(line[0].trend), 1);
+      : roundWeight(roundWeight(line[line.length - 1].trend) - roundWeight(line[0].trend));
   return { firstDay, lastDay, weights: logged, line, change };
 }
 

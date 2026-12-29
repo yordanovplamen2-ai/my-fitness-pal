@@ -1,6 +1,5 @@
 import {
   canHaveWeight,
-  isDay,
   isWeight,
   type SaveTargetWeightRequest,
   type SaveWeightRequest,
@@ -12,6 +11,7 @@ import { HTTPException } from 'hono/http-exception';
 import { requireSameUser, type UserEnv } from '../auth/auth';
 import type { Database } from '../db/database';
 import { users, weights } from '../db/schema';
+import { readDay } from '../read-request';
 
 /**
  * Builds the endpoints for the user's weights and target weight. They need a session and consent.
@@ -28,7 +28,7 @@ export function createWeightsRoutes(db: Database) {
     const from = readDay(c.req.query('from'));
     const userId = c.var.user.id;
     const [user] = await db
-      .select({ target: users.targetWeight })
+      .select({ targetWeight: users.targetWeight })
       .from(users)
       .where(eq(users.id, userId));
     const found = await db
@@ -36,7 +36,11 @@ export function createWeightsRoutes(db: Database) {
       .from(weights)
       .where(and(eq(weights.userId, userId), gte(weights.day, from)))
       .orderBy(weights.day);
-    return c.json<WeightsResponse>({ weights: found, target: user?.target ?? null });
+    return c.json<WeightsResponse>({
+      userId,
+      weights: found,
+      targetWeight: user?.targetWeight ?? null,
+    });
   });
 
   app.put('/weights/:day', async (c) => {
@@ -44,17 +48,17 @@ export function createWeightsRoutes(db: Database) {
     const body = await c.req.json<Partial<SaveWeightRequest> | null>().catch(() => null);
     const kilograms = readWeight(body?.kilograms);
     const userId = c.var.user.id;
+    const own = and(eq(weights.userId, userId), eq(weights.day, day));
     if (kilograms === null) {
       const shown = body && 'shown' in body ? body.shown : undefined;
       if (!isWeight(shown)) {
         throw weightOutOfRange();
       }
       requireSameUser(c, body?.userId);
-      const own = and(eq(weights.userId, userId), eq(weights.day, day));
       await db.delete(weights).where(and(own, eq(weights.kilograms, shown)));
       // Also succeeds when there was none, so that a repeated request does.
       if ((await db.$count(weights, own)) > 0) {
-        throw new HTTPException(412, { message: 'The weight was changed meanwhile' });
+        throw weightChanged();
       }
       return c.body(null, 204);
     }
@@ -62,10 +66,16 @@ export function createWeightsRoutes(db: Database) {
       throw new HTTPException(400, { message: 'The day must be today or in the last 3 months' });
     }
     requireSameUser(c, body?.userId);
-    await db
-      .insert(weights)
-      .values({ userId, day, kilograms })
-      .onConflictDoUpdate({ target: [weights.userId, weights.day], set: { kilograms } });
+    const added = db.insert(weights).values({ userId, day, kilograms });
+    if (body && 'onlyIfMissing' in body && body.onlyIfMissing === true) {
+      await added.onConflictDoNothing();
+      // Also succeeds when it is already back, so that a repeated request does.
+      if ((await db.$count(weights, and(own, eq(weights.kilograms, kilograms)))) === 0) {
+        throw weightChanged();
+      }
+      return c.body(null, 204);
+    }
+    await added.onConflictDoUpdate({ target: [weights.userId, weights.day], set: { kilograms } });
     return c.body(null, 204);
   });
 
@@ -80,19 +90,16 @@ export function createWeightsRoutes(db: Database) {
   return app;
 }
 
-function readDay(value: unknown): string {
-  if (!isDay(value)) {
-    throw new HTTPException(400, { message: 'The day must be a date as YYYY-MM-DD' });
-  }
-  return value;
-}
-
 /** Reads a weight, or `null` for removing it. */
 function readWeight(value: unknown): number | null {
   if (value !== null && !isWeight(value)) {
     throw weightOutOfRange();
   }
   return value;
+}
+
+function weightChanged(): HTTPException {
+  return new HTTPException(412, { message: 'The weight was changed meanwhile' });
 }
 
 function weightOutOfRange(): HTTPException {

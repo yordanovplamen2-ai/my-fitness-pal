@@ -167,11 +167,8 @@ export {
   roundWeight,
   type SaveTargetWeightRequest,
   type SaveWeightRequest,
-  type TrendPoint,
-  type TrendWeight,
   trendInPeriod,
   type Weight,
-  WEIGHT_DECIMALS,
   WEIGHT_RANGE,
   type WeightsResponse,
 } from './weight';

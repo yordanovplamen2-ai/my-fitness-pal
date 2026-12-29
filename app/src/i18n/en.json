@@ -392,7 +392,8 @@
       "changedElsewhere": "This weight was changed on another device, so it was not removed.",
       "removed": "Removed {{ kilograms }} kg on {{ day }}",
       "restored": "{{ kilograms }} kg on {{ day }} is back",
-      "restoreFailed": "Could not bring back {{ kilograms }} kg on {{ day }}. Try again."
+      "restoreFailed": "Could not bring back {{ kilograms }} kg on {{ day }}. Try again.",
+      "replaced": "{{ day }} has another weight now, so {{ kilograms }} kg was not brought back"
     },
     "target": {
       "title": "Target weight",
