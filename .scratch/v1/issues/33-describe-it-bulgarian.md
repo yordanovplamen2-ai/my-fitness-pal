@@ -4,13 +4,13 @@
 
 **Blocked by:** 25 Describe it, in English, 32 Bulgarian food names
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Bulgarian separators, number words and units work, including short forms such as `г` and `гр`
-- [ ] Word forms such as `филия` and `филии` work
-- [ ] A known food name with a separator in it, such as `баница със сирене`, stays whole
-- [ ] Both languages work, whatever the app's language
-- [ ] The phrases are tested with a table, like the English ones
+- [x] Bulgarian separators, number words and units work, including short forms such as `г` and `гр`
+- [x] Word forms such as `филия` and `филии` work
+- [x] A known food name with a separator in it, such as `баница със сирене`, stays whole
+- [x] Both languages work, whatever the app's language
+- [x] The phrases are tested with a table, like the English ones
 
 ## Comments
 
@@ -42,3 +42,17 @@ Decisions:
 - **Dictated text:** capitals and missing punctuation don't matter, but as in English, two foods need a separator between them.
 - **Meal words:** neither language reads them.
 - **The text box** has no attribute for a language in English, so there was nothing to add. The keyboard chooses the language of dictation.
+
+Checked by hand on 2026-12-29, locally with the fake Google in desktop Chrome at 360 px:
+
+- One description with 12 foods in both languages, with the app in Bulgarian and in English: names, amounts, servings, assumptions, and adding them to the diary.
+- The new hints in the "+" drawer and on the page.
+- The typed words are not in the log of the API.
+- 300,000 random English descriptions give the same parts as before this ticket.
+- No real phone, keyboard microphone or screen reader was used.
+
+For later tickets:
+
+- Ticket 34: nothing new is stored.
+- A new unit goes into `BULGARIAN_UNITS` in `shared/src/description-words.ts`, and its singular into `singularUnits`.
+- The first load is 433 kB.
