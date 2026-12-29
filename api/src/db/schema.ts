@@ -1,6 +1,7 @@
 import { MEALS, type Serving } from '@calorie-tracker/shared';
 import { sql } from 'drizzle-orm';
 import {
+  type AnyPgColumn,
   bigint,
   boolean,
   check,
@@ -71,8 +72,18 @@ export const foods = pgTable(
   {
     /** Stays the same when the food is loaded again. */
     id: uuid().primaryKey().defaultRandom(),
-    /** The user who added this private food and alone can see it, or null for the other foods. */
+    /**
+     * The user who added this food and alone can change it. It is null for our own foods, and for
+     * shared foods whose owner deleted their account.
+     */
     ownerId: uuid('owner_id').references(() => users.id, { onDelete: 'cascade' }),
+    /** Whether a user shared it with everyone. Without it, only the owner can see it. */
+    isShared: boolean('is_shared').notNull().default(false),
+    /**
+     * The food that this private one corrects, and replaces in its owner's search. It is null for
+     * other foods, and after the corrected food was deleted.
+     */
+    copyOf: uuid('copy_of').references((): AnyPgColumn => foods.id, { onDelete: 'set null' }),
     /** Chosen by the app with each save of a user's food, to notice changes from another device. */
     revision: text().notNull().default(''),
     /** The food's ID in USDA FoodData Central. */
@@ -96,15 +107,22 @@ export const foods = pgTable(
   },
   (table) => [
     index().on(table.ownerId),
+    index().on(table.copyOf),
     // Lets a search skip the foods of other users.
     index('foods_for_everyone_index')
       .on(table.id)
-      .where(sql`${table.isGeneric} OR ${table.isFromUsda}`),
+      .where(sql`${table.isGeneric} OR ${table.isFromUsda} OR ${table.isShared}`),
     // Otherwise everyone could find it, or the next deploy could replace it.
     check(
       'foods_owned_only_by_user',
       sql`${table.ownerId} IS NULL OR (${table.usdaId} IS NULL AND NOT ${table.isGeneric} AND NOT ${table.isFromUsda})`,
     ),
+    // Also after its owner is gone. A copy is only for the user who corrected it.
+    check(
+      'foods_shared_only_from_user',
+      sql`NOT ${table.isShared} OR (${table.copyOf} IS NULL AND ${table.usdaId} IS NULL AND NOT ${table.isGeneric} AND NOT ${table.isFromUsda})`,
+    ),
+    check('foods_copy_has_owner', sql`${table.copyOf} IS NULL OR ${table.ownerId} IS NOT NULL`),
   ],
 );
 

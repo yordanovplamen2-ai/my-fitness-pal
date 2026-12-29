@@ -8,6 +8,9 @@
             ? t('foods.serving', { name: food.serving, grams: food.grams })
             : t('foods.grams', { grams: food.grams })
         }}</span>
+        @if (food.note) {
+          <span class="note" data-testid="food-note">{{ t(food.note) }}</span>
+        }
         <span class="calories" data-testid="food-calories">{{
           t('foods.calories', { calories: food.calories })
         }}</span>

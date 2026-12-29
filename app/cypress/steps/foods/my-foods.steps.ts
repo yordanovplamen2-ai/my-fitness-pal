@@ -45,6 +45,14 @@ export class MyFoodsSteps {
     cy.get('[data-testid="serving-row"]').last().find('input').last().type(grams);
   }
 
+  static toggleShared() {
+    cy.get('[data-testid="food-shared"] label').click();
+  }
+
+  static getShared() {
+    return cy.get('[data-testid="food-shared"] input');
+  }
+
   static getMacrosProblem() {
     return cy.get('[data-testid="macros-problem"]');
   }

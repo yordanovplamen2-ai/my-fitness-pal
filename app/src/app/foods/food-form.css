@@ -51,6 +51,19 @@ svg {
   stroke-linecap: round;
 }
 
+.share {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.share label {
+  /* Large enough to tap. */
+  padding: 0.5rem 0;
+  font-weight: 600;
+}
+
 .reload {
   display: block;
   margin-bottom: 1rem;

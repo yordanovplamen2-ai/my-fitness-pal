@@ -30,6 +30,15 @@ export class EntryDialogSteps {
     return cy.get('[data-testid="entry-submit"] button');
   }
 
+  /** Starts a corrected copy of the food. */
+  static correct() {
+    cy.get('[data-testid="correct-food"] button').click();
+  }
+
+  static getProblem() {
+    return cy.get('[data-testid="entry-error"]');
+  }
+
   static submit() {
     this.getSubmitButton().click();
   }

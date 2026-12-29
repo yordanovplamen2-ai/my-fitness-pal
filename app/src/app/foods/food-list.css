@@ -1,3 +1,8 @@
 ul[aria-busy='true'] {
   opacity: 0.6;
 }
+
+.note {
+  color: var(--p-text-muted-color);
+  font-size: 0.875rem;
+}

@@ -15,8 +15,15 @@ import { foods, users } from '../db/schema';
 import { readId } from '../read-request';
 import { shownColumns } from './foods';
 import { removeAccents } from './query-words';
+import { isForEveryone } from './visible-foods';
 
-const myFoodColumns = { id: foods.id, ...shownColumns, revision: foods.revision };
+const myFoodColumns = {
+  id: foods.id,
+  ...shownColumns,
+  revision: foods.revision,
+  shared: foods.isShared,
+  copyOf: foods.copyOf,
+};
 
 /**
  * Builds the endpoints for the foods that the user added. They need a session and consent.
@@ -47,9 +54,11 @@ export function createMyFoodsRoutes(db: Database) {
     const revision = readId(body?.revision);
     const basedOn = body?.basedOn === null ? null : readId(body?.basedOn);
     const replaceable = [basedOn, revision, ...readAttempts(body?.attempts)];
+    const shared = readShared(body?.shared);
+    const copyOf = body?.copyOf == null ? null : readId(body.copyOf);
     requireSameUser(c, body?.userId);
     const userId = c.var.user.id;
-    const values = { ...food, otherNames: listPlainWords(food.name), revision };
+    const values = { ...food, otherNames: listPlainWords(food.name), revision, isShared: shared };
     const saved = await db.transaction(async (transaction) => {
       // One save of a user at a time, so that several can't pass the limit or the revision together.
       await transaction
@@ -59,7 +68,7 @@ export function createMyFoodsRoutes(db: Database) {
         .for('no key update');
       const own = and(eq(foods.id, id), eq(foods.ownerId, userId));
       const [stored] = await transaction
-        .select({ revision: foods.revision })
+        .select({ revision: foods.revision, copyOf: foods.copyOf })
         .from(foods)
         .where(own)
         .for('update');
@@ -67,6 +76,7 @@ export function createMyFoodsRoutes(db: Database) {
         if (!replaceable.includes(stored.revision)) {
           throw new HTTPException(412, { message: 'The food was changed meanwhile' });
         }
+        refuseSharedCopy(shared, stored.copyOf);
         return transaction.update(foods).set(values).where(own).returning(myFoodColumns);
       }
       if (basedOn !== null) {
@@ -75,9 +85,11 @@ export function createMyFoodsRoutes(db: Database) {
       if ((await transaction.$count(foods, eq(foods.ownerId, userId))) >= MAX_MY_FOODS) {
         throw new HTTPException(422, { message: `A user can have ${MAX_MY_FOODS} foods` });
       }
+      const original = copyOf && (await findOriginal(transaction, copyOf, userId));
+      refuseSharedCopy(shared, original);
       return transaction
         .insert(foods)
-        .values({ id, ownerId: userId, ...values })
+        .values({ id, ownerId: userId, ...values, copyOf: original })
         .onConflictDoNothing()
         .returning(myFoodColumns);
     });
@@ -96,6 +108,38 @@ export function createMyFoodsRoutes(db: Database) {
   });
 
   return app;
+}
+
+/** Without a value, as from an earlier version of the app, the food stays as shared as it is. */
+function readShared(shared: unknown): boolean | undefined {
+  if (shared !== undefined && typeof shared !== 'boolean') {
+    throw new HTTPException(400, { message: 'Whether the food is shared must be true or false' });
+  }
+  return shared;
+}
+
+/**
+ * Finds the food that a new one corrects. Without one, the new food is stored on its own, also when
+ * the original was unshared or deleted meanwhile, or never was for the user to see.
+ */
+async function findOriginal(
+  transaction: Pick<Database, 'select'>,
+  id: string,
+  userId: string,
+): Promise<string | null> {
+  const [original] = await transaction
+    .select({ id: foods.id })
+    .from(foods)
+    .where(and(eq(foods.id, id), isForEveryone, sql`${foods.ownerId} IS DISTINCT FROM ${userId}`))
+    // It can't be deleted until the copy refers to it.
+    .for('key share');
+  return original?.id ?? null;
+}
+
+function refuseSharedCopy(shared: boolean | undefined, copyOf: string | null): void {
+  if (shared && copyOf) {
+    throw new HTTPException(400, { message: "A corrected copy can't be shared" });
+  }
 }
 
 function readAttempts(attempts: unknown): string[] {

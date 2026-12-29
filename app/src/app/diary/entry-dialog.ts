@@ -74,12 +74,13 @@ export class EntryDialog<T extends DialogFood> {
   private opener: Element | null = null;
 
   protected readonly visible = signal(false);
-  protected readonly food = signal<T | null>(null);
+  /** The food in the dialog, also after it was closed. */
+  readonly food = signal<T | null>(null);
   /** What the user typed as the amount. */
   protected readonly text = signal('');
   /** The name of the chosen serving, or `null` for grams. */
   protected readonly serving = signal<string | null>(null);
-  protected readonly saving = signal(false);
+  readonly saving = signal(false);
   protected readonly failed = signal(false);
 
   protected readonly servings = computed(() => this.food()?.servings ?? []);
@@ -121,6 +122,11 @@ export class EntryDialog<T extends DialogFood> {
     }
     this.failed.set(false);
     this.visible.set(true);
+  }
+
+  /** Closes the dialog without saving. */
+  close(): void {
+    this.visible.set(false);
   }
 
   /** Switches between servings and grams, and converts the amount. */

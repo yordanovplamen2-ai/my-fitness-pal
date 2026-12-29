@@ -36,6 +36,13 @@ export type FoodDetails = Omit<Food, 'id'>;
 export interface MyFood extends Food {
   /** Changes with each save. */
   readonly revision: string;
+  /** Whether everyone can find it. */
+  readonly shared: boolean;
+  /**
+   * The ID of the food that this one corrects, and replaces in the user's search. It is `null` for
+   * other foods, and after that food was deleted. A copy can't be shared.
+   */
+  readonly copyOf: string | null;
 }
 
 /** The body of `GET /api/my-foods`: the foods that the user added, by name. */
@@ -67,6 +74,13 @@ export interface SaveMyFoodRequest extends FoodDetails {
    * replaces them. At most {@link MAX_SAVE_ATTEMPTS}.
    */
   readonly attempts: readonly string[];
+  /** Whether everyone can find it. Without it, that stays as it is, and a new food is private. */
+  readonly shared?: boolean;
+  /**
+   * The ID of the food that a new one corrects. It is ignored when the user can't see that food
+   * anymore, so that nothing typed is lost, and for the user's own foods.
+   */
+  readonly copyOf?: string | null;
 }
 
 /** Anything in place of what a user enters, such as part of a request. */
@@ -196,9 +210,63 @@ function readServings(
   });
 }
 
-/** Writes a name on one line, with every letter as one character. */
+/**
+ * Changes a food as little as needed to pass {@link checkFood}, to start a corrected copy with it.
+ *
+ * Foods from USDA have more decimals, up to 902 kcal, and rounded values that add up to slightly
+ * more than their whole.
+ *
+ * @param food - The food.
+ * @returns The food within {@link FOOD_LIMITS}.
+ */
+export function fitFood(food: Food): FoodDetails {
+  const { nameLength, nutrientDecimals, servingDecimals } = FOOD_LIMITS;
+  const fit = (value: number, max: number) => Math.min(roundTo(value, nutrientDecimals), max);
+  const fitOptional = (value: number | null, max: number = FOOD_LIMITS.nutrientGrams) =>
+    value === null ? null : fit(value, max);
+  const macros = {
+    protein: fit(food.protein, FOOD_LIMITS.nutrientGrams),
+    carbs: fit(food.carbs, FOOD_LIMITS.nutrientGrams),
+    fat: fit(food.fat, FOOD_LIMITS.nutrientGrams),
+  };
+  const excess = macros.protein + macros.carbs + macros.fat - 100;
+  if (excess > 0) {
+    const [largest] = [...MACROS].sort((one, other) => macros[other] - macros[one]);
+    macros[largest] = roundTo(macros[largest] - excess, nutrientDecimals);
+  }
+  const servings = new Map<string, Serving>();
+  for (const serving of food.servings) {
+    const name = serving.name.slice(0, FOOD_LIMITS.servingNameLength).trim();
+    const grams = roundTo(serving.grams, servingDecimals);
+    const isWithin = grams >= FOOD_LIMITS.minServingGrams && grams <= FOOD_LIMITS.maxServingGrams;
+    if (isWithin && !servings.has(name.toLowerCase())) {
+      servings.set(name.toLowerCase(), { name, grams });
+    }
+  }
+  return {
+    name: food.name.slice(0, nameLength).trim(),
+    calories: fit(food.calories, FOOD_LIMITS.calories),
+    ...macros,
+    fibre: fitOptional(food.fibre),
+    sugar: fitOptional(food.sugar, macros.carbs),
+    saturatedFat: fitOptional(food.saturatedFat, macros.fat),
+    salt: fitOptional(food.salt),
+    servings: [...servings.values()].slice(0, FOOD_LIMITS.servings),
+  };
+}
+
+/**
+ * Writes a name on one line, with every letter as one character. Marks that change the direction of
+ * text are removed, because they could garble what is shown to others next to the name.
+ */
 function cleanName(value: unknown): unknown {
-  return typeof value === 'string' ? value.normalize('NFC').replace(/\s+/g, ' ').trim() : value;
+  return typeof value === 'string'
+    ? value
+        .normalize('NFC')
+        .replace(/\p{Bidi_Control}/gu, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+    : value;
 }
 
 function findNameProblem(name: unknown, maxLength: number): FoodProblem | null {

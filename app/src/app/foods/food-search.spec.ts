@@ -3,16 +3,17 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import type { Food } from '@calorie-tracker/shared';
+import type { FoundFood } from '@calorie-tracker/shared';
 import { routes } from '../app.routes';
 import { provideI18n } from '../core/i18n';
 
 const URL = '/api/foods/search';
 const SESSION = { userId: 'ana-id', email: 'ana@example.com', consented: true };
 
-function createFood(name: string, changes: Partial<Food> = {}): Food {
+function createFood(name: string, changes: Partial<FoundFood> = {}): FoundFood {
   return {
     id: name,
+    addedBy: null,
     name,
     calories: 89,
     protein: 1.09,
@@ -235,6 +236,45 @@ describe('FoodSearch', () => {
     http.expectNone(URL);
   });
 
+  it('should show who added a food, but not for our own foods', async () => {
+    (await search('ban')).flush({
+      foods: [
+        createFood('Banana'),
+        createFood('Banitsa', { addedBy: 'user' }),
+        createFood('Bandy pie', { addedBy: 'me' }),
+      ],
+    });
+
+    await vi.waitFor(() => expect(names()).toHaveLength(3));
+    const notes = [...page().querySelectorAll('[data-testid="food"]')].map((food) =>
+      food.querySelector('[data-testid="food-note"]')?.textContent.trim(),
+    );
+    expect(notes).toEqual([undefined, 'Added by a user', 'Added by you']);
+  });
+
+  it('should show a name as text, never as HTML', async () => {
+    const name = '<img src="x" data-testid="injected">';
+    (await search('img')).flush({ foods: [createFood(name, { addedBy: 'user' })] });
+
+    await vi.waitFor(() => expect(names()).toEqual([name]));
+    expect(find('injected')).toBeNull();
+  });
+
+  it('should still offer more foods when only other users have added matches', async () => {
+    (await search('guava')).flush({ foods: [createFood('Guava', { addedBy: 'user' })] });
+
+    await vi.waitFor(() => expect(names()).toEqual(['Guava']));
+    expect(find('search-more')).not.toBeNull();
+    expect(find('add-missing-food')).not.toBeNull();
+    expect(find('no-foods')).toBeNull();
+
+    (await search('ban')).flush({
+      foods: [createFood('Banana'), createFood('Ban', { addedBy: 'user' })],
+    });
+    await vi.waitFor(() => expect(names()).toEqual(['Banana', 'Ban']));
+    expect(find('search-more')).toBeNull();
+  });
+
   describe('Adding a missing food', () => {
     const inBody = (testId: string) =>
       document.querySelector<HTMLElement>(`[data-testid="${testId}"]`);
@@ -277,6 +317,7 @@ describe('FoodSearch', () => {
       find('food-save')?.querySelector('button')?.click();
       const save = await expectSave('my-foods');
       const added = createFood('lyutenitsa', { id: 'new-id' });
+      expect(save.request.body).toMatchObject({ shared: false, copyOf: null });
       save.flush({ ...added, revision: 'first' });
       (await expectSearch('lyutenitsa')).flush({ foods: [added] });
 

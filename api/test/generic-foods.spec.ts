@@ -38,6 +38,8 @@ describe('loading the generic foods', () => {
           ...food,
           id: expect.any(String) as string,
           ownerId: null,
+          isShared: false,
+          copyOf: null,
           revision: '',
           isGeneric: true,
           isFromUsda: false,

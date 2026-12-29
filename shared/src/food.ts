@@ -33,9 +33,15 @@ export interface SearchFoodsRequest {
   readonly query: string;
 }
 
+/** A food that a search found. */
+export interface FoundFood extends Food {
+  /** Whether the user who searches added it, or another one, who is never named. */
+  readonly addedBy: 'me' | 'user' | null;
+}
+
 /** The answer to `POST /api/foods/search`: the best matches first. */
 export interface SearchFoodsResponse {
-  readonly foods: readonly Food[];
+  readonly foods: readonly FoundFood[];
 }
 
 /** A food from USDA FoodData Central, which our database may not have yet. */

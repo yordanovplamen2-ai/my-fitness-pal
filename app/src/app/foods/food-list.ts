@@ -1,9 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { caloriesInFood, type Food, type UsdaFood } from '@calorie-tracker/shared';
+import {
+  caloriesInFood,
+  type FoundFood,
+  type MyFood,
+  type UsdaFood,
+} from '@calorie-tracker/shared';
 import { TranslocoDirective } from '@jsverse/transloco';
 
 /** A food that can be logged: one of ours, or one that is saved to our database when logged. */
-export type LoggableFood = Food | UsdaFood;
+export type LoggableFood = FoundFood | MyFood | UsdaFood;
 
 /**
  * Lists foods to choose from, each with a serving and its calories.
@@ -25,6 +30,17 @@ export class FoodList {
   protected readonly rows = computed(() => this.foods().map(describe));
 }
 
+/** Finds the key of the text that says who added a food, or who can see it. */
+function describeOrigin(food: LoggableFood): string | null {
+  if ('addedBy' in food) {
+    return food.addedBy && { me: 'foods.addedByMe', user: 'foods.addedByUser' }[food.addedBy];
+  }
+  if ('copyOf' in food && food.copyOf) {
+    return 'foods.copy';
+  }
+  return 'shared' in food && food.shared ? 'foods.shared' : null;
+}
+
 function describe(food: LoggableFood) {
   const serving = food.servings.at(0);
   const grams = serving?.grams ?? 100;
@@ -32,6 +48,7 @@ function describe(food: LoggableFood) {
     source: food,
     id: 'id' in food ? food.id : food.usdaId,
     name: food.name,
+    note: describeOrigin(food),
     serving: serving?.name,
     grams: grams.toLocaleString(),
     calories: caloriesInFood(food, grams).toLocaleString(),
