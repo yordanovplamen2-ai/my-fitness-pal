@@ -47,7 +47,8 @@ export class AddFood {
   /** The food in the dialog, when the user can save a corrected copy of it. */
   protected readonly correctable = computed(() => {
     const food = this.dialog()?.food();
-    return food && 'addedBy' in food && food.addedBy !== 'me' ? food : null;
+    const isGone = this.problem() === 'addFood.gone';
+    return food && !isGone && 'addedBy' in food && food.addedBy !== 'me' ? food : null;
   });
   protected readonly saving = computed(() => !!this.dialog()?.saving());
 
@@ -67,6 +68,9 @@ export class AddFood {
    */
   open(food: LoggableFood): void {
     const serving = food.servings.at(0)?.name ?? null;
+    if (!this.saving()) {
+      this.problem.set('addFood.failed');
+    }
     this.dialog()?.open(food, { amount: serving === null ? 100 : 1, serving });
   }
 

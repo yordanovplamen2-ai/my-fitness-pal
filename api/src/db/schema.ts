@@ -117,7 +117,7 @@ export const foods = pgTable(
       'foods_owned_only_by_user',
       sql`${table.ownerId} IS NULL OR (${table.usdaId} IS NULL AND NOT ${table.isGeneric} AND NOT ${table.isFromUsda})`,
     ),
-    // Also after its owner is gone. A copy is only for the user who corrected it.
+    // Also after its owner is gone. A corrected copy is only for its owner.
     check(
       'foods_shared_only_from_user',
       sql`NOT ${table.isShared} OR (${table.copyOf} IS NULL AND ${table.usdaId} IS NULL AND NOT ${table.isGeneric} AND NOT ${table.isFromUsda})`,

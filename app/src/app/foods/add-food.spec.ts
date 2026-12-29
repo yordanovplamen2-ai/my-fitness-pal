@@ -163,7 +163,7 @@ describe('AddFood', () => {
         http.expectOne(({ method, url }) => method === 'PUT' && /my-foods/.test(url)),
       );
 
-    it.each([null, 'user'] as const)(
+    it.each([null, 'other'] as const)(
       'should save a copy that starts with its values when it was added by %s',
       async (addedBy) => {
         await open('/log?meal=lunch', { ...OIL, addedBy });
@@ -194,6 +194,20 @@ describe('AddFood', () => {
       },
     );
 
+    it('should say so when the original was gone, and keep what was entered', async () => {
+      await open('/log?meal=lunch', { ...OIL, addedBy: 'other' });
+      find('correct-food')?.querySelector('button')?.click();
+      await vi.waitFor(() => expect(find('food-form')).not.toBeNull());
+      find('food-save')?.querySelector('button')?.click();
+      const copy = { ...OIL, id: 'copy-id', addedBy: 'me' };
+      (await expectCopy()).flush({ ...copy, revision: 'first', shared: false, copyOf: null });
+      (await expectRequest('POST', '/api/foods/search')).flush({ foods: [copy] });
+
+      await vi.waitFor(() =>
+        expect(text('without-original')).toContain('The original of Lard is no longer available.'),
+      );
+    });
+
     it("should not be offered for the user's own food", async () => {
       await open('/log?meal=lunch', { ...BANANA, addedBy: 'me' });
 
@@ -205,13 +219,14 @@ describe('AddFood', () => {
     [404, 'This food is no longer available. Choose another one.'],
     [400, 'This food was changed meanwhile. Close this and choose it again.'],
   ])('should say so and search again when the answer is %s', async (status, expected) => {
-    await open('/log?meal=lunch', { ...BANANA, addedBy: 'user' });
+    await open('/log?meal=lunch', { ...BANANA, addedBy: 'other' });
 
     submit().click();
     (await expectSave()).flush(...refuse(status));
     (await expectRequest('POST', '/api/foods/search')).flush({ foods: [] });
 
     await vi.waitFor(() => expect(text('entry-error')).toBe(expected));
+    expect(find('correct-food') === null).toBe(status === 404);
     await vi.waitFor(() => expect(find('food')).toBeNull());
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     await vi.waitFor(() => expect(find('entry-dialog')).toBeNull());
