@@ -31,6 +31,8 @@ The API and browser tests start PostgreSQL and use their own databases. `npm run
 
 GitHub Actions runs all of this and the build on every pull request, and one that fails can't be merged. When a browser test fails, its screenshots are under Artifacts on the run's page.
 
+`older-app` runs the app and the browser tests of the version before with the new API. It does not block a merge, because an old test can also expect data that was changed on purpose. When it fails, find out why before merging.
+
 ## Test site
 
 Merging to `main` deploys to https://calorie-tracker-test.pyordanov.workers.dev after the checks pass. The pipeline first applies the migrations and loads the [generic foods](#change-the-generic-foods), and restores the previous version when the new one does not answer. The migrations stay applied, so they must also work with the previous version.

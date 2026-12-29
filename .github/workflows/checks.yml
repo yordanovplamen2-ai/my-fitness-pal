@@ -59,6 +59,50 @@ jobs:
           path: app/cypress/screenshots/
           if-no-files-found: ignore
 
+  # An open or installed app can be older than the API: the app and the browser tests of the version
+  # before run against the API of this one. It does not block, because an old test can also expect data
+  # that was changed on purpose. See the README.
+  older-app:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: older
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/Cypress
+          key: cypress-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - run: npm ci
+      - run: npm ci
+        working-directory: older
+      - name: Build the older app and put it in place of this one
+        run: |
+          npm --prefix older run build -w app
+          npm --prefix older run build:e2e -w app --if-present
+          mkdir -p app/dist
+          cp -r older/app/dist/. app/dist/
+      - run: npm run db:start && npm run db:prepare:e2e -w api
+      - run: >
+          npx concurrently -k -s command-cypress -n worker,live,cypress
+          "npm run start:e2e -w api" "npm run start:e2e:live -w api" "npm --prefix older run cy:run -w app"
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: older-app-screenshots
+          path: older/app/cypress/screenshots/
+          if-no-files-found: ignore
+
   # The rulesets of `main` and `release` require this job by its name. It always runs, because GitHub
   # treats a skipped job as passed.
   checks:
