@@ -5,6 +5,7 @@ import { SessionSteps } from '../../steps/session/session.steps';
 import { SettingsSteps } from '../../steps/settings/settings.steps';
 import { TodaySteps } from '../../steps/today/today.steps';
 import { WelcomeSteps } from '../../steps/welcome/welcome.steps';
+import { isDictionaryDownload } from '../../support/foreign-requests';
 
 /** The addresses in the built files that the app does not send requests to. */
 const KNOWN_HOSTS = [
@@ -49,5 +50,23 @@ describe('No trackers', () => {
 
   it('should have no address of another host in the built files, apart from the known ones', () => {
     ApplicationSteps.findHostsInBuiltFiles().should('deep.eq', KNOWN_HOSTS);
+  });
+
+  it('should overlook only the spelling dictionary of the browser', () => {
+    const dictionary = '/edgedl/chrome/dict/en-us-10-1.bdic';
+    const overlooked = [
+      `GET https://redirector.gvt1.com${dictionary}`,
+      `GET https://rr2---sn-oxufvgmcb-nv4z.gvt1.com${dictionary}?cms_redirect=yes`,
+    ];
+    const noted = [
+      `POST https://redirector.gvt1.com${dictionary}`,
+      `GET https://redirector.gvt1.com${dictionary}/pixel`,
+      'GET https://redirector.gvt1.com/edgedl/chrome/dict/pixel.gif',
+      `GET https://redirector.gvt1.com/pixel.gif?from=${dictionary}`,
+      `GET https://gvt1.com.tracker.test${dictionary}`,
+      `GET https://tracker.test/redirector.gvt1.com${dictionary}`,
+    ];
+
+    expect([...overlooked, ...noted].filter(isDictionaryDownload)).to.deep.eq(overlooked);
   });
 });
