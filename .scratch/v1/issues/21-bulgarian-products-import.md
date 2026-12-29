@@ -4,7 +4,7 @@
 
 **Blocked by:** 19 Scan a barcode
 
-**Status:** ready-for-human
+**Status:** done
 
 - [x] The products come from the published Open Food Facts download, not from its search
 - [x] Only products sold in Bulgaria, with calories and macros, are imported
@@ -40,6 +40,12 @@ Search in ms with these products, from the API to a local database, before and a
 | Eight words | 4,080 | 250 | 14,500 | 890 |
 
 Neon's smallest compute has 0.25 CPU. A search took 1 to 5 ms of CPU time in the API, and one part of the list about 2 ms.
+
+The test site, on 2026-12-29:
+
+- The import took 7 minutes, of which 6.5 were for the download. It added 10,815 products, and the database grew from 9.9 to 28 MB. A second run took the products from the cache and changed nothing.
+- In its database, a search without typos took 2 to 43 ms. The second step, with typos, took 70 to 230 ms, and 500 ms with eight words.
+- The search and the list were not tried there, because they need an account.
 
 Decisions:
 
