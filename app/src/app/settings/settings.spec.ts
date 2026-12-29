@@ -173,6 +173,7 @@ describe('Settings', () => {
         'When you agreed to your data being stored',
         'Your goals, with all earlier ones',
         'Your diary, with all the food you logged',
+        'Your weights and your target weight',
         'The foods you added and did not share, with your corrected copies',
         'Your saved meals',
         'Your settings',

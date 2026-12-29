@@ -335,10 +335,6 @@
     "title": "Not open yet",
     "text": "This app is still being built. Come back later."
   },
-  "notReady": {
-    "title": "Progress",
-    "text": "There is no progress to see yet. This part is still being built."
-  },
   "openFoodFacts": {
     "from": "Contains information from",
     "some": "This app has products from",
@@ -348,6 +344,66 @@
     "download": "Download all products that we have from there",
     "downloading": "Preparing the file…",
     "downloadFailed": "The download did not work. Try again."
+  },
+  "progress": {
+    "title": "Progress",
+    "loadError": "Could not load your weights.",
+    "period": {
+      "label": "Period",
+      "week": "Week",
+      "month": "Month",
+      "threeMonths": "3 months"
+    },
+    "trend": {
+      "title": "Weight trend",
+      "hint": "The trend smooths out the ups and downs from day to day.",
+      "none": "There are no weights in this period.",
+      "value": "{{ kilograms }} kg on {{ day }}",
+      "less": "{{ change }} kg less than the {{ start }} kg on {{ day }}",
+      "more": "{{ change }} kg more than the {{ start }} kg on {{ day }}",
+      "same": "The same as on {{ day }}",
+      "single": "There is one weight in this period, so there is no change to show.",
+      "chart": "Line chart of the weight trend from {{ from }} to {{ to }}. “Show as a table” below has all values.",
+      "kilograms": "kg",
+      "line": "Trend",
+      "logged": "Logged weight",
+      "target": "Target weight, {{ kilograms }} kg",
+      "targetOutside": "The target weight of {{ kilograms }} kg is outside this chart.",
+      "table": "Show as a table",
+      "day": "Day",
+      "weight": "Weight (kg)",
+      "trend": "Trend (kg)"
+    },
+    "field": {
+      "problem": "Enter a number from {{ min }} to {{ max }}, with at most one digit after the decimal point."
+    },
+    "log": {
+      "title": "Log your weight",
+      "weight": "Weight (kg)",
+      "date": "Date",
+      "dateProblem": "Choose today or a day in the last 3 months.",
+      "today": "Today, {{ day }}",
+      "replaces": "You logged {{ kilograms }} kg. Saving replaces it.",
+      "save": "Save",
+      "remove": "Remove",
+      "saved": "Weight saved.",
+      "failed": "Could not save. Try again.",
+      "removeFailed": "Could not remove the weight. Try again.",
+      "changedElsewhere": "This weight was changed on another device, so it was not removed.",
+      "removed": "Removed {{ kilograms }} kg on {{ day }}",
+      "restored": "{{ kilograms }} kg on {{ day }} is back",
+      "restoreFailed": "Could not bring back {{ kilograms }} kg on {{ day }}. Try again."
+    },
+    "target": {
+      "title": "Target weight",
+      "hint": "Optional and without a deadline. It does not change your goals.",
+      "weight": "Target weight (kg)",
+      "save": "Save target",
+      "remove": "Remove target",
+      "saved": "Target weight saved.",
+      "removed": "Target weight removed.",
+      "failed": "Could not save. Try again."
+    }
   },
   "savedMealForm": {
     "addTitle": "Create a saved meal",
@@ -462,6 +518,7 @@
         "When you agreed to your data being stored",
         "Your goals, with all earlier ones",
         "Your diary, with all the food you logged",
+        "Your weights and your target weight",
         "The foods you added and did not share, with your corrected copies",
         "Your saved meals",
         "Your settings",

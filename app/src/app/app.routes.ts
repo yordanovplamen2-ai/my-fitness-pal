@@ -78,7 +78,7 @@ export const routes: Routes = [
   {
     path: 'progress',
     canActivate: [signedInGuard],
-    loadComponent: () => import('./not-ready/not-ready').then((m) => m.NotReady),
+    loadComponent: () => import('./progress/progress').then((m) => m.Progress),
   },
   { path: '**', loadComponent: () => import('./not-found/not-found').then((m) => m.NotFound) },
 ];

@@ -31,14 +31,28 @@ export function isDay(value: unknown): value is string {
 }
 
 /**
- * Checks that it is a date somewhere in the world. Time zones go from UTC-12 to UTC+14.
+ * Checks that it is a date somewhere in the world.
  *
  * @param day - The date, as `YYYY-MM-DD`.
  * @param now - The current time.
  * @returns Whether a user can have this date today.
  */
 export function canBeToday(day: string, now: Date): boolean {
-  return day >= utcDay(now.getTime() - 12 * HOUR_MS) && day <= utcDay(now.getTime() + 14 * HOUR_MS);
+  const { first, last } = possibleTodays(now);
+  return day >= first && day <= last;
+}
+
+/**
+ * Finds the dates that users can have today. Time zones go from UTC-12 to UTC+14.
+ *
+ * @param now - The current time.
+ * @returns The first and the last one, as `YYYY-MM-DD`.
+ */
+export function possibleTodays(now: Date): { readonly first: string; readonly last: string } {
+  return {
+    first: utcDay(now.getTime() - 12 * HOUR_MS),
+    last: utcDay(now.getTime() + 14 * HOUR_MS),
+  };
 }
 
 /**
@@ -49,10 +63,8 @@ export function canBeToday(day: string, now: Date): boolean {
  * @returns Whether it is within a year of a date that a user can have today.
  */
 export function canBeLogged(day: string, now: Date): boolean {
-  return (
-    isWithinYear(day, utcDay(now.getTime() - 12 * HOUR_MS)) ||
-    isWithinYear(day, utcDay(now.getTime() + 14 * HOUR_MS))
-  );
+  const { first, last } = possibleTodays(now);
+  return isWithinYear(day, first) || isWithinYear(day, last);
 }
 
 /**
@@ -104,6 +116,18 @@ export function weekOf(day: string): string[] {
 export function addDays(day: string, days: number): string {
   // In UTC, where every day has 24 hours.
   return utcDay(Date.parse(`${day}T00:00:00Z`) + days * 24 * HOUR_MS);
+}
+
+/**
+ * Counts the days from one date to another.
+ *
+ * @param from - The first date, as `YYYY-MM-DD`.
+ * @param to - The other date, as `YYYY-MM-DD`.
+ * @returns How many days later the other one is. It is negative when it is earlier.
+ */
+export function daysBetween(from: string, to: string): number {
+  // In UTC, where every day has 24 hours.
+  return (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / (24 * HOUR_MS);
 }
 
 /** The date may not exist, because February 29 stays the same in every year. */

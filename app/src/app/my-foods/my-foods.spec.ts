@@ -356,7 +356,7 @@ describe('MyFoods', () => {
       await fill(FILLED);
       await press('food-save');
       const save = await expectSave();
-      await harness.navigateByUrl('/progress');
+      await harness.navigateByUrl('/settings');
       const opened = harness.navigateByUrl('/my-foods');
       const early = await expectRequest('GET', LIST);
       answer(save);
@@ -430,12 +430,12 @@ describe('MyFoods', () => {
       await fill(FILLED);
       await press('food-save');
       const request = await expectSave();
-      await harness.navigateByUrl('/progress');
+      await harness.navigateByUrl('/settings');
 
       answer(request);
       await settle();
 
-      expect(TestBed.inject(Router).url).toBe('/progress');
+      expect(TestBed.inject(Router).url).toBe('/settings');
     });
 
     it('should add nothing when cancelled', async () => {

@@ -1,0 +1,110 @@
+<ng-container *transloco="let t">
+  <div class="chart">
+    <span class="unit" aria-hidden="true">{{ t('progress.trend.kilograms') }}</span>
+    <div class="weights" aria-hidden="true">
+      @for (tick of ticks(); track tick.kilograms) {
+        <span [style.top.%]="tick.y" data-testid="weight-tick">{{ tick.kilograms }}</span>
+      }
+    </div>
+    <svg
+      role="img"
+      [attr.aria-label]="
+        t('progress.trend.chart', {
+          from: names.long(trend().firstDay),
+          to: names.long(trend().lastDay),
+        })
+      "
+      data-testid="weight-chart"
+    >
+      @for (tick of ticks(); track tick.kilograms) {
+        <line class="grid" x1="0" x2="100%" [attr.y1]="tick.y + '%'" [attr.y2]="tick.y + '%'" />
+      }
+      @if (targetY() !== null) {
+        <line
+          class="target"
+          x1="0"
+          x2="100%"
+          [attr.y1]="targetY() + '%'"
+          [attr.y2]="targetY() + '%'"
+          data-testid="target-line"
+        />
+      }
+      @for (dot of dots(); track dot.day) {
+        <circle
+          class="dot"
+          r="3"
+          [attr.cx]="dot.x + '%'"
+          [attr.cy]="dot.y + '%'"
+          data-testid="weight-dot"
+        />
+      }
+      @for (segment of segments(); track $index) {
+        <line
+          class="trend"
+          [attr.x1]="segment.from.x + '%'"
+          [attr.y1]="segment.from.y + '%'"
+          [attr.x2]="segment.to.x + '%'"
+          [attr.y2]="segment.to.y + '%'"
+          data-testid="trend-line"
+        />
+      }
+      @if (end(); as end) {
+        <circle
+          class="end"
+          r="4"
+          [attr.cx]="end.x + '%'"
+          [attr.cy]="end.y + '%'"
+          data-testid="trend-end"
+        />
+      }
+    </svg>
+    <div class="dates" aria-hidden="true">
+      @for (date of dates(); track date) {
+        <span>{{ names.short(date) }}</span>
+      }
+    </div>
+  </div>
+  <!-- The chart's name leads screen readers to the table, so they don't need the legend. -->
+  <ul class="legend" aria-hidden="true">
+    <li>
+      <svg class="key"><line class="trend" x1="1" x2="23" y1="50%" y2="50%" /></svg>
+      {{ t('progress.trend.line') }}
+    </li>
+    <li>
+      <svg class="key"><circle class="dot" r="3" cx="50%" cy="50%" /></svg>
+      {{ t('progress.trend.logged') }}
+    </li>
+    @if (targetY() !== null) {
+      <li>
+        <svg class="key"><line class="target" x1="0" x2="100%" y1="50%" y2="50%" /></svg>
+        {{ t('progress.trend.target', { kilograms: target()?.toLocaleString() }) }}
+      </li>
+    }
+  </ul>
+  @if (target() !== null && targetY() === null) {
+    <p data-testid="target-outside">
+      {{ t('progress.trend.targetOutside', { kilograms: target()?.toLocaleString() }) }}
+    </p>
+  }
+  <details data-testid="weight-table">
+    <summary>{{ t('progress.trend.table') }}</summary>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ t('progress.trend.day') }}</th>
+          <th scope="col">{{ t('progress.trend.weight') }}</th>
+          <th scope="col">{{ t('progress.trend.trend') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.day) {
+          <tr>
+            <th scope="row">{{ names.long(row.day) }}</th>
+            <td>{{ row.kilograms }}</td>
+            <td>{{ row.trend }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </details>
+</ng-container>

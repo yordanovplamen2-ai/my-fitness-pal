@@ -115,6 +115,18 @@ _Avoid_: Micros
 The questions that calculate a user's goals.
 _Avoid_: Onboarding, calculator
 
+**Weight**:
+What a user weighs on a day, in kg. There is at most one per day.
+_Avoid_: Measurement, weigh-in
+
 **Weight trend**:
 The smoothed line through a user's logged weights.
 _Avoid_: Average weight
+
+**Target weight**:
+An optional weight that the user would like to have, without a deadline. It does not change the goals.
+_Avoid_: Goal weight
+
+**Period**:
+The time that Progress shows: a week, a month or 3 months, up to today.
+_Avoid_: Range

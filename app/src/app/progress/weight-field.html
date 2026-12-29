@@ -1,0 +1,29 @@
+<ng-container *transloco="let t">
+  <label [for]="fieldId()">{{ label() }}</label>
+  <!-- Not a number field, because browsers disagree about the decimal comma. -->
+  <input
+    #field
+    pInputText
+    type="text"
+    inputmode="decimal"
+    autocomplete="off"
+    maxlength="20"
+    [id]="fieldId()"
+    [name]="fieldId()"
+    [fluid]="true"
+    [invalid]="invalid()"
+    [attr.aria-invalid]="invalid()"
+    [attr.aria-describedby]="invalid() ? fieldId() + '-problem' : null"
+    [ngModel]="text()"
+    (ngModelChange)="text.set($event)"
+    (focus)="field.select()"
+    [attr.data-testid]="fieldId()"
+  />
+  <div aria-live="polite">
+    @if (invalid()) {
+      <small [id]="fieldId() + '-problem'" [attr.data-testid]="fieldId() + '-problem'">{{
+        t('progress.field.problem', range)
+      }}</small>
+    }
+  </div>
+</ng-container>

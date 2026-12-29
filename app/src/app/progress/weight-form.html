@@ -1,0 +1,91 @@
+<ng-container *transloco="let t">
+  <p-card data-testid="weight-form">
+    <h2 #heading tabindex="-1">{{ t('progress.log.title') }}</h2>
+    <form (ngSubmit)="save()">
+      <div class="fields">
+        <app-weight-field
+          fieldId="weight"
+          [label]="t('progress.log.weight')"
+          [text]="text()"
+          (textChange)="setText($event)"
+        />
+        <div class="field">
+          <label for="weight-day">{{ t('progress.log.date') }}</label>
+          <!-- The browser's own date picker, which works with every keyboard, phone and screen reader. -->
+          <input
+            pInputText
+            id="weight-day"
+            name="weight-day"
+            type="date"
+            required
+            aria-describedby="weight-day-name"
+            [fluid]="true"
+            [min]="firstDay()"
+            [max]="today()"
+            [attr.aria-invalid]="!possible()"
+            [ngModel]="day()"
+            (ngModelChange)="setDay($event)"
+            data-testid="weight-day"
+          />
+        </div>
+      </div>
+      <div class="about" aria-live="polite">
+        <!-- In words, because browsers write dates in their own language. -->
+        <p id="weight-day-name" data-testid="weight-day-name">
+          {{
+            !possible()
+              ? t('progress.log.dateProblem')
+              : day() === today()
+                ? t('progress.log.today', { day: names.long(day()) })
+                : names.long(day())
+          }}
+        </p>
+        @if (stored(); as weight) {
+          <p data-testid="weight-replaces">
+            {{ t('progress.log.replaces', { kilograms: weight.kilograms.toLocaleString() }) }}
+          </p>
+        }
+      </div>
+      <div aria-live="polite">
+        @if (result(); as result) {
+          <p-message
+            [severity]="result === 'saved' ? 'success' : 'error'"
+            [attr.data-testid]="result === 'saved' ? 'weight-saved' : 'weight-error'"
+            >{{ t('progress.log.' + result) }}</p-message
+          >
+        }
+      </div>
+      <div class="buttons">
+        <p-button
+          type="submit"
+          [label]="t('progress.log.save')"
+          [disabled]="!complete()"
+          [loading]="busy() === 'saving'"
+          data-testid="weight-save"
+        />
+        @if (stored(); as weight) {
+          <p-button
+            severity="secondary"
+            [label]="t('progress.log.remove')"
+            [loading]="busy() === 'removing'"
+            (onClick)="remove(weight)"
+            data-testid="weight-remove"
+          />
+        }
+      </div>
+    </form>
+  </p-card>
+  @let last = removal();
+  <app-undo-notice
+    [text]="
+      last &&
+      t('progress.log.' + last.state, {
+        kilograms: last.weight.kilograms.toLocaleString(),
+        day: names.long(last.weight.day),
+      })
+    "
+    [undoable]="last?.state !== 'restored'"
+    [undoing]="busy() === 'restoring'"
+    (undo)="last && restore(last.weight)"
+  />
+</ng-container>

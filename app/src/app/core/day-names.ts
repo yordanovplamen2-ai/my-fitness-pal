@@ -15,6 +15,7 @@ export class DayNames {
 
   private readonly weekday = this.createFormat({ weekday: 'short' });
   private readonly date = this.createFormat({ weekday: 'long', day: 'numeric', month: 'long' });
+  private readonly shortDate = this.createFormat({ day: 'numeric', month: 'short' });
   private readonly dateWithYear = this.createFormat({
     weekday: 'long',
     day: 'numeric',
@@ -31,6 +32,16 @@ export class DayNames {
   long(day: string): string {
     const sameYear = day.slice(0, 4) === this.today().slice(0, 4);
     return format(sameYear ? this.date() : this.dateWithYear(), day);
+  }
+
+  /**
+   * Writes a date without its weekday and year, such as "28 Dec".
+   *
+   * @param day - The date, as `YYYY-MM-DD`.
+   * @returns The short date.
+   */
+  short(day: string): string {
+    return format(this.shortDate(), day);
   }
 
   /**

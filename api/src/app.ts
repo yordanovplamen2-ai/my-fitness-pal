@@ -23,6 +23,7 @@ import { type Usda, UsdaError } from './foods/usda';
 import { createGoalsRoutes } from './goals/goals';
 import { createSavedMealsRoutes } from './saved-meals/saved-meals';
 import { createSettingsRoutes } from './settings/settings';
+import { createWeightsRoutes } from './weights/weights';
 
 /**
  * Builds the HTTP API.
@@ -116,6 +117,7 @@ export function createApp(
   app.route('/api', createSavedMealsRoutes(db));
   app.route('/api', createEntriesRoutes(db, usda));
   app.route('/api', createCopiesRoutes(db));
+  app.route('/api', createWeightsRoutes(db));
 
   return app;
 }
