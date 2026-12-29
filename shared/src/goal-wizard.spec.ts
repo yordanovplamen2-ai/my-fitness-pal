@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ACTIVITIES,
+  ADULT_ACTIVITIES,
   AIMS,
   calculateGoals,
   caloriesInMacros,
@@ -150,7 +150,7 @@ describe('calculateGoals', () => {
       age: [18, 47, age.max],
       height: [height.min, 151.3, 178, height.max],
       weight: [weight.min, 44.4, 61.7, 88.8, 130, 199.9, weight.max],
-      activity: ACTIVITIES,
+      activity: ADULT_ACTIVITIES,
     })) {
       for (const aim of AIMS) {
         for (const pace of aim === 'maintain' ? [null] : PACES[aim]) {
@@ -173,7 +173,8 @@ describe('calculateGoals', () => {
 });
 
 describe('calculateGoals for ages 14 to 17', () => {
-  // From tables M-1 and M-2 of "Dietary Reference Intakes for Energy" (2023), for ages 14 to 18.
+  // Results of tables M-1 and M-2 in "Dietary Reference Intakes for Energy" (2023), as quoted in search
+  // results. They are for ages 14 to 18, and 16 is inferred: it is the only age at which all match.
   it.each<[string, WizardAnswers, number]>([
     ['an inactive boy', { ...BOY, activity: 'teenInactive' }, 2532],
     ['a low active boy', { ...BOY, activity: 'teenLowActive' }, 2588],

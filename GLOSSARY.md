@@ -123,12 +123,16 @@ _Avoid_: Account, personal data
 What a user wants to do with their weight: lose weight, maintain it or gain muscle. Under 18, it is always to maintain.
 _Avoid_: Goal, target
 
+**Teenager**:
+A user aged 14 to 17. The goal wizard has another formula for them.
+_Avoid_: Minor, child
+
 **Pace**:
 How far the calories are below or above maintenance calories, in percent, to lose weight or gain muscle.
 _Avoid_: Speed, deficit
 
 **Maintenance calories**:
-The daily calories that keep a user's weight the same.
+The daily calories that keep a user's weight the same. For a teenager, they include a little for growing.
 _Avoid_: TDEE, burned calories
 
 **Lowest suggestion**:

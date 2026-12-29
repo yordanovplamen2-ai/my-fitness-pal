@@ -17,7 +17,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   type Activity,
-  ACTIVITIES,
+  ADULT_ACTIVITIES,
   ADULT_AGE,
   type Aim,
   AIMS,
@@ -70,9 +70,6 @@ const ADULT_STEPS: readonly Step[] = [
 
 /** The steps at ages 14 to 17, when the only aim is to maintain the weight. */
 const TEEN_STEPS = ADULT_STEPS.filter(({ name }) => name !== 'aim');
-
-/** The answers that mean something else, or nothing, on the other side of 18. */
-const AGE_DEPENDENT: readonly Field[] = ['activity', 'aim', 'pace'];
 
 /** A second tap on Continue within this time is a double tap, and not meant for the next step. */
 const DOUBLE_TAP_MS = 500;
@@ -152,7 +149,7 @@ export class GoalWizard {
   protected readonly questionSteps = computed(() => this.steps().length - 1);
 
   protected readonly sexes = this.createChoices(SEXES, 'person.sexes');
-  private readonly adultActivities = this.createChoices(ACTIVITIES, 'body.activities');
+  private readonly adultActivities = this.createChoices(ADULT_ACTIVITIES, 'body.activities');
   private readonly teenActivities = this.createChoices(TEEN_ACTIVITIES, 'body.teenActivities');
   protected readonly activities = computed<readonly Choice<Activity>[]>(() =>
     this.isTeen() ? this.teenActivities() : this.adultActivities(),
@@ -239,11 +236,12 @@ export class GoalWizard {
       shown = view;
     });
     // Corrects the address when it names a step that is not open yet, such as after a reload, or
-    // that does not exist at this age.
+    // that does not exist at this age. It waits for a navigation that is still going on.
     effect(() => {
       const index = this.stepIndex();
       const name = index > 0 ? this.steps()[index].name : undefined;
-      if (this.loaded.hasValue() && this.step() !== name) {
+      const isNavigating = this.router.currentNavigation() !== null;
+      if (this.loaded.hasValue() && !isNavigating && this.step() !== name) {
         untracked(() => void this.openStep(index, true));
       }
     });
@@ -267,7 +265,7 @@ export class GoalWizard {
     }
     this.isTeen.set(isTeen);
     this.choose({ activity: null, aim: isTeen ? 'maintain' : null, pace: null });
-    this.unvisit(AGE_DEPENDENT);
+    this.unvisit(['activity', 'aim', 'pace']);
     this.reached.set(0);
   }
 
