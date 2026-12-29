@@ -1,5 +1,7 @@
 import {
+  addUpFoods,
   cleanName,
+  divideFoods,
   findNameProblem,
   FOOD_LIMITS,
   isDay,
@@ -7,6 +9,7 @@ import {
   type LoggedFoodsResponse,
   MAX_SAVED_MEALS,
   type MissingFoodsResponse,
+  multiplyFoods,
   type SavedMeal,
   type SavedMealFood,
   type SavedMealsResponse,
@@ -20,7 +23,7 @@ import type { Database } from '../db/database';
 import { entries, savedMeals, users } from '../db/schema';
 import { readAttempts, readId, readMeal } from '../read-request';
 import { listFoods, updateFoods } from './meal-foods';
-import { readMealFoods } from './read-meal-foods';
+import { readMealFoods, readYield } from './read-meal-foods';
 
 /**
  * Builds the endpoints for the user's saved meals. They need a session and consent.
@@ -42,13 +45,14 @@ export function createSavedMealsRoutes(db: Database) {
       .from(savedMeals)
       .where(eq(savedMeals.userId, userId))
       .orderBy(sql`${lastLogged} DESC NULLS FIRST`, sql`lower(${savedMeals.name})`, savedMeals.id);
+    const stored = found.map((row) => ({ row, foods: multiplyFoods(row.foods, row.portions) }));
     const update = await updateFoods(
       db,
       userId,
-      found.flatMap(({ foods }) => foods),
+      stored.flatMap(({ foods }) => foods),
     );
     return c.json<SavedMealsResponse>({
-      savedMeals: found.map((row) => toSavedMeal(row, row.foods.map(update))),
+      savedMeals: stored.map(({ row, foods }) => toSavedMeal(row, foods.map(update))),
     });
   });
 
@@ -78,6 +82,7 @@ export function createSavedMealsRoutes(db: Database) {
       throw new HTTPException(400, { message: 'The name is not valid' });
     }
     const sent = readMealFoods(body?.foods);
+    const sentYield = readYield(body);
     const revision = readId(body?.revision);
     const basedOn = body?.basedOn === null ? null : readId(body?.basedOn);
     const replaceable = [basedOn, revision, ...readAttempts(body?.attempts)];
@@ -92,11 +97,7 @@ export function createSavedMealsRoutes(db: Database) {
       const error = 'Some foods do not exist';
       return c.json<MissingFoodsResponse>({ error, missing: [...new Set(missing)] }, 424);
     }
-    if (isTooHeavy(foods)) {
-      throw new HTTPException(400, { message: 'The foods weigh too much together' });
-    }
 
-    const values = { name, revision, foods };
     const saved = await db.transaction(async (transaction) => {
       // One save of a user at a time, so that several can't pass the limit or the revision together.
       await transaction
@@ -106,9 +107,23 @@ export function createSavedMealsRoutes(db: Database) {
         .for('no key update');
       const own = and(eq(savedMeals.id, id), eq(savedMeals.userId, userId));
       const [stored] = await transaction
-        .select({ revision: savedMeals.revision })
+        .select({
+          revision: savedMeals.revision,
+          portions: savedMeals.portions,
+          cookedGrams: savedMeals.cookedGrams,
+        })
         .from(savedMeals)
         .where(own);
+      // An earlier version of the app does not know what the saved meal makes.
+      const { portions = stored?.portions ?? 1, cookedGrams = stored?.cookedGrams ?? null } =
+        sentYield;
+      if (isTooHeavy(addUpFoods(foods, { portions, cookedGrams }))) {
+        throw new HTTPException(400, { message: 'A portion weighs too much' });
+      }
+      const values = {
+        ...{ name, revision, portions, cookedGrams },
+        foods: divideFoods(foods, portions),
+      };
       if (stored) {
         if (!replaceable.includes(stored.revision)) {
           throw new HTTPException(412, { message: 'The saved meal was changed meanwhile' });
@@ -148,8 +163,8 @@ export function createSavedMealsRoutes(db: Database) {
 }
 
 function toSavedMeal(
-  { id, name, revision }: typeof savedMeals.$inferSelect,
+  { id, name, revision, portions, cookedGrams }: typeof savedMeals.$inferSelect,
   foods: readonly SavedMealFood[],
 ): SavedMeal {
-  return { id, name, revision, foods };
+  return { id, name, revision, portions, cookedGrams, foods };
 }

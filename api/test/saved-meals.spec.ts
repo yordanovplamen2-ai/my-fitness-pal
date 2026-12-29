@@ -1,12 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import {
-  type Entry,
-  type LoggedFoodsResponse,
-  MAX_SAVED_MEALS,
-  type SavedMeal,
-  type SavedMealFood,
-  type SavedMealsResponse,
-} from '@calorie-tracker/shared';
+import { MAX_SAVED_MEALS } from '@calorie-tracker/shared';
 import { eq } from 'drizzle-orm';
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFakeGoogle } from '../dev/fake-google';
@@ -15,26 +8,24 @@ import { openDatabase } from '../src/db/database';
 import { entries, foods, savedMeals, users } from '../src/db/schema';
 import { requireEnv } from '../src/env';
 import { readSite } from '../src/site';
+import { add, BANITSA, createStart, DAY, edit, log, readDiary, remove } from './food-users';
 import {
-  add,
-  BANITSA,
-  createStart,
-  DAY,
-  edit,
-  log,
-  readDiary,
-  remove,
-  type User,
-} from './food-users';
+  AYRAN,
+  change,
+  create,
+  list,
+  logged,
+  logMeal,
+  pick,
+  readFromDiary,
+  removeMeal,
+  save,
+} from './saved-meal-users';
 
 const db = openDatabase(requireEnv('DATABASE_URL'));
 const google = createFakeGoogle();
 const start = createStart(createApp(db, readSite({ SITE_OPEN: 'true' }), google.google), google);
 
-const AYRAN = {
-  ...{ name: 'Ayran', calories: 35, protein: 1.7, carbs: 2.5, fat: 2 },
-  ...{ fibre: null, sugar: 2.5, saturatedFat: null, salt: 0.5, servings: [] },
-};
 /** Two slices of banitsa and 200 g of ayran, each rounded as it is shown. */
 const BREAKFAST_NUTRIENTS = {
   calories: 697 + 70,
@@ -47,76 +38,6 @@ const BREAKFAST_NUTRIENTS = {
   salt: 4.14,
   incomplete: ['fibre', 'sugar', 'saturatedFat'],
 };
-
-/** A food as the app sends it. */
-function pick(
-  { id, name, servings, ...food }: Parameters<typeof edit>[1],
-  amount = 2,
-  serving: string | null = 'slice',
-): SavedMealFood {
-  const { calories, protein, carbs, fat, fibre, sugar, saturatedFat, salt } = food;
-  const nutrients = { calories, protein, carbs, fat, fibre, sugar, saturatedFat, salt };
-  const grams = amount * (servings.find((other) => other.name === serving)?.grams ?? 1);
-  return { foodId: id, name, servings, ...nutrients, amount, serving, grams };
-}
-
-function save(
-  user: User,
-  mealFoods: readonly object[],
-  changes: object = {},
-  id: string = randomUUID(),
-): Promise<Response> {
-  return user.send('PUT', `/api/saved-meals/${id}`, {
-    userId: user.userId,
-    basedOn: null,
-    revision: randomUUID(),
-    attempts: [],
-    name: 'Breakfast',
-    foods: mealFoods,
-    ...changes,
-  });
-}
-
-async function create(user: User, mealFoods: readonly object[], changes?: object) {
-  const response = await save(user, mealFoods, changes);
-  expect(response.status).toBe(200);
-  return (await response.json()) as SavedMeal;
-}
-
-async function list(user: User): Promise<readonly SavedMeal[]> {
-  const response = await user.send('GET', '/api/saved-meals');
-  expect(response.status).toBe(200);
-  return ((await response.json()) as SavedMealsResponse).savedMeals;
-}
-
-function logMeal(user: User, savedMealId: string, changes: object = {}, id: string = randomUUID()) {
-  return user.send('PUT', `/api/entries/${id}`, {
-    ...{ userId: user.userId, day: DAY, meal: 'breakfast', savedMealId },
-    ...{ amount: 1, serving: 'portion', ...changes },
-  });
-}
-
-async function logged(user: User, savedMealId: string, changes?: object): Promise<Entry> {
-  const response = await logMeal(user, savedMealId, changes);
-  expect(response.status).toBe(200);
-  return (await response.json()) as Entry;
-}
-
-function change(user: User, id: string, changes: object) {
-  return user.send('PATCH', `/api/entries/${id}`, {
-    ...{ userId: user.userId, meal: 'breakfast', amount: 1, serving: 'portion', ...changes },
-  });
-}
-
-async function readFromDiary(user: User, meal = 'breakfast', day = DAY) {
-  const response = await user.send('GET', `/api/saved-meals/from-diary?day=${day}&meal=${meal}`);
-  expect(response.status).toBe(200);
-  return ((await response.json()) as LoggedFoodsResponse).foods;
-}
-
-function removeMeal(user: User, id: string, userId = user.userId) {
-  return user.send('DELETE', `/api/saved-meals/${id}?userId=${userId}`);
-}
 
 async function removeAll(): Promise<void> {
   await db.delete(users);
@@ -385,6 +306,7 @@ describe('logging a saved meal', () => {
       ...{ id: entry.id, meal: 'breakfast', foodId: null, savedMealId: breakfast.id },
       ...{ isSavedMeal: true, name: 'Breakfast', amount: 1, serving: 'portion', grams: 440 },
       servings: [{ name: 'portion', grams: 440 }],
+      whole: { portions: 1, cookedGrams: null, grams: 440, nutrients: BREAKFAST_NUTRIENTS },
       nutrients: BREAKFAST_NUTRIENTS,
     });
     expect(await readDiary(user)).toEqual([entry]);

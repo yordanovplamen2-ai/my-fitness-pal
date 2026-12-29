@@ -61,4 +61,8 @@ export class FoodSearchSteps {
   static getSource() {
     return cy.get('[data-testid="food-source"]');
   }
+
+  static chooseOtherAmount(name: string) {
+    this.getFrequentFood(name).find('[data-testid="other-amount"]').click();
+  }
 }

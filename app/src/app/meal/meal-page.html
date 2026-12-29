@@ -29,7 +29,7 @@
                 >
                   <span class="name">{{ entry.name }}</span>
                   <span class="serving">{{
-                    entry.isSavedMeal
+                    entry.isSavedMeal && entry.serving !== null
                       ? t('savedMeals.portions', { amount: entry.amount })
                       : entry.serving === null
                         ? t('foods.grams', { grams: entry.grams })
@@ -124,7 +124,18 @@
       [fallbackFocus]="notice.element"
       [(meal)]="editedMeal"
       (saved)="showChanged($event)"
-    />
+    >
+      @if (editedSavedMeal(); as entry) {
+        <p class="foods">
+          <a
+            [routerLink]="['/meals', entry.meal, 'entries', entry.id]"
+            [queryParams]="selected.query()"
+            data-testid="change-foods"
+            >{{ t('mealPage.changeFoods') }}</a
+          >
+        </p>
+      }
+    </app-entry-dialog>
   </ng-container>
 } @else {
   <app-not-found />

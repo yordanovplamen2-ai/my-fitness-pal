@@ -17,30 +17,32 @@ import {
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import {
-  amountDecimals,
-  amountFromGrams,
-  caloriesInFood,
+  addUpFoods,
   cleanName,
   findNameProblem,
   FOOD_LIMITS,
   type FoundFood,
-  gramsInAmount,
   isMeal,
+  isPortions,
   isTooHeavy,
+  MAX_PORTIONS,
   MAX_SAVED_MEAL_FOODS,
   MAX_SAVED_MEALS,
   maxAmount,
   type MissingFoodsResponse,
-  nutrientsInSavedMeal,
+  nutrientsInShare,
   parseDecimal,
+  roundNutrient,
+  roundTo,
   type SavedMeal,
   type SavedMealFood,
+  servingsOfSavedMeal,
 } from '@calorie-tracker/shared';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Button } from 'primeng/button';
 import { Card } from 'primeng/card';
+import { Checkbox } from 'primeng/checkbox';
 import { Dialog } from 'primeng/dialog';
-import { InputText } from 'primeng/inputtext';
 import { Message } from 'primeng/message';
 import { Skeleton } from 'primeng/skeleton';
 import { injectFocusLater } from '../core/inject-focus-later';
@@ -53,6 +55,7 @@ import { OpenFoodFactsCredit } from '../foods/open-food-facts-credit';
 import type { LastChange } from '../my-foods/last-change';
 import { SessionService } from '../session/session.service';
 import { FoodPicker } from './food-picker';
+import { FoodRows, readRow, type Row, toRow } from './food-rows';
 import { SavedMealsApiService } from './saved-meals-api.service';
 
 /** In the address in place of an ID, for a new saved meal. */
@@ -63,15 +66,6 @@ interface Start {
   /** The saved meal to change, or `null` for a new one. */
   readonly savedMeal: SavedMeal | null;
   readonly foods: readonly SavedMealFood[];
-}
-
-/** A food in the form, with its amount as it was typed. */
-interface Row {
-  /** Only for this form. */
-  readonly key: number;
-  readonly food: SavedMealFood;
-  readonly text: string;
-  readonly serving: string | null;
 }
 
 type Problem = 'failed' | 'changedElsewhere' | 'gone' | 'tooMany' | 'foodsGone';
@@ -85,11 +79,12 @@ type Problem = 'failed' | 'changedElsewhere' | 'gone' | 'tooMany' | 'foodsGone';
   imports: [
     Button,
     Card,
+    Checkbox,
     Dialog,
     FoodFormField,
     FoodPicker,
+    FoodRows,
     FormsModule,
-    InputText,
     LoadError,
     Message,
     OpenFoodFactsCredit,
@@ -163,13 +158,22 @@ export class SavedMealPage {
     name: FOOD_LIMITS.nameLength,
     foods: MAX_SAVED_MEAL_FOODS,
     savedMeals: MAX_SAVED_MEALS,
+    portions: MAX_PORTIONS,
+    /** In one portion, as for every amount. */
+    cookedGrams: maxAmount(null, []),
   };
   protected readonly name = linkedSignal(() => this.savedMeal()?.name ?? '');
   private nextKey = 0;
-  private readonly rows = linkedSignal<readonly Row[]>(() =>
-    (this.started()?.foods ?? []).map((food) => this.toRow(food)),
+  protected readonly rows = linkedSignal<readonly Row[]>(() =>
+    (this.started()?.foods ?? []).map((food) => toRow(food, this.nextKey++)),
   );
-  protected readonly shownRows = computed(() => this.rows().map(describe));
+
+  /** Whether the user opened the extra for the portions and the cooked weight. */
+  protected readonly severalPortions = linkedSignal(() => makesSeveral(this.savedMeal()));
+  protected readonly portionsText = linkedSignal(() =>
+    makesSeveral(this.savedMeal()) ? String(this.savedMeal()?.portions) : '',
+  );
+  protected readonly cookedText = linkedSignal(() => String(this.savedMeal()?.cookedGrams ?? ''));
 
   /** Whether the user left the field for the name. */
   protected readonly nameVisited = linkedSignal<unknown, boolean>({
@@ -187,8 +191,38 @@ export class SavedMealPage {
   protected readonly shownNameProblem = computed(() =>
     this.nameVisited() || this.submitted() ? this.nameProblem() : null,
   );
+  /** The number of portions, or `null` when it is not valid. */
+  private readonly portions = computed(() => {
+    const portions = this.severalPortions() ? parseDecimal(this.portionsText(), 0) : 1;
+    return isPortions(portions) ? portions : null;
+  });
+  protected readonly portionsVisited = linkedSignal<unknown, boolean>({
+    source: this.started,
+    computation: () => false,
+  });
+  protected readonly shownPortionsProblem = computed(
+    () => this.portions() === null && (this.portionsVisited() || this.submitted()),
+  );
+  /** The cooked weight, or `null` when it is empty or not valid. */
+  private readonly cookedGrams = computed(() =>
+    this.severalPortions() ? parseDecimal(this.cookedText(), 1) || null : null,
+  );
+  protected readonly cookedProblem = computed(
+    () =>
+      this.severalPortions() &&
+      this.cookedText().trim() !== '' &&
+      (this.cookedGrams() === null ||
+        Number(this.cookedGrams()) / (this.portions() ?? 1) > this.limits.cookedGrams),
+  );
+
   /** The foods with a valid amount. */
-  private readonly foods = computed(() => this.shownRows().flatMap(({ stored }) => stored ?? []));
+  private readonly foods = computed(() => this.rows().flatMap((row) => readRow(row) ?? []));
+  private readonly whole = computed(() =>
+    addUpFoods(this.foods(), {
+      portions: this.portions() ?? 1,
+      cookedGrams: this.cookedProblem() ? null : this.cookedGrams(),
+    }),
+  );
   /** What is wrong with the foods together. */
   protected readonly foodsProblem = computed(() => {
     const count = this.rows().length;
@@ -197,13 +231,25 @@ export class SavedMealPage {
     }
     return count > MAX_SAVED_MEAL_FOODS
       ? 'tooManyFoods'
-      : isTooHeavy(this.foods())
-        ? 'tooHeavy'
+      : this.portions() !== null && isTooHeavy(this.whole())
+        ? this.severalPortions()
+          ? 'portionTooHeavy'
+          : 'tooHeavy'
         : null;
   });
-  protected readonly calories = computed(() =>
-    nutrientsInSavedMeal(this.foods()).calories.toLocaleString(),
-  );
+  protected readonly calories = computed(() => this.whole().nutrients.calories.toLocaleString());
+  /** What to say about one portion, with its weight when it is known. */
+  protected readonly portion = computed(() => {
+    const whole = this.whole();
+    if (whole.grams === 0 || this.portions() === null) {
+      return null;
+    }
+    const [{ grams }] = servingsOfSavedMeal(whole);
+    return {
+      calories: roundNutrient('calories', nutrientsInShare(whole).calories).toLocaleString(),
+      grams: whole.cookedGrams === null ? null : roundTo(grams, 1).toLocaleString(),
+    };
+  });
 
   protected readonly saving = signal(false);
   protected readonly problem = linkedSignal<unknown, Problem | null>({
@@ -224,37 +270,19 @@ export class SavedMealPage {
 
   protected add(food: FoundFood): void {
     const serving = food.servings.at(0);
-    const row = this.toRow({
-      ...food,
-      foodId: food.id,
+    const amount = {
       amount: serving ? 1 : 100,
       serving: serving?.name ?? null,
       grams: serving?.grams ?? 100,
-    });
+    };
+    const row = toRow({ ...food, foodId: food.id, ...amount }, this.nextKey++);
     this.rows.update((rows) => [...rows, row]);
     this.focusLater(`#amount-${row.key}`);
   }
 
-  protected remove(key: number): void {
-    this.rows.update((rows) => rows.filter((row) => row.key !== key));
+  /** What had the focus is gone. */
+  protected focusPicker(): void {
     this.focusLater('#picker-query');
-  }
-
-  protected setText(key: number, text: string): void {
-    this.changeRow(key, () => ({ text }));
-  }
-
-  /** Switches between servings and grams, and converts the amount. */
-  protected setServing(key: number, serving: string | null): void {
-    this.changeRow(key, (row) => {
-      const grams = weigh(row).grams;
-      return {
-        serving,
-        ...(grams !== null && {
-          text: String(amountFromGrams(grams, serving, row.food.servings) || ''),
-        }),
-      };
-    });
   }
 
   protected async save(): Promise<void> {
@@ -263,7 +291,13 @@ export class SavedMealPage {
     }
     this.submitted.set(true);
     const [user, foods] = [this.session.user.value(), this.foods()];
-    if (this.nameProblem() || foods.length !== this.rows().length) {
+    const portions = this.portions();
+    if (
+      this.nameProblem() ||
+      foods.length !== this.rows().length ||
+      portions === null ||
+      this.cookedProblem()
+    ) {
       this.focusLater('[aria-invalid="true"]');
       return;
     }
@@ -276,7 +310,7 @@ export class SavedMealPage {
     }
     this.saving.set(true);
     this.problem.set(null);
-    const values = { name: this.name(), foods };
+    const values = { name: this.name(), portions, cookedGrams: this.cookedGrams(), foods };
     this.attempts.update((attempts) => addAttempt(attempts, values));
     const revisions = toRevisions(this.savedMeal()?.revision ?? null, this.attempts());
     try {
@@ -365,49 +399,11 @@ export class SavedMealPage {
       ),
     );
   }
-
-  private toRow(food: SavedMealFood): Row {
-    return { key: this.nextKey++, food, text: String(food.amount), serving: food.serving };
-  }
-
-  private changeRow(key: number, change: (row: Row) => Partial<Row>): void {
-    this.rows.update((rows) =>
-      rows.map((row) => (row.key === key ? { ...row, ...change(row) } : row)),
-    );
-  }
 }
 
-/** Reads a typed amount. The grams are `null` when it is not valid. */
-function weigh({ food, text, serving }: Row) {
-  const amount = parseDecimal(text, amountDecimals(serving));
-  return { amount, grams: gramsInAmount(amount, serving, food.servings) };
-}
-
-function describe(row: Row) {
-  const { key, food, text, serving } = row;
-  const { amount, grams } = weigh(row);
-  const { foodId, name, servings } = food;
-  const { calories, protein, carbs, fat, fibre, sugar, saturatedFat, salt } = food;
-  const nutrients = { calories, protein, carbs, fat, fibre, sugar, saturatedFat, salt };
-  const stored: SavedMealFood | null =
-    amount === null || grams === null
-      ? null
-      : { foodId, name, servings, ...nutrients, amount, serving, grams };
-  return {
-    key,
-    name,
-    isGone: foodId === null,
-    text,
-    serving,
-    servings: servings.map((other) => ({ name: other.name, grams: other.grams.toLocaleString() })),
-    /** The food to store, or `null` when its amount is not valid. */
-    stored,
-    calories: grams === null ? null : caloriesInFood(food, grams).toLocaleString(),
-    limits: {
-      max: maxAmount(serving, servings).toLocaleString(),
-      decimals: amountDecimals(serving),
-    },
-  };
+/** Whether a saved meal uses the extra for portions and the cooked weight. */
+function makesSeveral(savedMeal: SavedMeal | null): boolean {
+  return savedMeal !== null && (savedMeal.portions > 1 || savedMeal.cookedGrams !== null);
 }
 
 function describeProblem(error: unknown): Problem {

@@ -205,10 +205,14 @@ export const savedMeals = pgTable(
     revision: text().notNull(),
     name: text().notNull(),
     /**
-     * The foods in one portion. Each is read again by its `foodId` when it is needed, and what is
-     * stored here only counts when the user can't log it anymore.
+     * The foods in one portion, as `divideFoods` returns them. Each is read again by its `foodId`
+     * when it is needed, and what is stored here only counts when the user can't log it anymore.
      */
     foods: jsonb().$type<readonly SavedMealFood[]>().notNull(),
+    /** How many portions it makes. */
+    portions: smallint().notNull().default(1),
+    /** What all portions weigh together once they are cooked. Null when the user did not enter it. */
+    cookedGrams: numeric('cooked_grams', { precision: 7, scale: 1, mode: 'number' }),
   },
   (table) => [index().on(table.userId)],
 );
@@ -281,8 +285,22 @@ function entryColumns() {
     foodId: uuid('food_id').references(() => foods.id, { onDelete: 'set null' }),
     /** Empty for a food, and after the saved meal was deleted. */
     savedMealId: uuid('saved_meal_id').references(() => savedMeals.id, { onDelete: 'set null' }),
-    /** The foods in one portion of the saved meal when it was logged. Null for a food. */
+    /**
+     * The foods in one portion of the saved meal when it was logged, as `divideFoods` returns them,
+     * or as the user changed them for this entry. Null for a food.
+     */
     savedMealFoods: jsonb('saved_meal_foods').$type<readonly SavedMealFood[]>(),
+    /**
+     * How many portions the saved meal made, or how many were eaten once the user changed the foods
+     * for this entry. Null for a food, and for 1 in entries that an earlier version of the API stored.
+     */
+    savedMealPortions: numeric('saved_meal_portions', { mode: 'number' }),
+    /** The cooked weight of these portions. Null when it was not known then. */
+    savedMealCookedGrams: numeric('saved_meal_cooked_grams', {
+      precision: 7,
+      scale: 1,
+      mode: 'number',
+    }),
     /** The copy that added it. */
     copyId: uuid('copy_id').references(() => copies.id, { onDelete: 'set null' }),
     name: text().notNull(),

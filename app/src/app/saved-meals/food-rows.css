@@ -1,0 +1,65 @@
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--p-content-border-color);
+}
+
+.name {
+  grid-column: 1 / 3;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.note,
+.result {
+  grid-column: 1 / -1;
+}
+
+.note {
+  color: var(--p-text-muted-color);
+}
+
+.row select {
+  /* Brings back the arrow, which PrimeNG's text field has not. */
+  appearance: auto;
+  grid-column: 2 / -1;
+}
+
+.remove {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--p-text-muted-color);
+  cursor: pointer;
+}
+
+.remove:hover {
+  color: var(--p-text-color);
+}
+
+.remove:focus-visible {
+  outline: 2px solid var(--p-primary-color);
+  outline-offset: -2px;
+}
+
+svg {
+  width: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}

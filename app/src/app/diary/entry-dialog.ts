@@ -18,13 +18,17 @@ import {
   type Entry,
   gramsInAmount,
   maxAmount,
+  maxSavedMealAmount,
   type Meal,
   type Nutrients,
+  nutrientsInShare,
   parseDecimal,
   roundNutrient,
-  scaleNutrients,
+  roundTo,
   type Serving,
   type SessionResponse,
+  takeAmount,
+  type WholeSavedMeal,
 } from '@calorie-tracker/shared';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Button } from 'primeng/button';
@@ -34,13 +38,23 @@ import { Message } from 'primeng/message';
 import { SessionService } from '../session/session.service';
 import { MealChoice } from './meal-choice';
 
-/** What the dialog needs to know about a food, with its nutrients per 100 g. */
-export interface DialogFood extends Nutrients {
+interface Named {
   readonly name: string;
   readonly servings: readonly Serving[];
-  /** The nutrients in one portion of a saved meal, which can only be in portions. */
-  readonly inPortion?: Nutrients;
 }
+
+/** What the dialog needs to know about a food, with its nutrients per 100 g. */
+interface SingleFood extends Named, Nutrients {
+  readonly whole?: undefined;
+}
+
+/** What the dialog needs to know about a saved meal. */
+interface DialogSavedMeal extends Named {
+  readonly whole: WholeSavedMeal;
+}
+
+/** What the dialog asks the amount of. */
+export type DialogFood = SingleFood | DialogSavedMeal;
 
 /** What the user entered. */
 export interface EntryValues extends Amount {
@@ -93,24 +107,41 @@ export class EntryDialog<T extends DialogFood> {
   private readonly amount = computed(() =>
     parseDecimal(this.text(), amountDecimals(this.serving())),
   );
+  /** The amount of a saved meal, or `null` when it is not valid. */
+  private readonly taken = computed(() => {
+    const whole = this.food()?.whole;
+    return whole ? takeAmount(whole, { amount: this.amount(), serving: this.serving() }) : null;
+  });
   private readonly grams = computed(() =>
-    gramsInAmount(this.amount(), this.serving(), this.servings()),
+    this.food()?.whole
+      ? (this.taken()?.grams ?? null)
+      : gramsInAmount(this.amount(), this.serving(), this.servings()),
   );
   protected readonly calories = computed(() => {
-    const [food, amount, grams] = [this.food(), this.amount(), this.grams()];
-    if (!food || amount === null || grams === null) {
+    const food: DialogFood | null = this.food();
+    const [taken, grams] = [this.taken(), this.grams()];
+    if (!food || grams === null) {
       return null;
     }
-    const calories = food.inPortion
-      ? roundNutrient('calories', scaleNutrients(food.inPortion, amount).calories)
+    const calories = food.whole
+      ? roundNutrient('calories', nutrientsInShare(food.whole, taken?.share).calories)
       : caloriesInFood(food, grams);
     return calories.toLocaleString();
   });
+  /** The weight of a cooked portion, to show it. */
+  protected readonly cookedPortion = computed(() =>
+    this.food()?.whole?.cookedGrams ? roundTo(this.servings()[0].grams, 1).toLocaleString() : null,
+  );
+  /** Whether grams can be chosen. The foods of a saved meal weigh something else once cooked. */
+  protected readonly hasGrams = computed(
+    () => !this.food()?.whole || this.cookedPortion() !== null,
+  );
   protected readonly invalid = computed(() => this.text().trim() !== '' && this.grams() === null);
-  protected readonly limits = computed(() => ({
-    max: maxAmount(this.serving(), this.servings()).toLocaleString(),
-    decimals: amountDecimals(this.serving()),
-  }));
+  protected readonly limits = computed(() => {
+    const [whole, serving] = [this.food()?.whole, this.serving()];
+    const max = whole ? maxSavedMealAmount(whole, serving) : maxAmount(serving, this.servings());
+    return { max: max.toLocaleString(), decimals: amountDecimals(serving) };
+  });
   protected readonly complete = computed(() => this.grams() !== null && this.meal() !== null);
 
   /**

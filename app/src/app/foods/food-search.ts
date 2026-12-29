@@ -347,8 +347,9 @@ export class FoodSearch {
     this.answer.reload();
   }
 
-  /** Searches again, because a food was changed or is gone. */
+  /** Loads again what is listed, because a food or saved meal was changed or is gone. */
   protected refresh(): void {
     this.answer.reload();
+    this.savedMeals.reload();
   }
 }

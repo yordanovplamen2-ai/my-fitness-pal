@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
-import { caloriesInFood, type Meal } from '@calorie-tracker/shared';
+import { caloriesInFood, type Meal, type SavedMeal } from '@calorie-tracker/shared';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { SelectedDay } from '../core/selected-day';
 import { describeSavedMeal } from '../saved-meals/describe-saved-meal';
@@ -26,6 +26,8 @@ export class TapList {
   readonly meal = input.required<Meal | null>();
   /** The user tapped a food or saved meal. */
   readonly tapped = output<Tappable>();
+  /** The user wants to choose how much of a saved meal to add. */
+  readonly amountWanted = output<SavedMeal>();
 
   protected readonly rows = computed(() =>
     this.foods().map((food) => ({ ...describe(food), ...this.describeAdditions(food.id) })),
@@ -49,7 +51,14 @@ export class TapList {
 
 function describe(food: Tappable) {
   if ('foods' in food) {
-    return { source: food, ...describeSavedMeal(food), note: null };
+    // The amount of a simple one can be changed in the diary.
+    const hasAmounts = food.portions > 1 || food.cookedGrams !== null;
+    return {
+      source: food,
+      ...describeSavedMeal(food),
+      note: null,
+      savedMeal: hasAmounts ? food : null,
+    };
   }
   const { amount, serving, grams } = food.usual;
   return {
@@ -57,6 +66,9 @@ function describe(food: Tappable) {
     id: food.id,
     /** The names of the foods in a saved meal. */
     foods: null,
+    portions: 1,
+    /** The saved meal, when it can be added in other amounts. */
+    savedMeal: null,
     name: food.name,
     note: describeOrigin(food),
     amount: amount.toLocaleString(),

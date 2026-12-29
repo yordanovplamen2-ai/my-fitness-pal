@@ -127,6 +127,13 @@
       "when": 1798523992492,
       "tag": "0017_saved-meals",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798527367184,
+      "tag": "0018_portions-and-cooked-weight",
+      "breakpoints": true
     }
   ]
 }

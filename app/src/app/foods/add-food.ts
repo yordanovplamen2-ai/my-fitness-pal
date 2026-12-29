@@ -10,7 +10,17 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import type { Entry, FoundFood, Meal, SessionResponse } from '@calorie-tracker/shared';
+import {
+  addUpFoods,
+  type Entry,
+  type FoundFood,
+  type Meal,
+  type SavedMeal,
+  type Serving,
+  servingsOfSavedMeal,
+  type SessionResponse,
+  type WholeSavedMeal,
+} from '@calorie-tracker/shared';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Button } from 'primeng/button';
 import { SelectedDay } from '../core/selected-day';
@@ -19,8 +29,16 @@ import { EntryDialog, type EntryValues } from '../diary/entry-dialog';
 import type { LoggableFood } from './food-list';
 import { OpenFoodFactsCredit } from './open-food-facts-credit';
 
+/** A saved meal in the dialog. */
+interface LoggableSavedMeal extends Pick<SavedMeal, 'id' | 'name'> {
+  readonly servings: readonly Serving[];
+  readonly whole: WholeSavedMeal;
+}
+
+type Loggable = LoggableFood | LoggableSavedMeal;
+
 /**
- * Asks for the amount and the meal of a food, and logs it.
+ * Asks for the amount and the meal of a food or a saved meal, and logs it.
  */
 @Component({
   selector: 'app-add-food',
@@ -32,7 +50,7 @@ import { OpenFoodFactsCredit } from './open-food-facts-credit';
 export class AddFood {
   private readonly api = inject(EntriesApiService);
   private readonly selected = inject(SelectedDay);
-  private readonly dialog = viewChild<EntryDialog<LoggableFood>>(EntryDialog);
+  private readonly dialog = viewChild<EntryDialog<Loggable>>(EntryDialog);
 
   /** The meal to add to, or `null` until the user chooses one. */
   readonly meal = model.required<Meal | null>();
@@ -42,7 +60,7 @@ export class AddFood {
   readonly added = output<{ readonly entry: Entry; readonly day: string }>();
   /** The user wants to correct a food that they did not add. */
   readonly correct = output<FoundFood>();
-  /** The food is not anymore as it was found. */
+  /** The food or saved meal is not anymore as it was found. */
   readonly outdated = output();
 
   /** The food in the dialog, when the user can save a corrected copy of it. */
@@ -79,6 +97,21 @@ export class AddFood {
    * @param food - The food to log.
    */
   open(food: LoggableFood): void {
+    this.start(food);
+  }
+
+  /**
+   * Asks for the amount of a saved meal, starting with one portion.
+   *
+   * @param savedMeal - The saved meal to log.
+   */
+  openSavedMeal(savedMeal: SavedMeal): void {
+    const { id, name, foods } = savedMeal;
+    const whole = addUpFoods(foods, savedMeal);
+    this.start({ id, name, whole, servings: servingsOfSavedMeal(whole) });
+  }
+
+  private start(food: Loggable): void {
     const serving = food.servings.at(0)?.name ?? null;
     if (!this.saving()) {
       this.problem.set('addFood.failed');
@@ -106,18 +139,23 @@ export class AddFood {
 
   protected readonly save = async (
     user: SessionResponse,
-    food: LoggableFood,
+    food: Loggable,
     values: EntryValues,
   ): Promise<Entry> => {
     const day = this.selected.readForLogging();
     this.day = day;
-    const id = 'id' in food ? { foodId: food.id } : { usdaId: food.usdaId };
+    const id =
+      'whole' in food
+        ? { savedMealId: food.id }
+        : 'id' in food
+          ? { foodId: food.id }
+          : { usdaId: food.usdaId };
     const entry = await this.api
       .saveEntry(user, this.entryId, { day, ...id, ...values })
       .catch((error: unknown) => {
         const problem = describeProblem(food, error);
         this.problem.set(problem);
-        if (problem === 'addFood.gone' || problem === 'addFood.changed') {
+        if (['addFood.gone', 'addFood.changed', 'addFood.tooHeavy'].includes(problem)) {
           this.outdated.emit();
         }
         throw error;
@@ -127,7 +165,7 @@ export class AddFood {
   };
 }
 
-function describeProblem(food: LoggableFood, error: unknown): string {
+function describeProblem(food: Loggable, error: unknown): string {
   const status = error instanceof HttpErrorResponse && error.status;
   if (status === 404) {
     return 'addFood.gone';
@@ -135,6 +173,10 @@ function describeProblem(food: LoggableFood, error: unknown): string {
   // Its owner removed or changed the serving.
   if (status === 400) {
     return 'addFood.changed';
+  }
+  // The foods of a saved meal got heavier.
+  if (status === 422) {
+    return 'addFood.tooHeavy';
   }
   // Only a food that comes from USDA can fail because of it.
   switch ('usdaId' in food && status) {

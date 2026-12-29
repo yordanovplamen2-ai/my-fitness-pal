@@ -58,6 +58,8 @@ const createMeal = (name: string): SavedMeal => ({
   id: `${name}-id`,
   name,
   revision: 'first',
+  portions: 1,
+  cookedGrams: null,
   foods: [TOAST, { ...TOAST, foodId: null, name: 'Jam', calories: 50, fibre: null }],
 });
 const BREAKFAST: Entry = {
@@ -66,6 +68,7 @@ const BREAKFAST: Entry = {
   foodId: null,
   savedMealId: null,
   isSavedMeal: false,
+  whole: null,
   name: 'Porridge',
   amount: 100,
   serving: null,
@@ -108,7 +111,14 @@ describe('Frequent foods', () => {
     const food = [BANANA, MILK].find(({ id }) => id === foodId) as FrequentFood;
     const { name, servings, usual, calories } = food;
     return {
-      ...{ id: idOf(save), meal, foodId: food.id, savedMealId: null, isSavedMeal: false },
+      ...{
+        id: idOf(save),
+        meal,
+        foodId: food.id,
+        savedMealId: null,
+        isSavedMeal: false,
+        whole: null,
+      },
       ...{ name, amount, serving, servings },
       grams: usual.grams,
       nutrients: { ...NUTRIENTS, calories: (calories * usual.grams) / 100 },
@@ -645,6 +655,7 @@ describe('Frequent foods', () => {
     const answerPortion = (save: (typeof saves)[number]) =>
       save.flush({
         ...{ id: idOf(save), meal: 'lunch', foodId: null, savedMealId: 'Usual-id' },
+        whole: null,
         ...{ isSavedMeal: true, name: 'Usual', amount: 1, serving: 'portion', grams: 200 },
         servings: [{ name: 'portion', grams: 200 }],
         nutrients: { ...NUTRIENTS, calories: 139, incomplete: ['fibre'] },
@@ -654,6 +665,48 @@ describe('Frequent foods', () => {
       field.value = query;
       field.dispatchEvent(new Event('input'));
     };
+
+    it('should ask for the amount of one with several portions', async () => {
+      const dish = { ...createMeal('Usual'), portions: 4, cookedGrams: 180 };
+      await open(undefined, {}, [dish, createMeal('Simple')]);
+      expect(find('other-amount', row('Simple'))).toBeNull();
+      expect(text('food-serving', row('Usual'))).toBe('1 of 4 portions: Toast, Jam');
+      expect(text('food-calories', row('Usual'))).toBe('35 kcal');
+
+      // The dialog is a child of the body.
+      const inDialog = (testId: string) => find(testId, document.body);
+      find('other-amount', row('Usual'))?.click();
+      await vi.waitFor(() => expect(inDialog('amount')).not.toBeNull());
+      await harness.fixture.whenStable();
+      expect(text('amount-calories', document.body)).toBe('35 kcal');
+      const unit = inDialog('serving') as HTMLSelectElement;
+      unit.selectedIndex = 1;
+      unit.dispatchEvent(new Event('change'));
+      await harness.fixture.whenStable();
+      expect((inDialog('amount') as HTMLInputElement).value).toBe('45');
+      const amount = inDialog('amount') as HTMLInputElement;
+      amount.value = '90';
+      amount.dispatchEvent(new Event('input'));
+      await harness.fixture.whenStable();
+      expect(text('amount-calories', document.body)).toBe('70 kcal');
+      inDialog('entry-submit')?.querySelector('button')?.click();
+
+      const [save] = await expectSaves(1);
+      expect(save.request.body).toEqual({
+        ...{ userId: 'ana-id', day: DAY, meal: 'lunch' },
+        ...{ savedMealId: 'Usual-id', amount: 90, serving: null },
+      });
+      save.flush({
+        ...{ ...LUNCH, id: idOf(save), savedMealId: 'Usual-id', isSavedMeal: true },
+        ...{ name: 'Usual', amount: 90, serving: null, grams: 90 },
+        nutrients: { ...NUTRIENTS, calories: 69.5 },
+      } satisfies Entry);
+      await expectText('notice', 'Added to Lunch: Usual, 70 kcal');
+      tap('Usual');
+      answerPortion((await expectSaves(1))[0]);
+      // Portions and grams have only the weight in common.
+      await expectText('notice', 'Added to Lunch: Usual, 139 kcal. That makes 290 g.');
+    });
 
     it('should be shown before typing, and add one portion with each tap', async () => {
       await open(undefined, {}, [createMeal('Usual')]);

@@ -62,3 +62,14 @@ svg {
   /* Keeps the focused button clear of the notice. */
   scroll-margin-bottom: 5rem;
 }
+
+.foods {
+  margin: 1rem 0 0;
+}
+
+.foods a {
+  /* Large enough to tap. */
+  display: inline-block;
+  padding: 0.75rem 0;
+  color: var(--p-primary-color);
+}

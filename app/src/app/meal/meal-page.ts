@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   ElementRef,
   inject,
   input,
@@ -10,14 +11,13 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {
   type Entry,
   isMeal,
   type Meal,
   nutrientsPer100g,
   roundNutrient,
-  scaleNutrients,
   type SessionResponse,
   totalNutrients,
 } from '@calorie-tracker/shared';
@@ -37,13 +37,11 @@ import { OpenFoodFactsCredit } from '../foods/open-food-facts-credit';
 import { NotFound } from '../not-found/not-found';
 import { SessionService } from '../session/session.service';
 
-/** An entry in the dialog, with its nutrients per 100 g. */
-interface EditedEntry extends DialogFood {
-  readonly entry: Entry;
-}
+/** An entry in the dialog. */
+type EditedEntry = DialogFood & { readonly entry: Entry };
 
 /** What happened last to an entry. */
-interface LastChange {
+export interface LastChange {
   readonly entry: Entry;
   readonly state:
     'changed' | 'moved' | 'removed' | 'removeFailed' | 'restored' | 'restoreFailed' | 'gone';
@@ -110,7 +108,15 @@ export class MealPage {
 
   /** The meal chosen in the dialog. */
   protected readonly editedMeal = signal<Meal | null>(null);
-  protected readonly lastChange = signal<LastChange | null>(null);
+  /** The saved meal in the dialog, or `null` for a food. */
+  protected readonly editedSavedMeal = computed(() => {
+    const entry = this.dialog()?.food()?.entry;
+    return entry?.isSavedMeal ? entry : null;
+  });
+  /** Also what the page for the foods of an entry did before it opened this one. */
+  protected readonly lastChange = signal<LastChange | null>(
+    (inject(Router).currentNavigation()?.extras.info as LastChange | undefined) ?? null,
+  );
   protected readonly undoable = computed(() => {
     const state = this.lastChange()?.state;
     return state === 'removed' || state === 'restoreFailed';
@@ -118,14 +124,23 @@ export class MealPage {
   /** The ID of the entry that is being removed or restored. */
   protected readonly busy = signal<string | null>(null);
 
+  constructor() {
+    if (this.lastChange()) {
+      // The button that opened the page is gone. Later changes keep the focus where it is.
+      const opened = effect(() => {
+        const heading = this.heading();
+        if (heading) {
+          heading.nativeElement.focus();
+          opened.destroy();
+        }
+      });
+    }
+  }
+
   protected edit(entry: Entry): void {
-    const { name, servings, amount, serving, meal, nutrients } = entry;
-    const inPortion = entry.isSavedMeal ? scaleNutrients(nutrients, 1 / amount) : undefined;
-    const per100g = nutrientsPer100g(nutrients, entry.grams);
-    this.dialog()?.open(
-      { entry, name, servings, inPortion, ...per100g },
-      { amount, serving, meal },
-    );
+    const { name, servings, whole, amount, serving, meal, nutrients, grams } = entry;
+    const food = whole ? { whole } : nutrientsPer100g(nutrients, grams);
+    this.dialog()?.open({ entry, name, servings, ...food }, { amount, serving, meal });
   }
 
   protected readonly change = async (

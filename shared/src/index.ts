@@ -22,9 +22,12 @@ export {
 } from './day';
 export type {
   Amount,
+  ChangeEntryFoodsRequest,
   ChangeEntryRequest,
   EntriesResponse,
   Entry,
+  EntryFoodsResponse,
+  NamedAmount,
   RestoreEntryRequest,
   SaveEntryRequest,
   WeighedAmount,
@@ -96,19 +99,29 @@ export {
 } from './nutrition';
 export { hasEveryWord, type QueryWord, readQueryWords, removeAccents } from './query-words';
 export {
+  addUpFoods,
+  divideFoods,
+  isPortions,
   isTooHeavy,
   type LoggedFoodsResponse,
+  MAX_PORTIONS,
   MAX_SAVED_MEAL_FOODS,
   MAX_SAVED_MEALS,
+  maxSavedMealAmount,
   type MissingFoodsResponse,
   multiplyFoods,
-  nutrientsInSavedMeal,
+  nutrientsInShare,
   PORTION,
   type SavedMeal,
+  type SavedMealAmount,
   type SavedMealFood,
   type SavedMealsResponse,
+  type SavedMealYield,
   type SaveSavedMealRequest,
   servingsOfSavedMeal,
+  shareOf,
+  takeAmount,
+  type WholeSavedMeal,
 } from './saved-meal';
 export { SIGN_IN_PROBLEMS, type SessionResponse, type SignInProblem } from './session';
 export type { SaveSettingsRequest, Settings } from './settings';

@@ -112,6 +112,7 @@
             [foods]="shownSavedMeals()"
             [meal]="chosenMeal()"
             (tapped)="addOnce($event)"
+            (amountWanted)="addFood.openSavedMeal($event)"
           />
           @if (hiddenSavedMeals() > 0) {
             <p-button
