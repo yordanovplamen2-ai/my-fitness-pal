@@ -11,6 +11,7 @@ import {
   gramsInAmount,
   isDay,
   isTooHeavy,
+  MAX_SAVE_ATTEMPTS,
   multiplyFoods,
   type NamedAmount,
   nutrientsForAmount,
@@ -36,7 +37,7 @@ import type { Usda } from '../foods/usda';
 import { fetchMissingFood, saveUsdaFood } from '../foods/save-usda-food';
 import { isForEveryone, isVisibleTo } from '../foods/visible-foods';
 import { readId, readMeal } from '../read-request';
-import { readLoggedMeal, updateFoods } from '../saved-meals/meal-foods';
+import { readLoggedSavedMeal, readWholeFoods, updateFoods } from '../saved-meals/meal-foods';
 
 /** The largest `integer` in PostgreSQL. */
 const MAX_INTEGER = 2 ** 31 - 1;
@@ -146,7 +147,7 @@ export function createEntriesRoutes(db: Database, usda: Usda | undefined) {
       .select()
       .from(entries)
       .where(and(eq(entries.id, id), eq(entries.userId, c.var.user.id)));
-    const logged = row && readLoggedMeal(row);
+    const logged = row && readLoggedSavedMeal(row);
     if (!logged) {
       throw entryMissing();
     }
@@ -158,28 +159,27 @@ export function createEntriesRoutes(db: Database, usda: Usda | undefined) {
   app.put('/entries/:id/foods', async (c) => {
     const id = readId(c.req.param('id'));
     const body = await c.req.json<Partial<ChangeEntryFoodsRequest> | null>().catch(() => null);
-    const { basedOn, amounts } = readFoodChange(body);
+    const { basedOn, amounts, attempts } = readFoodChange(body);
     requireSameUser(c, body?.userId);
     const own = and(eq(entries.id, id), eq(entries.userId, c.var.user.id));
     const changed = await db.transaction(async (transaction) => {
       const [row] = await transaction.select().from(entries).where(own).for('update');
-      const logged = row && readLoggedMeal(row);
+      const logged = row && readLoggedSavedMeal(row);
       if (!logged) {
         throw entryMissing();
       }
       const eaten = multiplyFoods(logged.foods, logged.share);
-      const wanted = amounts.flatMap((amount, index) =>
-        amount ? { ...amount, name: basedOn[index].name } : [],
-      );
       // Nothing to change, or a repeated request.
-      if (isSameList(eaten, wanted)) {
+      if (isResultOf(eaten, basedOn, amounts)) {
         return row;
       }
-      if (!isSameList(eaten, basedOn)) {
+      const before = [basedOn, ...attempts].find((earlier) => isResultOf(eaten, basedOn, earlier));
+      if (!before || amounts.some((amount, index) => amount && !before[index])) {
         throw new HTTPException(412, { message: 'The entry was changed meanwhile' });
       }
+      const wanted = amounts.filter((_, index) => before[index]);
       const foods = eaten.flatMap((food, index) => {
-        const amount = amounts[index];
+        const amount = wanted[index];
         return amount
           ? { ...food, ...readAmount(amount.amount, amount.serving, food.servings) }
           : [];
@@ -301,8 +301,8 @@ async function readSavedMeal(
     throw new HTTPException(404, { message: 'The saved meal does not exist' });
   }
   const { name, portions, cookedGrams } = savedMeal;
-  const stored = multiplyFoods(savedMeal.foods, portions);
-  const now = stored.map(await updateFoods(db, userId, stored));
+  const stored = readWholeFoods(savedMeal.foods, portions);
+  const now = (await updateFoods(db, userId, stored))(stored, portions);
   const whole = addUpFoods(now, { portions, cookedGrams });
   if (isTooHeavy(whole)) {
     throw new HTTPException(422, { message: 'The saved meal weighs too much now' });
@@ -320,7 +320,7 @@ async function readSavedMeal(
 
 /** Finds the columns of an entry that change with its amount. The food is not read. */
 function changeAmount(row: EntryRow, { amount, serving }: Partial<Amount>) {
-  const logged = readLoggedMeal(row);
+  const logged = readLoggedSavedMeal(row);
   if (logged) {
     return describeAmount(logged.whole, readSavedMealAmount(logged.whole, { amount, serving }));
   }
@@ -341,7 +341,7 @@ function toEntry(row: EntryRow): Entry {
   const { calories, protein, carbs, fat, fibre, sugar, saturatedFat, salt } = row;
   const nutrients = { calories, protein, carbs, fat, fibre, sugar, saturatedFat, salt };
   const shown = { id, meal, foodId, savedMealId, name, grams };
-  const logged = readLoggedMeal(row);
+  const logged = readLoggedSavedMeal(row);
   if (!logged) {
     const servings = servingsOfAmount(row, row.servings);
     return { ...shown, isSavedMeal: false, whole: null, amount, serving, servings, nutrients };
@@ -368,29 +368,43 @@ function readSavedMealAmount(whole: WholeSavedMeal, amount: Partial<Amount>): Sa
 /** Reads the form of the request. Whether the amounts are possible depends on the foods. */
 function readFoodChange(
   body: Partial<ChangeEntryFoodsRequest> | null,
-): Pick<ChangeEntryFoodsRequest, 'basedOn' | 'amounts'> {
-  const { basedOn, amounts } = body ?? {};
+): Omit<ChangeEntryFoodsRequest, 'userId'> {
+  const { basedOn, amounts, attempts } = body ?? {};
+  const isAmounts = (value: unknown): value is (Amount | null)[] =>
+    Array.isArray(value) &&
+    value.length === basedOn?.length &&
+    value.every((amount: unknown) => typeof amount === 'object');
   if (
-    !Array.isArray(basedOn) ||
-    !Array.isArray(amounts) ||
-    basedOn.length !== amounts.length ||
-    basedOn.some((food: unknown) => typeof food !== 'object' || food === null) ||
-    amounts.some((amount: unknown) => typeof amount !== 'object') ||
-    amounts.every((amount) => amount === null)
+    !isAmounts(basedOn) ||
+    basedOn.includes(null) ||
+    !isAmounts(amounts) ||
+    amounts.every((amount) => amount === null) ||
+    !Array.isArray(attempts) ||
+    attempts.length > MAX_SAVE_ATTEMPTS ||
+    !attempts.every(isAmounts)
   ) {
     throw new HTTPException(400, { message: 'The foods are not valid' });
   }
-  return { basedOn: basedOn as NamedAmount[], amounts: amounts as (Amount | null)[] };
+  return { basedOn: basedOn, amounts, attempts };
 }
 
-function isSameList(one: readonly NamedAmount[], other: readonly NamedAmount[]): boolean {
+/** Checks whether foods are what a change of the amounts led to. */
+function isResultOf(
+  foods: readonly NamedAmount[],
+  basedOn: readonly NamedAmount[],
+  amounts: readonly (Amount | null)[],
+): boolean {
+  const result = basedOn.flatMap(({ name }, index) => {
+    const amount = amounts[index];
+    return amount ? { name, amount: amount.amount, serving: amount.serving } : [];
+  });
   return (
-    one.length === other.length &&
-    one.every(
+    foods.length === result.length &&
+    foods.every(
       ({ name, amount, serving }, index) =>
-        name === other[index].name &&
-        amount === other[index].amount &&
-        serving === other[index].serving,
+        name === result[index].name &&
+        amount === result[index].amount &&
+        serving === result[index].serving,
     )
   );
 }

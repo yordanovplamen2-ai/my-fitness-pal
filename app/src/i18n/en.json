@@ -173,7 +173,7 @@
     "loadError": "Calories could not be loaded",
     "done": "Done"
   },
-  "loggedMeal": {
+  "loggedSavedMeal": {
     "title": "Change the foods in {{ name }}",
     "hint": "This changes only what you logged to {{ meal }} here. The saved meal and everything else you logged stay as they are.",
     "addHint": "To add another food, log it to the meal.",
@@ -232,7 +232,8 @@
     "restoreFailed": "Could not bring back {{ name }}. Try again.",
     "gone": "{{ name }} is no longer in your diary.",
     "loadError": "Could not load this meal.",
-    "changeFoods": "Change its foods, only here"
+    "changeFoods": "Change its foods, only here",
+    "saveFirst": "Save this first to change its foods."
   },
   "menu": {
     "open": "Menu",
@@ -345,6 +346,7 @@
     "loadError": "Could not load your saved meals.",
     "portion": "portion",
     "portions": "{{ amount }} × portion",
+    "foods": "{{ foods }}",
     "onePortion": "1 of {{ portions }} portions: {{ foods }}",
     "otherAmount": "Other amount",
     "otherAmountOf": "Other amount of {{ name }}"

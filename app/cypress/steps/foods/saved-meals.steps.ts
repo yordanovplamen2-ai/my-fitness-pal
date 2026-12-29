@@ -63,6 +63,6 @@ export class SavedMealsSteps {
 
   /** Saves the foods of an entry. */
   static saveLogged() {
-    cy.get('[data-testid="logged-meal-save"] button').click();
+    cy.get('[data-testid="logged-saved-meal-save"] button').click();
   }
 }

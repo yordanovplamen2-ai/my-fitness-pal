@@ -62,7 +62,7 @@ _Avoid_: Serving
 
 **Cooked weight**:
 What all portions of a saved meal weigh together once they are cooked. It differs from the weight of its foods, and only with it can the saved meal be logged in grams.
-_Avoid_: Final weight, yield
+_Avoid_: Final weight
 
 ## Diary
 

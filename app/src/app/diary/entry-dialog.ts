@@ -100,6 +100,10 @@ export class EntryDialog<T extends DialogFood> {
   protected readonly text = signal('');
   /** The name of the chosen serving, or `null` for grams. */
   protected readonly serving = signal<string | null>(null);
+  /** What it started with. */
+  private readonly start = signal<string | null>(null);
+  /** Whether the amount or the meal differs from what it started with. */
+  readonly changed = computed(() => this.start() !== this.describeInput());
   readonly saving = signal(false);
   protected readonly failed = signal(false);
 
@@ -163,8 +167,13 @@ export class EntryDialog<T extends DialogFood> {
     if (start.meal) {
       this.meal.set(start.meal);
     }
+    this.start.set(this.describeInput());
     this.failed.set(false);
     this.visible.set(true);
+  }
+
+  private describeInput(): string {
+    return JSON.stringify([this.text().trim(), this.serving(), this.meal()]);
   }
 
   /** Closes the dialog without saving. */

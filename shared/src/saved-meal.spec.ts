@@ -191,6 +191,12 @@ describe('multiplyFoods', () => {
 });
 
 describe('divideFoods', () => {
+  it('should lead back to foods above the limits of one portion', () => {
+    const foods = [{ ...BREAD, amount: 200, grams: 7000 }];
+    expect(multiplyFoods(divideFoods(foods, 3), 3, 3)).toEqual(foods);
+    expect(multiplyFoods(foods, 1)).toMatchObject([{ serving: null, grams: 7000 }]);
+  });
+
   it.each([1, 3, 7, 1.05, 100])(
     'should lead back to the same foods for %s portions',
     (portions) => {

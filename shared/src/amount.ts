@@ -13,6 +13,8 @@ const AMOUNT_DECIMALS = { grams: 1, servings: 2 } as const;
  * @param amount - How many grams or servings. Anything, such as part of a request.
  * @param serving - The name of the serving, or `null` for grams. Anything, too.
  * @param servings - The food's servings.
+ * @param portions - For how many portions the amount is, which raises the limits. Less than one counts
+ *   as one.
  * @returns The grams, with at most one decimal. It is `null` when the food has no such serving, or
  *   the amount has too many decimals or is not within {@link AMOUNT_RANGES}.
  */
@@ -20,18 +22,20 @@ export function gramsInAmount(
   amount: unknown,
   serving: unknown,
   servings: readonly Serving[],
+  portions = 1,
 ): number | null {
+  const times = Math.max(portions, 1);
   const weight = findWeight(serving, servings);
   if (
     weight === undefined ||
     typeof amount !== 'number' ||
-    !(amount > 0 && amount <= maxCount(serving)) ||
+    !(amount > 0 && amount <= maxCount(serving) * times) ||
     roundTo(amount, amountDecimals(serving)) !== amount
   ) {
     return null;
   }
   const grams = roundTo(amount * weight, AMOUNT_DECIMALS.grams);
-  return grams >= AMOUNT_RANGES.minGrams && grams <= AMOUNT_RANGES.maxGrams ? grams : null;
+  return grams >= AMOUNT_RANGES.minGrams && grams <= AMOUNT_RANGES.maxGrams * times ? grams : null;
 }
 
 /**
@@ -57,14 +61,16 @@ export function servingsOfAmount(
  *
  * @param logged - The amount, with its grams.
  * @param servings - The servings that the food has now.
+ * @param portions - As in {@link gramsInAmount}.
  * @returns The same number of servings, whatever they weigh now. It is the grams from then when the
  *   food has no such serving anymore, or would be out of range.
  */
 export function sameAmountAgain(
   { amount, serving, grams }: WeighedAmount,
   servings: readonly Serving[],
+  portions = 1,
 ): WeighedAmount {
-  const now = gramsInAmount(amount, serving, servings);
+  const now = gramsInAmount(amount, serving, servings, portions);
   return now === null ? { amount: grams, serving: null, grams } : { amount, serving, grams: now };
 }
 
@@ -89,12 +95,18 @@ export function amountFromGrams(
  *
  * @param serving - The name of one of the servings, or `null` for grams.
  * @param servings - The food's servings.
+ * @param portions - As in {@link gramsInAmount}.
  * @returns The amount.
  */
-export function maxAmount(serving: string | null, servings: readonly Serving[]): number {
+export function maxAmount(
+  serving: string | null,
+  servings: readonly Serving[],
+  portions = 1,
+): number {
+  const times = Math.max(portions, 1);
   const factor = 10 ** amountDecimals(serving);
-  const inGrams = AMOUNT_RANGES.maxGrams / (findWeight(serving, servings) ?? 1);
-  return Math.min(maxCount(serving), Math.floor(inGrams * factor) / factor);
+  const inGrams = (AMOUNT_RANGES.maxGrams * times) / (findWeight(serving, servings) ?? 1);
+  return Math.min(maxCount(serving) * times, Math.floor(inGrams * factor) / factor);
 }
 
 /**

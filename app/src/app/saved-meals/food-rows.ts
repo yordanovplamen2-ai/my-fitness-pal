@@ -44,11 +44,12 @@ export function toRow(food: SavedMealFood, key: number): Row {
  * Reads the food in a row.
  *
  * @param row - The row.
+ * @param portions - How many portions the food is for, which raises the limits.
  * @returns The food with the typed amount, or `null` when that is not valid.
  */
-export function readRow({ food, text, serving }: Row): SavedMealFood | null {
+export function readRow({ food, text, serving }: Row, portions = 1): SavedMealFood | null {
   const amount = parseDecimal(text, amountDecimals(serving));
-  const grams = gramsInAmount(amount, serving, food.servings);
+  const grams = gramsInAmount(amount, serving, food.servings, portions);
   if (amount === null || grams === null) {
     return null;
   }
@@ -70,12 +71,16 @@ export function readRow({ food, text, serving }: Row): SavedMealFood | null {
 })
 export class FoodRows {
   readonly rows = model.required<readonly Row[]>();
+  /** How many portions the foods are for. */
+  readonly portions = input(1);
   /** Whether to mark the foods that the search does not find anymore. */
   readonly marksGone = input(false, { transform: booleanAttribute });
   /** A food was removed, and its button had the focus. */
   readonly removed = output();
 
-  protected readonly shown = computed(() => this.rows().map(describe));
+  protected readonly shown = computed(() =>
+    this.rows().map((row) => describe(row, this.portions())),
+  );
 
   protected remove(key: number): void {
     this.rows.update((rows) => rows.filter((row) => row.key !== key));
@@ -89,7 +94,7 @@ export class FoodRows {
   /** Switches between servings and grams, and converts the amount. */
   protected setServing(key: number, serving: string | null): void {
     this.change(key, (row) => {
-      const stored = readRow(row);
+      const stored = readRow(row, this.portions());
       return {
         serving,
         ...(stored && {
@@ -106,9 +111,9 @@ export class FoodRows {
   }
 }
 
-function describe(row: Row) {
+function describe(row: Row, portions: number) {
   const { key, food, text, serving } = row;
-  const stored = readRow(row);
+  const stored = readRow(row, portions);
   return {
     key,
     name: food.name,
@@ -119,7 +124,7 @@ function describe(row: Row) {
     /** `null` when the amount is not valid. */
     calories: stored && caloriesInFood(food, stored.grams).toLocaleString(),
     limits: {
-      max: maxAmount(serving, food.servings).toLocaleString(),
+      max: maxAmount(serving, food.servings, portions).toLocaleString(),
       decimals: amountDecimals(serving),
     },
   };

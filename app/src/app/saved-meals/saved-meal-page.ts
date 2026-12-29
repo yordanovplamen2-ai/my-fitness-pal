@@ -54,6 +54,7 @@ import { FoodFormField } from '../foods/food-form-field';
 import { OpenFoodFactsCredit } from '../foods/open-food-facts-credit';
 import type { LastChange } from '../my-foods/last-change';
 import { SessionService } from '../session/session.service';
+import { usesExtra } from './describe-saved-meal';
 import { FoodPicker } from './food-picker';
 import { FoodRows, readRow, type Row, toRow } from './food-rows';
 import { SavedMealsApiService } from './saved-meals-api.service';
@@ -169,9 +170,9 @@ export class SavedMealPage {
   );
 
   /** Whether the user opened the extra for the portions and the cooked weight. */
-  protected readonly severalPortions = linkedSignal(() => makesSeveral(this.savedMeal()));
+  protected readonly severalPortions = linkedSignal(() => usesExtra(this.savedMeal()));
   protected readonly portionsText = linkedSignal(() =>
-    makesSeveral(this.savedMeal()) ? String(this.savedMeal()?.portions) : '',
+    usesExtra(this.savedMeal()) ? String(this.savedMeal()?.portions) : '',
   );
   protected readonly cookedText = linkedSignal(() => String(this.savedMeal()?.cookedGrams ?? ''));
 
@@ -215,8 +216,12 @@ export class SavedMealPage {
         Number(this.cookedGrams()) / (this.portions() ?? 1) > this.limits.cookedGrams),
   );
 
+  /** How many portions the foods can be for, while their number is not valid, too. */
+  protected readonly mostPortions = computed(() => this.portions() ?? MAX_PORTIONS);
   /** The foods with a valid amount. */
-  private readonly foods = computed(() => this.rows().flatMap((row) => readRow(row) ?? []));
+  private readonly foods = computed(() =>
+    this.rows().flatMap((row) => readRow(row, this.mostPortions()) ?? []),
+  );
   private readonly whole = computed(() =>
     addUpFoods(this.foods(), {
       portions: this.portions() ?? 1,
@@ -399,11 +404,6 @@ export class SavedMealPage {
       ),
     );
   }
-}
-
-/** Whether a saved meal uses the extra for portions and the cooked weight. */
-function makesSeveral(savedMeal: SavedMeal | null): boolean {
-  return savedMeal !== null && (savedMeal.portions > 1 || savedMeal.cookedGrams !== null);
 }
 
 function describeProblem(error: unknown): Problem {

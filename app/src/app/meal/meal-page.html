@@ -118,6 +118,7 @@
     />
     <app-copy-to-day #copying (copied)="lastChange.set(null)" (changed)="reload()" />
     <app-entry-dialog
+      #dialog
       [submitLabel]="t('mealPage.save')"
       [failedText]="t('mealPage.changeFailed')"
       [save]="change"
@@ -127,12 +128,16 @@
     >
       @if (editedSavedMeal(); as entry) {
         <p class="foods">
-          <a
-            [routerLink]="['/meals', entry.meal, 'entries', entry.id]"
-            [queryParams]="selected.query()"
-            data-testid="change-foods"
-            >{{ t('mealPage.changeFoods') }}</a
-          >
+          @if (dialog.changed()) {
+            {{ t('mealPage.saveFirst') }}
+          } @else {
+            <a
+              [routerLink]="['/meals', entry.meal, 'entries', entry.id]"
+              [queryParams]="selected.query()"
+              data-testid="change-foods"
+              >{{ t('mealPage.changeFoods') }}</a
+            >
+          }
         </p>
       }
     </app-entry-dialog>

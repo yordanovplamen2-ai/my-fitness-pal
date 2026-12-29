@@ -54,7 +54,8 @@ export const routes: Routes = [
   {
     path: 'meals/:meal/entries/:id',
     canActivate: [signedInGuard],
-    loadComponent: () => import('./saved-meals/logged-meal-page').then((m) => m.LoggedMealPage),
+    loadComponent: () =>
+      import('./saved-meals/logged-saved-meal-page').then((m) => m.LoggedSavedMealPage),
   },
   {
     path: 'log',

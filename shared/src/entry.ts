@@ -99,6 +99,11 @@ export interface ChangeEntryFoodsRequest {
   readonly basedOn: readonly NamedAmount[];
   /** The new amount of each, or `null` to leave the food out. At least one stays. */
   readonly amounts: readonly (Amount | null)[];
+  /**
+   * The `amounts` of earlier requests without an answer, which can be stored already. At most
+   * `MAX_SAVE_ATTEMPTS`.
+   */
+  readonly attempts: readonly (readonly (Amount | null)[])[];
 }
 
 /**

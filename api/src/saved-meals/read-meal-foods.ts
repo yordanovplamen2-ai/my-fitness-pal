@@ -28,16 +28,17 @@ const MAX_COOKED_GRAMS = 500_000;
  * Reads the foods of a saved meal that the app sent.
  *
  * @param value - The value from the request.
+ * @param portions - How many portions the foods are for, which raises their limits.
  * @returns The foods. Of those with an ID, only the ID and the amount are to be trusted.
  * @throws HTTPException when there are none or too many, or one is not valid.
  */
-export function readMealFoods(value: unknown): SavedMealFood[] {
+export function readMealFoods(value: unknown, portions: number): SavedMealFood[] {
   if (!Array.isArray(value) || value.length === 0 || value.length > MAX_SAVED_MEAL_FOODS) {
     throw new HTTPException(400, {
       message: `A saved meal needs 1 to ${MAX_SAVED_MEAL_FOODS} foods`,
     });
   }
-  return value.map(readFood);
+  return value.map((food: Parameters<typeof readFood>[0]) => readFood(food, portions));
 }
 
 /**
@@ -68,14 +69,17 @@ export function readYield(
   return { portions, cookedGrams };
 }
 
-function readFood(value: Partial<Record<keyof SavedMealFood, unknown>> | null): SavedMealFood {
+function readFood(
+  value: Partial<Record<keyof SavedMealFood, unknown>> | null,
+  portions: number,
+): SavedMealFood {
   const name = typeof value?.name === 'string' ? cleanName(value.name) : '';
   if (!value || findNameProblem(name, MAX_NAME_LENGTH)) {
     throw invalid();
   }
   const servings = readServings(value.servings);
   const { amount, serving } = value;
-  const grams = gramsInAmount(amount, serving, servings);
+  const grams = gramsInAmount(amount, serving, servings, portions);
   if (grams === null) {
     throw invalid();
   }
