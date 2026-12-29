@@ -79,6 +79,13 @@ Where each statement comes from. The documentation was read on 2026-12-29:
 
 Neon also keeps a log of database errors for 30 days. According to [its documentation](https://neon.com/docs/introduction/postgres-logs) it has no queries and no values, so the page does not mention it.
 
+Checked by hand on 2026-12-29, locally with the fake Google in desktop Chrome at 360 px:
+
+- The page in English in light and in Bulgarian in dark, from the sign-in, the consent step and its own address. The menu in Bulgarian. No request went to another host.
+- Back from each of them, also after a reload. The consent step kept both choices, and nothing was ticked after a reload.
+- With the database stopped, the page still opens.
+- No real phone or screen reader was used.
+
 Found while checking:
 
 - Someone who signs in but does not agree has an account with their Google account ID and email, and can only sign out. To delete it, they have to agree first, or say that they are under 14. The page says so.
