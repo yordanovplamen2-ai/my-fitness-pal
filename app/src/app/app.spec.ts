@@ -46,6 +46,11 @@ describe('App', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    localStorage.clear();
+  });
+
   it('should have a menu and a bottom bar for a user', async () => {
     await TestBed.inject(Router).navigateByUrl('/');
     await open({ email: 'ana@example.com', consented: true });
@@ -168,6 +173,17 @@ describe('App', () => {
       expect(router.url).toBe(url);
     },
   );
+
+  it('should offer to install the app, on any page', async () => {
+    const userAgent = { value: 'iPhone Version/18.6 Safari/604.1' };
+    vi.stubGlobal('navigator', Object.create(navigator, { userAgent, language: { value: 'en' } }));
+    await TestBed.inject(Router).navigateByUrl('/log');
+    await open({ email: 'ana@example.com', consented: false });
+
+    await vi.waitFor(() =>
+      expect(document.querySelector('[data-testid="install-dialog"]')).not.toBeNull(),
+    );
+  });
 
   it('should have no menu and no bottom bar for a visitor', async () => {
     await open(null);

@@ -19,12 +19,16 @@ export class WelcomeSteps {
     cy.window().then((win) => win.dispatchEvent(new win.Event('beforeinstallprompt')));
   }
 
-  static getInstallCard() {
-    return cy.get('[data-testid="install-card"]');
+  static getInstallDialog() {
+    return cy.get('[data-testid="install-dialog"]');
+  }
+
+  static getInstallButton() {
+    return cy.get('[data-testid="install-now"] button');
   }
 
   static declineInstalling() {
-    this.getInstallCard().find('[data-testid="not-now"] button').click();
+    cy.get('[data-testid="not-now"] button').click();
   }
 
   static getPage() {

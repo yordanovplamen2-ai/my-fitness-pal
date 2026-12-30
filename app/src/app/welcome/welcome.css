@@ -1,6 +1,4 @@
 :host {
-  /* Not a grid, where the card could not stick to the bottom. */
-  display: flex;
-  flex-direction: column;
+  display: grid;
   gap: 1rem;
 }
