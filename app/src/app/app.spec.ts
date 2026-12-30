@@ -39,7 +39,7 @@ describe('App', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideI18n(),
-        provideRouter([{ path: 'log', children: [] }]),
+        provideRouter([{ path: '**', children: [] }]),
       ],
     });
     await TestBed.compileComponents();
@@ -174,16 +174,35 @@ describe('App', () => {
     },
   );
 
-  it('should offer to install the app, on any page', async () => {
-    const userAgent = { value: 'iPhone Version/18.6 Safari/604.1' };
-    vi.stubGlobal('navigator', Object.create(navigator, { userAgent, language: { value: 'en' } }));
-    await TestBed.inject(Router).navigateByUrl('/log');
-    await open({ email: 'ana@example.com', consented: false });
+  it.each([
+    ['after', '/log'],
+    ['before', '/privacy'],
+  ])(
+    'should offer to install the app and block the page behind, with the user known %s the page',
+    async (order, url) => {
+      const userAgent = { value: 'iPhone Version/18.6 Safari/604.1' };
+      const language = { value: 'en' };
+      vi.stubGlobal('navigator', Object.create(navigator, { userAgent, language }));
+      const navigate = () => TestBed.inject(Router).navigateByUrl(url);
+      if (order === 'after') {
+        await navigate();
+      }
+      await open({ email: 'ana@example.com', consented: false });
+      if (order === 'before') {
+        await navigate();
+      }
 
-    await vi.waitFor(() =>
-      expect(document.querySelector('[data-testid="install-dialog"]')).not.toBeNull(),
-    );
-  });
+      const dialog = () => document.querySelector('[data-testid="install-dialog"]');
+      const main = () => (fixture.nativeElement as HTMLElement).querySelector('main');
+      await vi.waitFor(() => expect(dialog()).not.toBeNull());
+      expect(main()?.hasAttribute('inert')).toBe(true);
+
+      document.querySelector<HTMLElement>('[data-testid="not-now"] button')?.click();
+      await vi.waitFor(() => expect(dialog()).toBeNull());
+      expect(main()?.hasAttribute('inert')).toBe(false);
+      expect(document.activeElement).toBe(main());
+    },
+  );
 
   it('should have no menu and no bottom bar for a visitor', async () => {
     await open(null);

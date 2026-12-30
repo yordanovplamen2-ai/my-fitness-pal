@@ -53,7 +53,7 @@ The offer to install, decided on 2026-12-30: a dialog. It replaces the card of p
 - **Inside other apps:** it names Safari or Chrome where the user agent shows such an app: no "Safari", or Facebook, Messenger or Instagram on an iPhone, and [`wv`](https://android-developers.googleblog.com/2024/12/user-agent-reduction-on-android-webview.html) on Android. An app that opens the page in Safari's or Chrome's own view looks like that browser.
 - **Nothing is shown** in other browsers without the event, such as Firefox on Android, and in unknown ones on an iPhone.
 - **Computer:** no offer, because the app is made for phones. Settings has the button. What counts is a touch screen as the main input.
-- **Notices:** one that is already at the top goes first. The dialog opens once it is gone, unless the user has touched or typed anything.
+- **Notices:** one that is already at the top goes first. The dialog opens once it is gone, unless the user has touched or typed anything. The same goes for a dialog that loads later than the page. On an iPhone, too, it then waits until the app is opened again.
 - **Page in the background:** a browser can load a page before anybody sees it. The dialog waits until it is in view.
 - **Focus:** the page behind can't take it while the dialog is open.
 - **Small screens:** the text scrolls above the buttons, with a shadow while there is more.

@@ -41,7 +41,7 @@ import { SessionService } from './session/session.service';
 })
 export class App {
   private readonly document = inject(DOCUMENT);
-  private readonly installOffer = inject(InstallOffer);
+  protected readonly installOffer = inject(InstallOffer);
   private readonly router = inject(Router);
   private readonly session = inject(SessionService);
 
