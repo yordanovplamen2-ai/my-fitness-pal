@@ -15,16 +15,6 @@
   scroll-padding-top: 8rem;
 }
 
-/* And for the card that offers to install the app. */
-:root:has(app-install-card:not(.with-steps) .card) {
-  scroll-padding-bottom: calc(16rem + env(safe-area-inset-bottom));
-}
-
-/* What was just copied is said in the same place, and matters more. */
-app-today:has(app-undo-notice .notice) app-install-card {
-  display: none;
-}
-
 body {
   margin: 0;
   background: var(--p-surface-50);
@@ -38,7 +28,6 @@ body {
 }
 
 /* PrimeNG's are 40 px high, which is little for quick taps. */
-app-install-card button,
 app-load-error button,
 app-log-bar button,
 app-undo-notice button {
@@ -47,6 +36,14 @@ app-undo-notice button {
 
 a.p-button {
   text-decoration: none;
+}
+
+/* A shadow at the bottom of a dialog while there is more to scroll to. Phones hide the scrollbar. */
+.shows-more {
+  background:
+    linear-gradient(var(--p-dialog-background) 0 0) bottom / 100% 0.75rem no-repeat local,
+    linear-gradient(transparent, color-mix(in srgb, var(--p-text-color) 25%, transparent)) bottom /
+      100% 0.75rem no-repeat scroll;
 }
 
 p-message {

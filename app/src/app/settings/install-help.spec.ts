@@ -39,8 +39,6 @@ describe('InstallHelp', () => {
     find('install')?.querySelector('button')?.click();
     await fixture.whenStable();
     expect(prompt).toHaveBeenCalledOnce();
-    // The first page still offers it.
-    expect(TestBed.inject(Installation).declined()).toBe(false);
     expect(find('install')).toBeNull();
 
     window.dispatchEvent(new Event('appinstalled'));

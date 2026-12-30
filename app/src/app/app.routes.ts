@@ -12,6 +12,7 @@ export const routes: Routes = [
   {
     path: '**',
     canMatch: [siteClosedGuard],
+    data: { notOpen: true },
     loadComponent: () => import('./not-open/not-open').then((m) => m.NotOpen),
   },
   {

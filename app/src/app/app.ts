@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   effect,
   inject,
   signal,
@@ -12,6 +13,8 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { Message } from 'primeng/message';
 import { AppLanguage } from './core/app-language';
 import { Connection } from './core/connection';
+import { InstallDialog } from './install/install-dialog';
+import { InstallOffer } from './install/install-offer';
 import { BottomBar } from './menu/bottom-bar';
 import { UserMenu } from './menu/user-menu';
 import { Notices } from './notices/notices';
@@ -22,13 +25,23 @@ import { SessionService } from './session/session.service';
  */
 @Component({
   selector: 'app-root',
-  imports: [BottomBar, Message, Notices, RouterLink, RouterOutlet, TranslocoDirective, UserMenu],
+  imports: [
+    BottomBar,
+    InstallDialog,
+    Message,
+    Notices,
+    RouterLink,
+    RouterOutlet,
+    TranslocoDirective,
+    UserMenu,
+  ],
   templateUrl: './app.html',
   styleUrl: './app.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
   private readonly document = inject(DOCUMENT);
+  private readonly installOffer = inject(InstallOffer);
   private readonly router = inject(Router);
   private readonly session = inject(SessionService);
 
@@ -37,6 +50,11 @@ export class App {
   protected readonly user = this.session.user;
   protected readonly signingOut = signal(false);
   protected readonly signOutFailed = signal(false);
+
+  /** Whether to load the dialog that offers to install the app. */
+  protected readonly offersInstall = computed(
+    () => this.installOffer.way() !== null && !this.installOffer.wasMade(),
+  );
 
   constructor() {
     const { offline } = inject(Connection);

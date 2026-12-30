@@ -1,0 +1,47 @@
+<ng-container *transloco="let t">
+  <p-dialog
+    [modal]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [closeAriaLabel]="t('install.notNow')"
+    [header]="t('settings.install.title')"
+    contentStyleClass="shows-more"
+    [pt]="{ root: { 'aria-describedby': 'install-about' } }"
+    [style]="{ width: '30rem', maxWidth: 'calc(100vw - 2rem)' }"
+    [(visible)]="visible"
+    (onHide)="finish()"
+  >
+    <div data-testid="install-dialog">
+      @if (way() === 'ask' || way() === 'steps') {
+        <p id="install-about">{{ t('install.about') }}</p>
+        <p>{{ t('install.access') }}</p>
+        @if (way() === 'steps') {
+          <ol data-testid="install-steps">
+            <!-- The last one is for after installing. -->
+            @for (step of t('settings.install.iphone.steps') | slice: 0 : 3; track step) {
+              <li>{{ step }}</li>
+            }
+          </ol>
+        }
+        <p>{{ t('install.later') }}</p>
+      } @else {
+        <p id="install-about">{{ t('install.' + way()) }}</p>
+      }
+    </div>
+    <ng-template #footer>
+      @if (way() === 'ask') {
+        <p-button
+          [label]="t('settings.install.start')"
+          (onClick)="install()"
+          data-testid="install-now"
+        />
+      }
+      <p-button
+        severity="secondary"
+        [label]="t('install.notNow')"
+        (onClick)="visible.set(false)"
+        data-testid="not-now"
+      />
+    </ng-template>
+  </p-dialog>
+</ng-container>

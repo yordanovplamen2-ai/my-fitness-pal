@@ -1,0 +1,12 @@
+p {
+  margin: 0 0 0.75rem;
+}
+
+p:last-child {
+  margin-bottom: 0;
+}
+
+ol {
+  margin: 0 0 0.75rem;
+  padding-inline-start: 1.5rem;
+}

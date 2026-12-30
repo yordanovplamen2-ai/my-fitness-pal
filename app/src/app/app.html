@@ -1,3 +1,7 @@
+<!-- Before the page, so that it can open with it. Deferred, because it opens once on a device. -->
+@defer (when offersInstall()) {
+  <app-install-dialog />
+}
 @if (language.ready()) {
   <ng-container *transloco="let t">
     <header class="header" data-testid="app-header">

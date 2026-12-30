@@ -14,23 +14,41 @@ describe('Welcome', () => {
     cy.title().should('eq', 'Calorie tracker');
   });
 
-  it('should offer to install the app, until the user declines', () => {
+  it('should offer to install the app once', () => {
     // When I open the app on a phone
     WelcomeSteps.visitOnPhone();
     WelcomeSteps.getText().should('be.visible');
-    WelcomeSteps.getInstallCard().should('not.exist');
+    WelcomeSteps.getInstallDialog().should('not.exist');
     // And the browser says that it can install it
     WelcomeSteps.allowInstalling();
-    // Then the app offers it
-    WelcomeSteps.getInstallCard().should('be.visible').and('contain.text', 'Install the app');
+    // Then a dialog offers it
+    WelcomeSteps.getInstallDialog().should('be.visible').and('contain.text', 'web app (PWA)');
+    // And its first button has the focus
+    WelcomeSteps.getInstallButton().should('have.focus');
     // When I decline
     WelcomeSteps.declineInstalling();
-    WelcomeSteps.getInstallCard().should('not.exist');
+    WelcomeSteps.getInstallDialog().should('not.exist');
     // And I open the app again
     WelcomeSteps.visitOnPhone();
     WelcomeSteps.getText().should('be.visible');
     WelcomeSteps.allowInstalling();
     // Then it does not offer it anymore
-    WelcomeSteps.getInstallCard().should('not.exist');
+    WelcomeSteps.getInstallDialog().should('not.exist');
+  });
+
+  it('should not interrupt somebody who already uses the app', () => {
+    // Given I have opened the app on a phone and tapped something
+    WelcomeSteps.visitOnPhone();
+    WelcomeSteps.getText().should('be.visible').click();
+    // When the browser says that it can install it
+    WelcomeSteps.allowInstalling();
+    // Then nothing opens
+    WelcomeSteps.getInstallDialog().should('not.exist');
+    // When I open the app again
+    WelcomeSteps.visitOnPhone();
+    WelcomeSteps.getText().should('be.visible');
+    WelcomeSteps.allowInstalling();
+    // Then the dialog offers it
+    WelcomeSteps.getInstallDialog().should('be.visible');
   });
 });
