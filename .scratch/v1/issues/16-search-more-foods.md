@@ -47,7 +47,7 @@ For later tickets:
 
 Left for the user:
 
-- [ ] Get a free key at https://fdc.nal.usda.gov/api-key-signup/ and add it as the repo secret `USDA_API_KEY`. Then run the last deploy of `main` again.
+- [x] Get a free key at https://fdc.nal.usda.gov/api-key-signup/ and add it as the repo secret `USDA_API_KEY`. Then run the last deploy of `main` again. Done on 2026-12-30: the key is set, and the test site was deployed again with it.
 - [ ] On the test site, search for "guava" and press "Search more foods". Foods appear with servings and plausible calories.
 - [ ] Log one of them, and search for it again: it is found without the button.
 - [ ] Search for two words, such as "guava raw", and for a plural, such as "guavas".

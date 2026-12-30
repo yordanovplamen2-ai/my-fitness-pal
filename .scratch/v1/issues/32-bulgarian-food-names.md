@@ -92,4 +92,4 @@ Left for the user:
   - "Сладко" for "Jam"
   - "Дълъг сандвич с шунка" for "Ham sub sandwich"
   - "Екстракт от мая, намазка" for "Yeast extract spread"
-- [ ] Import the products again on the test site (Actions > Import products), so that they get both names.
+- [x] Import the products again on the test site (Actions > Import products), so that they get both names. Done on 2026-12-30, run 52694881771: 8 added, 1,120 updated, 9,695 unchanged.
