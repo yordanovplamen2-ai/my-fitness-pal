@@ -29,7 +29,7 @@ describe('InstallHelp', () => {
 
   it('should ask with a button where the browser can, and be gone once it is installed', async () => {
     await open();
-    const prompt = vi.fn(() => Promise.resolve());
+    const prompt = vi.fn(() => Promise.resolve({ outcome: 'dismissed' }));
     const event = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), { prompt });
     window.dispatchEvent(event);
     await fixture.whenStable();
@@ -39,6 +39,8 @@ describe('InstallHelp', () => {
     find('install')?.querySelector('button')?.click();
     await fixture.whenStable();
     expect(prompt).toHaveBeenCalledOnce();
+    // The first page still offers it.
+    expect(TestBed.inject(Installation).declined()).toBe(false);
     expect(find('install')).toBeNull();
 
     window.dispatchEvent(new Event('appinstalled'));

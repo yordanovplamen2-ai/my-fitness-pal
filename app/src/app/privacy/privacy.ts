@@ -16,7 +16,7 @@ import { DayNames } from '../core/day-names';
 import type { OPENED_FROM_APP } from './privacy-link';
 
 /** The day of the last change of the page's texts. Change it with them. */
-const LAST_CHANGED = '2026-12-29';
+const LAST_CHANGED = '2026-12-30';
 
 /** The parts of the page, by their names in the texts. */
 const SECTIONS = [

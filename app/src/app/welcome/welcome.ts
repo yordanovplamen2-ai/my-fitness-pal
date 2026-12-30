@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Card } from 'primeng/card';
+import { InstallCard } from '../install/install-card';
 import { PrivacyLink } from '../privacy/privacy-link';
 import { SessionCard } from '../session/session-card';
 
@@ -9,7 +10,7 @@ import { SessionCard } from '../session/session-card';
  */
 @Component({
   selector: 'app-welcome',
-  imports: [Card, PrivacyLink, SessionCard, TranslocoDirective],
+  imports: [Card, InstallCard, PrivacyLink, SessionCard, TranslocoDirective],
   templateUrl: './welcome.html',
   styleUrl: './welcome.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

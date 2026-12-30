@@ -27,6 +27,7 @@ import { SelectedDay } from '../core/selected-day';
 import { CopyToDay } from '../diary/copy-to-day';
 import { EntriesApiService } from '../diary/entries-api.service';
 import { GoalsApiService } from '../goals/goals-api.service';
+import { InstallCard } from '../install/install-card';
 import { SessionService } from '../session/session.service';
 import { DayRow } from './day-row';
 import { GoalProgress } from './goal-progress';
@@ -42,6 +43,7 @@ import { GoalProgress } from './goal-progress';
     CopyToDay,
     DayRow,
     GoalProgress,
+    InstallCard,
     LoadError,
     RouterLink,
     Skeleton,

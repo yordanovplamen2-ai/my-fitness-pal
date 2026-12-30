@@ -1,0 +1,48 @@
+@if (way(); as way) {
+  <section
+    class="card"
+    aria-labelledby="install-title"
+    *transloco="let t"
+    data-testid="install-card"
+  >
+    <h2 id="install-title">{{ t('settings.install.title') }}</h2>
+    @if (way === 'ask' || way === 'steps') {
+      <p>{{ t('settings.install.about') }}</p>
+    } @else {
+      <p data-testid="open-elsewhere">{{ t('install.' + way) }}</p>
+    }
+    @if (way === 'steps' && showsSteps()) {
+      <ol id="install-steps" data-testid="install-steps">
+        @for (step of t('settings.install.iphone.steps'); track step) {
+          <li>{{ step }}</li>
+        }
+      </ol>
+    }
+    <div class="buttons">
+      @if (way === 'ask') {
+        <p-button
+          [label]="t('settings.install.start')"
+          (onClick)="install()"
+          data-testid="install-now"
+        />
+      } @else if (way === 'steps') {
+        <button
+          pButton
+          type="button"
+          aria-controls="install-steps"
+          [attr.aria-expanded]="showsSteps()"
+          (click)="toggleSteps()"
+          data-testid="show-steps"
+        >
+          {{ t('install.showSteps') }}
+        </button>
+      }
+      <p-button
+        severity="secondary"
+        [label]="t('install.notNow')"
+        (onClick)="decline()"
+        data-testid="not-now"
+      />
+    </div>
+  </section>
+}
