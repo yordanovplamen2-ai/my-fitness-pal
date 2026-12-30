@@ -1,0 +1,66 @@
+:host {
+  display: block;
+  position: sticky;
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  z-index: 1;
+  /* Lets taps through while the card appears. */
+  pointer-events: none;
+}
+
+:host(.with-steps) {
+  position: static;
+}
+
+.card {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: var(--p-content-border-radius);
+  background: var(--p-content-background);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 20%);
+  pointer-events: auto;
+  animation: appear 1s;
+}
+
+/* It can appear just before a tap, which still reaches what was there. */
+@keyframes appear {
+  0% {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  30% {
+    opacity: 1;
+  }
+
+  99% {
+    pointer-events: none;
+  }
+}
+
+/* There is no room to stay in view, such as on a phone held sideways. */
+@media (max-height: 30rem) {
+  :host {
+    position: static;
+  }
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+p {
+  margin: 0.25rem 0 0;
+}
+
+ol {
+  margin: 0.5rem 0 0;
+  padding-inline-start: 1.5rem;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}

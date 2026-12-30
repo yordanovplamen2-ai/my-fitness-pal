@@ -444,6 +444,12 @@
     "title": "Not open yet",
     "text": "This app is still being built. Come back later."
   },
+  "install": {
+    "notNow": "Not now",
+    "showSteps": "Show how",
+    "openInSafari": "To install the app, open this page in Safari.",
+    "openInChrome": "To install the app, open this page in Chrome."
+  },
   "notices": {
     "offline": "You’re offline. The app needs the internet to show your diary and to log.",
     "newVersion": "Another version of the app is ready. Refreshing clears what you have typed and not saved.",
@@ -487,6 +493,7 @@
       "items": [
         "A cookie keeps you signed in for up to 90 days. Another one is only there while you sign in, for at most 10 minutes. The app sets no others.",
         "Your browser keeps the files of the app, so that it opens faster and also without the internet, and notes which version of them is in use. Your diary and your other data are not in them. They go away when you clear the data of this site in your browser. For an installed app, uninstall it, too.",
+        "If you choose not to install the app when it offers that, your browser remembers it, so that you are not asked again. It goes away when you clear the data of this site in your browser.",
         "Pictures from the camera are only used to read the barcode, and never leave your device."
       ]
     },

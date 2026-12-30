@@ -5,6 +5,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { Button } from 'primeng/button';
 import { Message } from 'primeng/message';
 import { downloadFile } from '../core/download-file';
+import { isIphone } from '../core/is-iphone';
 import { SessionService } from '../session/session.service';
 import { ExportService } from './export.service';
 
@@ -87,11 +88,6 @@ export class DataExport {
 
   /** Only iPhones and iPads. A Mac has no way to save a file in its share sheet. */
   private canShare(file: File): boolean {
-    return (
-      'standalone' in navigator &&
-      navigator.maxTouchPoints > 1 &&
-      'canShare' in navigator &&
-      navigator.canShare({ files: [file] })
-    );
+    return isIphone() && 'canShare' in navigator && navigator.canShare({ files: [file] });
   }
 }

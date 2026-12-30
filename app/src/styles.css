@@ -15,6 +15,16 @@
   scroll-padding-top: 8rem;
 }
 
+/* And for the card that offers to install the app. */
+:root:has(app-install-card:not(.with-steps) .card) {
+  scroll-padding-bottom: calc(16rem + env(safe-area-inset-bottom));
+}
+
+/* What was just copied is said in the same place, and matters more. */
+app-today:has(app-undo-notice .notice) app-install-card {
+  display: none;
+}
+
 body {
   margin: 0;
   background: var(--p-surface-50);
@@ -28,6 +38,7 @@ body {
 }
 
 /* PrimeNG's are 40 px high, which is little for quick taps. */
+app-install-card button,
 app-load-error button,
 app-log-bar button,
 app-undo-notice button {

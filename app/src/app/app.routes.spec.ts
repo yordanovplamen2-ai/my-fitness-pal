@@ -79,6 +79,25 @@ describe('routes', () => {
     expect(await page).toBeInstanceOf(component);
   });
 
+  it.each([
+    ['not open', false, null, false],
+    ['the consent step', true, { email: 'ana@example.com', consented: false }, false],
+    ['the first page of a visitor', true, null, true],
+    ['Today', true, { email: 'ana@example.com', consented: true }, true],
+  ])('should know where to offer to install the app: %s', async (_, siteOpen, session, offers) => {
+    const harness = await RouterTestingHarness.create();
+    const page = harness.navigateByUrl('/');
+    (await siteRequest()).flush({ open: siteOpen });
+    if (siteOpen) {
+      await answerSession(session, session ? 200 : 401);
+    }
+    await page;
+
+    await vi.waitFor(() => expect(harness.routeNativeElement?.querySelector('h1')).toBeTruthy());
+    const card = harness.routeNativeElement?.querySelector('app-install-card');
+    expect(!!card).toBe(offers);
+  });
+
   it('should open the page of a signed-in user after trying again', async () => {
     const harness = await RouterTestingHarness.create();
     const page = harness.navigateByUrl('/');
