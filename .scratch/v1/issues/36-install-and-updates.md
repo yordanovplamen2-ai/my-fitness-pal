@@ -59,6 +59,17 @@ The offer to install, decided on 2026-12-30: a dialog. It replaces the card of p
 - **Small screens:** the text scrolls above the buttons, with a shadow while there is more.
 - **iPhone detection:** shared with the export, which now also accepts the user agent.
 
+Checked by hand on 2026-12-30, locally with the fake Google, in desktop Chrome with a phone's screen size:
+
+- With Chrome's own event, the dialog opens by itself, and one tap on "Install" calls Chrome's question. Enter works, too.
+- After a tap before the event it stays closed, and opens when the app is opened again.
+- It opens once: not after "Not now", Escape or leaving the page. With the key of the old card, it opens.
+- Signed out, on the consent step, in the goal wizard, on Today and on eight other pages. The focus is in the dialog, and Tab stays there.
+- Not on a computer or in the installed app, which was emulated. With the server unreachable, the notice comes first, and the dialog after it.
+- Both languages, light and dark, 320 x 568 and 568 x 320 for the steps, 640 x 360 for Android: nothing is cut off, and the longer texts scroll.
+- After it was shown, Settings still has "Install the app" with the button.
+- No real phone or screen reader was used. The first load is 450 kB.
+
 From the documentation, read on 2026-12-29:
 
 - Installed web apps on an iPhone keep their data apart from Safari. Cookies are copied once when the app is added, since iOS 17.2 ([WebKit](https://webkit.org/blog/14787/webkit-features-in-safari-17-2/)).
