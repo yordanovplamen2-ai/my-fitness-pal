@@ -7,6 +7,7 @@
 **Status:** ready-for-human
 
 - [ ] The app can be installed on Android and iPhone, with its own name and icon
+- [ ] When it opens in a browser and isn't installed, the app offers to install it by itself
 - [x] Settings explains how to install it on each
 - [x] Without internet the app opens and says that it is offline
 - [x] When a new version is available the app offers to refresh, and never refreshes by itself
@@ -39,9 +40,30 @@ Decisions:
 - **Name:** "Calorie tracker" and "Калориен дневник", below the icon "Calories" and "Калории", because phones cut long names. Android takes the language of Chrome, from Chrome 148 on, and older ones show English. An iPhone takes the language of the app.
 - **Icon:** drawn for this app: a bowl with three bars. `app/public/favicon.svg` is the source.
 - **Status bar and safe areas:** the colour of the header, and `viewport-fit=cover` with the insets at every edge.
-- **Install help:** the steps for both phones, and a button where the browser can ask. Gone in the installed app. A normal tab can't know that the app is installed.
+- **Install help in Settings:** the steps for both phones, and a button where the browser can ask. Gone in the installed app. A normal tab can't know that the app is installed.
 - **Version:** built into the app by `deploy.yml`, with the same time as in `/api/site`.
 - **Browser tests:** service workers are hidden in all tests but `cypress/e2e/updates/service-worker.cy.ts`, which deploys, restores and stops a site of its own.
+
+The offer to install, decided on 2026-12-30. It replaces the earlier decision, where only Settings had the button:
+
+- **Where:** a card at the bottom of the first page for visitors and of Today, above the bottom bar. These are the pages that the app opens with, and neither is a form. So it is not on the consent step, "Not open yet", or any other page, also when one of those is opened by its address.
+- **Late event:** the card lies over the page, so nothing moves. For its first second, taps go through to what is below it.
+- **Android:** "Install" opens the browser's question with one tap. A site can't open it without a tap: `prompt()` needs one ([Chrome](https://developer.chrome.com/blog/a2hs-updates), [MDN](https://developer.mozilla.org/en-US/docs/Web/API/BeforeInstallPromptEvent/prompt)).
+- **iPhone and iPad:** "Show how" opens the steps of Settings, in Safari and Chrome. The card is then at the end of the page, so that it covers nothing. Other browsers can add to the home screen since iOS 16.4 ([WebKit](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/)), and Chrome has the same steps ([Google](https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DiOS)). Firefox and Edge have other menus, so there it says to open the page in Safari.
+- **Inside other apps:** it names Safari or Chrome where the user agent shows such an app: no "Safari", or Facebook, Messenger or Instagram on an iPhone, and [`wv`](https://android-developers.googleblog.com/2024/12/user-agent-reduction-on-android-webview.html) on Android. An app that opens the page in Safari's or Chrome's own view looks like that browser.
+- **Nothing is shown** in other browsers without the event, such as Firefox on Android, and in unknown ones on an iPhone.
+- **Computer:** no offer, because the app is made for phones. Settings has the button. What counts is a touch screen as the main input.
+- **"Not now":** for good, because it is offered once. A "no" to the browser's question after our button counts, too, but not one from Settings. The browser keeps `install-declined` in its local storage, and the privacy page says so. Safari deletes it after 7 days of use without a visit, and then it is offered again.
+- **After installing:** the card goes away at once where the browser tells. Safari does not, so there it stays in the tab until "Not now".
+- **Order:** the notices at the top go first, and the message about a copy on Today, too.
+- **iPhone detection:** shared with the export, which now also accepts the user agent.
+
+Checked by hand on 2026-12-30, locally with the fake Google, in desktop Chrome at 360 and 375 px:
+
+- With Chrome's own event, the card appears by itself, and one tap opens Chrome's question.
+- Both languages, light and dark, with the user agents of Android, an iPhone and an app on Android. Not on the consent step, on a computer or in the installed app.
+- On Today: nothing moves when it appears, and a tap at once reaches what is below. With Tab, no control is hidden behind it. Enter works. It gives way to the offline notice and comes back.
+- No real phone or screen reader was used. The first load is still 448 kB.
 
 From the documentation, read on 2026-12-29:
 
@@ -88,17 +110,18 @@ Left for the user, on https://calorie-tracker-test.pyordanov.workers.dev. Gettin
 
 Android, in Chrome:
 
-- [ ] Sign in, wait 15 seconds, then Settings > Install. Chrome asks, and the app is on the home screen with the bowl icon and "Calories" or "Калории".
-- [ ] Without that button: the steps in Settings lead to the same.
+- [ ] Open the site, without signing in. Within a few seconds, "Install the app" appears at the bottom.
+- [ ] Tap "Install". Chrome asks, and the app is on the home screen with the bowl icon and "Calories" or "Калории".
 - [ ] Open it from the home screen. It has no address bar, the status bar is blue, and Settings has no "Install the app" anymore.
-- [ ] Sign out and in again in the installed app. Google opens, and afterwards you are in the installed app, signed in.
+- [ ] Sign in there, then sign out and in again. Google opens, and afterwards you are in the installed app, signed in.
 - [ ] "+" > Scan barcode. Chrome asks for the camera once, and a product is read.
 - [ ] Turn on airplane mode and open the app. It opens and says "You're offline". Turn it off: within 10 seconds, Today is there without a tap.
 - [ ] After a merge into `main`, return to the app after more than a minute. "Another version of the app is ready" appears within about 30 seconds. "Later" hides it. Settings > Version still has "Refresh", and after it the commit there is the new one.
 
 iPhone, in Safari:
 
-- [ ] Follow the steps in Settings. The app is on the home screen with the bowl icon and "Calories" or "Калории".
+- [ ] Open the site, without signing in. "Install the app" appears at the bottom.
+- [ ] Tap "Show how" and follow the steps with the Share menu. The app is on the home screen with the bowl icon and "Calories" or "Калории".
 - [ ] Open it from the home screen. It has no address bar, nothing is below the clock or the line at the bottom, also in landscape, and Settings has no "Install the app".
 - [ ] Sign in there, if it asks. Google opens, and afterwards you are in the installed app, signed in. Close the app and open it again: you still are.
 - [ ] "+" > Scan barcode. The iPhone asks for the camera, maybe each time the app opens, and a product is read.
@@ -108,4 +131,4 @@ iPhone, in Safari:
 
 Also:
 
-- [ ] Read the Bulgarian texts under `notices`, `settings.install` and `privacy.device` in `app/src/i18n/bg.json`.
+- [ ] Read the Bulgarian texts under `install`, `notices`, `settings.install` and `privacy.device` in `app/src/i18n/bg.json`.
