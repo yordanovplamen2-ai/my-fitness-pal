@@ -36,6 +36,9 @@ export class InstallOffer {
   /** Whether the user has touched or typed anything since the app was opened. */
   readonly touched = this.isTouched.asReadonly();
 
+  /** Whether the dialog is open. The page behind it can't be used then. */
+  readonly open = signal(false);
+
   /** For browsers that keep nothing. */
   private madeNow = false;
 

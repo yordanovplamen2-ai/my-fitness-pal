@@ -52,19 +52,17 @@ export class InstallDialog {
   );
   private opener: Element | null = null;
 
-  protected readonly visible = signal(false);
+  protected readonly visible = this.offer.open;
   /** Stays the same while the dialog closes. */
   protected readonly way = signal<InstallWay>('ask');
 
   constructor() {
     const look = () => this.inView.set(this.isInView());
     this.document.addEventListener('visibilitychange', look);
-    inject(DestroyRef).onDestroy(() => {
-      this.document.removeEventListener('visibilitychange', look);
-      this.blockPage(false);
-    });
+    inject(DestroyRef).onDestroy(() => this.document.removeEventListener('visibilitychange', look));
 
-    let late = false;
+    // The page can be there first when this dialog takes long to load.
+    let late = this.pageShown();
     effect(() => {
       const way = this.offer.way();
       if (!way) {
@@ -94,12 +92,11 @@ export class InstallDialog {
   }
 
   protected finish(): void {
-    this.blockPage(false);
     // PrimeNG does not return the focus.
     if (this.opener instanceof HTMLElement && this.opener !== this.document.body) {
       this.opener.focus({ preventScroll: true });
     } else {
-      this.main?.focus({ preventScroll: true });
+      this.document.querySelector('main')?.focus({ preventScroll: true });
     }
   }
 
@@ -107,17 +104,7 @@ export class InstallDialog {
     this.opener = this.document.activeElement;
     this.way.set(way);
     this.visible.set(true);
-    this.blockPage(true);
     this.offer.noteMade();
-  }
-
-  /** Some pages take the focus once they have loaded, which would be behind the dialog. */
-  private blockPage(blocked: boolean): void {
-    this.main?.toggleAttribute('inert', blocked);
-  }
-
-  private get main(): HTMLElement | null {
-    return this.document.querySelector('main');
   }
 
   private isInView(): boolean {

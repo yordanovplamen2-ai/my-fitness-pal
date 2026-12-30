@@ -56,8 +56,7 @@ describe('InstallDialog', () => {
     useMedia('(pointer: coarse)');
   }
 
-  /** Starts the app without a page yet. */
-  async function start(): Promise<void> {
+  function configure(): void {
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
@@ -70,6 +69,11 @@ describe('InstallDialog', () => {
         { provide: Connection, useValue: { offline } },
       ],
     });
+  }
+
+  /** Starts the app without a page yet. */
+  async function start(): Promise<void> {
+    configure();
     TestBed.inject(Installation).start();
     TestBed.inject(InstallOffer);
     await TestBed.inject(AppLanguage).use('en');
@@ -252,19 +256,32 @@ describe('InstallDialog', () => {
     expect(find('install-dialog')).toBeNull();
   });
 
-  it('should keep the page from taking the focus, and return it', async () => {
+  it('should return the focus', async () => {
     useDevice(IPHONE + SAFARI);
     const field = document.createElement('input');
     main.append(field);
     field.focus();
     await open();
     await expectDialog();
-    expect(main.hasAttribute('inert')).toBe(true);
 
     button('not-now')?.click();
 
-    await vi.waitFor(() => expect(main.hasAttribute('inert')).toBe(false));
+    await expectClosed();
     expect(document.activeElement).toBe(field);
+  });
+
+  it('should not open when the app was used before the dialog had loaded', async () => {
+    useDevice(IPHONE + SAFARI);
+    configure();
+    TestBed.inject(InstallOffer);
+    await TestBed.inject(AppLanguage).use('en');
+    await TestBed.inject(Router).navigateByUrl('/');
+    touch();
+    fixture = TestBed.createComponent(InstallDialog);
+    await fixture.whenStable();
+
+    expect(find('install-dialog')).toBeNull();
+    expect(localStorage).toHaveLength(0);
   });
 
   it('should focus the page when nothing had the focus', async () => {

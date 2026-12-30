@@ -14,7 +14,8 @@
       }
     </header>
     <app-notices />
-    <main class="main" tabindex="-1">
+    <!-- Some pages take the focus once they have loaded, which would be behind the dialog. -->
+    <main class="main" tabindex="-1" [attr.inert]="installOffer.open() ? '' : null">
       @if (signOutFailed()) {
         @defer (on immediate) {
           <p-message severity="error" data-testid="sign-out-error">{{
