@@ -7,7 +7,7 @@
 **Status:** ready-for-human
 
 - [ ] The app can be installed on Android and iPhone, with its own name and icon
-- [ ] When it opens in a browser and isn't installed, the app offers to install it by itself
+- [x] When it opens in a browser and isn't installed, the app offers to install it by itself
 - [x] Settings explains how to install it on each
 - [x] Without internet the app opens and says that it is offline
 - [x] When a new version is available the app offers to refresh, and never refreshes by itself
@@ -53,7 +53,7 @@ The offer to install, decided on 2026-12-30. It replaces the earlier decision, w
 - **Inside other apps:** it names Safari or Chrome where the user agent shows such an app: no "Safari", or Facebook, Messenger or Instagram on an iPhone, and [`wv`](https://android-developers.googleblog.com/2024/12/user-agent-reduction-on-android-webview.html) on Android. An app that opens the page in Safari's or Chrome's own view looks like that browser.
 - **Nothing is shown** in other browsers without the event, such as Firefox on Android, and in unknown ones on an iPhone.
 - **Computer:** no offer, because the app is made for phones. Settings has the button. What counts is a touch screen as the main input.
-- **"Not now":** for good, because it is offered once. A "no" to the browser's question after our button counts, too, but not one from Settings. The browser keeps `install-declined` in its local storage, and the privacy page says so. Safari deletes it after 7 days of use without a visit, and then it is offered again.
+- **"Not now":** for good, because it is offered once. A "no" to the browser's question after our button counts, too, but not one from Settings. The browser keeps `install-declined` in its local storage, and the privacy page says so. Safari deletes it after 7 days of use without a visit ([WebKit](https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/)), and then it is offered again.
 - **After installing:** the card goes away at once where the browser tells. Safari does not, so there it stays in the tab until "Not now".
 - **Order:** the notices at the top go first, and the message about a copy on Today, too.
 - **iPhone detection:** shared with the export, which now also accepts the user agent.
@@ -64,6 +64,13 @@ Checked by hand on 2026-12-30, locally with the fake Google, in desktop Chrome a
 - Both languages, light and dark, with the user agents of Android, an iPhone and an app on Android. Not on the consent step, on a computer or in the installed app.
 - On Today: nothing moves when it appears, and a tap at once reaches what is below. With Tab, no control is hidden behind it. Enter works. It gives way to the offline notice and comes back.
 - No real phone or screen reader was used. The first load is still 448 kB.
+
+Checked on the test site on 2026-12-30, after the merge of pull request 51 (9097ede), signed out, in desktop Chrome with a phone's screen size:
+
+- In both languages, the card appears by itself after opening, with Chrome's own event, and one tap opens Chrome's question.
+- With the user agent of an iPhone, it appears in both languages, and "Show how" has the four steps.
+- After "Not now" it stays away. Not on a computer or in the installed app, which was emulated.
+- The log of the run shows no address of the database.
 
 From the documentation, read on 2026-12-29:
 
